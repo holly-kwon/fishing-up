@@ -425,6 +425,13 @@
         fileFailed[src] = true;
         if (fileAudio === a) startBgm(bgmState.key);
       };
+      // loop 가 서버 사정으로 안 먹을 때를 대비해 끝나면 처음부터 다시
+      a.onended = function () {
+        if (fileAudio === a) {
+          a.currentTime = 0;
+          a.play().catch(function () {});
+        }
+      };
       fileCache[src] = a;
     }
     return fileCache[src];

@@ -23,11 +23,26 @@ createServer(async (req, res) => {
     if (path === "/") path = "/index.html";
     const file = join(root, normalize(path).replace(/^(\.\.[/\\])+/, ""));
     const data = await readFile(file);
-    res.writeHead(200, {
+    const headers = {
       "Content-Type": types[extname(file)] || "application/octet-stream",
       // 개발 중: 고친 파일이 바로 반영되게 브라우저가 매번 새로 확인
       "Cache-Control": "no-cache",
-    });
+      // 음악 반복 재생(처음으로 되감기)에 필요: 파일의 일부분 요청 허용
+      "Accept-Ranges": "bytes",
+    };
+    const range = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || "");
+    if (range) {
+      const start = range[1] ? Number(range[1]) : 0;
+      const end = range[2] ? Math.min(Number(range[2]), data.length - 1) : data.length - 1;
+      res.writeHead(206, {
+        ...headers,
+        "Content-Range": `bytes ${start}-${end}/${data.length}`,
+        "Content-Length": end - start + 1,
+      });
+      res.end(data.subarray(start, end + 1));
+      return;
+    }
+    res.writeHead(200, { ...headers, "Content-Length": data.length });
     res.end(data);
   } catch {
     res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
