@@ -19689,10 +19689,10 @@ Error generating stack: ` +
     q3 = "assets/yeri-face.webp",
     od = { 1: M3, 2: T3, 3: C3, 4: z3 },
     Dg = {
-      1: { x: 38.5, bottom: 80 },
-      2: { x: 38.5, bottom: 82 },
-      3: { x: 38.5, bottom: 86 },
-      4: { x: 38.5, bottom: 80 },
+      1: { x: 38.5, bottom: 120 },
+      2: { x: 38.5, bottom: 122 },
+      3: { x: 38.5, bottom: 126 },
+      4: { x: 38.5, bottom: 120 },
     };
   function id({
     char: t,
@@ -19784,39 +19784,39 @@ Error generating stack: ` +
     Hg = {
       1: {
         poly: [
-          [58, 52],
-          [84, 50],
-          [88, 60],
-          [62, 64],
+          [58, 62],
+          [84, 60],
+          [88, 70],
+          [62, 74],
         ],
-        base: [72, 57],
+        base: [72, 67],
       },
       2: {
         poly: [
-          [52, 50],
-          [72, 50],
-          [74, 60],
-          [56, 64],
+          [52, 60],
+          [72, 60],
+          [74, 70],
+          [56, 74],
         ],
-        base: [63, 56],
+        base: [63, 66],
       },
       3: {
         poly: [
-          [56, 50],
-          [84, 50],
-          [86, 59],
-          [60, 62],
+          [56, 60],
+          [84, 60],
+          [86, 69],
+          [60, 72],
         ],
-        base: [71, 55],
+        base: [71, 65],
       },
       4: {
         poly: [
-          [54, 50],
-          [82, 49],
-          [85, 58],
-          [58, 62],
+          [54, 60],
+          [82, 59],
+          [85, 68],
+          [58, 72],
         ],
-        base: [69, 55],
+        base: [69, 65],
       },
     };
   function A3(t, e) {
@@ -20392,7 +20392,7 @@ Error generating stack: ` +
           icon: r.jsx("img", {
             src: xr[v.id],
             alt: v.name,
-            className: "h-[120px] w-[120px] object-contain",
+            className: "h-[84px] w-[84px] object-contain",
           }),
           grade: v.grade,
           title: `${K ? "Perfect! " : ""}${v.name} 잡았어요!`,
@@ -20436,7 +20436,7 @@ Error generating stack: ` +
         icon: r.jsx("img", {
           src: Yg[M.id],
           alt: M.name,
-          className: "h-[104px] w-[104px] object-contain",
+          className: "h-[72px] w-[72px] object-contain",
         }),
         title: `${M.name}을(를) 건졌어요!`,
         lines: X,
@@ -20497,7 +20497,7 @@ Error generating stack: ` +
           icon: r.jsx("img", {
             src: v3,
             alt: Gi,
-            className: "h-[112px] w-[140px] object-contain",
+            className: "h-[80px] w-[100px] object-contain",
           }),
           grade: "전설",
           title: `${Gi} 처치!`,
@@ -20576,28 +20576,24 @@ Error generating stack: ` +
                       children: [
                         r.jsxs("div", {
                           className:
-                            "flex items-baseline gap-1.5 leading-none whitespace-nowrap",
+                            "flex min-w-0 items-baseline gap-1.5 leading-none whitespace-nowrap",
                           children: [
                             r.jsxs("span", {
-                              className: "text-[17px] font-bold text-amber-300",
+                              className:
+                                "shrink-0 text-[17px] font-bold text-amber-300",
                               children: ["Lv.", e.lv],
                             }),
-                            r.jsxs("span", {
-                              className: "text-[19px] leading-tight font-bold",
-                              children: [
+                            /* 닉네임: 길면 … 으로 줄여서 박스 밖으로 안 나가게 */
+                            r.jsx("span", {
+                              className:
+                                "min-w-0 truncate text-[19px] leading-tight font-bold",
+                              children:
                                 window.FOnline?.profile?.nickname ?? Ss.name,
-                                " ",
-                                r.jsx("span", {
-                                  className: "text-[15px] text-pink-400",
-                                  children: "♥",
-                                }),
-
-                              ],
                             }),
                           ],
                         }),
                         r.jsxs("div", {
-                          className: "mt-1 flex gap-1",
+                          className: "mt-1 flex min-w-0 gap-1 overflow-hidden",
                           children: [
                             r.jsx("span", {
                               className:
@@ -20623,12 +20619,11 @@ Error generating stack: ` +
                         }),
                       ],
                     }),
-                    r.jsxs("div", {
+                    r.jsx("div", {
                       className: "flex shrink-0 flex-col items-end gap-1.5",
-                      children: [
-                        r.jsxs("div", {
-                          className: "flex items-center gap-1.5",
-                          children: [
+                      children: r.jsxs("div", {
+                        className: "flex flex-col items-end gap-1",
+                        children: [
                             r.jsxs("div", {
                               className:
                                 "flex items-center gap-1 rounded-full py-1 pr-1 pl-1.5 text-white",
@@ -20679,41 +20674,8 @@ Error generating stack: ` +
                                 }),
                               ],
                             }),
-                            r.jsx("button", {
-                              "aria-label": "설정",
-                              onClick: () => s("settings"),
-                              className: "min-h-0",
-                              children: r.jsx("img", {
-                                src: Ot.cog,
-                                alt: "",
-                                className: "h-6 w-6",
-                              }),
-                            }),
-                          ],
-                        }),
-                        r.jsx("div", {
-                          className: "flex items-center gap-1.5",
-                          children: r.jsxs("button", {
-                            "aria-label": "가방",
-                            onClick: () => s("bag"),
-                            className:
-                              "relative flex min-h-0 items-center gap-1.5 rounded-full py-1.5 pr-3.5 pl-2.5 font-sans text-[14px] font-bold whitespace-nowrap",
-                            style: { ...ln, color: Le },
-                            children: [
-                              r.jsx("img", {
-                                src: Ot.bag,
-                                alt: "",
-                                className: "h-6 w-6 object-contain",
-                              }),
-                              " 가방 ",
-                              e.bag.length,
-                              "/",
-                              ws,
-                              r.jsx(ld, { count: Fg }),
-                            ],
-                          }),
-                        }),
-                      ],
+                        ],
+                      }),
                     }),
                   ],
                 }),
@@ -20721,121 +20683,125 @@ Error generating stack: ` +
                   className:
                     "hud-spot relative mt-2.5 flex items-start justify-between",
                   children: [
-                    r.jsxs("button", {
-                      "aria-label": "낚시터 이동",
-                      onClick: () => s("spot"),
-                      className: `ml-2.5 flex items-center gap-2 rounded-2xl px-3 py-2.5 text-left text-white transition-opacity duration-200 ${n === "reel" || n === "boss" ? "pointer-events-none opacity-0" : "opacity-100"}`,
-                      style: na,
+                    /* 왼쪽: 낚시터 칩 + 얇은 보스 게이지 */
+                    r.jsxs("div", {
+                      className: `ml-2.5 flex w-[148px] flex-col gap-1.5 transition-opacity duration-200 ${n === "reel" || n === "boss" ? "pointer-events-none opacity-0" : "opacity-100"}`,
                       children: [
-                        r.jsx("img", {
-                          src: Ot.spot,
-                          alt: "",
-                          className: "h-8 w-8 object-contain",
-                        }),
-                        r.jsxs("span", {
+                        r.jsxs("button", {
+                          "aria-label": "낚시터 이동",
+                          onClick: () => s("spot"),
+                          className:
+                            "flex min-h-0 items-center gap-1.5 rounded-full py-1.5 pr-3 pl-2 text-left text-white",
+                          style: na,
                           children: [
-                            r.jsxs("span", {
-                              className:
-                                "flex items-center gap-1 text-[17px] leading-tight font-bold",
-                              children: [
-                                qr.name,
-                                " ",
-                                r.jsx("span", {
-                                  className: "font-sans text-[11px] font-bold",
-                                  children: "▼",
-                                }),
-                              ],
+                            r.jsx("img", {
+                              src: Ot.spot,
+                              alt: "",
+                              className: "h-5 w-5 shrink-0 object-contain",
                             }),
                             r.jsx("span", {
                               className:
-                                "block font-sans text-[11px] font-medium text-white/80",
-                              children: qr.desc,
+                                "min-w-0 flex-1 truncate text-[15px] leading-tight font-bold",
+                              children: qr.name,
+                            }),
+                            r.jsx("span", {
+                              className: "shrink-0 font-sans text-[10px] font-bold",
+                              children: "▼",
+                            }),
+                          ],
+                        }),
+                        r.jsxs("button", {
+                          "aria-label": "보스전",
+                          onClick: ob,
+                          className: `min-h-0 rounded-2xl px-2.5 pt-1.5 pb-2 text-left text-white ${e.bossGauge >= 20 ? "animate-pulse" : ""}`,
+                          style:
+                            e.bossGauge >= 20
+                              ? { ...na, borderColor: "#f7c948", boxShadow: "0 0 12px rgba(247,201,72,.7)" }
+                              : na,
+                          children: [
+                            r.jsxs("div", {
+                              className:
+                                "flex items-center justify-between font-sans text-[12px] leading-none font-bold whitespace-nowrap",
+                              children: [
+                                r.jsx("span", {
+                                  children:
+                                    e.bossGauge >= 20 ? "보스 소환!" : "보스",
+                                }),
+                                r.jsx("span", {
+                                  className: "text-white/80",
+                                  children: `${e.bossGauge}/20`,
+                                }),
+                              ],
+                            }),
+                            r.jsx("div", {
+                              className:
+                                "mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/20",
+                              children: r.jsx("div", {
+                                className: "h-full rounded-full transition-all",
+                                style: {
+                                  width: `${Math.max(4, (e.bossGauge / 20) * 100)}%`,
+                                  background:
+                                    "linear-gradient(90deg,#38a8e8,#c084fc,#ffb52e)",
+                                },
+                              }),
                             }),
                           ],
                         }),
                       ],
                     }),
+                    /* 오른쪽: 설정·퀘스트·랭킹·가방 아이콘 세로 줄 */
                     r.jsxs("div", {
-                      className: `mr-2.5 flex shrink-0 flex-col items-end gap-1.5 transition-opacity duration-200 ${n === "reel" || n === "boss" ? "pointer-events-none opacity-0" : "opacity-100"}`,
+                      className: `mr-2.5 flex shrink-0 flex-col items-center gap-2 transition-opacity duration-200 ${n === "reel" || n === "boss" ? "pointer-events-none opacity-0" : "opacity-100"}`,
                       children: [
+                        r.jsx("button", {
+                          "aria-label": "설정",
+                          onClick: () => s("settings"),
+                          className:
+                            "flex h-10 w-10 min-h-0 items-center justify-center rounded-full",
+                          style: ln,
+                          children: r.jsx("img", {
+                            src: Ot.cog,
+                            alt: "",
+                            className: "h-6 w-6",
+                          }),
+                        }),
                         r.jsxs("button", {
-                          "aria-label": "보스전",
-                          onClick: ob,
-                          className: `w-[130px] rounded-2xl p-2.5 text-center text-white ${e.bossGauge >= 20 ? "animate-pulse" : ""}`,
-                          style: na,
+                          "aria-label": "일일 퀘스트",
+                          onClick: () => s("quest"),
+                          className:
+                            "relative flex h-10 w-10 min-h-0 items-center justify-center rounded-full",
+                          style: ln,
                           children: [
-                            r.jsx("img", {
-                              src: Ot.fish,
-                              alt: "",
-                              className:
-                                "mx-auto h-6 w-10 object-contain opacity-80",
-                            }),
-                            r.jsx("div", {
-                              className:
-                                "mt-0.5 text-[16px] leading-tight font-bold",
-                              children:
-                                e.bossGauge >= 20
-                                  ? "보스 출현!"
-                                  : "보스 게이지",
-                            }),
-                            r.jsxs("div", {
-                              className:
-                                "relative mt-2.5 h-3 rounded-full bg-white/20",
-                              children: [
-                                r.jsx("div", {
-                                  className:
-                                    "h-full rounded-full transition-all",
-                                  style: {
-                                    width: `${Math.max(4, (e.bossGauge / 20) * 100)}%`,
-                                    background:
-                                      "linear-gradient(90deg,#38a8e8,#c084fc,#ffb52e)",
-                                  },
-                                }),
-                                r.jsx("img", {
-                                  src: Ot.bobber,
-                                  alt: "",
-                                  className:
-                                    "absolute -top-[7px] h-[26px] w-[26px] object-contain transition-all",
-                                  style: {
-                                    left: `calc(${Math.max(4, (e.bossGauge / 20) * 100)}% - 13px)`,
-                                  },
-                                }),
-                              ],
-                            }),
-                            r.jsxs("div", {
-                              className:
-                                "mt-1.5 font-sans text-[12px] font-medium whitespace-nowrap text-white/85",
-                              children: [
-                                "게이지 ",
-                                Math.round((e.bossGauge / 20) * 100),
-                                "%",
-                                e.bossGauge >= 20
-                                  ? " · 눌러서 도전!"
-                                  : ` · ${e.bossGauge}/20`,
-                              ],
-                            }),
+                            r.jsx(cg, { size: 20 }),
+                            r.jsx(ld, { count: Zg }),
                           ],
                         }),
-                        r.jsxs("div", {
-                          className: "flex gap-1.5",
+                        r.jsx("button", {
+                          "aria-label": "랭킹",
+                          onClick: () => s("rank"),
+                          className:
+                            "flex h-10 w-10 min-h-0 items-center justify-center rounded-full",
+                          style: ln,
+                          children: r.jsx(Vf, { size: 20 }),
+                        }),
+                        r.jsxs("button", {
+                          "aria-label": `가방 ${e.bag.length}/${ws}`,
+                          onClick: () => s("bag"),
+                          className:
+                            "relative flex h-10 w-10 min-h-0 items-center justify-center rounded-full",
+                          style: ln,
                           children: [
-                            r.jsxs("button", {
-                              "aria-label": "일일 퀘스트",
-                              onClick: () => s("quest"),
-                              className: "relative min-h-0 rounded-full p-1.5",
-                              style: ln,
-                              children: [
-                                r.jsx(cg, { size: 19 }),
-                                r.jsx(ld, { count: Zg }),
-                              ],
+                            r.jsx("img", {
+                              src: Ot.bag,
+                              alt: "",
+                              className: "h-6 w-6 object-contain",
                             }),
-                            r.jsx("button", {
-                              "aria-label": "랭킹",
-                              onClick: () => s("rank"),
-                              className: "min-h-0 rounded-full p-1.5",
-                              style: ln,
-                              children: r.jsx(Vf, { size: 19 }),
+                            r.jsx("span", {
+                              className:
+                                "absolute top-[37px] left-1/2 -translate-x-1/2 rounded-full bg-[#0d2a50] px-1.5 font-sans text-[10px] leading-[14px] font-bold whitespace-nowrap text-white",
+                              children: `${e.bag.length}/${ws}`,
                             }),
+                            r.jsx(ld, { count: Fg }),
                           ],
                         }),
                       ],
@@ -20843,8 +20809,8 @@ Error generating stack: ` +
                     (n === "reel" || n === "boss") &&
                       r.jsxs("div", {
                         className:
-                          "absolute inset-x-4 top-0 z-[6] animate-[fadeIn_.2s_ease-out] rounded-2xl px-3 pt-2 pb-2.5",
-                        style: na,
+                          "absolute inset-x-4 z-[6] animate-[fadeIn_.2s_ease-out] rounded-2xl px-3 pt-2 pb-2.5",
+                        style: { ...na, top: n === "boss" ? 0 : "24dvh" },
                         children: [
                           r.jsx("div", {
                             className:
@@ -21210,14 +21176,14 @@ Error generating stack: ` +
               R &&
               r.jsx("div", {
                 className:
-                  "absolute inset-x-0 top-[26%] z-[12] flex justify-center px-6",
+                  "absolute inset-x-0 top-[36%] z-[12] flex justify-center px-6",
                 children: r.jsxs("button", {
                   "aria-label": "결과 카드 닫기",
                   onClick: () => {
                     (T(null), i("idle"));
                   },
                   className:
-                    "w-full max-w-[320px] animate-[pop_.35s_ease-out] rounded-3xl border-[3px] bg-white p-4 text-center",
+                    "w-full max-w-[250px] animate-[pop_.35s_ease-out] rounded-3xl border-[3px] bg-white px-3 py-2.5 text-center",
                   style: {
                     borderColor: R.grade ? ss[R.grade] : "#f7c948",
                     boxShadow: "0 4px 16px rgba(10,30,60,.2)",
@@ -21228,7 +21194,7 @@ Error generating stack: ` +
                       children: R.icon,
                     }),
                     r.jsx("div", {
-                      className: "mt-1 text-[21px] leading-tight font-bold",
+                      className: "mt-0.5 text-[17px] leading-tight font-bold",
                       style: { color: Le },
                       children: R.title,
                     }),
@@ -21237,7 +21203,7 @@ Error generating stack: ` +
                         "div",
                         {
                           className:
-                            "font-sans text-[13px] font-bold text-slate-500",
+                            "font-sans text-[12px] font-bold text-slate-500",
                           children: v,
                         },
                         M,
@@ -23304,31 +23270,8 @@ Error generating stack: ` +
     return r.jsxs("div", {
       className: "flex flex-col gap-2",
       children: [
-        r.jsx("div", {
-          className:
-            "rounded-2xl bg-white p-3 text-[13px] font-bold text-slate-600 ds-card",
-          children:
-            "피싱업체 — 낚시하고, 꾸미고, 보스를 잡는 온라인 낚시 게임이에요.",
-        }),
         r.jsx(AccountBox, { char: ch, update: t, say: e }),
         r.jsx(SoundToggles, {}),
-        /* 디자인 시트·착용 테스트는 마스터(관리자)만 */
-        isAdmin() &&
-        r.jsx("button", {
-          "aria-label": "디자인 시트 열기",
-          onClick: n,
-          className: "rounded-full bg-[#2f8fd0] py-3 font-black text-white",
-          style: { boxShadow: "0 2px 6px rgba(10,30,60,.16)" },
-          children: "디자인 시트",
-        }),
-        isAdmin() &&
-        r.jsx("button", {
-          "aria-label": "착용 테스트 열기",
-          onClick: i,
-          className: "rounded-full bg-[#d93a2b] py-3 font-black text-white",
-          style: { boxShadow: "0 2px 6px rgba(10,30,60,.16)" },
-          children: "착용 테스트",
-        }),
         !l
           ? r.jsx("button", {
               "aria-label": "처음부터 다시 시작",

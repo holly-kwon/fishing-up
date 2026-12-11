@@ -7,9 +7,11 @@
 
 - `js/online.js`(app.js보다 먼저 로드, supabase-js는 CDN)가 로그인/회원가입 → 처음이면 캐릭터 선택+닉네임 → 게임 순서를 맡는다.
   게임은 `window.FOnline.ready`가 끝난 뒤 그려진다(app.js 맨 아래).
-- 계정당 캐릭터 하나. 상단 캐릭터 전환 버튼은 없고 내 프로필 카드(얼굴+닉네임)가 있다. 외형 변경·로그아웃은 설정 화면.
+- 계정당 캐릭터 하나. 상단: 1줄 프로필(얼굴·Lv·닉네임·칭호·마스터) + 코인·미끼, 왼쪽 낚시터 칩·얇은 보스 게이지, 오른쪽 아이콘 세로 줄(설정·퀘스트·랭킹·가방).
+  설정 화면: 계정(닉네임·외형 변경·로그아웃), 효과음/배경음악, 처음부터 다시 시작.
+- 랭킹: DB 함수 get_ranking(`supabase/ranking.sql`), 레벨·물고기·최고 콤보·도감 순위.
 - 마스터는 캐릭터가 아니라 계정 권한: DB `profiles.is_admin`. 코드에서는 `isAdmin()`.
-  마스터 혜택(펫 전부·전 아이템 보유)과 설정의 디자인 시트·착용 테스트는 마스터만.
+  마스터 혜택: 펫 전부·전 아이템 보유. (디자인 시트·착용 테스트 메뉴는 설정에서 뺐다. 코드는 남아 있음)
 - DB 구조·보안 규칙은 `supabase/schema.sql`(Supabase SQL Editor에서 실행). 표: profiles, saves.
 - Supabase 공개 키(publishable)는 online.js에 있다. secret/service_role 키는 코드에 절대 넣지 않는다.
 
@@ -42,6 +44,7 @@
 
 - `index.html` — 진입점. `css/style.css`와 `js/app.js`를 불러온다.
 - `css/style.css` — Tailwind 컴파일 결과(위쪽, Jua 폰트 @import 포함) + 게임 전용 커스텀 CSS(아래쪽 "게임 전용 커스텀 CSS" 주석 이후).
+  Tailwind는 미리 컴파일된 결과라 원본에 없던 클래스를 새로 쓰면 적용되지 않는다. 새 클래스는 맨 아래 "새로 쓴 Tailwind 클래스 보충"에 직접 추가한다.
 - `js/app.js` — React 앱 전체가 하나로 번들링·압축된 파일. 변수명이 축약되어 있으므로
   수정 위치는 화면의 한국어 문구나 `assets/...` 경로 문자열을 검색해서 찾는다.
 - `assets/` — webp 이미지 321장. 코디 `coordi/`, 전신슈트 `suit/`, 날개 `wing/`, 물고기 `fish/`,
