@@ -110,8 +110,8 @@
       (document.querySelector("[data-generated-space-root]") || document.body).appendChild(gate);
     }
     gate.innerHTML = '<div class="fo-card">' + html + "</div>";
-    // 로그인 화면부터 초보마을 배경음악 (브라우저 정책상 첫 터치 후 재생)
-    if (window.FSound) window.FSound.bgm(1);
+    // 로그인 화면부터 시작 음악 (브라우저 정책상 첫 터치 후 재생)
+    if (window.FSound) window.FSound.bgm("title");
     return gate;
   }
   function hide() {

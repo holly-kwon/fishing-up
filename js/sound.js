@@ -404,7 +404,11 @@
   /* 파일 배경음악 — 여기 등록된 곡은 합성 대신 mp3 파일을 반복 재생한다.
    * 파일이 없거나 못 읽으면 합성 곡으로 대신한다. */
   var BGM_FILES = {
-    1: "assets/bgm/music-box-waltz.mp3", // 로그인 화면 + 초보마을 (Suno: The Music Box Waltz)
+    title: "assets/bgm/title.mp3", // 시작 음악: 로그인·회원가입·캐릭터 만들기 (Suno: The Music Box Waltz)
+    1: "assets/bgm/village-chobo.mp3", // 초보마을
+    2: "assets/bgm/village-jaeyong.mp3", // 재용이네
+    3: "assets/bgm/village-hayoung.mp3", // 하영이네
+    4: "assets/bgm/village-yeri.mp3", // 예리마을
   };
   var BGM_FILE_VOLUME = 0.55;
   var fileAudio = null;
