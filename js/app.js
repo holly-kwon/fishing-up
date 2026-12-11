@@ -1,5 +1,5 @@
 /*
- * 피싱업체2 링크 — js/app.js (읽기 좋게 포맷팅한 버전)
+ * 피싱업체 — js/app.js (읽기 좋게 포맷팅한 버전)
  *
  * 이 파일은 React 앱이 하나로 번들링된 결과물을 Prettier로 포맷팅만 한 것입니다.
  * 변수명은 번들링 때 축약된 상태 그대로이고, JSX는 r.jsx(...) 호출 형태로 바뀌어 있습니다.
@@ -20217,7 +20217,7 @@ Error generating stack: ` +
       return r.jsx("div", {
         className:
           "flex h-dvh items-center justify-center bg-[#0b2a52] text-white font-black text-xl",
-        children: "피싱업체2 불러오는 중…",
+        children: "피싱업체 불러오는 중…",
       });
     let Ss = zt.find((v) => v.key === e.char) ?? zt[1],
       qr = os.find((v) => v.id === e.zone) ?? os[0],
@@ -21420,7 +21420,7 @@ Error generating stack: ` +
                 r.jsx("div", {
                   className: "font-display text-[24px] font-bold",
                   style: { color: Le },
-                  children: "피싱업체2",
+                  children: "피싱업체",
                 }),
                 r.jsxs("p", {
                   className: "mt-1 text-[13px] font-bold text-slate-500",
@@ -23339,7 +23339,7 @@ Error generating stack: ` +
           className:
             "rounded-2xl bg-white p-3 text-[13px] font-bold text-slate-600 ds-card",
           children:
-            "피싱업체2 — 낚시하고, 꾸미고, 보스를 잡는 온라인 낚시 게임이에요.",
+            "피싱업체 — 낚시하고, 꾸미고, 보스를 잡는 온라인 낚시 게임이에요.",
         }),
         r.jsx(AccountBox, { char: ch, update: t, say: e }),
         r.jsx(SoundToggles, {}),

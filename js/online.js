@@ -1,4 +1,4 @@
-/* 피싱업체2 — 온라인 계정 (Supabase)
+/* 피싱업체 — 온라인 계정 (Supabase)
  *
  * 흐름: 로그인/회원가입 → (처음이면) 캐릭터 선택 + 닉네임 → 게임 시작.
  * 게임(js/app.js)은 window.FOnline.ready 가 끝난 뒤에 화면을 그린다.
@@ -106,9 +106,12 @@
     if (!gate) {
       gate = document.createElement("div");
       gate.className = "fo-gate";
-      document.body.appendChild(gate);
+      // 게임 화면 틀 안에 띄운다 (PC에서도 휴대폰 크기 틀 안)
+      (document.querySelector("[data-generated-space-root]") || document.body).appendChild(gate);
     }
     gate.innerHTML = '<div class="fo-card">' + html + "</div>";
+    // 로그인 화면부터 초보마을 배경음악 (브라우저 정책상 첫 터치 후 재생)
+    if (window.FSound) window.FSound.bgm(1);
     return gate;
   }
   function hide() {
@@ -133,7 +136,7 @@
   function authScreen(mode, done) {
     var signup = mode === "signup";
     show(
-      '<h1 class="fo-title">피싱업체2</h1>' +
+      '<h1 class="fo-title">피싱업체</h1>' +
         '<p class="fo-sub">' + (signup ? "새 계정을 만들어요" : "로그인하고 낚시를 시작해요") + "</p>" +
         '<form novalidate>' +
         '<input class="fo-input" name="email" type="email" autocomplete="email" placeholder="이메일" aria-label="이메일">' +

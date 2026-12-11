@@ -1,4 +1,4 @@
-/* 피싱업체2 링크 — css/style.css (읽기 좋게 포맷팅한 버전)
+/* 피싱업체 — css/style.css (읽기 좋게 포맷팅한 버전)
    위쪽 대부분은 Tailwind CSS v4 컴파일 결과입니다. 직접 고칠 부분은 보통
    파일 아래쪽 "게임 전용 커스텀 CSS" 주석 이후입니다.
    화면 요소의 세부 스타일(색·크기·위치)은 js/app.js 안의 className에도 많습니다. */
@@ -2334,4 +2334,33 @@ body {
 button {
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
+}
+
+/* ===== 모바일 세로 전용 화면 =====
+   PC·태블릿처럼 화면이 넓으면 가운데에 휴대폰 크기(430px, 세로 비율) 틀로 보여준다.
+   틀에 transform을 걸어 팝업(fixed)도 틀 안에 갇히게 한다. */
+@media (min-width: 500px) {
+  html,
+  body {
+    height: 100%;
+    background: #061a33;
+  }
+  body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  body > [data-generated-space-root] {
+    position: relative;
+    width: min(430px, calc((100dvh - 32px) * 0.4615));
+    height: min(932px, calc(100dvh - 32px));
+    overflow: hidden;
+    border-radius: 28px;
+    box-shadow: 0 12px 48px rgba(0, 0, 0, 0.5);
+    transform: translateZ(0);
+  }
+  body > [data-generated-space-root] .h-dvh {
+    height: 100%;
+  }
 }
