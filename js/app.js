@@ -23412,7 +23412,9 @@ Error generating stack: ` +
     .catch((err) => {
       (console.error(err),
         (document.body.innerHTML =
-          '<p style="padding:24px;font-family:sans-serif">서버에 연결하지 못했어요. 새로고침해 주세요.</p>'));
+          '<p style="padding:24px;font-family:sans-serif;color:#fff">서버에 연결하지 못했어요. 새로고침해 주세요.<br><small style="opacity:.7">' +
+          String(err?.message ?? err).replace(/</g, "&lt;") +
+          "</small></p>"));
       throw err;
     })
     .then(() => Lg.createRoot(Gg).render(
