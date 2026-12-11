@@ -23,7 +23,11 @@ createServer(async (req, res) => {
     if (path === "/") path = "/index.html";
     const file = join(root, normalize(path).replace(/^(\.\.[/\\])+/, ""));
     const data = await readFile(file);
-    res.writeHead(200, { "Content-Type": types[extname(file)] || "application/octet-stream" });
+    res.writeHead(200, {
+      "Content-Type": types[extname(file)] || "application/octet-stream",
+      // 개발 중: 고친 파일이 바로 반영되게 브라우저가 매번 새로 확인
+      "Cache-Control": "no-cache",
+    });
     res.end(data);
   } catch {
     res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
