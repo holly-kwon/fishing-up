@@ -14920,13 +14920,29 @@ Error generating stack: ` +
   var Qg = P(ee()),
     Lg = P(og());
   var H = P(ee());
+  /* ------------------------------------------------------------
+   * 저장 어댑터 — 게임 저장 값 전체(sd() 형태의 한 묶음)를 읽고 쓴다.
+   * 지금은 브라우저 localStorage에 저장한다(임시).
+   * 나중에 백엔드를 붙일 때는 getSave / putSave 두 함수만 서버 호출로 바꾸면 된다.
+   *   getSave → { data: 저장 JSON 문자열 또는 null, isOwner }
+   *   putSave(t) → t.data: 저장 JSON 문자열, t.name: 현재 캐릭터 이름
+   * ------------------------------------------------------------ */
   var Bv = null,
+    SAVE_KEY = "pisingeobce2-save-v1",
     pr = {
       async getSave(t) {
-        return { data: null, isOwner: !0 };
+        let data = null;
+        try {
+          data = window.localStorage.getItem(SAVE_KEY);
+        } catch {}
+        return { data: data ?? Bv, isOwner: !0 };
       },
       async putSave(t) {
-        return ((Bv = t.data), { ok: !0 });
+        Bv = t.data;
+        try {
+          window.localStorage.setItem(SAVE_KEY, t.data);
+        } catch {}
+        return { ok: !0 };
       },
       async heartbeat(t) {
         return { ok: !0 };
