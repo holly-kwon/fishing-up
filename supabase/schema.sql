@@ -40,6 +40,8 @@ create policy "saves own" on public.saves
 
 -- 유저가 스스로 관리자(is_admin)가 될 수 없게: 쓸 수 있는 칸을 제한
 revoke insert, update on public.profiles from authenticated, anon;
+grant usage on schema public to authenticated;
+grant select on public.profiles to authenticated;
 grant insert (id, nickname, char) on public.profiles to authenticated;
 grant update (nickname, char) on public.profiles to authenticated;
 revoke all on public.saves from anon;

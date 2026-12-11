@@ -1,0 +1,236 @@
+/* 피싱업체2 — 온라인 계정 (Supabase)
+ *
+ * 흐름: 로그인/회원가입 → (처음이면) 캐릭터 선택 + 닉네임 → 게임 시작.
+ * 게임(js/app.js)은 window.FOnline.ready 가 끝난 뒤에 화면을 그린다.
+ *
+ *   FOnline.profile      { id, nickname, char, is_admin }
+ *   FOnline.isAdmin      마스터(관리자) 계정이면 true — DB profiles.is_admin
+ *   FOnline.loadSave()   저장 JSON 문자열 또는 null
+ *   FOnline.putSave(str) 저장
+ *   FOnline.setChar(key) 캐릭터 외형 변경
+ *   FOnline.signOut()    로그아웃 후 첫 화면으로
+ *
+ * 키는 공개용(publishable)이라 코드에 넣어도 된다. 데이터 보호는 DB 보안 규칙(supabase/schema.sql)이 맡는다.
+ */
+(function () {
+  "use strict";
+
+  var SUPABASE_URL = "https://bdulkfvrtscuskeyibpq.supabase.co";
+  var SUPABASE_KEY = "sb_publishable_8hCf7BmZWjKzl9UaZvWUBQ_AkTWHDTx";
+
+  var CHARS = [
+    { key: "jaeyong", name: "재용", face: "assets/jaeyong-face.webp" },
+    { key: "hayoung", name: "하영", face: "assets/hayoung-face.webp" },
+    { key: "yeri", name: "예리", face: "assets/yeri-face.webp" },
+  ];
+
+  var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+    auth: { persistSession: true, autoRefreshToken: true },
+  });
+
+  var api = {
+    client: sb,
+    user: null,
+    profile: null,
+    isAdmin: false,
+    chars: CHARS,
+  };
+  window.FOnline = api;
+
+  /* ---------------- 저장 ---------------- */
+
+  api.loadSave = async function () {
+    var res = await sb.from("saves").select("data").eq("user_id", api.user.id).maybeSingle();
+    if (res.error) throw res.error;
+    var data = res.data ? res.data.data : {};
+    // 캐릭터는 프로필이 기준
+    data.char = api.profile.char;
+    data.onboarded = true;
+    return JSON.stringify(data);
+  };
+
+  var saving = Promise.resolve();
+  api.putSave = function (str) {
+    var data = JSON.parse(str);
+    saving = saving.then(function () {
+      return sb
+        .from("saves")
+        .upsert({ user_id: api.user.id, data: data, updated_at: new Date().toISOString() })
+        .then(function (res) {
+          if (res.error) console.warn("저장 실패", res.error.message);
+        });
+    });
+    return saving;
+  };
+
+  api.setChar = async function (key) {
+    var res = await sb.from("profiles").update({ char: key }).eq("id", api.user.id);
+    if (res.error) throw res.error;
+    api.profile.char = key;
+  };
+
+  api.signOut = async function () {
+    await saving;
+    await sb.auth.signOut();
+    window.location.reload();
+  };
+
+  /* ---------------- 화면 ---------------- */
+
+  var css =
+    ".fo-gate{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:20px;" +
+    "background:#0a2a52 url(assets/bg-chobo.webp) center/cover no-repeat;font-family:Jua,system-ui,sans-serif}" +
+    ".fo-card{width:100%;max-width:360px;border-radius:28px;background:#eef6fc;padding:22px 20px;text-align:center;" +
+    "box-shadow:0 8px 28px rgba(10,30,60,.35)}" +
+    ".fo-title{font-size:28px;color:#0d2a50;margin:0}" +
+    ".fo-sub{margin:4px 0 16px;font-size:14px;color:#64748b}" +
+    ".fo-input{display:block;width:100%;box-sizing:border-box;margin-top:8px;padding:12px 14px;border-radius:14px;" +
+    "border:1.5px solid #c9d8e6;background:#fff;font:inherit;font-size:16px;color:#0d2a50;outline:none}" +
+    ".fo-input:focus{border-color:#2f8fd0}" +
+    ".fo-btn{display:block;width:100%;margin-top:14px;padding:13px;border:0;border-radius:999px;background:#2f8fd0;" +
+    "color:#fff;font:inherit;font-size:17px;cursor:pointer}" +
+    ".fo-btn:disabled{background:#c9d2dc;color:#64748b;cursor:default}" +
+    ".fo-link{margin-top:12px;border:0;background:none;color:#2f8fd0;font:inherit;font-size:14px;cursor:pointer}" +
+    ".fo-err{min-height:18px;margin-top:8px;font-size:13px;color:#dc2626}" +
+    ".fo-chars{display:flex;justify-content:center;gap:8px}" +
+    ".fo-char{flex:1;max-width:96px;padding:10px 4px 8px;border-radius:18px;background:#fff;border:2.5px solid transparent;" +
+    "font:inherit;font-size:16px;color:#0d2a50;cursor:pointer}" +
+    ".fo-char[aria-pressed=true]{border-color:#f7c948}" +
+    ".fo-char img{display:block;width:56px;height:56px;margin:0 auto 6px;border-radius:50%;background:#e0f2fe;object-fit:cover;object-position:50% 12%}";
+  var style = document.createElement("style");
+  style.textContent = css;
+  document.head.appendChild(style);
+
+  var gate = null;
+  function show(html) {
+    if (!gate) {
+      gate = document.createElement("div");
+      gate.className = "fo-gate";
+      document.body.appendChild(gate);
+    }
+    gate.innerHTML = '<div class="fo-card">' + html + "</div>";
+    return gate;
+  }
+  function hide() {
+    if (gate) gate.remove();
+    gate = null;
+  }
+  function $(sel) {
+    return gate.querySelector(sel);
+  }
+
+  function authMessage(err) {
+    var m = (err && err.message) || "";
+    if (/Invalid login credentials/i.test(m)) return "이메일 또는 비밀번호가 맞지 않아요.";
+    if (/already registered|already exists/i.test(m)) return "이미 가입된 이메일이에요. 로그인해 주세요.";
+    if (/Password should be at least/i.test(m)) return "비밀번호는 6자 이상이어야 해요.";
+    if (/valid email|invalid format|Unable to validate email/i.test(m)) return "이메일 형식을 확인해 주세요.";
+    if (/Email not confirmed/i.test(m)) return "이메일 인증이 필요해요. 메일함을 확인해 주세요.";
+    if (/rate limit/i.test(m)) return "잠시 후 다시 시도해 주세요.";
+    return "문제가 생겼어요: " + m;
+  }
+
+  function authScreen(mode, done) {
+    var signup = mode === "signup";
+    show(
+      '<h1 class="fo-title">피싱업체2</h1>' +
+        '<p class="fo-sub">' + (signup ? "새 계정을 만들어요" : "로그인하고 낚시를 시작해요") + "</p>" +
+        '<form novalidate>' +
+        '<input class="fo-input" name="email" type="email" autocomplete="email" placeholder="이메일" aria-label="이메일">' +
+        '<input class="fo-input" name="pw" type="password" autocomplete="' + (signup ? "new-password" : "current-password") +
+        '" placeholder="비밀번호' + (signup ? " (6자 이상)" : "") + '" aria-label="비밀번호">' +
+        (signup ? '<input class="fo-input" name="pw2" type="password" autocomplete="new-password" placeholder="비밀번호 확인" aria-label="비밀번호 확인">' : "") +
+        '<div class="fo-err" role="alert"></div>' +
+        '<button class="fo-btn" type="submit">' + (signup ? "회원가입" : "로그인") + "</button>" +
+        "</form>" +
+        '<button class="fo-link" type="button">' + (signup ? "이미 계정이 있어요 · 로그인" : "처음이에요 · 회원가입") + "</button>"
+    );
+    $(".fo-link").onclick = function () {
+      authScreen(signup ? "login" : "signup", done);
+    };
+    $("form").onsubmit = async function (ev) {
+      ev.preventDefault();
+      var email = $("[name=email]").value.trim();
+      var pw = $("[name=pw]").value;
+      var err = $(".fo-err");
+      if (!email || !pw) return (err.textContent = "이메일과 비밀번호를 입력해 주세요.");
+      if (signup && pw.length < 6) return (err.textContent = "비밀번호는 6자 이상이어야 해요.");
+      if (signup && pw !== $("[name=pw2]").value) return (err.textContent = "비밀번호가 서로 달라요.");
+      var btn = $(".fo-btn");
+      btn.disabled = true;
+      err.textContent = "";
+      var res = signup
+        ? await sb.auth.signUp({ email: email, password: pw })
+        : await sb.auth.signInWithPassword({ email: email, password: pw });
+      btn.disabled = false;
+      if (res.error) return (err.textContent = authMessage(res.error));
+      if (!res.data.session) return (err.textContent = "가입 확인 메일을 보냈어요. 인증 후 로그인해 주세요.");
+      done(res.data.session.user);
+    };
+  }
+
+  function profileScreen(done) {
+    var picked = null;
+    show(
+      '<h1 class="fo-title">캐릭터 만들기</h1>' +
+        '<p class="fo-sub">내 캐릭터와 닉네임을 정해요</p>' +
+        '<div class="fo-chars">' +
+        CHARS.map(function (c) {
+          return '<button type="button" class="fo-char" aria-pressed="false" data-key="' + c.key + '" aria-label="' +
+            c.name + ' 선택"><img src="' + c.face + '" alt="">' + c.name + "</button>";
+        }).join("") +
+        "</div>" +
+        '<form novalidate><input class="fo-input" name="nick" maxlength="10" autocomplete="off" placeholder="닉네임 (2~10자)" aria-label="닉네임">' +
+        '<div class="fo-err" role="alert"></div>' +
+        '<button class="fo-btn" type="submit">시작하기</button></form>'
+    );
+    gate.querySelectorAll(".fo-char").forEach(function (b) {
+      b.onclick = function () {
+        picked = b.dataset.key;
+        gate.querySelectorAll(".fo-char").forEach(function (x) {
+          x.setAttribute("aria-pressed", String(x === b));
+        });
+      };
+    });
+    $("form").onsubmit = async function (ev) {
+      ev.preventDefault();
+      var nick = $("[name=nick]").value.trim();
+      var err = $(".fo-err");
+      if (!picked) return (err.textContent = "캐릭터를 골라 주세요.");
+      if (nick.length < 2 || nick.length > 10) return (err.textContent = "닉네임은 2~10자로 정해 주세요.");
+      var btn = $(".fo-btn");
+      btn.disabled = true;
+      err.textContent = "";
+      var row = { id: api.user.id, nickname: nick, char: picked };
+      var res = await sb.from("profiles").insert(row);
+      btn.disabled = false;
+      if (res.error) {
+        err.textContent = res.error.code === "23505" ? "이미 쓰는 닉네임이에요." : "문제가 생겼어요: " + res.error.message;
+        return;
+      }
+      done({ id: row.id, nickname: nick, char: picked, is_admin: false });
+    };
+  }
+
+  async function fetchProfile() {
+    var res = await sb.from("profiles").select("id,nickname,char,is_admin").eq("id", api.user.id).maybeSingle();
+    if (res.error) throw res.error;
+    return res.data;
+  }
+
+  api.ready = (async function () {
+    var s = await sb.auth.getSession();
+    var user = s.data.session ? s.data.session.user : null;
+    if (!user) user = await new Promise(function (res) { authScreen("login", res); });
+    api.user = user;
+    var profile = await fetchProfile();
+    if (!profile) profile = await new Promise(profileScreen);
+    api.profile = profile;
+    api.isAdmin = !!profile.is_admin;
+    hide();
+    // 다른 기기에서 로그아웃 등으로 세션이 끝나면 첫 화면으로
+    sb.auth.onAuthStateChange(function (ev) {
+      if (ev === "SIGNED_OUT") window.location.reload();
+    });
+  })();
+})();

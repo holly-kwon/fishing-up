@@ -14922,17 +14922,22 @@ Error generating stack: ` +
   var H = P(ee());
   /* ------------------------------------------------------------
    * 저장 어댑터 — 게임 저장 값 전체(sd() 형태의 한 묶음)를 읽고 쓴다.
-   * 지금은 브라우저 localStorage에 저장한다(임시).
+   * 로그인 상태면 Supabase(js/online.js의 FOnline)에 계정별로 저장하고,
+   * 아니면 브라우저 localStorage에 저장한다.
    * 나중에 백엔드를 붙일 때는 getSave / putSave 두 함수만 서버 호출로 바꾸면 된다.
    *   getSave → { data: 저장 JSON 문자열 또는 null, isOwner }
    *   putSave(t) → t.data: 저장 JSON 문자열, t.name: 현재 캐릭터 이름
    * ------------------------------------------------------------ */
   /* 사운드 — js/sound.js 의 window.FSound 를 부른다 (없으면 조용히 무시) */
   var Snd = (n) => window.FSound?.play(n);
+  /* 마스터(관리자) 계정 여부 — Supabase profiles.is_admin (js/online.js) */
+  var isAdmin = () => !!window.FOnline?.isAdmin;
   var Bv = null,
     SAVE_KEY = "pisingeobce2-save-v1",
     pr = {
       async getSave(t) {
+        if (window.FOnline?.user)
+          return { data: await window.FOnline.loadSave(), isOwner: !0 };
         let data = null;
         try {
           data = window.localStorage.getItem(SAVE_KEY);
@@ -14941,6 +14946,10 @@ Error generating stack: ` +
       },
       async putSave(t) {
         Bv = t.data;
+        if (window.FOnline?.user) {
+          await window.FOnline.putSave(t.data);
+          return { ok: !0 };
+        }
         try {
           window.localStorage.setItem(SAVE_KEY, t.data);
         } catch {}
@@ -20191,7 +20200,7 @@ Error generating stack: ` +
       Ig = { dex: Kg, gear: Vg, pet: $g, spot: Jg, shop: Wg },
       _s = H.useMemo(() => {
         let v = Li.filter(
-          (M) => e?.char === "hayoung" || e?.pets.includes(M.id),
+          (M) => isAdmin() || e?.pets.includes(M.id),
         );
         return {
           exp: v.reduce((M, O) => M + O.expBonus, 0),
@@ -20229,7 +20238,7 @@ Error generating stack: ` +
       Dr = Rr.bottom - 26,
       Hr =
         Li.find((v) => v.id === e.activePet) ??
-        (e.char === "hayoung" ? Li[2] : void 0);
+        (isAdmin() ? Li[2] : void 0);
     function Yr(v, M) {
       v.exp += Math.round(M * (1 + _s.exp));
       while (v.exp >= gr(v.lv)) ((v.exp -= gr(v.lv)), (v.lv += 1));
@@ -20700,58 +20709,43 @@ Error generating stack: ` +
                 r.jsxs("div", {
                   className: "hud-cards mt-2.5 flex gap-2 px-2.5",
                   children: [
-                    zt.map((v) =>
-                      r.jsxs(
-                        "button",
-                        {
-                          "aria-label": `${v.name} 캐릭터 선택`,
-                          onClick: () => {
-                            if (n === "idle" || n === "result") {
-                              Dt((O) => ((O.char = v.key), O));
-                              let M = ad(zr.current, xs.current);
-                              ((xs.current = M), m(M, 5000));
-                            }
-                          },
+                    /* 내 프로필 카드 (온라인 계정: 캐릭터 하나 + 닉네임) */
+                    r.jsxs("div", {
+                      className:
+                        "flex w-[48%] min-w-0 items-center gap-2 rounded-2xl px-2 py-2",
+                      style: { ...ln, border: "2.5px solid transparent" },
+                      children: [
+                        r.jsx("span", {
                           className:
-                            "relative flex w-[22%] max-w-[92px] flex-col items-center rounded-2xl px-1 pt-2.5 pb-2",
-                          style: {
-                            ...ln,
-                            border:
-                              e.char === v.key
-                                ? "2.5px solid #f7c948"
-                                : "2.5px solid transparent",
-                          },
+                            "flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-sky-100",
+                          children: r.jsx("img", {
+                            src: Nr[e.char],
+                            alt: "",
+                            className: "h-full w-full object-cover",
+                            style: { objectPosition: "50% 12%" },
+                          }),
+                        }),
+                        r.jsxs("div", {
+                          className: "min-w-0",
                           children: [
-                            r.jsx("span", {
+                            r.jsx("div", {
                               className:
-                                "flex h-12 w-12 items-center justify-center overflow-hidden rounded-full bg-sky-100",
-                              children: r.jsx("img", {
-                                src: Nr[v.key],
-                                alt: "",
-                                className: "h-full w-full object-cover",
-                                style: { objectPosition: "50% 12%" },
-                              }),
-                            }),
-                            r.jsxs("div", {
-                              className:
-                                "mt-1 text-[16px] leading-tight font-bold whitespace-nowrap",
+                                "truncate text-[16px] leading-tight font-bold",
                               style: { color: Le },
-                              children: [
-                                v.name,
-                                v.key === "hayoung"
-                                  ? r.jsx("span", {
-                                      className:
-                                        "ml-1 rounded-full bg-amber-400 px-1 py-px align-middle font-sans text-[8px] whitespace-nowrap font-black text-amber-900",
-                                      children: "마스터",
-                                    })
-                                  : null,
-                              ],
+                              children:
+                                window.FOnline?.profile?.nickname ??
+                                zt.find((v) => v.key === e.char)?.name,
                             }),
+                            isAdmin() &&
+                              r.jsx("span", {
+                                className:
+                                  "rounded-full bg-amber-400 px-1.5 py-px font-sans text-[9px] font-black whitespace-nowrap text-amber-900",
+                                children: "마스터",
+                              }),
                           ],
-                        },
-                        v.key,
-                      ),
-                    ),
+                        }),
+                      ],
+                    }),
                     r.jsxs("button", {
                       "aria-label": "캐릭터 기록 보기",
                       onClick: () => s("rank"),
@@ -21551,6 +21545,7 @@ Error generating stack: ` +
               l === "settings" &&
                 r.jsx(K3, {
                   update: Dt,
+                  char: e.char,
                   say: Se,
                   close: () => s(null),
                   openDesign: () => s("design"),
@@ -21974,18 +21969,18 @@ Error generating stack: ` +
               className: "text-[12px] text-slate-400",
               children: "보유한 모든 펫 효과가 누적돼요",
             }),
-            t.char === "hayoung" &&
+            isAdmin() &&
               r.jsx("span", {
                 className:
                   "ml-1 rounded-full bg-amber-400 px-2 py-0.5 text-[11px] font-black text-amber-900",
-                children: "하영 마스터 계정 · 펫 3종 전부 보유",
+                children: "마스터 계정 · 펫 3종 전부 보유",
               }),
           ],
         }),
         Li.map((i) => {
-          let l = t.char === "hayoung" || t.pets.includes(i.id),
+          let l = isAdmin() || t.pets.includes(i.id),
             s =
-              (t.activePet ?? (t.char === "hayoung" ? Li[2].id : null)) ===
+              (t.activePet ?? (isAdmin() ? Li[2].id : null)) ===
               i.id;
           return r.jsxs(
             "div",
@@ -22133,7 +22128,7 @@ Error generating stack: ` +
       ],
       s = t.equip[t.char],
       o = zt.find((y) => y.key === t.char)?.name,
-      c = t.char === "hayoung",
+      c = isAdmin(),
       u = (y) => c || t.owned.includes(y),
       d = t.coordiEquip[t.char],
       b = t.suitEquip?.[t.char] ?? null,
@@ -22282,7 +22277,7 @@ Error generating stack: ` +
               r.jsx("span", {
                 className:
                   "rounded-full bg-amber-400 px-2 py-0.5 text-[11px] font-black text-amber-900",
-                children: "하영 마스터 계정 · 전 아이템 보유",
+                children: "마스터 계정 · 전 아이템 보유",
               }),
           ],
         }),
@@ -23245,7 +23240,97 @@ Error generating stack: ` +
         })
       : null;
   }
-  function K3({ update: t, say: e, close: a, openDesign: n, openCoordi: i }) {
+  /* 설정: 내 계정 — 닉네임, 캐릭터 외형 변경, 로그아웃 */
+  function AccountBox({ char, update, say }) {
+    let fo = window.FOnline,
+      [busy, setBusy] = H.useState(!1);
+    if (!fo?.profile) return null;
+    let change = async (key) => {
+      if (busy || key === char) return;
+      setBusy(!0);
+      try {
+        (await fo.setChar(key),
+          update((q) => ((q.char = key), q)),
+          say("캐릭터 외형을 바꿨어요. 진행은 그대로예요"));
+      } catch (err) {
+        say("바꾸지 못했어요. 잠시 후 다시 해주세요");
+      }
+      setBusy(!1);
+    };
+    return r.jsxs("div", {
+      className: "rounded-2xl bg-white p-3 ds-card",
+      children: [
+        r.jsxs("div", {
+          className: "flex items-center justify-between",
+          children: [
+            r.jsxs("div", {
+              className: "font-black text-slate-800",
+              children: [
+                fo.profile.nickname,
+                fo.isAdmin &&
+                  r.jsx("span", {
+                    className:
+                      "ml-1.5 rounded-full bg-amber-400 px-1.5 py-px align-middle font-sans text-[10px] font-black text-amber-900",
+                    children: "마스터",
+                  }),
+              ],
+            }),
+            r.jsx("button", {
+              "aria-label": "로그아웃",
+              onClick: () => fo.signOut(),
+              className:
+                "rounded-full bg-slate-200 px-3 py-1.5 text-[12px] font-black text-slate-600",
+              children: "로그아웃",
+            }),
+          ],
+        }),
+        r.jsx("p", {
+          className: "mt-2 text-[12px] font-bold text-slate-500",
+          children: "캐릭터 외형 바꾸기 (레벨·코인·도감은 그대로)",
+        }),
+        r.jsx("div", {
+          className: "mt-1.5 flex gap-2",
+          children: zt.map((v) =>
+            r.jsxs(
+              "button",
+              {
+                "aria-label": `${v.name} 외형으로 바꾸기`,
+                "aria-pressed": char === v.key,
+                disabled: busy,
+                onClick: () => change(v.key),
+                className:
+                  "flex flex-1 flex-col items-center rounded-xl bg-sky-50 py-2 text-[13px] font-black text-slate-700",
+                style: {
+                  border:
+                    char === v.key
+                      ? "2.5px solid #f7c948"
+                      : "2.5px solid transparent",
+                },
+                children: [
+                  r.jsx("img", {
+                    src: Nr[v.key],
+                    alt: "",
+                    className: "mb-1 h-10 w-10 rounded-full bg-sky-100 object-cover",
+                    style: { objectPosition: "50% 12%" },
+                  }),
+                  v.name,
+                ],
+              },
+              v.key,
+            ),
+          ),
+        }),
+      ],
+    });
+  }
+  function K3({
+    update: t,
+    say: e,
+    close: a,
+    openDesign: n,
+    openCoordi: i,
+    char: ch,
+  }) {
     let [l, s] = H.useState(!1);
     return r.jsxs("div", {
       className: "flex flex-col gap-2",
@@ -23254,9 +23339,12 @@ Error generating stack: ` +
           className:
             "rounded-2xl bg-white p-3 text-[13px] font-bold text-slate-600 ds-card",
           children:
-            "피싱업체2 — 재용·하영·예리 캐릭터를 바꿔가며 플레이하는 낚시 게임이에요.",
+            "피싱업체2 — 낚시하고, 꾸미고, 보스를 잡는 온라인 낚시 게임이에요.",
         }),
+        r.jsx(AccountBox, { char: ch, update: t, say: e }),
         r.jsx(SoundToggles, {}),
+        /* 디자인 시트·착용 테스트는 마스터(관리자)만 */
+        isAdmin() &&
         r.jsx("button", {
           "aria-label": "디자인 시트 열기",
           onClick: n,
@@ -23264,6 +23352,7 @@ Error generating stack: ` +
           style: { boxShadow: "0 2px 6px rgba(10,30,60,.16)" },
           children: "디자인 시트",
         }),
+        isAdmin() &&
         r.jsx("button", {
           "aria-label": "착용 테스트 열기",
           onClick: i,
@@ -23284,7 +23373,7 @@ Error generating stack: ` +
                 r.jsx("p", {
                   className: "mb-2 font-black text-red-600",
                   children:
-                    "정말 처음부터 다시 시작할까요? 코인·도감·옷이 전부 사라져요.",
+                    "정말 처음부터 다시 시작할까요? 코인·도감·옷이 전부 사라져요. (계정·닉네임은 그대로)",
                 }),
                 r.jsxs("div", {
                   className: "flex gap-2",
@@ -23299,7 +23388,7 @@ Error generating stack: ` +
                     r.jsx("button", {
                       "aria-label": "초기화 확인",
                       onClick: () => {
-                        (t(() => sd()),
+                        (t(() => ({ ...sd(), char: ch, onboarded: !0 })),
                           e("새 게임 시작! Lv.1 · 코인 300 · 미끼 20"),
                           a());
                       },
@@ -23318,7 +23407,15 @@ Error generating stack: ` +
     V3 = new Fr(),
     Gg = document.querySelector("[data-generated-space-root]");
   if (!Gg) throw Error("missing root element");
-  Lg.createRoot(Gg).render(
+  /* 로그인·캐릭터 만들기(js/online.js)가 끝난 뒤 게임을 그린다 */
+  (window.FOnline?.ready ?? Promise.resolve())
+    .catch((err) => {
+      (console.error(err),
+        (document.body.innerHTML =
+          '<p style="padding:24px;font-family:sans-serif">서버에 연결하지 못했어요. 새로고침해 주세요.</p>'));
+      throw err;
+    })
+    .then(() => Lg.createRoot(Gg).render(
     gs.jsx(Qg.StrictMode, {
       children: gs.jsx(sc, {
         client: V3,
@@ -23329,5 +23426,5 @@ Error generating stack: ` +
         }),
       }),
     }),
-  );
+  ));
 })();
