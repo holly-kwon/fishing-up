@@ -7,6 +7,7 @@
  *   FOnline.isAdmin      마스터(관리자) 계정이면 true — DB profiles.is_admin
  *   FOnline.loadSave()   저장 JSON 문자열 또는 null
  *   FOnline.putSave(str) 저장
+ *   FOnline.getRanking(sort) 온라인 랭킹 (lv | catches | combo | dex)
  *   FOnline.setChar(key) 캐릭터 외형 변경
  *   FOnline.signOut()    로그아웃 후 첫 화면으로
  *
@@ -61,6 +62,13 @@
         });
     });
     return saving;
+  };
+
+  // 온라인 랭킹 — DB 함수 get_ranking (supabase/ranking.sql). sort: lv | catches | combo | dex
+  api.getRanking = async function (sort) {
+    var res = await sb.rpc("get_ranking", { sort_by: sort || "lv" });
+    if (res.error) throw res.error;
+    return res.data || [];
   };
 
   api.setChar = async function (key) {

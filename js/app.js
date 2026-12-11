@@ -14959,6 +14959,8 @@ Error generating stack: ` +
         return { ok: !0 };
       },
       async getRanking(t) {
+        if (window.FOnline?.user)
+          return { players: await window.FOnline.getRanking(t?.sort) };
         return { players: [] };
       },
       async getPetTmi(t) {
@@ -20589,17 +20591,26 @@ Error generating stack: ` +
                                   className: "text-[15px] text-pink-400",
                                   children: "♥",
                                 }),
+
                               ],
                             }),
                           ],
                         }),
-                        r.jsx("div", {
-                          className: "mt-1",
-                          children: r.jsx("span", {
-                            className:
-                              "inline-block rounded-full bg-amber-400 px-1.5 py-0.5 font-sans text-[10px] leading-none font-black whitespace-nowrap text-amber-900",
-                            children: Pg,
-                          }),
+                        r.jsxs("div", {
+                          className: "mt-1 flex gap-1",
+                          children: [
+                            r.jsx("span", {
+                              className:
+                                "inline-block rounded-full bg-amber-400 px-1.5 py-0.5 font-sans text-[10px] leading-none font-black whitespace-nowrap text-amber-900",
+                              children: Pg,
+                            }),
+                            isAdmin() &&
+                              r.jsx("span", {
+                                className:
+                                  "inline-block rounded-full bg-[#d93a2b] px-1.5 py-0.5 font-sans text-[10px] leading-none font-black whitespace-nowrap text-white",
+                                children: "마스터",
+                              }),
+                          ],
                         }),
                         r.jsx("div", {
                           className:
@@ -20701,75 +20712,6 @@ Error generating stack: ` +
                               r.jsx(ld, { count: Fg }),
                             ],
                           }),
-                        }),
-                      ],
-                    }),
-                  ],
-                }),
-                r.jsxs("div", {
-                  className: "hud-cards mt-2.5 flex gap-2 px-2.5",
-                  children: [
-                    /* 내 프로필 카드 (온라인 계정: 캐릭터 하나 + 닉네임) */
-                    r.jsxs("div", {
-                      className:
-                        "flex w-[48%] min-w-0 items-center gap-2 rounded-2xl px-2 py-2",
-                      style: { ...ln, border: "2.5px solid transparent" },
-                      children: [
-                        r.jsx("span", {
-                          className:
-                            "flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-sky-100",
-                          children: r.jsx("img", {
-                            src: Nr[e.char],
-                            alt: "",
-                            className: "h-full w-full object-cover",
-                            style: { objectPosition: "50% 12%" },
-                          }),
-                        }),
-                        r.jsxs("div", {
-                          className: "min-w-0",
-                          children: [
-                            r.jsx("div", {
-                              className:
-                                "truncate text-[16px] leading-tight font-bold",
-                              style: { color: Le },
-                              children:
-                                window.FOnline?.profile?.nickname ??
-                                zt.find((v) => v.key === e.char)?.name,
-                            }),
-                            isAdmin() &&
-                              r.jsx("span", {
-                                className:
-                                  "rounded-full bg-amber-400 px-1.5 py-px font-sans text-[9px] font-black whitespace-nowrap text-amber-900",
-                                children: "마스터",
-                              }),
-                          ],
-                        }),
-                      ],
-                    }),
-                    r.jsxs("button", {
-                      "aria-label": "캐릭터 기록 보기",
-                      onClick: () => s("rank"),
-                      className:
-                        "min-w-0 flex-1 rounded-2xl px-2.5 py-2 text-left text-white",
-                      style: na,
-                      children: [
-                        r.jsxs("span", {
-                          className:
-                            "flex items-center gap-1 text-[12px] leading-tight font-black whitespace-nowrap",
-                          children: [r.jsx(Vf, { size: 13 }), "내 기록"],
-                        }),
-                        r.jsxs("span", {
-                          className:
-                            "mt-0.5 block truncate font-sans text-[11px] font-bold text-amber-300",
-                          children: [
-                            zt.reduce(
-                              (v, M) => v + e.perChar[M.key].catches,
-                              0,
-                            ),
-                            "마리 · ",
-                            e.bestCombo,
-                            "콤보 ›",
-                          ],
                         }),
                       ],
                     }),
@@ -20888,7 +20830,7 @@ Error generating stack: ` +
                               ],
                             }),
                             r.jsx("button", {
-                              "aria-label": "기록",
+                              "aria-label": "랭킹",
                               onClick: () => s("rank"),
                               className: "min-h-0 rounded-full p-1.5",
                               style: ln,
@@ -21531,18 +21473,7 @@ Error generating stack: ` +
                 r.jsx(L3, { s: e, update: Dt, say: Se, tab: o, setTab: c }),
               l === "bag" && r.jsx(G3, { s: e, bagCap: ws, sellAll: cb }),
               l === "quest" && r.jsx(X3, { s: e, update: Dt, say: Se }),
-              l === "rank" &&
-                r.jsx(Z3, {
-                  s: e,
-                  onPick: (v) => {
-                    if (n !== "idle" && n !== "result") return;
-                    (Dt((M) => ((M.char = v), M)),
-                      s(null),
-                      Se(
-                        `${zt.find((M) => M.key === v)?.name} 차례! 기록을 올려봐요`,
-                      ));
-                  },
-                }),
+              l === "rank" && r.jsx(Z3, { s: e }),
               l === "settings" &&
                 r.jsx(K3, {
                   update: Dt,
@@ -21608,7 +21539,7 @@ Error generating stack: ` +
       shop: "상점",
       bag: "가방",
       quest: "일일 퀘스트",
-      rank: "캐릭터 기록",
+      rank: "랭킹",
       settings: "설정",
       design: "디자인 시트",
       coordi: "착용 테스트",
@@ -23098,111 +23029,148 @@ Error generating stack: ` +
   }
 
   /* ============================================================
-   * 캐릭터별 기록 화면
+   * 온라인 랭킹 화면 — 모든 유저 비교 (DB 함수 get_ranking)
    * ============================================================ */
-  function Z3({ s: t, onPick: e }) {
-    let a = zt
-        .map((i) => ({ ...i, ...t.perChar[i.key] }))
-        .sort((i, l) => l.catches - i.catches || l.coins - i.coins),
-      n = a[0];
+  var RANK_TABS = [
+    ["lv", "레벨"],
+    ["catches", "물고기"],
+    ["combo", "최고 콤보"],
+    ["dex", "도감"],
+  ];
+  function Z3({ s: t }) {
+    let [sort, setSort] = H.useState("lv"),
+      q = Ys({
+        queryKey: ["ranking", sort],
+        queryFn: () => pr.getRanking({ sort }),
+        staleTime: 30000,
+        retry: 1,
+      }),
+      list = q.data?.players ?? [],
+      top = list.filter((p) => p.rank <= 50),
+      me = list.find((p) => p.is_me),
+      value = (p) =>
+        sort === "catches"
+          ? `${Rt(p.catches)}마리`
+          : sort === "combo"
+            ? `${p.best_combo}콤보`
+            : sort === "dex"
+              ? `${p.dex}종`
+              : `Lv.${p.lv}`,
+      row = (p, pinned) =>
+        r.jsxs(
+          "div",
+          {
+            className:
+              "flex items-center gap-3 rounded-2xl bg-white px-3 py-2.5 ds-card",
+            style: {
+              border: p.is_me
+                ? "2.5px solid #f7c948"
+                : "2.5px solid transparent",
+            },
+            children: [
+              r.jsx("span", {
+                className: `flex h-8 w-8 shrink-0 items-center justify-center rounded-full font-display text-[15px] ${p.rank <= 3 ? "text-white shadow " + ["bg-amber-400", "bg-slate-400", "bg-amber-700"][p.rank - 1] : "text-slate-500"}`,
+                children: p.rank,
+              }),
+              r.jsx("img", {
+                src: Nr[p.char] ?? Nr.hayoung,
+                alt: "",
+                className:
+                  "h-10 w-10 shrink-0 rounded-full bg-sky-100 object-cover object-top",
+              }),
+              r.jsxs("div", {
+                className: "min-w-0 flex-1",
+                children: [
+                  r.jsxs("div", {
+                    className: "truncate font-black text-slate-800",
+                    children: [
+                      p.nickname,
+                      p.is_admin &&
+                        r.jsx("span", {
+                          className:
+                            "ml-1 rounded-full bg-amber-400 px-1.5 py-px align-middle font-sans text-[9px] font-black text-amber-900",
+                          children: "마스터",
+                        }),
+                      p.is_me &&
+                        r.jsx("span", {
+                          className:
+                            "ml-1 rounded-full bg-sky-100 px-1.5 py-px align-middle font-sans text-[9px] font-black text-sky-700",
+                          children: "나",
+                        }),
+                    ],
+                  }),
+                  r.jsxs("div", {
+                    className: "text-[11px] font-bold text-slate-400",
+                    children: [
+                      "Lv.",
+                      p.lv,
+                      " · ",
+                      Rt(p.catches),
+                      "마리 · 도감 ",
+                      p.dex,
+                      "종",
+                    ],
+                  }),
+                ],
+              }),
+              r.jsx("span", {
+                className: "shrink-0 font-black text-[#1f74b8]",
+                children: value(p),
+              }),
+            ],
+          },
+          (pinned ? "me-" : "") + p.rank,
+        );
     return r.jsxs("div", {
       className: "flex flex-col gap-2",
       children: [
-        r.jsx("h3", {
-          className: "mt-1 text-[15px] font-black text-slate-700",
-          children: "캐릭터별 기록",
-        }),
-        r.jsx("p", {
-          className: "text-[12px] font-bold text-slate-500",
-          children: "캐릭터를 바꿔가며 잡은 기록이에요.",
-        }),
-        a.map((i, l) =>
-          r.jsxs(
-            "div",
-            {
-              className:
-                "flex items-center gap-3 rounded-2xl bg-white p-3 ds-card",
-              style: {
-                border:
-                  t.char === i.key
-                    ? "2.5px solid #f7c948"
-                    : "2.5px solid transparent",
+        r.jsx("div", {
+          className: "flex gap-1.5",
+          role: "group",
+          "aria-label": "랭킹 기준",
+          children: RANK_TABS.map(([k, label]) =>
+            r.jsx(
+              "button",
+              {
+                "aria-pressed": sort === k,
+                onClick: () => setSort(k),
+                className: `flex-1 rounded-full py-2 text-[13px] font-black ${sort === k ? "bg-[#2f8fd0] text-white" : "bg-white text-slate-500 ds-card"}`,
+                children: label,
               },
-              children: [
-                r.jsx("span", {
-                  className: `flex h-9 w-9 shrink-0 items-center justify-center rounded-full font-display text-[16px] text-white shadow ${["bg-amber-400", "bg-slate-400", "bg-amber-700"][l]}`,
-                  children: l + 1,
-                }),
-                r.jsx("img", {
-                  src: Nr[i.key],
-                  alt: "",
-                  className:
-                    "h-11 w-11 rounded-full bg-sky-100 object-cover object-top",
-                }),
-                r.jsxs("div", {
-                  className: "min-w-0 flex-1",
-                  children: [
-                    r.jsxs("div", {
-                      className: "font-black text-slate-800",
-                      children: [
-                        i.role,
-                        " ",
-                        i.name,
-                        t.char === i.key &&
-                          r.jsx("span", {
-                            className:
-                              "ml-1 rounded-full bg-amber-300 px-1.5 py-px align-middle text-[10px] font-black text-amber-900",
-                            children: "지금 낚시 중",
-                          }),
-                      ],
-                    }),
-                    r.jsxs("div", {
-                      className: "text-[12px] font-bold text-slate-500",
-                      children: [
-                        "물고기 ",
-                        i.catches,
-                        "마리 · 판매 ",
-                        Rt(i.coins),
-                        "코인",
-                        (i.bestCombo ?? 0) > 0
-                          ? ` · 최고 ${i.bestCombo}콤보`
-                          : "",
-                      ],
-                    }),
-                    r.jsx("div", {
-                      className: "text-[11px] font-bold text-slate-400",
-                      children:
-                        l === 0
-                          ? "현재 1위예요!"
-                          : `${n.name}까지 ${n.catches - i.catches + 1}마리 더 잡으면 1위!`,
-                    }),
-                  ],
-                }),
-                t.char !== i.key &&
-                  r.jsxs(Qt, {
-                    ariaLabel: `${i.name}로 바꿔서 낚시하기`,
-                    onClick: () => e(i.key),
-                    children: [i.name, " 차례"],
-                  }),
-              ],
-            },
-            i.key,
+              k,
+            ),
           ),
-        ),
-        r.jsxs("div", {
-          className:
-            "rounded-2xl bg-white p-3 text-[13px] font-bold text-slate-600 ds-card",
-          children: [
-            "도감 ",
-            t.dex.length,
-            "/64종 · 최고 콤보 ",
-            t.bestCombo,
-            "연속 · Lv.",
-            t.lv,
-            " ",
-            Kf(t.lv),
-          ],
         }),
+        q.isPending &&
+          r.jsx("p", {
+            className: "py-6 text-center text-[13px] font-bold text-slate-400",
+            children: "랭킹 불러오는 중…",
+          }),
+        q.isError &&
+          r.jsx("p", {
+            className: "py-6 text-center text-[13px] font-bold text-red-500",
+            children: "랭킹을 불러오지 못했어요. 잠시 후 다시 열어주세요.",
+          }),
+        !q.isPending &&
+          !q.isError &&
+          !top.length &&
+          r.jsx("p", {
+            className: "py-6 text-center text-[13px] font-bold text-slate-400",
+            children: "아직 랭킹이 없어요.",
+          }),
+        me &&
+          me.rank > 50 &&
+          r.jsxs("div", {
+            className: "flex flex-col gap-1",
+            children: [
+              r.jsx("p", {
+                className: "text-[12px] font-bold text-slate-500",
+                children: "내 순위",
+              }),
+              row(me, !0),
+            ],
+          }),
+        ...top.map((p) => row(p, !1)),
       ],
     });
   }
