@@ -19911,6 +19911,11 @@ Error generating stack: ` +
             if (v.suitEquip[O] === "suit_platy") v.suitEquip[O] = "suit_cat";
           for (let O of Object.keys(v.equip)) delete v.equip[O].aura;
           if (!v.fxEquip) v.fxEquip = { jaeyong: {}, hayoung: {}, yeri: {} };
+          /* 모자 있는 코디는 항상 모자 착용 */
+          for (let O of Object.keys(v.coordiEquip ?? {})) {
+            let X = v.coordiEquip[O];
+            if (X && ds.find((B) => B.id === X.id)?.hatName) X.hat = !0;
+          }
         } catch {}
       if (v.quest.date !== ms()) v.quest = Ug();
       if (!v.fishStats || !Object.keys(v.fishStats).length) {
@@ -22365,12 +22370,13 @@ Error generating stack: ` +
               r.jsx("p", {
                 className: "text-[12px] font-bold text-slate-500",
                 children:
-                  "상의·하의·신발을 한 벌로 입는 코디예요. 모자가 있는 코디는 모자 쓰기를 켜고 끌 수 있어요. 예전에 산 상의·하의·모자가 들어간 코디는 이미 지급돼 있어요.",
+                  "상의·하의·신발을 한 벌로 입는 코디예요. 모자가 있는 코디는 모자까지 함께 착용돼요.",
               }),
               ds.map((y) => {
                 let z = j(y),
                   G = d?.id === y.id,
-                  q = y.hatName ? (G ? d.hat : (S[y.id] ?? !1)) : !1,
+                  /* 모자 있는 코디는 항상 모자까지 같이 착용 (모자 쓰기 토글 없음) */
+                  q = !!y.hatName,
                   at = y.ready ? Ta(y.id, t.char, q) : void 0,
                   jt = nd(y);
                 return r.jsxs(
@@ -22436,41 +22442,6 @@ Error generating stack: ` +
                                 : " · 모자 없음",
                             ],
                           }),
-                          y.ready &&
-                            y.hatName &&
-                            r.jsxs("button", {
-                              "aria-label": `${y.name} 코디 모자 쓰기`,
-                              "aria-pressed": q,
-                              onClick: () => R(y, !q),
-                              className:
-                                "mt-1.5 flex items-center gap-1.5 rounded-full py-1 pr-2.5 pl-1 text-[11.5px] font-black",
-                              style: q
-                                ? { background: "#1f7fc4", color: "#fff" }
-                                : { background: "#e8eef4", color: "#5a6b7c" },
-                              children: [
-                                r.jsx("span", {
-                                  "aria-hidden": !0,
-                                  className:
-                                    "flex h-[18px] w-[30px] items-center rounded-full px-[2px]",
-                                  style: {
-                                    background: q
-                                      ? "rgba(255,255,255,.35)"
-                                      : "#c3d2df",
-                                    justifyContent: q
-                                      ? "flex-end"
-                                      : "flex-start",
-                                  },
-                                  children: r.jsx("span", {
-                                    className:
-                                      "h-[14px] w-[14px] rounded-full bg-white",
-                                    style: {
-                                      boxShadow: "0 1px 3px rgba(10,30,60,.3)",
-                                    },
-                                  }),
-                                }),
-                                "모자 쓰기",
-                              ],
-                            }),
                           y.ready &&
                             !z &&
                             r.jsxs("div", {
