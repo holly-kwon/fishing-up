@@ -20583,7 +20583,7 @@ Error generating stack: ` +
                             r.jsxs("span", {
                               className: "text-[19px] leading-tight font-bold",
                               children: [
-                                Ss.name,
+                                window.FOnline?.profile?.nickname ?? Ss.name,
                                 " ",
                                 r.jsx("span", {
                                   className: "text-[15px] text-pink-400",
@@ -21409,6 +21409,7 @@ Error generating stack: ` +
           ],
         }),
         !e.onboarded &&
+          !window.FOnline?.profile &&
           r.jsx("div", {
             className:
               "fixed inset-0 z-30 flex items-center justify-center bg-black/55 px-5",

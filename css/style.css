@@ -2360,6 +2360,9 @@ button {
     box-shadow: 0 12px 48px rgba(0, 0, 0, 0.5);
     transform: translateZ(0);
   }
+  body > [data-generated-space-root] > .hatch-space-root {
+    height: 100%;
+  }
   body > [data-generated-space-root] .h-dvh {
     height: 100%;
   }
