@@ -11,6 +11,16 @@
 - 백엔드를 붙일 때는 `getSave` / `putSave`만 서버 호출로 바꾼다. 저장 값에 새 항목을 추가할 때는 `sd()` 초기값에도 넣는다.
 - 처음부터 다시 하려면 설정 화면의 '초기화'를 쓴다.
 
+## 사운드
+
+- `js/sound.js`(app.js보다 먼저 로드)가 효과음·배경음악을 Web Audio로 직접 합성한다. 소리 파일은 없다.
+- 게임 코드는 `Snd("이름")`(= `window.FSound.play`), `window.FSound.bgm(낚시터번호 | "boss")`,
+  `window.FSound.startTick(5)` / `stopTick()`만 부른다. 효과음 이름 목록은 sound.js의 `SFX` 객체.
+- 배경음악: 낚시터 1~4별 곡 + 보스전 곡. 곡 데이터는 sound.js의 `SONGS`(빠르기·코드 진행·음색·씨앗값).
+- 레벨업·구매·퀘스트 보상 소리는 메인 화면에서 저장 값 변화(lv 증가, coins 감소, quest.claimed 증가)를 보고 낸다.
+- 설정 화면에 효과음/배경음악 켜기·끄기(localStorage 키 `pisingeobce2-sound-v1`).
+- 소리 파일로 바꾸고 싶으면 `SFX[이름]` 함수 안에서 파일을 재생하게 바꾼다.
+
 ## 코드 구조
 
 - `index.html` — 진입점. `css/style.css`와 `js/app.js`를 불러온다.

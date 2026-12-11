@@ -14927,6 +14927,8 @@ Error generating stack: ` +
    *   getSave → { data: 저장 JSON 문자열 또는 null, isOwner }
    *   putSave(t) → t.data: 저장 JSON 문자열, t.name: 현재 캐릭터 이름
    * ------------------------------------------------------------ */
+  /* 사운드 — js/sound.js 의 window.FSound 를 부른다 (없으면 조용히 무시) */
+  var Snd = (n) => window.FSound?.play(n);
   var Bv = null,
     SAVE_KEY = "pisingeobce2-save-v1",
     pr = {
@@ -20008,7 +20010,9 @@ Error generating stack: ` +
         Er.current.push(window.setTimeout(M, v));
       },
       _d = () => {
-        (Er.current.forEach(clearTimeout), (Er.current = []));
+        (window.FSound?.stopTick(),
+          Er.current.forEach(clearTimeout),
+          (Er.current = []));
       },
       Sd = H.useRef({});
     H.useEffect(() => {
@@ -20018,6 +20022,30 @@ Error generating stack: ` +
         (_d(), i("idle"), Tr(null), vs(null), ys(0), T(null));
       Sd.current = { char: e.char, zone: e.zone };
     }, [e?.char, e?.zone]);
+    /* 사운드: 낚시터별 배경음악, 보스전 음악 */
+    let isBoss = n === "boss";
+    H.useEffect(() => {
+      if (!e) return;
+      window.FSound?.bgm(isBoss ? "boss" : e.zone);
+    }, [e?.zone, isBoss, !!e]);
+    /* 사운드: 저장 값 변화로 레벨업·구매·퀘스트 보상 소리 */
+    let sndPrev = H.useRef(null);
+    H.useEffect(() => {
+      if (!e) return;
+      let p = sndPrev.current,
+        cur = {
+          lv: e.lv,
+          coins: e.coins,
+          claimed: e.quest?.claimed?.length ?? 0,
+          allClaimed: !!e.quest?.allClaimed,
+        };
+      sndPrev.current = cur;
+      if (!p) return;
+      if (cur.lv > p.lv) window.setTimeout(() => Snd("levelup"), 700);
+      else if (cur.claimed > p.claimed || (cur.allClaimed && !p.allClaimed))
+        Snd("reward");
+      else if (cur.coins < p.coins) Snd("buy");
+    }, [e?.lv, e?.coins, e?.quest?.claimed?.length, e?.quest?.allClaimed]);
     let Nd = H.useRef(null);
     Nd.current = un;
     let Vi = () => {
@@ -20245,9 +20273,11 @@ Error generating stack: ` +
         Tr(R3(e.zone)),
         (dd.current = performance.now()),
         i("casting"),
+        Snd("cast"),
         m("낚싯줄이 날아갑니다…"),
         Or(640, () => {
-          (ys(Date.now()),
+          (Snd("splash"),
+            ys(Date.now()),
             i("waiting"),
             m("찌를 던졌어요… 입질을 기다리는 중…"),
             Or(1300 + Math.random() * 2600, () => {
@@ -20258,9 +20288,12 @@ Error generating stack: ` +
                 special: v,
               }),
                 i("bite"),
+                Snd("bite"),
+                window.FSound?.startTick(5),
                 m("입질! 당기세요!"),
                 Or(5000, () => {
-                  (Vi(),
+                  (Snd("escape"),
+                    Vi(),
                     i("idle"),
                     m("5초가 지나 물고기가 도망갔어요"),
                     Dt((O) => ((O.combo = 0), O)));
@@ -20276,6 +20309,8 @@ Error generating stack: ` +
     function lb() {
       if (n !== "bite") return;
       (_d(),
+        window.FSound?.stopTick(),
+        Snd("reel"),
         (kr.current = performance.now()),
         i("reel"),
         m("초록 칸에서 터치!"));
@@ -20289,6 +20324,8 @@ Error generating stack: ` +
         B = Math.abs(Md(O) - 50);
       if (B > X) {
         (bs("Miss", "miss"),
+          Snd("miss"),
+          window.setTimeout(() => Snd("escape"), 250),
           Vi(),
           i("idle"),
           m("초록 칸을 놓쳤어요! 물고기가 도망갔어요"),
@@ -20296,11 +20333,14 @@ Error generating stack: ` +
         return;
       }
       let K = B <= X * 0.28;
-      if ((bs(K ? "Perfect!" : "Good!", K ? "perfect" : "good"), M))
+      if ((bs(K ? "Perfect!" : "Good!", K ? "perfect" : "good"),
+        Snd(K ? "perfect" : "good"),
+        M))
         return (Vi(), sb(M));
       if (!v) return;
       if (v.id === "h16" && !K) {
-        (Vi(),
+        (Snd("escape"),
+          Vi(),
           i("idle"),
           m("월하 백룡은 Perfect로만 잡을 수 있어요 — 놓쳤어요"),
           Dt((Z) => ((Z.combo = 0), Z)));
@@ -20352,6 +20392,10 @@ Error generating stack: ` +
           ],
         }),
         Vi(),
+        window.setTimeout(() => {
+          let gi = Xf.indexOf(v.grade);
+          Snd(gi >= 4 ? "catchLegend" : gi >= 2 ? "catchRare" : "catch");
+        }, 220),
         m(`${v.name} 잡았다!`),
         at({ kind: K ? "perfect" : "catch", nonce: Date.now() }),
         i("result"));
@@ -20386,6 +20430,11 @@ Error generating stack: ` +
         title: `${M.name}을(를) 건졌어요!`,
         lines: X,
       }),
+        window.setTimeout(
+          () =>
+            Snd(M.id === "junk_chest" || M.id === "junk_gold" ? "chest" : "junk"),
+          220,
+        ),
         m("잡동사니가 걸렸네!"),
         i("result"));
     }
@@ -20400,13 +20449,14 @@ Error generating stack: ` +
         T(null),
         (kr.current = performance.now()),
         i("boss"),
+        Snd("bossAppear"),
         m(`보스 출현! ${Gi}!`));
     }
     function rb() {
       let v = 15 + (e.rod - 1) * 1.2,
         M = Math.abs(Md("에픽") - 50);
       if (M > v) {
-        (bs("Miss", "miss"), m("빗나감! 다시 공격!"));
+        (bs("Miss", "miss"), Snd("miss"), m("빗나감! 다시 공격!"));
         return;
       }
       let O = M <= v * 0.28;
@@ -20415,6 +20465,7 @@ Error generating stack: ` +
         B = cd - X;
       if (B > 0) {
         (ud(B),
+          Snd(O ? "bossCritical" : "bossHit"),
           d("hit"),
           window.setTimeout(() => d("angry"), 650),
           m(O ? `치명타! -${X}` : `공격! -${X}`));
@@ -20445,6 +20496,7 @@ Error generating stack: ` +
             "경험치 +300",
           ],
         }),
+        Snd("bossDefeat"),
         m("보스 처치! 대단해! \uD83C\uDF89"),
         i("result"));
     }
@@ -20458,6 +20510,7 @@ Error generating stack: ` +
         for (let B of X.bag) X.perChar[B.by].coins += Math.round(B.price * v);
         return ((X.bag = []), X);
       }),
+        Snd("coins"),
         Se(`${O}마리 판매! +${Rt(M)}코인`));
     }
     let jd = n === "boss" ? "에픽" : (Mr.current.fish?.grade ?? "일반"),
@@ -23161,6 +23214,37 @@ Error generating stack: ` +
   /* ============================================================
    * 설정 화면 — 디자인 시트·착용 테스트·초기화 진입
    * ============================================================ */
+  /* 설정: 효과음·배경음악 켜기/끄기 (js/sound.js 설정에 저장) */
+  function SoundToggles() {
+    let [st, setSt] = H.useState(
+      () => window.FSound?.settings() ?? { sfx: !0, bgm: !0 },
+    );
+    let row = (label, key, set) =>
+      r.jsxs("button", {
+        "aria-label": `${label} ${st[key] ? "끄기" : "켜기"}`,
+        onClick: () => {
+          (set(!st[key]), setSt(window.FSound?.settings() ?? st));
+        },
+        className:
+          "flex flex-1 items-center justify-between rounded-2xl bg-white px-4 py-3 font-black text-slate-700 ds-card",
+        children: [
+          label,
+          r.jsx("span", {
+            className: `rounded-full px-2.5 py-1 text-[12px] text-white ${st[key] ? "bg-[#2f8fd0]" : "bg-slate-400"}`,
+            children: st[key] ? "켜짐" : "꺼짐",
+          }),
+        ],
+      });
+    return window.FSound
+      ? r.jsxs("div", {
+          className: "flex gap-2",
+          children: [
+            row("효과음", "sfx", (v) => window.FSound.setSfx(v)),
+            row("배경음악", "bgm", (v) => window.FSound.setBgm(v)),
+          ],
+        })
+      : null;
+  }
   function K3({ update: t, say: e, close: a, openDesign: n, openCoordi: i }) {
     let [l, s] = H.useState(!1);
     return r.jsxs("div", {
@@ -23172,6 +23256,7 @@ Error generating stack: ` +
           children:
             "피싱업체2 — 재용·하영·예리 캐릭터를 바꿔가며 플레이하는 낚시 게임이에요.",
         }),
+        r.jsx(SoundToggles, {}),
         r.jsx("button", {
           "aria-label": "디자인 시트 열기",
           onClick: n,
