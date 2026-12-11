@@ -1,0 +1,11 @@
+{
+  "name": "pisingeobce2-link",
+  "version": "1.0.0",
+  "private": true,
+  "description": "피싱업체2 링크 버전 (저장 없는 정적 웹 게임). 빌드 과정이 없어 의존성이 없습니다.",
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/serve.mjs",
+    "build": "node scripts/build.mjs"
+  }
+}
