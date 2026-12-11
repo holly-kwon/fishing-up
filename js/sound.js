@@ -487,6 +487,10 @@
     bgm: bgm,
     startTick: startTick,
     stopTick: stopTick,
+    // 지금 재생 중인 배경음악 (낚시터 번호, "boss", 없으면 null) — 확인용
+    playing: function () {
+      return bgmState.song ? bgmState.key : null;
+    },
     settings: function () {
       return { sfx: settings.sfx, bgm: settings.bgm };
     },
