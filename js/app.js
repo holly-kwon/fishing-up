@@ -19689,7 +19689,7 @@ Error generating stack: ` +
     q3 = "assets/yeri-face.webp",
     od = { 1: M3, 2: T3, 3: C3, 4: z3 },
     Dg = {
-      1: { x: 38.5, bottom: 120 },
+      1: { x: 38.5, bottom: 98 },
       2: { x: 38.5, bottom: 122 },
       3: { x: 38.5, bottom: 126 },
       4: { x: 38.5, bottom: 120 },
