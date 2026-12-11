@@ -402,7 +402,7 @@
   }
 
   /* 파일 배경음악 — 여기 등록된 곡은 합성 대신 mp3 파일을 반복 재생한다.
-   * 파일이 없거나 못 읽으면 합성 곡으로 대신한다. */
+   * 파일이 등록된 곡은 합성 곡을 쓰지 않는다(파일이 없으면 조용). 합성 곡은 보스전만. */
   var BGM_FILES = {
     title: "assets/bgm/title.mp3", // 시작 음악: 로그인·회원가입·캐릭터 만들기 (Suno: The Music Box Waltz)
     1: "assets/bgm/village-chobo.mp3", // 초보마을
@@ -502,7 +502,8 @@
     bgmState.key = key;
     if (key === null || !settings.bgm) return;
     var src = BGM_FILES[key];
-    if (src && !fileFailed[src]) {
+    if (src) {
+      if (fileFailed[src]) return;
       var a = getFileAudio(src);
       a.volume = BGM_FILE_VOLUME;
       a.currentTime = 0;
@@ -510,6 +511,7 @@
       a.play().catch(function () {});
       return;
     }
+    if (key !== "boss") return;
     if (!SONGS[key] || !ensureContext()) return;
     bgmState.song = SONGS[key];
     bgmState.bars = compose(bgmState.song);

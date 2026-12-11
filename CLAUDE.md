@@ -26,12 +26,12 @@
 - `js/sound.js`(app.js보다 먼저 로드)가 효과음·배경음악을 Web Audio로 직접 합성한다. 소리 파일은 없다.
 - 게임 코드는 `Snd("이름")`(= `window.FSound.play`), `window.FSound.bgm(낚시터번호 | "boss")`,
   `window.FSound.startTick(5)` / `stopTick()`만 부른다. 효과음 이름 목록은 sound.js의 `SFX` 객체.
-- 배경음악: mp3 파일이 있으면 파일을 반복 재생하고(sound.js의 `BGM_FILES`), 없으면 합성 곡(`SONGS`)으로 대신한다.
+- 배경음악: mp3 파일을 반복 재생한다(sound.js의 `BGM_FILES`). 파일이 없으면 조용하다. 합성 곡(`SONGS`)은 보스전만 쓴다.
   - `assets/bgm/title.mp3` 시작 음악(로그인·회원가입·캐릭터 만들기) — Suno "The Music Box Waltz"
   - `assets/bgm/village-chobo.mp3` 초보마을 — Suno "Sandy Beach Breeze"
   - `village-hayoung.mp3` 하영이네
   - `village-jaeyong.mp3` 재용이네
-  - `village-yeri.mp3` 예리마을(아직 없음 → 합성 곡)
+  - `village-yeri.mp3` 예리마을(아직 없음 → 무음)
   - 모든 곡은 페이지가 열릴 때 미리 받아 둔다(getFileAudio).
   - 보스전은 합성 곡.
 - 레벨업·구매·퀘스트 보상 소리는 메인 화면에서 저장 값 변화(lv 증가, coins 감소, quest.claimed 증가)를 보고 낸다.
