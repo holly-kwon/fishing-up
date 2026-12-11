@@ -401,6 +401,15 @@
     return bars;
   }
 
+  /* 파일 배경음악 — 여기 등록된 곡은 합성 대신 mp3 파일을 반복 재생한다.
+   * 파일이 없거나 못 읽으면 합성 곡으로 대신한다. */
+  var BGM_FILES = {
+    1: "assets/bgm/music-box-waltz.mp3", // 로그인 화면 + 초보마을 (Suno: The Music Box Waltz)
+  };
+  var BGM_FILE_VOLUME = 0.55;
+  var fileAudio = null;
+  var fileFailed = {};
+
   var bgmState = { key: null, timer: null, nextTime: 0, step: 0, bars: null, song: null };
   var pendingBgm;
 
@@ -461,12 +470,28 @@
     if (bgmState.timer) clearInterval(bgmState.timer);
     bgmState.timer = null;
     bgmState.song = null;
+    if (fileAudio) fileAudio.pause();
+    fileAudio = null;
   }
 
   function startBgm(key) {
     stopBgm();
     bgmState.key = key;
-    if (key === null || !SONGS[key] || !settings.bgm || !ensureContext()) return;
+    if (key === null || !settings.bgm) return;
+    var src = BGM_FILES[key];
+    if (src && !fileFailed[src]) {
+      var a = new Audio(src);
+      a.loop = true;
+      a.volume = BGM_FILE_VOLUME;
+      a.onerror = function () {
+        fileFailed[src] = true;
+        if (fileAudio === a && bgmState.key === key) startBgm(key);
+      };
+      fileAudio = a;
+      a.play().catch(function () {});
+      return;
+    }
+    if (!SONGS[key] || !ensureContext()) return;
     bgmState.song = SONGS[key];
     bgmState.bars = compose(bgmState.song);
     bgmState.step = 0;
@@ -478,7 +503,7 @@
     if (key === undefined) key = null;
     pendingBgm = key;
     if (!unlocked) return;
-    if (key === bgmState.key && bgmState.song) return;
+    if (key === bgmState.key && (bgmState.song || fileAudio)) return;
     startBgm(key);
   }
 
@@ -489,7 +514,7 @@
     stopTick: stopTick,
     // 지금 재생 중인 배경음악 (낚시터 번호, "boss", 없으면 null) — 확인용
     playing: function () {
-      return bgmState.song ? bgmState.key : null;
+      return bgmState.song || fileAudio ? bgmState.key : null;
     },
     settings: function () {
       return { sfx: settings.sfx, bgm: settings.bgm };
