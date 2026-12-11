@@ -28,7 +28,8 @@
   `window.FSound.startTick(5)` / `stopTick()`만 부른다. 효과음 이름 목록은 sound.js의 `SFX` 객체.
 - 배경음악: mp3 파일이 있으면 파일을 반복 재생하고(sound.js의 `BGM_FILES`), 없으면 합성 곡(`SONGS`)으로 대신한다.
   - `assets/bgm/title.mp3` 시작 음악(로그인·회원가입·캐릭터 만들기) — Suno "The Music Box Waltz"
-  - `assets/bgm/village-chobo.mp3` / `village-jaeyong.mp3` / `village-hayoung.mp3` / `village-yeri.mp3` 낚시터별(아직 없음 → 합성 곡)
+  - `assets/bgm/village-chobo.mp3` 초보마을 — Suno "Sandy Beach Breeze"
+  - `village-jaeyong.mp3` / `village-hayoung.mp3` / `village-yeri.mp3` 낚시터별(아직 없음 → 합성 곡)
   - 보스전은 합성 곡.
 - 레벨업·구매·퀘스트 보상 소리는 메인 화면에서 저장 값 변화(lv 증가, coins 감소, quest.claimed 증가)를 보고 낸다.
 - 설정 화면에 효과음/배경음악 켜기·끄기(localStorage 키 `pisingeobce2-sound-v1`).
