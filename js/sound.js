@@ -413,6 +413,25 @@
   var BGM_FILE_VOLUME = 0.55;
   var fileAudio = null;
   var fileFailed = {};
+  // 페이지가 열리자마자 모든 곡을 미리 받아 둔다 (재생 시작·마을 이동 때 기다리지 않게)
+  var fileCache = {};
+  function getFileAudio(src) {
+    if (!fileCache[src]) {
+      var a = new Audio();
+      a.preload = "auto";
+      a.loop = true;
+      a.src = src;
+      a.onerror = function () {
+        fileFailed[src] = true;
+        if (fileAudio === a) startBgm(bgmState.key);
+      };
+      fileCache[src] = a;
+    }
+    return fileCache[src];
+  }
+  Object.keys(BGM_FILES).forEach(function (k) {
+    getFileAudio(BGM_FILES[k]);
+  });
 
   var bgmState = { key: null, timer: null, nextTime: 0, step: 0, bars: null, song: null };
   var pendingBgm;
@@ -484,13 +503,9 @@
     if (key === null || !settings.bgm) return;
     var src = BGM_FILES[key];
     if (src && !fileFailed[src]) {
-      var a = new Audio(src);
-      a.loop = true;
+      var a = getFileAudio(src);
       a.volume = BGM_FILE_VOLUME;
-      a.onerror = function () {
-        fileFailed[src] = true;
-        if (fileAudio === a && bgmState.key === key) startBgm(key);
-      };
+      a.currentTime = 0;
       fileAudio = a;
       a.play().catch(function () {});
       return;
