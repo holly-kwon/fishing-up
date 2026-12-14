@@ -20946,51 +20946,84 @@ Error generating stack: ` +
                         }),
                       ],
                     }),
+                    /* 타이밍 게이지 — 상단 바와 같은 반투명 네이비 패널, 얇은 트랙 + 위아래로 튀어나온 바늘 */
                     (n === "reel" || n === "boss") &&
                       r.jsxs("div", {
                         className:
-                          "absolute inset-x-4 z-[6] animate-[fadeIn_.2s_ease-out] rounded-2xl px-3 pt-2 pb-2.5",
-                        style: { ...na, top: n === "boss" ? 0 : "24dvh" },
+                          "absolute inset-x-4 z-[6] animate-[fadeIn_.2s_ease-out]",
+                        style: {
+                          top: n === "boss" ? 0 : "24dvh",
+                          padding: "9px 14px 12px",
+                          borderRadius: 18,
+                          background: "rgba(8,40,95,.62)",
+                          border: "1px solid rgba(255,255,255,.14)",
+                        },
                         children: [
                           r.jsx("div", {
                             className:
-                              "mb-1.5 text-center text-[15px] leading-none font-bold whitespace-nowrap text-white",
+                              "text-center font-sans leading-none whitespace-nowrap",
+                            style: {
+                              marginBottom: 9,
+                              fontSize: 13,
+                              fontWeight: 700,
+                              letterSpacing: ".02em",
+                              color: "rgba(255,255,255,.92)",
+                            },
                             children:
                               n === "boss"
                                 ? "초록 칸에서 공격!"
                                 : "초록 칸에서 멈추기!",
                           }),
                           r.jsxs("div", {
-                            className:
-                              "relative h-6 overflow-hidden rounded-full border border-white/35",
-                            style: { background: "rgba(6,24,48,.55)" },
+                            style: { position: "relative", height: 14 },
                             children: [
-                              r.jsx("div", {
-                                className: "absolute top-0 h-full rounded-full",
+                              r.jsxs("div", {
                                 style: {
-                                  left: `${50 - ks}%`,
-                                  width: `${ks * 2}%`,
-                                  background:
-                                    "linear-gradient(180deg, #ffe259, #f5b301)",
+                                  position: "absolute",
+                                  inset: 0,
+                                  borderRadius: 999,
+                                  overflow: "hidden",
+                                  background: "rgba(0,15,40,.6)",
+                                  boxShadow: "inset 0 1px 2px rgba(0,0,0,.45)",
                                 },
+                                children: [
+                                  r.jsx("div", {
+                                    style: {
+                                      position: "absolute",
+                                      top: 0,
+                                      bottom: 0,
+                                      left: `${50 - ks}%`,
+                                      width: `${ks * 2}%`,
+                                      background: "rgba(255,206,84,.45)",
+                                    },
+                                  }),
+                                  r.jsx("div", {
+                                    style: {
+                                      position: "absolute",
+                                      top: 0,
+                                      bottom: 0,
+                                      left: `${50 - ks * 0.28}%`,
+                                      width: `${ks * 0.56}%`,
+                                      borderRadius: 999,
+                                      background: "#4cd97b",
+                                      boxShadow: "0 0 8px rgba(76,217,123,.75)",
+                                    },
+                                  }),
+                                ],
                               }),
                               r.jsx("div", {
                                 className:
-                                  "absolute top-0 h-full rounded-full border-x border-white/70",
+                                  "animate-[needle_.65s_linear_infinite_alternate]",
                                 style: {
-                                  left: `${50 - ks * 0.28}%`,
-                                  width: `${ks * 0.56}%`,
-                                  background:
-                                    "linear-gradient(180deg, #8ff0a4, #34c759)",
-                                  boxShadow: "0 0 10px rgba(74,222,128,.85)",
-                                },
-                              }),
-                              r.jsx("div", {
-                                className:
-                                  "absolute top-0 h-full w-[5px] -translate-x-1/2 animate-[needle_.65s_linear_infinite_alternate] rounded-full bg-white",
-                                style: {
+                                  position: "absolute",
+                                  top: -5,
+                                  width: 4,
+                                  height: 24,
+                                  marginLeft: -2,
+                                  borderRadius: 999,
+                                  background: "#fff",
+                                  boxShadow: "0 0 0 1.5px rgba(8,40,95,.85), 0 0 6px rgba(255,255,255,.6)",
                                   animationDuration: `${(cn[jd] ?? cn["일반"]).period / 2}ms`,
-                                  boxShadow: "0 0 4px rgba(0,0,0,.45)",
                                 },
                               }),
                             ],
@@ -21253,14 +21286,7 @@ Error generating stack: ` +
                       ? { filter: `drop-shadow(0 0 3px ${la.color})` }
                       : void 0,
                   }),
-                  r.jsx("circle", {
-                    cx: A.x1,
-                    cy: A.y1,
-                    r: "2.6",
-                    fill: "#fff",
-                    stroke: "rgba(0,60,110,.5)",
-                    strokeWidth: "1",
-                  }),
+                  /* 낚싯대 끝 흰 점은 뺌(거슬림) */
                 ],
               }),
             la &&
