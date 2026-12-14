@@ -20545,124 +20545,252 @@ Error generating stack: ` +
             r.jsxs("div", {
               className: "absolute inset-x-0 top-0 z-[8] pt-safe",
               children: [
+                /* 상단 바: 얼굴(레벨 배지) · 닉네임+경험치 · 미끼 · 코인 */
                 r.jsxs("div", {
-                  className: "flex items-start gap-2 px-2.5 pt-2.5",
+                  className: "text-white",
+                  style: {
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 8,
+                    margin: "8px 10px 0",
+                    padding: "4px 10px 4px 4px",
+                    borderRadius: 999,
+                    background: "rgba(8,40,95,.62)",
+                    border: "1px solid rgba(255,255,255,.14)",
+                  },
                   children: [
-                    r.jsx("img", {
-                      src: Nr[e.char],
-                      alt: Ss.name,
-                      className:
-                        "h-12 w-12 shrink-0 rounded-[16px] border-2 border-white bg-sky-200 object-cover object-top",
-                      style: { boxShadow: "0 2px 8px rgba(10,30,60,.18)" },
+                    r.jsxs("div", {
+                      style: { position: "relative", flexShrink: 0 },
+                      children: [
+                        r.jsx("div", {
+                          style: {
+                            position: "relative",
+                            width: 52,
+                            height: 52,
+                            borderRadius: 999,
+                            overflow: "hidden",
+                            border: "3px solid #9a6a3c",
+                            background: "#fff",
+                            boxShadow: "0 0 0 2px #f3dfc0",
+                          },
+                          /* 얼굴이 원 가운데 오게 캐릭터별로 확대·이동 */
+                          children: r.jsx("img", {
+                            src: Nr[e.char],
+                            alt: Ss.name,
+                            style: {
+                              position: "absolute",
+                              maxWidth: "none",
+                              ...({
+                                hayoung: { width: "144%", left: "-42%", top: "-60%" },
+                                jaeyong: { width: "115%", left: "-5%", top: "-15%" },
+                                yeri: { width: "125%", left: "-12%", top: "-8%" },
+                              }[e.char] ?? { width: "100%", left: 0, top: 0 }),
+                            },
+                          }),
+                        }),
+                        r.jsx("span", {
+                          className: "font-sans",
+                          style: {
+                            position: "absolute",
+                            right: -6,
+                            bottom: -4,
+                            minWidth: 22,
+                            height: 22,
+                            padding: "0 4px",
+                            borderRadius: 999,
+                            background: "#2f7fd0",
+                            border: "2px solid #fff",
+                            color: "#fff",
+                            fontSize: 12,
+                            fontWeight: 800,
+                            lineHeight: "18px",
+                            textAlign: "center",
+                          },
+                          children: e.lv,
+                        }),
+                      ],
                     }),
                     r.jsxs("div", {
-                      className:
-                        "min-w-0 flex-1 rounded-2xl px-3 py-1.5 text-white",
-                      style: na,
+                      style: { flex: 1, minWidth: 0, paddingLeft: 4 },
                       children: [
                         r.jsxs("div", {
-                          className:
-                            "flex min-w-0 items-baseline gap-1.5 leading-none whitespace-nowrap",
+                          style: {
+                            display: "flex",
+                            alignItems: "center",
+                            gap: 4,
+                            minWidth: 0,
+                            whiteSpace: "nowrap",
+                          },
                           children: [
-                            r.jsxs("span", {
-                              className:
-                                "shrink-0 text-[17px] font-bold text-amber-300",
-                              children: ["Lv.", e.lv],
-                            }),
-                            /* 닉네임: 길면 … 으로 줄여서 박스 밖으로 안 나가게 */
+                            /* 닉네임: 길면 … 으로 줄임 */
                             r.jsx("span", {
-                              className:
-                                "min-w-0 truncate text-[19px] leading-tight font-bold",
+                              className: "min-w-0 truncate",
+                              style: { fontSize: 16, fontWeight: 700, lineHeight: 1.2 },
                               children:
                                 window.FOnline?.profile?.nickname ?? Ss.name,
                             }),
-                          ],
-                        }),
-                        r.jsxs("div", {
-                          className: "mt-1 flex min-w-0 gap-1 overflow-hidden",
-                          children: [
-                            r.jsx("span", {
-                              className:
-                                "inline-block rounded-full bg-amber-400 px-1.5 py-0.5 font-sans text-[10px] leading-none font-black whitespace-nowrap text-amber-900",
-                              children: Pg,
-                            }),
                             isAdmin() &&
                               r.jsx("span", {
-                                className:
-                                  "inline-block rounded-full bg-[#d93a2b] px-1.5 py-0.5 font-sans text-[10px] leading-none font-black whitespace-nowrap text-white",
+                                className: "font-sans",
+                                style: {
+                                  flexShrink: 0,
+                                  padding: "2px 5px",
+                                  borderRadius: 999,
+                                  background: "#d93a2b",
+                                  fontSize: 10,
+                                  fontWeight: 900,
+                                  lineHeight: 1,
+                                },
                                 children: "마스터",
                               }),
                           ],
                         }),
                         r.jsx("div", {
-                          className:
-                            "mt-1 h-2 overflow-hidden rounded-full bg-white/25",
+                          style: {
+                            marginTop: 5,
+                            height: 9,
+                            borderRadius: 999,
+                            overflow: "hidden",
+                            background: "rgba(0,15,40,.55)",
+                          },
                           children: r.jsx("div", {
-                            className:
-                              "h-full rounded-full bg-[#8ee63a] transition-all",
-                            style: { width: `${tb}%` },
+                            className: "transition-all",
+                            style: {
+                              width: `${tb}%`,
+                              height: "100%",
+                              borderRadius: 999,
+                              background: "#5ec8f5",
+                            },
                           }),
                         }),
                       ],
                     }),
-                    r.jsx("div", {
-                      className: "flex shrink-0 flex-col items-end gap-1.5",
-                      children: r.jsxs("div", {
-                        className: "flex flex-col items-end gap-1",
+                      r.jsxs("button", {
+                        "aria-label": "미끼 사기",
+                        onClick: () => {
+                          (c("bait"), s("shop"));
+                        },
+                        style: {
+                          position: "relative",
+                          display: "flex",
+                          alignItems: "center",
+                          height: 28,
+                          minHeight: 0,
+                          minWidth: 74,
+                          paddingLeft: 30,
+                          paddingRight: 10,
+                          borderRadius: 999,
+                          background: "rgba(5,25,60,.6)",
+                          color: "#fff",
+                        },
                         children: [
-                            r.jsxs("div", {
-                              className:
-                                "flex items-center gap-1 rounded-full py-1 pr-1 pl-1.5 text-white",
-                              style: na,
-                              children: [
-                                r.jsx("img", {
-                                  src: Ot.coin,
-                                  alt: "",
-                                  className: "h-[19px] w-[19px]",
-                                }),
-                                r.jsx("span", {
-                                  className:
-                                    "min-w-7 text-right font-sans text-[14px] font-bold",
-                                  children: Rt(e.coins),
-                                }),
-                                r.jsx("button", {
-                                  "aria-label": "상점 열기",
-                                  onClick: () => s("shop"),
-                                  className:
-                                    "flex h-[19px] w-[19px] min-h-0 items-center justify-center rounded-full bg-[#f7c948] font-sans text-[14px] font-bold text-[#7a4a08]",
-                                  children: "+",
-                                }),
-                              ],
-                            }),
-                            r.jsxs("div", {
-                              className:
-                                "flex items-center gap-1 rounded-full py-1 pr-1 pl-1.5 text-white",
-                              style: na,
-                              children: [
-                                r.jsx("img", {
-                                  src: Ot.bobber,
-                                  alt: "",
-                                  className: "h-[19px] w-[19px] object-contain",
-                                }),
-                                r.jsx("span", {
-                                  className:
-                                    "min-w-5 text-right font-sans text-[14px] font-bold",
-                                  children: e.bait,
-                                }),
-                                r.jsx("button", {
-                                  "aria-label": "미끼 사기",
-                                  onClick: () => {
-                                    (c("bait"), s("shop"));
-                                  },
-                                  className:
-                                    "flex h-[19px] w-[19px] min-h-0 items-center justify-center rounded-full bg-[#f7c948] font-sans text-[14px] font-bold text-[#7a4a08]",
-                                  children: "+",
-                                }),
-                              ],
-                            }),
+                          r.jsx("img", {
+                            src: Ot.bobber,
+                            alt: "",
+                            style: {
+                              position: "absolute",
+                              left: -4,
+                              top: "50%",
+                              width: 32,
+                              height: 32,
+                              transform: "translateY(-50%)",
+                              objectFit: "contain",
+                              
+                            },
+                          }),
+                          r.jsx("span", {
+                            "aria-hidden": !0,
+                            style: {
+                              position: "absolute",
+                              left: 16,
+                              bottom: -3,
+                              width: 14,
+                              height: 14,
+                              borderRadius: 999,
+                              background: "#3cc552",
+                              border: "1.5px solid #fff",
+                              color: "#fff",
+                              fontSize: 12,
+                              lineHeight: "11px",
+                              fontWeight: 900,
+                              textAlign: "center",
+                            },
+                            children: "+",
+                          }),
+                          r.jsx("span", {
+                            className: "font-sans",
+                            style: {
+                              flex: 1,
+                              textAlign: "right",
+                              fontSize: 15,
+                              fontWeight: 800,
+                            },
+                            children: e.bait,
+                          }),
                         ],
                       }),
-                    }),
+                      r.jsxs("button", {
+                        "aria-label": "상점 열기",
+                        onClick: () => s("shop"),
+                        style: {
+                          position: "relative",
+                          display: "flex",
+                          alignItems: "center",
+                          height: 28,
+                          minHeight: 0,
+                          minWidth: 74,
+                          paddingLeft: 30,
+                          paddingRight: 10,
+                          borderRadius: 999,
+                          background: "rgba(5,25,60,.6)",
+                          color: "#fff",
+                        },
+                        children: [
+                          r.jsx("img", {
+                            src: Ot.coin,
+                            alt: "",
+                            style: {
+                              position: "absolute",
+                              left: -4,
+                              top: "50%",
+                              width: 32,
+                              height: 32,
+                              transform: "translateY(-50%)",
+                              objectFit: "contain",
+                              
+                            },
+                          }),
+                          r.jsx("span", {
+                            "aria-hidden": !0,
+                            style: {
+                              position: "absolute",
+                              left: 16,
+                              bottom: -3,
+                              width: 14,
+                              height: 14,
+                              borderRadius: 999,
+                              background: "#3cc552",
+                              border: "1.5px solid #fff",
+                              color: "#fff",
+                              fontSize: 12,
+                              lineHeight: "11px",
+                              fontWeight: 900,
+                              textAlign: "center",
+                            },
+                            children: "+",
+                          }),
+                          r.jsx("span", {
+                            className: "font-sans",
+                            style: {
+                              flex: 1,
+                              textAlign: "right",
+                              fontSize: 15,
+                              fontWeight: 800,
+                            },
+                            children: Rt(e.coins),
+                          }),
+                        ],
+                      }),
                   ],
                 }),
                 r.jsxs("div", {
