@@ -18492,7 +18492,7 @@ Error generating stack: ` +
   }
   var hs = P(ee());
   var x = P(_t()),
-    K5 = "assets/bg-jaeyong.jpg",
+    K5 = "assets/bg-jaeyong.webp",
     V5 = "assets/jaeyong.webp",
     $5 = "assets/hayoung.webp",
     J5 = "assets/yeri.webp",
@@ -19371,7 +19371,7 @@ Error generating stack: ` +
   }
   var qg = P(ee());
   var F = P(_t()),
-    d3 = "assets/bg-jaeyong.jpg",
+    d3 = "assets/bg-jaeyong.webp",
     h3 = 18,
     Ag = { jaeyong: 1, hayoung: 0.96, yeri: 0.86 },
     zg = { background: "#ffffff", boxShadow: "0 2px 8px rgba(10,30,60,.12)" },
@@ -19679,11 +19679,11 @@ Error generating stack: ` +
       junk_chest: N3,
       junk_gold: k3,
     },
-    M3 = "assets/bg-chobo.jpg",
+    M3 = "assets/bg-chobo.webp",
     E3 = "assets/design/bobber_outline.webp",
-    T3 = "assets/bg-jaeyong.jpg",
-    C3 = "assets/bg-hayoung.jpg",
-    z3 = "assets/bg-yeri.jpg",
+    T3 = "assets/bg-jaeyong.webp",
+    C3 = "assets/bg-hayoung.webp",
+    z3 = "assets/bg-yeri.webp",
     O3 = "assets/jaeyong-face.webp",
     j3 = "assets/hayoung-face.webp",
     q3 = "assets/yeri-face.webp",
