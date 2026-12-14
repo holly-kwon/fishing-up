@@ -20650,8 +20650,9 @@ Error generating stack: ` +
                         }),
                         r.jsx("div", {
                           style: {
-                            marginTop: 5,
-                            height: 9,
+                            marginTop: 4,
+                            height: 5,
+                            maxWidth: 96,
                             borderRadius: 999,
                             overflow: "hidden",
                             background: "rgba(0,15,40,.55)",
@@ -20866,21 +20867,29 @@ Error generating stack: ` +
                         }),
                       ],
                     }),
-                    /* 오른쪽: 설정·퀘스트·랭킹·가방 아이콘 세로 줄 */
+                    /* 오른쪽: 가방·일일 퀘스트·랭킹·설정 아이콘 가로 줄(우측 정렬) */
                     r.jsxs("div", {
-                      className: `mr-2.5 flex shrink-0 flex-col items-center gap-2 transition-opacity duration-200 ${n === "reel" || n === "boss" ? "pointer-events-none opacity-0" : "opacity-100"}`,
+                      className: `mr-2.5 flex shrink-0 items-start gap-2 transition-opacity duration-200 ${n === "reel" || n === "boss" ? "pointer-events-none opacity-0" : "opacity-100"}`,
                       children: [
-                        r.jsx("button", {
-                          "aria-label": "설정",
-                          onClick: () => s("settings"),
+                        r.jsxs("button", {
+                          "aria-label": `가방 ${e.bag.length}/${ws}`,
+                          onClick: () => s("bag"),
                           className:
-                            "flex h-10 w-10 min-h-0 items-center justify-center rounded-full",
+                            "relative flex h-10 w-10 min-h-0 items-center justify-center rounded-full",
                           style: ln,
-                          children: r.jsx("img", {
-                            src: Ot.cog,
-                            alt: "",
-                            className: "h-6 w-6",
-                          }),
+                          children: [
+                            r.jsx("img", {
+                              src: Ot.bag,
+                              alt: "",
+                              className: "h-6 w-6 object-contain",
+                            }),
+                            r.jsx("span", {
+                              className:
+                                "absolute top-[37px] left-1/2 -translate-x-1/2 rounded-full bg-[#0d2a50] px-1.5 font-sans text-[10px] leading-[14px] font-bold whitespace-nowrap text-white",
+                              children: `${e.bag.length}/${ws}`,
+                            }),
+                            r.jsx(ld, { count: Fg }),
+                          ],
                         }),
                         r.jsxs("button", {
                           "aria-label": "일일 퀘스트",
@@ -20901,25 +20910,17 @@ Error generating stack: ` +
                           style: ln,
                           children: r.jsx(Vf, { size: 20 }),
                         }),
-                        r.jsxs("button", {
-                          "aria-label": `가방 ${e.bag.length}/${ws}`,
-                          onClick: () => s("bag"),
+                        r.jsx("button", {
+                          "aria-label": "설정",
+                          onClick: () => s("settings"),
                           className:
-                            "relative flex h-10 w-10 min-h-0 items-center justify-center rounded-full",
+                            "flex h-10 w-10 min-h-0 items-center justify-center rounded-full",
                           style: ln,
-                          children: [
-                            r.jsx("img", {
-                              src: Ot.bag,
-                              alt: "",
-                              className: "h-6 w-6 object-contain",
-                            }),
-                            r.jsx("span", {
-                              className:
-                                "absolute top-[37px] left-1/2 -translate-x-1/2 rounded-full bg-[#0d2a50] px-1.5 font-sans text-[10px] leading-[14px] font-bold whitespace-nowrap text-white",
-                              children: `${e.bag.length}/${ws}`,
-                            }),
-                            r.jsx(ld, { count: Fg }),
-                          ],
+                          children: r.jsx("img", {
+                            src: Ot.cog,
+                            alt: "",
+                            className: "h-6 w-6",
+                          }),
                         }),
                       ],
                     }),
