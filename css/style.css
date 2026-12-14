@@ -2416,3 +2416,8 @@ button {
 @media (prefers-reduced-motion: reduce) {
   .boss-rise, .boss-ripple { animation: none; }
 }
+
+/* 보스 링 버튼: 게이지가 차면 반짝 */
+@keyframes bossReady { 0%,100% { transform: scale(1); } 50% { transform: scale(1.07); } }
+.boss-ready { animation: bossReady 1.1s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .boss-ready { animation: none; } }

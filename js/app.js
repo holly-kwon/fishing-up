@@ -20573,7 +20573,7 @@ Error generating stack: ` +
         m("보스 처치! 대단해! \uD83C\uDF89"),
         i("result"));
     }
-    function cb() {
+    function cb(quiet) {
       if (!e.bag.length) return;
       let v = 1 + _s.sell + (e.house - 1) * 0.008,
         M = Math.round(e.bag.reduce((X, B) => X + B.price, 0) * v),
@@ -20584,7 +20584,8 @@ Error generating stack: ` +
         return ((X.bag = []), X);
       }),
         Snd("coins"),
-        Se(`${O}마리 판매! +${Rt(M)}코인`));
+        quiet || Se(`${O}마리 판매! +${Rt(M)}코인`));
+      return `${O}마리 판매! +${Rt(M)}코인`;
     }
     let jd = n === "boss" ? "에픽" : (Mr.current.fish?.grade ?? "일반"),
       ks = (cn[jd] ?? cn["일반"]).half + (e.rod - 1) * 1.2;
@@ -20871,7 +20872,7 @@ Error generating stack: ` +
                   className:
                     "hud-spot relative mt-2.5 flex items-start justify-between",
                   children: [
-                    /* 왼쪽: 낚시터 칩 + 얇은 보스 게이지 */
+                    /* 왼쪽: 낚시터 칩 (보스 게이지는 낚시하기 버튼 왼쪽 링으로 옮김) */
                     r.jsxs("div", {
                       className: `ml-2.5 flex w-[148px] flex-col gap-1.5 transition-opacity duration-200 ${n === "reel" || n === "boss" ? "pointer-events-none opacity-0" : "opacity-100"}`,
                       children: [
@@ -20895,43 +20896,6 @@ Error generating stack: ` +
                             r.jsx("span", {
                               className: "shrink-0 font-sans text-[10px] font-bold",
                               children: "▼",
-                            }),
-                          ],
-                        }),
-                        r.jsxs("button", {
-                          "aria-label": "보스전",
-                          onClick: ob,
-                          className: `min-h-0 rounded-2xl px-2.5 pt-1.5 pb-2 text-left text-white ${e.bossGauge >= 20 ? "animate-pulse" : ""}`,
-                          style:
-                            e.bossGauge >= 20
-                              ? { ...na, borderColor: "#f7c948", boxShadow: "0 0 12px rgba(247,201,72,.7)" }
-                              : na,
-                          children: [
-                            r.jsxs("div", {
-                              className:
-                                "flex items-center justify-between font-sans text-[12px] leading-none font-bold whitespace-nowrap",
-                              children: [
-                                r.jsx("span", {
-                                  children:
-                                    e.bossGauge >= 20 ? "보스 소환!" : "보스",
-                                }),
-                                r.jsx("span", {
-                                  className: "text-white/80",
-                                  children: `${e.bossGauge}/20`,
-                                }),
-                              ],
-                            }),
-                            r.jsx("div", {
-                              className:
-                                "mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/20",
-                              children: r.jsx("div", {
-                                className: "h-full rounded-full transition-all",
-                                style: {
-                                  width: `${Math.max(4, (e.bossGauge / 20) * 100)}%`,
-                                  background:
-                                    "linear-gradient(90deg,#38a8e8,#c084fc,#ffb52e)",
-                                },
-                              }),
                             }),
                           ],
                         }),
@@ -20994,28 +20958,35 @@ Error generating stack: ` +
                         }),
                       ],
                     }),
-                    /* 타이밍 게이지 — 상단 바와 같은 반투명 네이비 패널, 얇은 트랙 + 위아래로 튀어나온 바늘 */
+                    /* 타이밍 게이지(A안) — 낚시하기 버튼과 한 세트: 크림 테두리 네이비 패널, 주황 리본 제목, 광택 초록 칸, 화살표 바늘 */
                     (n === "reel" || n === "boss") &&
                       r.jsxs("div", {
                         className:
                           "absolute inset-x-4 z-[6] animate-[fadeIn_.2s_ease-out]",
                         style: {
                           top: "24dvh",
-                          padding: "9px 14px 12px",
-                          borderRadius: 18,
-                          background: "rgba(8,40,95,.62)",
-                          border: "1px solid rgba(255,255,255,.14)",
+                          padding: "18px 16px 14px",
+                          borderRadius: 20,
+                          background: "linear-gradient(180deg,#1d4f8f,#0d2f63)",
+                          border: "2px solid #f3dfc0",
+                          boxShadow:
+                            "inset 0 2px 0 rgba(255,255,255,.18), 0 4px 0 #082248, 0 8px 14px rgba(0,20,50,.35)",
                         },
                         children: [
                           r.jsx("div", {
-                            className:
-                              "text-center font-sans leading-none whitespace-nowrap",
+                            className: "leading-none whitespace-nowrap text-white",
                             style: {
-                              marginBottom: 9,
-                              fontSize: 13,
-                              fontWeight: 700,
-                              letterSpacing: ".02em",
-                              color: "rgba(255,255,255,.92)",
+                              position: "absolute",
+                              top: -14,
+                              left: "50%",
+                              transform: "translateX(-50%)",
+                              padding: "5px 16px 6px",
+                              borderRadius: 999,
+                              background: "linear-gradient(180deg,#ffd23e,#ff9a00)",
+                              border: "1.5px solid #d96a00",
+                              boxShadow: "0 2px 0 #b85200",
+                              fontSize: 15,
+                              WebkitTextStroke: "0.6px #c05a00",
                             },
                             children:
                               n === "boss"
@@ -21023,7 +20994,7 @@ Error generating stack: ` +
                                 : "초록 칸에서 멈추기!",
                           }),
                           r.jsxs("div", {
-                            style: { position: "relative", height: 14 },
+                            style: { position: "relative", height: 24 },
                             children: [
                               r.jsxs("div", {
                                 style: {
@@ -21031,48 +21002,83 @@ Error generating stack: ` +
                                   inset: 0,
                                   borderRadius: 999,
                                   overflow: "hidden",
-                                  background: "rgba(0,15,40,.6)",
-                                  boxShadow: "inset 0 1px 2px rgba(0,0,0,.45)",
+                                  background: "#061c3c",
+                                  boxShadow: "inset 0 3px 4px rgba(0,0,0,.6)",
                                 },
                                 children: [
                                   r.jsx("div", {
                                     style: {
                                       position: "absolute",
-                                      top: 0,
-                                      bottom: 0,
+                                      top: 3,
+                                      bottom: 3,
                                       left: `${50 - ks}%`,
                                       width: `${ks * 2}%`,
-                                      background: "rgba(255,206,84,.45)",
+                                      borderRadius: 999,
+                                      background: "linear-gradient(180deg,#ffe27a,#f5a700)",
                                     },
                                   }),
                                   r.jsx("div", {
                                     style: {
                                       position: "absolute",
-                                      top: 0,
-                                      bottom: 0,
+                                      top: 3,
+                                      bottom: 3,
                                       left: `${50 - ks * 0.28}%`,
                                       width: `${ks * 0.56}%`,
                                       borderRadius: 999,
-                                      background: "#4cd97b",
-                                      boxShadow: "0 0 8px rgba(76,217,123,.75)",
+                                      background: "linear-gradient(180deg,#a7f36d,#22b45e)",
+                                      boxShadow: "0 0 10px rgba(120,255,140,.9)",
+                                    },
+                                  }),
+                                  r.jsx("div", {
+                                    style: {
+                                      position: "absolute",
+                                      left: `${50 - ks}%`,
+                                      width: `${ks * 2}%`,
+                                      top: 4,
+                                      height: 5,
+                                      borderRadius: 999,
+                                      background: "rgba(255,255,255,.35)",
                                     },
                                   }),
                                 ],
                               }),
-                              r.jsx("div", {
+                              r.jsxs("div", {
                                 className:
                                   "animate-[needle_.65s_linear_infinite_alternate]",
                                 style: {
                                   position: "absolute",
-                                  top: -5,
-                                  width: 4,
-                                  height: 24,
-                                  marginLeft: -2,
-                                  borderRadius: 999,
-                                  background: "#fff",
-                                  boxShadow: "0 0 0 1.5px rgba(8,40,95,.85), 0 0 6px rgba(255,255,255,.6)",
+                                  top: -8,
+                                  width: 0,
+                                  height: 40,
                                   animationDuration: `${(cn[jd] ?? cn["일반"]).period / 2}ms`,
                                 },
+                                children: [
+                                  r.jsx("div", {
+                                    style: {
+                                      position: "absolute",
+                                      left: -3,
+                                      top: 0,
+                                      width: 6,
+                                      height: 40,
+                                      borderRadius: 3,
+                                      background: "#fff",
+                                      boxShadow: "0 0 0 1.5px #0d2f63, 0 2px 4px rgba(0,0,0,.4)",
+                                    },
+                                  }),
+                                  r.jsx("div", {
+                                    style: {
+                                      position: "absolute",
+                                      left: -7,
+                                      top: -7,
+                                      width: 0,
+                                      height: 0,
+                                      borderLeft: "7px solid transparent",
+                                      borderRight: "7px solid transparent",
+                                      borderTop: "9px solid #fff",
+                                      filter: "drop-shadow(0 1px 0 #0d2f63)",
+                                    },
+                                  }),
+                                ],
                               }),
                             ],
                           }),
@@ -21576,60 +21582,152 @@ Error generating stack: ` +
                 k,
               ),
             r.jsxs("div", {
-              /* 낚시하기 버튼: 화면 가운데 아래 */
-              className:
-                "absolute bottom-2.5 z-[8] flex flex-col gap-2",
+              /* 낚시하기 버튼: 화면 가운데 아래. 왼쪽 보스 링, 오른쪽 특수 미끼 */
+              className: "absolute bottom-2.5 z-[8] flex items-center",
               style: {
-                width: "68%",
-                maxWidth: 290,
+                width: "92%",
+                maxWidth: 390,
                 left: "50%",
                 transform: "translateX(-50%)",
-                alignItems: "center",
+                gap: 10,
               },
-              children: [
-                e.specialBait > 0 &&
-                  (n === "idle" || n === "result") &&
-                  r.jsxs("button", {
-                    "aria-label": "특수 미끼 사용 토글",
-                    onClick: () => G(!z),
-                    className:
-                      "rounded-full px-3 py-1 font-sans text-[12px] font-bold",
-                    style: z
-                      ? {
-                          background: "#c026d3",
-                          color: "#fff",
-                          boxShadow: "0 2px 6px rgba(10,30,60,.16)",
-                        }
-                      : { ...ln, color: Le },
-                    children: [
-                      "특수 미끼 ",
-                      z ? "ON" : "OFF",
-                      " · ",
-                      e.specialBait,
-                      "개",
-                    ],
+              children: (() => {
+                let side = n === "idle" || n === "result" || n === "casting" || n === "waiting",
+                  full = e.bossGauge >= 20,
+                  pct = Math.min(1, e.bossGauge / 20),
+                  ring = (c, deg) =>
+                    `conic-gradient(${c} ${deg}deg, rgba(255,255,255,.18) ${deg}deg 360deg)`,
+                  round = {
+                    position: "relative",
+                    width: 56,
+                    height: 56,
+                    flexShrink: 0,
+                    borderRadius: 999,
+                    marginBottom: 11,
+                  },
+                  hole = (bg, bd) => ({
+                    position: "absolute",
+                    inset: 4,
+                    borderRadius: 999,
+                    background: bg,
+                    border: bd,
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    overflow: "hidden",
                   }),
-                n === "bite"
-                  ? r.jsx($f, { label: "당기기!", onClick: lb, tone: "red" })
-                  : n === "reel"
-                    ? r.jsx($f, {
-                        label: "멈추기!",
-                        onClick: Od,
-                        tone: "green",
+                  badge = (txt, bg) =>
+                    r.jsx("span", {
+                      className: "font-sans font-bold text-white",
+                      style: {
+                        position: "absolute",
+                        right: -4,
+                        top: -4,
+                        minWidth: 20,
+                        height: 20,
+                        padding: "0 5px",
+                        borderRadius: 999,
+                        background: bg,
+                        border: "2px solid #fff",
+                        fontSize: 11,
+                        lineHeight: "16px",
+                        textAlign: "center",
+                      },
+                      children: txt,
+                    }),
+                  spacer = r.jsx("div", { style: { ...round, visibility: "hidden" } }),
+                  bossBtn = side
+                    ? r.jsxs("button", {
+                        "aria-label": "보스전",
+                        onClick: () => (n === "idle" || n === "result") && ob(),
+                        className: full ? "boss-ready" : void 0,
+                        style: {
+                          ...round,
+                          background: ring(full ? "#ffd23e" : "#f5b301", pct * 360),
+                          boxShadow: full
+                            ? "0 0 14px rgba(255,210,62,.9), 0 3px 0 #082248"
+                            : "0 3px 0 #082248, 0 4px 8px rgba(0,20,50,.3)",
+                        },
+                        children: [
+                          r.jsx("div", {
+                            style: hole("linear-gradient(180deg,#1d4f8f,#0d2f63)", "2px solid #f3dfc0"),
+                            children: r.jsx("img", {
+                              src: b3,
+                              alt: "",
+                              draggable: !1,
+                              style: { width: "118%", maxWidth: "none", marginTop: 8, filter: full ? void 0 : "saturate(.75)" },
+                            }),
+                          }),
+                          badge(full ? "!" : `${e.bossGauge}`, full ? "#e0483e" : "#0d2f63"),
+                        ],
                       })
-                    : n === "boss"
-                      ? r.jsx($f, { label: "공격!", onClick: Od, tone: "red" })
-                      : r.jsx($f, {
-                          label:
-                            n === "waiting"
-                              ? "기다리는 중…"
-                              : n === "casting"
-                                ? "던지는 중…"
-                                : "낚시하기",
-                          onClick: nb,
-                          disabled: n === "casting" || n === "waiting",
-                        }),
-              ],
+                    : spacer,
+                  baitBtn =
+                    side && e.specialBait > 0
+                      ? r.jsxs("button", {
+                          "aria-label": `특수 미끼 ${z ? "끄기" : "켜기"} (${e.specialBait}개)`,
+                          "aria-pressed": !!z,
+                          onClick: () => G(!z),
+                          style: {
+                            ...round,
+                            background: z ? "conic-gradient(#e879f9, #a855f7, #e879f9)" : "#f3dfc0",
+                            boxShadow: z
+                              ? "0 0 14px rgba(217,70,239,.85), 0 3px 0 #082248"
+                              : "0 3px 0 #082248, 0 4px 8px rgba(0,20,50,.3)",
+                          },
+                          children: [
+                            r.jsx("div", {
+                              style: hole(
+                                z ? "linear-gradient(180deg,#7e22ce,#4c1d95)" : "linear-gradient(180deg,#1d4f8f,#0d2f63)",
+                                void 0,
+                              ),
+                              children: r.jsx(rg, { size: 30 }),
+                            }),
+                            badge(e.specialBait > 99 ? "99+" : `${e.specialBait}`, z ? "#a21caf" : "#0d2f63"),
+                            r.jsx("span", {
+                              className: "font-sans font-bold",
+                              style: {
+                                position: "absolute",
+                                left: "50%",
+                                bottom: -8,
+                                transform: "translateX(-50%)",
+                                padding: "1px 6px",
+                                borderRadius: 999,
+                                fontSize: 10,
+                                color: "#fff",
+                                background: z ? "#a21caf" : "#0d2f63",
+                                whiteSpace: "nowrap",
+                              },
+                              children: z ? "ON" : "OFF",
+                            }),
+                          ],
+                        })
+                      : spacer;
+                return [
+                  bossBtn,
+                  r.jsx("div", {
+                    style: { flex: 1, minWidth: 0 },
+                    children:
+                      n === "bite"
+                        ? r.jsx($f, { label: "당기기!", onClick: lb, tone: "red" })
+                        : n === "reel"
+                          ? r.jsx($f, { label: "멈추기!", onClick: Od, tone: "green" })
+                          : n === "boss"
+                            ? r.jsx($f, { label: "공격!", onClick: Od, tone: "red" })
+                            : r.jsx($f, {
+                                label:
+                                  n === "waiting"
+                                    ? "기다리는 중…"
+                                    : n === "casting"
+                                      ? "던지는 중…"
+                                      : "낚시하기",
+                                onClick: nb,
+                                disabled: n === "casting" || n === "waiting",
+                              }),
+                  }),
+                  baitBtn,
+                ].map((el, i) => r.jsx(r.Fragment, { children: el }, i));
+              })(),
             }),
             w &&
               r.jsx("div", {
@@ -21765,7 +21863,7 @@ Error generating stack: ` +
                 r.jsx(Q3, { s: e, update: Dt, say: Se, close: () => s(null) }),
               l === "shop" &&
                 r.jsx(L3, { s: e, update: Dt, say: Se, tab: o, setTab: c }),
-              l === "bag" && r.jsx(G3, { s: e, bagCap: ws, sellAll: cb }),
+              l === "bag" && r.jsx(G3, { s: e, bagCap: ws, sellAll: () => cb(!0) }),
               l === "quest" && r.jsx(X3, { s: e, update: Dt, say: Se }),
               l === "rank" && r.jsx(Z3, { s: e }),
               l === "settings" &&
@@ -23087,11 +23185,17 @@ Error generating stack: ` +
    * 가방 화면
    * ============================================================ */
   function G3({ s: t, bagCap: e, sellAll: a }) {
-    let n = t.bag.reduce((i, l) => i + l.price, 0);
+    let n = t.bag.reduce((i, l) => i + l.price, 0),
+      [sellMsg, setSellMsg] = H.useState("");
+    H.useEffect(() => {
+      if (!sellMsg) return;
+      let v = window.setTimeout(() => setSellMsg(""), 2600);
+      return () => window.clearTimeout(v);
+    }, [sellMsg]);
     return r.jsxs("div", {
       children: [
         r.jsxs("div", {
-          className: "mb-2 flex items-center justify-between",
+          className: "relative mb-2 flex items-center justify-between",
           children: [
             r.jsxs("span", {
               className: "flex items-center gap-1.5 font-black text-slate-700",
@@ -23112,9 +23216,40 @@ Error generating stack: ` +
             r.jsxs(Qt, {
               ariaLabel: "전체 팔기",
               disabled: !t.bag.length,
-              onClick: a,
+              onClick: () => {
+                let m = a();
+                m && setSellMsg(m);
+              },
               children: ["전체 팔기 ", Rt(n), "코인+"],
             }),
+            /* 판매 결과 — 전체 팔기 버튼 바로 아래 말풍선 */
+            sellMsg &&
+              r.jsxs("div", {
+                role: "status",
+                className:
+                  "absolute right-0 z-10 animate-[pop_.25s_ease-out] rounded-2xl px-3 py-2 font-sans text-[13px] font-bold whitespace-nowrap text-white",
+                style: {
+                  top: "calc(100% + 8px)",
+                  background: "#0d2f63",
+                  boxShadow: "0 4px 12px rgba(10,30,60,.3)",
+                },
+                children: [
+                  r.jsx("span", {
+                    "aria-hidden": !0,
+                    style: {
+                      position: "absolute",
+                      right: 28,
+                      top: -6,
+                      width: 0,
+                      height: 0,
+                      borderLeft: "6px solid transparent",
+                      borderRight: "6px solid transparent",
+                      borderBottom: "7px solid #0d2f63",
+                    },
+                  }),
+                  sellMsg,
+                ],
+              }),
           ],
         }),
         r.jsx("div", {
