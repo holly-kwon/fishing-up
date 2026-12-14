@@ -15899,9 +15899,9 @@ Error generating stack: ` +
       style: {
         ...(a ? { filter: "saturate(.35) brightness(1.03)" } : {}),
         width: "100%",
-        aspectRatio: "3.6",
+        aspectRatio: "4.5",
         marginRight: 0,
-        marginBottom: 14,
+        marginBottom: 11,
         borderRadius: 28,
         border: `1.5px solid ${ed}`,
         background: i
@@ -15936,7 +15936,7 @@ Error generating stack: ` +
               viewBox: "0 0 40 48",
               "aria-hidden": !0,
               style: {
-                height: l ? 25 : 32,
+                height: l ? 20 : 26,
                 width: "auto",
                 flexShrink: 0,
                 filter: `drop-shadow(0 2px 0 ${sh})`,
@@ -15951,7 +15951,7 @@ Error generating stack: ` +
             aa.jsx("span", {
               className: "leading-none font-bold whitespace-nowrap text-white",
               style: {
-                fontSize: l ? 21 : 28,
+                fontSize: l ? 17 : 23,
                 WebkitTextStroke: `1.8px ${ed}`,
                 paintOrder: "stroke fill",
                 textShadow: `0 2px 0 ${sh}`,
@@ -21022,34 +21022,102 @@ Error generating stack: ` +
                 }),
               ],
             }),
+            /* 보스: 선착장 오른쪽 물(찌 자리)에서 솟아오름. 수면 아래는 잘리고 물속에 비친 모습 + 물결 */
             n === "boss" &&
               r.jsxs("div", {
-                className: "absolute top-[33%] right-[3%] text-center",
+                className: "pointer-events-none absolute z-[3] text-center",
+                style: {
+                  left: "70%",
+                  top: "calc(77% - 158px)",
+                  width: 150,
+                  transform: "translateX(-50%)",
+                },
                 children: [
-                  r.jsx("img", {
-                    src: u === "hit" ? y3 : b3,
-                    alt: Gi,
-                    className:
-                      "w-[168px] animate-[bob_2.2s_ease-in-out_infinite] drop-shadow-[0_8px_10px_rgba(0,40,80,0.45)]",
-                  }),
                   r.jsxs("div", {
-                    className: "mx-auto -mt-1 w-40",
+                    style: { width: 140, margin: "0 auto 4px" },
                     children: [
                       r.jsx("div", {
                         className:
-                          "rounded-full px-2 py-0.5 text-[14px] font-bold text-white",
+                          "rounded-full px-2 py-0.5 text-[13px] font-bold text-white",
                         style: na,
                         children: Gi,
                       }),
                       r.jsx("div", {
                         className:
-                          "mt-1 h-3.5 overflow-hidden rounded-full border-2 border-white bg-red-900",
+                          "mt-1 h-3 overflow-hidden rounded-full border-2 border-white bg-red-900",
                         children: r.jsx("div", {
                           className: "h-full bg-[#e0483e] transition-all",
                           style: { width: `${cd}%` },
                         }),
                       }),
                     ],
+                  }),
+                  /* 수면 위 (아래쪽 잘림) */
+                  r.jsx("div", {
+                    style: { position: "relative", height: 104, overflow: "hidden" },
+                    children: r.jsx("div", {
+                      className: "boss-rise",
+                      children: r.jsx("img", {
+                        src: u === "hit" ? y3 : b3,
+                        alt: Gi,
+                        className: "animate-[bob_2.2s_ease-in-out_infinite]",
+                        style: { display: "block", width: 150, maxWidth: "none" },
+                      }),
+                    }),
+                  }),
+                  /* 수면 아래 비친 몸 */
+                  r.jsxs("div", {
+                    "aria-hidden": !0,
+                    style: {
+                      position: "relative",
+                      height: 34,
+                      overflow: "hidden",
+                      opacity: 0.45,
+                      WebkitMaskImage:
+                        "radial-gradient(ellipse 50% 100% at 50% 0%, #000 55%, transparent 100%)",
+                      maskImage:
+                        "radial-gradient(ellipse 50% 100% at 50% 0%, #000 55%, transparent 100%)",
+                    },
+                    children: [
+                      r.jsx("div", {
+                        className: "boss-rise",
+                        style: { position: "absolute", top: -104, left: 0 },
+                        children: r.jsx("img", {
+                          src: u === "hit" ? y3 : b3,
+                          alt: "",
+                          className: "animate-[bob_2.2s_ease-in-out_infinite]",
+                          style: { display: "block", width: 150, maxWidth: "none" },
+                        }),
+                      }),
+                      r.jsx("div", {
+                        style: {
+                          position: "absolute",
+                          inset: 0,
+                          background:
+                            "linear-gradient(180deg, rgba(30,140,190,.55), rgba(20,90,150,.95))",
+                        },
+                      }),
+                    ],
+                  }),
+                  /* 물결 */
+                  r.jsx("span", { className: "boss-ripple", style: { top: 162 } }),
+                  r.jsx("span", {
+                    className: "boss-ripple",
+                    style: { top: 162, animationDelay: ".9s" },
+                  }),
+                  r.jsx("span", {
+                    "aria-hidden": !0,
+                    style: {
+                      position: "absolute",
+                      left: "50%",
+                      top: 162,
+                      width: 132,
+                      height: 12,
+                      transform: "translate(-50%,-50%)",
+                      borderRadius: "50%",
+                      background: "rgba(255,255,255,.55)",
+                      filter: "blur(2px)",
+                    },
                   }),
                 ],
               }),
