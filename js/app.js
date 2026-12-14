@@ -19938,6 +19938,8 @@ Error generating stack: ` +
       );
       return () => window.clearTimeout(v);
     }, [n, e?.combo]);
+    let rodTipRef = H.useRef(null),
+      rodTipLast = H.useRef("");
     H.useEffect(() => {
       let v = () => {
         let O = N.current,
@@ -19945,22 +19947,32 @@ Error generating stack: ` +
         if (!O || !X || !e) return;
         let B = O.getBoundingClientRect(),
           K = X.getBoundingClientRect(),
-          yt = we[e.char];
-        y({
-          x1: K.left - B.left + K.width * yt.tipX,
-          y1: K.top - B.top + K.height * yt.tipY,
-          w: B.width,
-          h: B.height,
-        });
+          yt = we[e.char],
+          /* 낚싯대 끝 표시점(캐릭터와 같이 움직임)이 있으면 그 위치를 쓴다 */
+          tp = rodTipRef.current?.getBoundingClientRect(),
+          nx = tp ? tp.left - B.left : K.left - B.left + K.width * yt.tipX,
+          ny = tp ? tp.top - B.top : K.top - B.top + K.height * yt.tipY,
+          key = `${Math.round(nx * 2)},${Math.round(ny * 2)},${Math.round(B.width)},${Math.round(B.height)}`;
+        if (key === rodTipLast.current) return;
+        rodTipLast.current = key;
+        y({ x1: nx, y1: ny, w: B.width, h: B.height });
       };
       v();
+      /* 던지기·입질 흔들림 동안 낚싯대 끝을 매 프레임 따라간다 */
+      let raf = 0,
+        loop = () => {
+          (v(), (raf = window.requestAnimationFrame(loop)));
+        };
+      raf = window.requestAnimationFrame(loop);
       let M = new ResizeObserver(v);
       if (N.current) M.observe(N.current);
       if (C.current) M.observe(C.current);
       return (
         window.addEventListener("resize", v),
         () => {
-          (M.disconnect(), window.removeEventListener("resize", v));
+          (window.cancelAnimationFrame(raf),
+            M.disconnect(),
+            window.removeEventListener("resize", v));
         }
       );
     }, [e?.char, e?.zone, n]);
@@ -21077,7 +21089,21 @@ Error generating stack: ` +
                 }),
                 r.jsx("div", {
                 className: `relative h-full ${n === "casting" ? "origin-bottom animate-[cast_.5s_ease-in-out]" : n === "bite" ? "origin-bottom animate-[wiggle_.3s_ease-in-out_infinite]" : ""}`,
-                children: r.jsx("div", {
+                children: [
+                /* 낚싯대 끝 표시점 — 캐릭터 애니메이션과 같이 움직임 */
+                r.jsx("div", {
+                  ref: rodTipRef,
+                  "aria-hidden": !0,
+                  style: {
+                    position: "absolute",
+                    left: `${we[e.char].tipX * 100}%`,
+                    top: `${we[e.char].tipY * 100}%`,
+                    width: 0,
+                    height: 0,
+                    pointerEvents: "none",
+                  },
+                }),
+                r.jsx("div", {
                   className: "relative z-[2] h-full",
                   children: r.jsx(sn, {
                     char: e.char,
@@ -21094,6 +21120,7 @@ Error generating stack: ` +
                         : void 0,
                   }),
                 }),
+                ],
               }),
               ],
             }),
