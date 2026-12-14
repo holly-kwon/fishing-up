@@ -19789,11 +19789,12 @@ Error generating stack: ` +
     },
     Rt = (t) => t.toLocaleString("ko-KR"),
     /* 찌 착수 구역 — 새 배경의 열린 물 (화면 %, 배·바위·선착장 피함) */
+    /* 찌 착수 구역 — 시안대로 선착장 오른쪽 앞 물 (4개 배경 공통, 화면 %) */
     Hg = {
-      1: { poly: [[62, 56], [92, 56], [92, 70], [62, 70]], base: [76, 63] },
-      2: { poly: [[50, 56], [80, 56], [80, 70], [50, 70]], base: [64, 63] },
-      3: { poly: [[58, 58], [90, 58], [90, 72], [58, 72]], base: [74, 65] },
-      4: { poly: [[45, 50], [88, 50], [88, 60], [45, 60]], base: [66, 55] },
+      1: { poly: [[64, 77], [84, 77], [84, 85], [64, 85]], base: [73, 81] },
+      2: { poly: [[64, 77], [84, 77], [84, 85], [64, 85]], base: [73, 81] },
+      3: { poly: [[64, 77], [84, 77], [84, 85], [64, 85]], base: [73, 81] },
+      4: { poly: [[64, 77], [84, 77], [84, 85], [64, 85]], base: [73, 81] },
     };
   function A3(t, e) {
     let a = !1;
@@ -20390,9 +20391,10 @@ Error generating stack: ` +
           title: `${K ? "Perfect! " : ""}${v.name} 잡았어요!`,
           lines: [
             `${v.grade} · ${yt}cm · 판매가 ${Rt(ce)}코인`,
-            ue ? "도감에 새로 등록!" : `콤보 ${e.combo + 1}연속!`,
+            ue && "도감에 새로 등록!",
+            e.combo + 1 >= 2 && `콤보 ${e.combo + 1}연속!`,
             `경험치 +${Math.round(v.exp * (1 + _s.exp))}`,
-          ],
+          ].filter(Boolean),
         }),
         Vi(),
         window.setTimeout(() => {
@@ -21312,7 +21314,7 @@ Error generating stack: ` +
                       }),
                 ],
               }),
-            e.combo >= 2 &&
+            !1 /* 콤보 배지는 화면에서 뺌 — 물고기 카드에만 표시 */ &&
               r.jsx("div", {
                 className: "absolute left-2.5 z-[6]",
                 style: { top: `calc(54% - ${Dr}px)` },
@@ -21394,8 +21396,14 @@ Error generating stack: ` +
                 k,
               ),
             r.jsxs("div", {
+              /* 낚시하기 버튼: 화면 가운데 아래 */
               className:
-                "absolute right-2.5 bottom-2.5 z-[8] flex w-[49%] max-w-[212px] flex-col items-end gap-2",
+                "absolute bottom-2.5 z-[8] flex w-[49%] max-w-[212px] flex-col gap-2",
+              style: {
+                left: "50%",
+                transform: "translateX(-50%)",
+                alignItems: "center",
+              },
               children: [
                 e.specialBait > 0 &&
                   (n === "idle" || n === "result") &&
