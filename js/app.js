@@ -18492,7 +18492,7 @@ Error generating stack: ` +
   }
   var hs = P(ee());
   var x = P(_t()),
-    K5 = "assets/bg-jaeyong.webp",
+    K5 = "assets/bg-jaeyong.jpg",
     V5 = "assets/jaeyong.webp",
     $5 = "assets/hayoung.webp",
     J5 = "assets/yeri.webp",
@@ -19371,7 +19371,7 @@ Error generating stack: ` +
   }
   var qg = P(ee());
   var F = P(_t()),
-    d3 = "assets/bg-jaeyong.webp",
+    d3 = "assets/bg-jaeyong.jpg",
     h3 = 18,
     Ag = { jaeyong: 1, hayoung: 0.96, yeri: 0.86 },
     zg = { background: "#ffffff", boxShadow: "0 2px 8px rgba(10,30,60,.12)" },
@@ -19679,20 +19679,21 @@ Error generating stack: ` +
       junk_chest: N3,
       junk_gold: k3,
     },
-    M3 = "assets/bg-chobo.webp",
+    M3 = "assets/bg-chobo.jpg",
     E3 = "assets/design/bobber_outline.webp",
-    T3 = "assets/bg-jaeyong.webp",
-    C3 = "assets/bg-hayoung.webp",
-    z3 = "assets/bg-yeri.webp",
+    T3 = "assets/bg-jaeyong.jpg",
+    C3 = "assets/bg-hayoung.jpg",
+    z3 = "assets/bg-yeri.jpg",
     O3 = "assets/jaeyong-face.webp",
     j3 = "assets/hayoung-face.webp",
     q3 = "assets/yeri-face.webp",
     od = { 1: M3, 2: T3, 3: C3, 4: z3 },
+    /* 캐릭터 발 위치 — 배경 그림의 선착장 바닥 기준. x: 화면 가로 %, bottomPct: 화면 아래에서 % */
     Dg = {
-      1: { x: 38.5, bottom: 98 },
-      2: { x: 38.5, bottom: 122 },
-      3: { x: 38.5, bottom: 126 },
-      4: { x: 38.5, bottom: 120 },
+      1: { x: 44, bottomPct: 23 },
+      2: { x: 40, bottomPct: 14 },
+      3: { x: 25, bottomPct: 22 },
+      4: { x: 42, bottomPct: 20 },
     };
   function id({
     char: t,
@@ -19781,43 +19782,12 @@ Error generating stack: ` +
       신화: { period: 1350, half: 10 },
     },
     Rt = (t) => t.toLocaleString("ko-KR"),
+    /* 찌 착수 구역 — 새 배경의 열린 물 (화면 %, 배·바위·선착장 피함) */
     Hg = {
-      1: {
-        poly: [
-          [58, 62],
-          [84, 60],
-          [88, 70],
-          [62, 74],
-        ],
-        base: [72, 67],
-      },
-      2: {
-        poly: [
-          [52, 60],
-          [72, 60],
-          [74, 70],
-          [56, 74],
-        ],
-        base: [63, 66],
-      },
-      3: {
-        poly: [
-          [56, 60],
-          [84, 60],
-          [86, 69],
-          [60, 72],
-        ],
-        base: [71, 65],
-      },
-      4: {
-        poly: [
-          [54, 60],
-          [82, 59],
-          [85, 68],
-          [58, 72],
-        ],
-        base: [69, 65],
-      },
+      1: { poly: [[56, 60], [90, 60], [92, 68], [60, 70]], base: [74, 65] },
+      2: { poly: [[40, 58], [68, 58], [72, 72], [42, 74]], base: [56, 66] },
+      3: { poly: [[50, 58], [88, 58], [90, 70], [55, 72]], base: [70, 65] },
+      4: { poly: [[32, 50], [84, 50], [86, 60], [36, 62]], base: [60, 56] },
     };
   function A3(t, e) {
     let a = !1;
@@ -20242,7 +20212,7 @@ Error generating stack: ` +
       zd = on(Ns.ambiance),
       Ar = dn?.bobberImg ?? E3,
       Rr = Dg[e.zone] ?? Dg[1],
-      Dr = Rr.bottom - 26,
+      Dr = ((A?.h ?? 738) * Rr.bottomPct) / 100 - 26,
       Hr =
         Li.find((v) => v.id === e.activePet) ??
         (isAdmin() ? Li[2] : void 0);
@@ -20544,13 +20514,7 @@ Error generating stack: ` +
               alt: `${qr.name} 낚시터 배경`,
               className:
                 "absolute inset-0 h-full w-full object-cover object-bottom saturate-[0.8] brightness-[1.03]",
-              style:
-                e.zone === 3
-                  ? {
-                      transform: "translateY(6.5%) scale(1.12)",
-                      transformOrigin: "50% 100%",
-                    }
-                  : void 0,
+              style: void 0,
             }),
             r.jsx("div", {
               "aria-hidden": !0,
@@ -20923,7 +20887,7 @@ Error generating stack: ` +
               className: "absolute z-[2]",
               style: {
                 left: `${Rr.x}%`,
-                bottom: Rr.bottom,
+                bottom: `${Rr.bottomPct}%`,
                 height: `${we[e.char].boxH}%`,
                 aspectRatio: `${we[e.char].aspect}`,
                 transform: `translateX(-${we[e.char].bodyCx}%)`,
