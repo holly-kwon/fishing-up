@@ -33,7 +33,7 @@
   - `assets/bgm/village-chobo.mp3` 초보마을 — Suno "Sandy Beach Breeze"
   - `village-hayoung.mp3` 하영이네
   - `village-jaeyong.mp3` 재용이네
-  - `village-yeri.mp3` 예리마을(아직 없음 → 무음)
+  - `village-yeri.mp3` 예리마을 — Suno "Whale Calls in the Deep"
   - 모든 곡은 페이지가 열릴 때 미리 받아 둔다(getFileAudio).
   - 보스전은 합성 곡.
 - 레벨업·구매·퀘스트 보상 소리는 메인 화면에서 저장 값 변화(lv 증가, coins 감소, quest.claimed 증가)를 보고 낸다.
