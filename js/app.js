@@ -19949,10 +19949,58 @@ Error generating stack: ` +
     let rodTipRef = H.useRef(null),
       rodTipLast = H.useRef("");
     H.useEffect(() => {
+      /* 실제 캐릭터 이미지에서 낚싯대 끝(오른쪽 위 첫 불투명 픽셀)을 찾아 표시점을 그 자리에 둔다.
+         슈트·코디마다 그림 크기가 달라 고정 비율(tipX/tipY)로는 어긋나기 때문 */
+      let tipCache = window.__rodTipCache || (window.__rodTipCache = {}),
+        findTip = (im) => {
+          let src = im.currentSrc || im.src;
+          if (src in tipCache) return tipCache[src];
+          if (!im.complete || !im.naturalWidth) return null;
+          let res = null;
+          try {
+            let w = im.naturalWidth,
+              h = im.naturalHeight,
+              c = document.createElement("canvas");
+            ((c.width = w), (c.height = h));
+            let g = c.getContext("2d");
+            g.drawImage(im, 0, 0);
+            let x0 = Math.floor(w * 0.7),
+              D = g.getImageData(x0, 0, w - x0, Math.floor(h * 0.5)).data,
+              cw = w - x0;
+            for (let yy = 0; yy < Math.floor(h * 0.5) && !res; yy++)
+              for (let xx = 0; xx < cw; xx++)
+                if (D[(yy * cw + xx) * 4 + 3] > 100) {
+                  res = [(x0 + xx) / w, yy / h];
+                  break;
+                }
+          } catch {}
+          return ((tipCache[src] = res), res);
+        },
+        placeTip = () => {
+          let mk = rodTipRef.current;
+          if (!mk || !mk.parentElement) return;
+          let best = null;
+          for (let im of mk.parentElement.querySelectorAll("img")) {
+            let t = findTip(im);
+            if (!t || !im.offsetWidth) continue;
+            let px = im.offsetLeft + t[0] * im.offsetWidth,
+              py = im.offsetTop + t[1] * im.offsetHeight;
+            let par = im.offsetParent;
+            while (par && par !== mk.parentElement) {
+              ((px += par.offsetLeft), (py += par.offsetTop), (par = par.offsetParent));
+            }
+            if (!best || px - py > best[0] - best[1]) best = [px, py];
+          }
+          if (best) {
+            mk.style.left = `${best[0]}px`;
+            mk.style.top = `${best[1]}px`;
+          }
+        };
       let v = () => {
         let O = N.current,
           X = C.current;
         if (!O || !X || !e) return;
+        placeTip();
         let B = O.getBoundingClientRect(),
           K = X.getBoundingClientRect(),
           yt = we[e.char],
@@ -20453,7 +20501,7 @@ Error generating stack: ` +
           className: "h-[72px] w-[72px] object-contain",
         }),
         title: `${M.name}을(를) 건졌어요!`,
-        lines: X,
+        lines: [...X, e.combo + 1 >= 2 && `콤보 ${e.combo + 1}연속!`].filter(Boolean),
       }),
         window.setTimeout(
           () =>
@@ -20952,7 +21000,7 @@ Error generating stack: ` +
                         className:
                           "absolute inset-x-4 z-[6] animate-[fadeIn_.2s_ease-out]",
                         style: {
-                          top: n === "boss" ? 0 : "24dvh",
+                          top: "24dvh",
                           padding: "9px 14px 12px",
                           borderRadius: 18,
                           background: "rgba(8,40,95,.62)",
@@ -21030,27 +21078,6 @@ Error generating stack: ` +
                           }),
                         ],
                       }),
-                    jt &&
-                      r.jsx(
-                        "div",
-                        {
-                          "aria-hidden": !0,
-                          className:
-                            "pointer-events-none absolute inset-x-4 top-[68px] z-[9] animate-[reelPop_.95s_ease-out_forwards] text-center text-[30px] leading-none font-bold",
-                          style: {
-                            color:
-                              jt.kind === "perfect"
-                                ? "#ffd23e"
-                                : jt.kind === "good"
-                                  ? "#4ade80"
-                                  : "#f87171",
-                            textShadow:
-                              "0 2px 0 rgba(10,30,60,.55), 0 0 12px rgba(255,255,255,.35)",
-                          },
-                          children: jt.text,
-                        },
-                        jt.nonce,
-                      ),
                   ],
                 }),
               ],
@@ -21440,6 +21467,29 @@ Error generating stack: ` +
                   children: [e.combo, "콤보!"],
                 }),
               }),
+            /* Perfect/Good/Miss 글씨 — 물고기 카드 바로 위에 붙어서 뜬다 */
+            jt &&
+              r.jsx(
+                "div",
+                {
+                  "aria-hidden": !0,
+                  className:
+                    "pointer-events-none absolute inset-x-4 z-[13] animate-[reelPop_.95s_ease-out_forwards] text-center text-[30px] leading-none font-bold",
+                  style: {
+                    top: "calc(36% - 36px)",
+                    color:
+                      jt.kind === "perfect"
+                        ? "#ffd23e"
+                        : jt.kind === "good"
+                          ? "#4ade80"
+                          : "#f87171",
+                    textShadow:
+                      "0 2px 0 rgba(10,30,60,.55), 0 0 12px rgba(255,255,255,.35)",
+                  },
+                  children: jt.text,
+                },
+                jt.nonce,
+              ),
             n === "result" &&
               R &&
               r.jsx("div", {
@@ -21469,11 +21519,26 @@ Error generating stack: ` +
                     R.lines.map((v, M) =>
                       r.jsx(
                         "div",
-                        {
-                          className:
-                            "font-sans text-[12px] font-bold text-slate-500",
-                          children: v,
-                        },
+                        /^콤보 /.test(v)
+                          ? {
+                              className: "my-1 flex justify-center",
+                              children: r.jsx("span", {
+                                className: "font-sans font-bold text-white",
+                                style: {
+                                  fontSize: 13,
+                                  padding: "3px 12px",
+                                  borderRadius: 999,
+                                  background: "linear-gradient(180deg,#ffa53a,#f07300)",
+                                  boxShadow: "0 2px 0 #c85a00",
+                                },
+                                children: v,
+                              }),
+                            }
+                          : {
+                              className:
+                                "font-sans text-[12px] font-bold text-slate-500",
+                              children: v,
+                            },
                         M,
                       ),
                     ),
