@@ -20948,24 +20948,18 @@ Error generating stack: ` +
               }),
               ],
             }),
-            r.jsx("div", {
+            Hr &&
+              r.jsx("div", {
                 className: "pet-wrap absolute left-2.5 z-[5] w-[80px]",
                 style: { top: `calc(69% + ${12 - Dr}px)` },
-                /* 입양 전에는 '플래티 무정란'(말 없음) */
-                children: Hr
-                  ? r.jsx(ed, {
-                      src: td[Hr.id] ?? "",
-                      name: Hr.name,
-                      signal: q,
-                      flip: !0,
-                      speaking: g && n !== "reel" && n !== "boss",
-                      speechNonce: k,
-                    })
-                  : r.jsx(ed, {
-                      src: "assets/pets/pet_egg.svg",
-                      name: "플래티 무정란",
-                      signal: q,
-                    }),
+                children: r.jsx(ed, {
+                  src: td[Hr.id] ?? "",
+                  name: Hr.name,
+                  signal: q,
+                  flip: !0,
+                  speaking: g && n !== "reel" && n !== "boss",
+                  speechNonce: k,
+                }),
               }),
             r.jsx("div", {
               ref: gd,
@@ -21223,6 +21217,7 @@ Error generating stack: ` +
                 }),
               }),
             g &&
+              Hr /* 펫 입양 전에는 말풍선 없음 */ &&
               n !== "reel" &&
               n !== "boss" &&
               r.jsxs(
