@@ -14932,6 +14932,12 @@ Error generating stack: ` +
   var Snd = (n) => window.FSound?.play(n);
   /* 마스터(관리자) 계정 여부 — Supabase profiles.is_admin (js/online.js) */
   var isAdmin = () => !!window.FOnline?.isAdmin;
+  /* 이름 뒤 조사 '가': 받침 있으면 '이가'(하영이가), 없으면 '가'(예리가) */
+  var nameGa = (n) => {
+    if (!n) return "";
+    let c = n.charCodeAt(n.length - 1);
+    return c >= 0xac00 && c <= 0xd7a3 && (c - 0xac00) % 28 ? n + "이가" : n + "가";
+  };
   var Bv = null,
     SAVE_KEY = "pisingeobce2-save-v1",
     pr = {
@@ -19920,6 +19926,17 @@ Error generating stack: ` +
       },
       [xd],
     );
+    /* 콤보 유지 시간: 대기 상태로 20초가 지나면 콤보가 끊기고 배지가 사라진다 */
+    let comboDt = H.useRef(Dt);
+    comboDt.current = Dt;
+    H.useEffect(() => {
+      if (n !== "idle" || !(e?.combo > 0)) return;
+      let v = window.setTimeout(
+        () => comboDt.current((O) => ((O.combo = 0), O)),
+        2e4,
+      );
+      return () => window.clearTimeout(v);
+    }, [n, e?.combo]);
     H.useEffect(() => {
       let v = () => {
         let O = N.current,
@@ -20892,7 +20909,24 @@ Error generating stack: ` +
                 aspectRatio: `${we[e.char].aspect}`,
                 transform: `translateX(-${we[e.char].bodyCx}%)`,
               },
-              children: r.jsx("div", {
+              children: [
+                /* 발밑 그림자 — 공중에 뜬 느낌 방지 */
+                r.jsx("div", {
+                  "aria-hidden": !0,
+                  style: {
+                    position: "absolute",
+                    left: `${we[e.char].bodyCx}%`,
+                    bottom: 0,
+                    width: "52%",
+                    height: "7%",
+                    transform: "translate(-50%, 40%)",
+                    borderRadius: "50%",
+                    background:
+                      "radial-gradient(ellipse at center, rgba(25,15,5,.75) 0%, rgba(25,15,5,.5) 40%, rgba(25,15,5,0) 70%)",
+                    pointerEvents: "none",
+                  },
+                }),
+                r.jsx("div", {
                 className: `relative h-full ${n === "casting" ? "origin-bottom animate-[cast_.5s_ease-in-out]" : n === "bite" ? "origin-bottom animate-[wiggle_.3s_ease-in-out_infinite]" : ""}`,
                 children: r.jsx("div", {
                   className: "relative z-[2] h-full",
@@ -20912,19 +20946,26 @@ Error generating stack: ` +
                   }),
                 }),
               }),
+              ],
             }),
-            Hr &&
-              r.jsx("div", {
+            r.jsx("div", {
                 className: "pet-wrap absolute left-2.5 z-[5] w-[80px]",
                 style: { top: `calc(69% + ${12 - Dr}px)` },
-                children: r.jsx(ed, {
-                  src: td[Hr.id] ?? "",
-                  name: Hr.name,
-                  signal: q,
-                  flip: !0,
-                  speaking: g && n !== "reel" && n !== "boss",
-                  speechNonce: k,
-                }),
+                /* 입양 전에는 '플래티 무정란'(말 없음) */
+                children: Hr
+                  ? r.jsx(ed, {
+                      src: td[Hr.id] ?? "",
+                      name: Hr.name,
+                      signal: q,
+                      flip: !0,
+                      speaking: g && n !== "reel" && n !== "boss",
+                      speechNonce: k,
+                    })
+                  : r.jsx(ed, {
+                      src: "assets/pets/pet_egg.svg",
+                      name: "플래티 무정란",
+                      signal: q,
+                    }),
               }),
             r.jsx("div", {
               ref: gd,
@@ -21915,7 +21956,7 @@ Error generating stack: ` +
     return r.jsx("div", {
       className: "flex flex-col gap-2",
       children: os.map((i) => {
-        let l = t.lv < i.minLv,
+        let l = t.lv < i.minLv && !isAdmin(),
           s = rs
             .filter((o) => o.zone === i.id)
             .map((o) => o.name)
@@ -22792,8 +22833,8 @@ Error generating stack: ` +
                         children: [
                           i.cm,
                           "cm · ",
-                          zt.find((o) => o.key === i.by)?.name,
-                          "가 잡음",
+                          nameGa(zt.find((o) => o.key === i.by)?.name),
+                          " 잡음",
                         ],
                       }),
                     ],
