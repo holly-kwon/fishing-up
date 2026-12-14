@@ -20625,23 +20625,26 @@ Error generating stack: ` +
                             /* 닉네임: 길면 … 으로 줄임 */
                             r.jsx("span", {
                               className: "min-w-0 truncate",
-                              style: { fontSize: 16, fontWeight: 700, lineHeight: 1.2 },
+                              style: { fontSize: 14, fontWeight: 700, lineHeight: 1.2 },
                               children:
                                 window.FOnline?.profile?.nickname ?? Ss.name,
                             }),
                             isAdmin() &&
                               r.jsx("span", {
                                 className: "font-sans",
+                                "aria-label": "마스터",
                                 style: {
                                   flexShrink: 0,
-                                  padding: "2px 5px",
+                                  width: 16,
+                                  height: 16,
                                   borderRadius: 999,
                                   background: "#d93a2b",
                                   fontSize: 10,
                                   fontWeight: 900,
-                                  lineHeight: 1,
+                                  lineHeight: "16px",
+                                  textAlign: "center",
                                 },
-                                children: "마스터",
+                                children: "M",
                               }),
                           ],
                         }),
@@ -20676,7 +20679,7 @@ Error generating stack: ` +
                           alignItems: "center",
                           height: 28,
                           minHeight: 0,
-                          minWidth: 74,
+                          minWidth: 58,
                           paddingLeft: 30,
                           paddingRight: 10,
                           borderRadius: 999,
@@ -20722,10 +20725,10 @@ Error generating stack: ` +
                             style: {
                               flex: 1,
                               textAlign: "right",
-                              fontSize: 15,
+                              fontSize: 13,
                               fontWeight: 800,
                             },
-                            children: e.bait,
+                            children: e.bait > 99 ? "99+" : e.bait,
                           }),
                         ],
                       }),
@@ -20784,7 +20787,7 @@ Error generating stack: ` +
                             style: {
                               flex: 1,
                               textAlign: "right",
-                              fontSize: 15,
+                              fontSize: 13,
                               fontWeight: 800,
                             },
                             children: Rt(e.coins),
