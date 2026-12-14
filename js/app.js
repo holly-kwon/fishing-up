@@ -15885,8 +15885,12 @@ Error generating stack: ` +
     ln = { background: "#ffffff", boxShadow: "0 2px 8px rgba(10,30,60,.12)" },
     Le = "#2f3a47";
   function $f({ label: t, onClick: e, disabled: a, tone: n = "orange" }) {
+    /* 입체 버튼 색: orange(낚시하기) · green(멈추기) · red(당기기·공격) */
     let i = n === "green",
-      l = t.length > 4;
+      rd = n === "red",
+      l = t.length > 4,
+      ed = i ? "#1d7a3a" : rd ? "#a8231b" : "#d96a00",
+      sh = i ? "rgba(13,92,40,.35)" : rd ? "rgba(120,20,15,.4)" : "rgba(176,82,0,.35)";
     return aa.jsxs("button", {
       "aria-label": t,
       onClick: e,
@@ -15894,18 +15898,22 @@ Error generating stack: ` +
       className: `relative block select-none ${a ? "cursor-not-allowed" : "cursor-pointer transition-transform duration-75 active:translate-y-[3px] active:brightness-95"}`,
       style: {
         ...(a ? { filter: "saturate(.35) brightness(1.03)" } : {}),
-        width: "91.8%",
-        aspectRatio: "2.62",
+        width: "100%",
+        aspectRatio: "3.6",
         marginRight: 0,
         marginBottom: 14,
         borderRadius: 28,
-        border: `1.5px solid ${i ? "#1d7a3a" : "#d96a00"}`,
+        border: `1.5px solid ${ed}`,
         background: i
           ? "linear-gradient(180deg, #a7f36d 0%, #4ade80 38%, #22b45e 78%, #159947 100%)"
-          : "linear-gradient(180deg, #ffd23e 0%, #ffb300 38%, #ff8a00 78%, #f97316 100%)",
+          : rd
+            ? "linear-gradient(180deg, #ff8a7a 0%, #f2564a 38%, #dc3328 78%, #c0241b 100%)"
+            : "linear-gradient(180deg, #ffd23e 0%, #ffb300 38%, #ff8a00 78%, #f97316 100%)",
         boxShadow: i
           ? "inset 0 -6px 0 rgba(13,92,40,.55), inset 0 2px 0 rgba(255,255,255,.35), 0 5px 10px rgba(10,70,35,.35)"
-          : "inset 0 -6px 0 rgba(194,84,0,.55), inset 0 2px 0 rgba(255,255,255,.35), 0 5px 10px rgba(120,53,0,.35)",
+          : rd
+            ? "inset 0 -6px 0 rgba(140,22,15,.55), inset 0 2px 0 rgba(255,255,255,.35), 0 5px 10px rgba(110,15,10,.35)"
+            : "inset 0 -6px 0 rgba(194,84,0,.55), inset 0 2px 0 rgba(255,255,255,.35), 0 5px 10px rgba(120,53,0,.35)",
       },
       children: [
         aa.jsx("span", {
@@ -15931,7 +15939,7 @@ Error generating stack: ` +
                 height: l ? 25 : 32,
                 width: "auto",
                 flexShrink: 0,
-                filter: `drop-shadow(0 2px 0 ${i ? "rgba(13,92,40,.35)" : "rgba(176,82,0,.35)"})`,
+                filter: `drop-shadow(0 2px 0 ${sh})`,
               },
               children: aa.jsx("path", {
                 fill: "#ffffff",
@@ -15944,9 +15952,9 @@ Error generating stack: ` +
               className: "leading-none font-bold whitespace-nowrap text-white",
               style: {
                 fontSize: l ? 21 : 28,
-                WebkitTextStroke: `1.8px ${i ? "#1d7a3a" : "#d96a00"}`,
+                WebkitTextStroke: `1.8px ${ed}`,
                 paintOrder: "stroke fill",
-                textShadow: `0 2px 0 ${i ? "rgba(13,92,40,.35)" : "rgba(176,82,0,.35)"}`,
+                textShadow: `0 2px 0 ${sh}`,
               },
               children: t,
             }),
@@ -21425,8 +21433,10 @@ Error generating stack: ` +
             r.jsxs("div", {
               /* 낚시하기 버튼: 화면 가운데 아래 */
               className:
-                "absolute bottom-2.5 z-[8] flex w-[49%] max-w-[212px] flex-col gap-2",
+                "absolute bottom-2.5 z-[8] flex flex-col gap-2",
               style: {
+                width: "68%",
+                maxWidth: 290,
                 left: "50%",
                 transform: "translateX(-50%)",
                 alignItems: "center",
@@ -21455,14 +21465,7 @@ Error generating stack: ` +
                     ],
                   }),
                 n === "bite"
-                  ? r.jsx("button", {
-                      "aria-label": "당기기",
-                      onClick: lb,
-                      className:
-                        "w-full animate-pulse rounded-[26px] bg-[#e0483e] py-4 text-[28px] font-bold text-white active:translate-y-[2px]",
-                      style: { boxShadow: "0 2px 8px rgba(10,30,60,.2)" },
-                      children: "당기기!",
-                    })
+                  ? r.jsx($f, { label: "당기기!", onClick: lb, tone: "red" })
                   : n === "reel"
                     ? r.jsx($f, {
                         label: "멈추기!",
@@ -21470,14 +21473,7 @@ Error generating stack: ` +
                         tone: "green",
                       })
                     : n === "boss"
-                      ? r.jsx("button", {
-                          "aria-label": "공격",
-                          onClick: Od,
-                          className:
-                            "w-full rounded-[26px] bg-[#e0483e] py-4 text-[28px] font-bold text-white active:translate-y-[2px]",
-                          style: { boxShadow: "0 2px 8px rgba(10,30,60,.2)" },
-                          children: "공격!",
-                        })
+                      ? r.jsx($f, { label: "공격!", onClick: Od, tone: "red" })
                       : r.jsx($f, {
                           label:
                             n === "waiting"
