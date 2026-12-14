@@ -19694,12 +19694,12 @@ Error generating stack: ` +
     j3 = "assets/hayoung-face.webp",
     q3 = "assets/yeri-face.webp",
     od = { 1: M3, 2: T3, 3: C3, 4: z3 },
-    /* 캐릭터 발 위치 — 배경 그림의 선착장 바닥 기준. x: 화면 가로 %, bottomPct: 화면 아래에서 % */
+    /* 캐릭터 발 위치 — 4개 배경 모두 선착장 위치가 같아서 하나로 통일. x: 화면 가로 %, bottomPct: 화면 아래에서 % */
     Dg = {
-      1: { x: 34, bottomPct: 21 },
-      2: { x: 28, bottomPct: 22 },
-      3: { x: 28, bottomPct: 27 },
-      4: { x: 29, bottomPct: 27 },
+      1: { x: 28, bottomPct: 21 },
+      2: { x: 28, bottomPct: 21 },
+      3: { x: 28, bottomPct: 21 },
+      4: { x: 28, bottomPct: 21 },
     };
   function id({
     char: t,
@@ -21042,19 +21042,34 @@ Error generating stack: ` +
                 transform: `translateX(-${we[e.char].bodyCx}%)`,
               },
               children: [
-                /* 발밑 그림자 — 공중에 뜬 느낌 방지 */
+                /* 발밑 그림자 — 넓고 흐린 그림자 + 발 바로 밑 진한 접지 그림자 */
                 r.jsx("div", {
                   "aria-hidden": !0,
                   style: {
                     position: "absolute",
                     left: `${we[e.char].bodyCx}%`,
                     bottom: 0,
-                    width: "52%",
-                    height: "7%",
+                    width: "50%",
+                    height: "6%",
                     transform: "translate(-50%, 40%)",
                     borderRadius: "50%",
-                    background:
-                      "radial-gradient(ellipse at center, rgba(25,15,5,.75) 0%, rgba(25,15,5,.5) 40%, rgba(25,15,5,0) 70%)",
+                    background: "rgba(25,15,5,.45)",
+                    filter: "blur(3px)",
+                    pointerEvents: "none",
+                  },
+                }),
+                r.jsx("div", {
+                  "aria-hidden": !0,
+                  style: {
+                    position: "absolute",
+                    left: `${we[e.char].bodyCx}%`,
+                    bottom: 0,
+                    width: "30%",
+                    height: "3%",
+                    transform: "translate(-50%, 25%)",
+                    borderRadius: "50%",
+                    background: "rgba(20,12,4,.55)",
+                    filter: "blur(1.5px)",
                     pointerEvents: "none",
                   },
                 }),
