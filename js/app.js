@@ -21165,34 +21165,20 @@ Error generating stack: ` +
                 transform: `translateX(-${we[e.char].bodyCx}%)`,
               },
               children: [
-                /* 발밑 그림자 — 넓고 흐린 그림자 + 발 바로 밑 진한 접지 그림자 */
+                /* 발밑 그림자 — 하나의 두툼한 흐린 타원. 높이가 다른 두 발이 모두 안에 들어가게 살짝 위로 */
                 r.jsx("div", {
                   "aria-hidden": !0,
                   style: {
                     position: "absolute",
                     left: `${we[e.char].bodyCx}%`,
                     bottom: 0,
-                    width: "50%",
-                    height: "6%",
-                    transform: "translate(-50%, 40%)",
+                    width: "52%",
+                    height: "9%",
+                    transform: "translate(-50%, 28%)",
                     borderRadius: "50%",
-                    background: "rgba(25,15,5,.45)",
-                    filter: "blur(3px)",
-                    pointerEvents: "none",
-                  },
-                }),
-                r.jsx("div", {
-                  "aria-hidden": !0,
-                  style: {
-                    position: "absolute",
-                    left: `${we[e.char].bodyCx}%`,
-                    bottom: 0,
-                    width: "30%",
-                    height: "3%",
-                    transform: "translate(-50%, 25%)",
-                    borderRadius: "50%",
-                    background: "rgba(20,12,4,.55)",
-                    filter: "blur(1.5px)",
+                    background:
+                      "radial-gradient(ellipse at 50% 55%, rgba(25,15,5,.5) 0%, rgba(25,15,5,.32) 45%, rgba(25,15,5,0) 72%)",
+                    filter: "blur(2px)",
                     pointerEvents: "none",
                   },
                 }),
