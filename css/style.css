@@ -2346,8 +2346,12 @@ button {
   }
   body > [data-generated-space-root] {
     position: relative;
-    width: min(430px, calc((100dvh - 32px) * 0.4615));
-    height: min(932px, calc(100dvh - 32px));
+    /* 틀은 항상 430x932 로 그리고, 창이 낮으면 index.html 스크립트가 --frame-zoom 으로 통째로 줄인다.
+       (예전엔 창 높이에 맞춰 틀 폭을 좁혀서, 낮은 창에서는 틀이 300px 아래로 좁아져 화면이 깨졌다) */
+    width: 430px;
+    height: 932px;
+    flex-shrink: 0;
+    zoom: var(--frame-zoom, 1);
     overflow: hidden;
     border-radius: 28px;
     box-shadow: 0 12px 48px rgba(0, 0, 0, 0.5);

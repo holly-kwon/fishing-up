@@ -3,22 +3,32 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
-    <!-- 좁은 화면 대응: 화면은 폭 375px 기준. 창(또는 폰 화면)이 375px 보다 좁거나 600px 보다 낮으면
-         html 전체에 zoom 을 걸어 통째로 줄인다. 폰·데스크톱·개발자도구 구분 없이 같은 방식이고,
-         창 크기·화면 방향이 바뀔 때마다 다시 맞춘다. 낚싯줄 좌표는 app.js 에서 배율을 보정한다 -->
+    <!-- 화면 크기 대응. 화면은 폭 375px 이상 기준이라, 그보다 작아지면 통째로 축소한다(부분만 줄이면 낚싯줄 좌표가 어긋남).
+         - 폭 500px 이상(PC·태블릿): 가운데 폰 틀(430x932, css 참고)을 창에 들어가게 --frame-zoom 으로 축소
+         - 폭 500px 미만(폰·좁은 창): 375px 보다 좁거나 600px 보다 낮으면 html 전체에 zoom
+         창 크기·방향이 바뀔 때마다 다시 맞춘다. 낚싯줄 좌표는 app.js 에서 배율을 보정한다 -->
     <script>
       (function () {
-        var de = document.documentElement, last = -1;
+        var de = document.documentElement, last = "";
         function fit() {
-          var vv = window.visualViewport,
-            w = window.innerWidth,
-            h = window.innerHeight;
-          var z = Math.min(1, w / 375, h / 600);
-          z = z < 0.999 ? Math.max(0.5, Math.round(z * 1000) / 1000) : 1;
-          if (z === last) return;
-          last = z;
-          de.style.zoom = z === 1 ? "" : String(z);
-          window.__uiZoom = z;
+          var w = window.innerWidth, h = window.innerHeight, key;
+          if (w >= 500) {
+            var fz = Math.max(0.4, Math.min(1, (h - 32) / 932, (w - 32) / 430));
+            fz = Math.round(fz * 1000) / 1000;
+            key = "f" + fz;
+            if (key === last) return;
+            last = key;
+            de.style.zoom = "";
+            de.style.setProperty("--frame-zoom", String(fz));
+          } else {
+            var z = Math.min(1, w / 375, h / 600);
+            z = z < 0.999 ? Math.max(0.5, Math.round(z * 1000) / 1000) : 1;
+            key = "z" + z;
+            if (key === last) return;
+            last = key;
+            de.style.removeProperty("--frame-zoom");
+            de.style.zoom = z === 1 ? "" : String(z);
+          }
         }
         fit();
         window.addEventListener("resize", fit);
@@ -33,7 +43,7 @@
     <link rel="icon" type="image/png" href="assets/icon-512.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="assets/icon-180.png" />
     <title>피싱업체</title>
-    <link rel="stylesheet" href="css/style.css?v=3" />
+    <link rel="stylesheet" href="css/style.css?v=4" />
     <style>html,body{height:100%;width:100%;margin:0;padding:0;background:#0a2a52;overflow:hidden;overscroll-behavior:none;}img,svg,a,button{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none;}[data-generated-space-root]{position:fixed;inset:0;width:100%;height:100%;overflow:hidden;}.pt-safe{padding-top:env(safe-area-inset-top);}.pb-safe{padding-bottom:env(safe-area-inset-bottom);}</style>
     <script>document.addEventListener("contextmenu",function(e){e.preventDefault();});document.addEventListener("keydown",function(e){var k=e.keyCode||e.which;if(k===123||((e.ctrlKey||e.metaKey)&&e.shiftKey&&(k===73||k===74||k===67))||((e.ctrlKey||e.metaKey)&&e.altKey&&(k===73||k===74||k===67||k===85))||((e.ctrlKey||e.metaKey)&&k===85)){e.preventDefault();}});</script>
   </head>
@@ -42,7 +52,7 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="js/sound.js?v=9"></script>
     <script src="js/online.js"></script>
-    <script src="js/app.js?v=47"></script>
+    <script src="js/app.js?v=48"></script>
     <!-- 새 버전 자동 반영: 사파리가 예전 index.html을 최대 10분 들고 있어도, 열 때 version.json(캐시 안 씀)을 보고
          버전이 바뀌었으면 주소를 바꿔 새로 받는다. 배포할 때 version.json 의 v 를 app.js?v= 와 같은 숫자로 올릴 것 -->
     <script>

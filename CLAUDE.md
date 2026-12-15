@@ -137,7 +137,7 @@
 
 ## 작업 방식
 
-- 화면은 폭 375px 기준. 창(폰 화면 포함)이 375px 보다 좁거나 600px 보다 낮으면 index.html 의 스크립트가 html 전체에 zoom 을 걸어 통째로 줄인다(폰·데스크톱 구분 없음, 창 크기 바뀔 때마다 다시 맞춤). 낚싯줄 좌표는 app.js 에서 zoom 배율로 보정. 부분 zoom 은 쓰지 않음. 좁은 화면 테스트는 270·320·360px 에서.
+- 화면은 폭 375px 이상 기준. 창 폭 500px 이상(PC)은 가운데 폰 틀을 430x932 고정으로 그리고 index.html 스크립트가 --frame-zoom 으로 창에 맞게 축소. 500px 미만(폰)은 375px 보다 좁거나 600px 보다 낮으면 html 전체 zoom. 낚싯줄 좌표는 app.js 에서 배율 보정. 부분 zoom 은 쓰지 않음. 테스트: 270x560, 900x620(낮은 PC 창).
 
 - 배포(GitHub Pages)할 때: `index.html` 의 `app.js?v=N`(바꿨으면 `sound.js?v=`도)를 올리고, `version.json` 의 `v` 도 같은 N 으로 맞춘다. 사파리가 예전 index.html 을 최대 10분 들고 있어도, 열 때 version.json 을 보고 새 주소로 다시 받는다(돌아왔을 때는 "새 버전" 띠).
 - 랭킹 함수(`supabase/ranking.sql`)를 바꾸면 Supabase SQL Editor 에서 직접 다시 실행해야 반영된다. 칭호(title) 표시와 이상 수치 걸러내기가 여기 들어 있다.
