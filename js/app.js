@@ -16144,6 +16144,7 @@ Error generating stack: ` +
     tone: n = "blue",
     ariaLabel: i,
     className: l = "",
+    style: st,
   }) {
     /* 게임 스타일 버튼: 위 광택 + 아래 두께 (낚시하기·게이지와 같은 톤) */
     let tones = {
@@ -16172,6 +16173,7 @@ Error generating stack: ` +
         border: a ? "none" : `1.5px solid ${tt[2]}`,
         boxShadow: `inset 0 1px 0 rgba(255,255,255,.22), 0 3px 0 ${tt[1]}`,
         marginBottom: 3,
+        ...st,
       },
       children: t,
     });
@@ -22994,7 +22996,9 @@ Error generating stack: ` +
                       /* 다른 화면과 같은 공용 버튼(Qt) */
                       r.jsx(Qt, {
                         ariaLabel: "보물상자 닫기",
-                        className: "mt-3 px-8 py-2.5 text-[15px]",
+                        className: "mt-3 py-2.5 text-[15px]",
+                        /* 가로 길이는 예전 받기 버튼과 같게 */
+                        style: { paddingLeft: 30, paddingRight: 30 },
                         onClick: () => setChestGame(null),
                         children: chestGame.prizes[chestGame.pick].good ? "받기!" : "아쉽다! 닫기",
                       }),
