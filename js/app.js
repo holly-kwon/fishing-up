@@ -20343,8 +20343,9 @@ Error generating stack: ` +
       Jg = e && e.bossGauge >= 20 ? 1 : 0,
       Wg = e && e.bait <= 0 ? 1 : 0,
       Fg = e && e.bag.length >= ws ? 1 : 0,
-      /* 빨간 배지는 꼭 봐야 할 때만: 미끼가 떨어졌을 때 상점. (받을 퀘스트 보상은 위 아이콘, 보스는 링 버튼) */
-      Ig = { shop: Wg },
+      /* 빨간 배지는 꼭 봐야 할 때만: 도감 새로 등록(숫자, 도감을 열면 사라짐), 미끼가 떨어졌을 때 상점.
+         (받을 퀘스트 보상은 위 아이콘, 보스는 링 버튼) */
+      Ig = { dex: Kg, shop: Wg },
       _s = H.useMemo(() => {
         let v = Li.filter(
           (M) => isAdmin() || e?.pets.includes(M.id),
