@@ -3,6 +3,18 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+    <!-- 좁은 폰(폭 375px 미만, 예: 갤럭시 폴드 바깥 화면·아이폰 SE 1세대): 화면을 375px 기준으로 그린 뒤
+         브라우저가 통째로 축소해 보여주게 한다. 부분만 줄이면 낚싯줄 좌표 등이 어긋나서 전체를 맞춘다 -->
+    <script>
+      (function () {
+        var w = Math.min(screen.width || 9999, window.innerWidth || 9999);
+        if (w > 0 && w < 375) {
+          document
+            .querySelector('meta[name="viewport"]')
+            .setAttribute("content", "width=375, viewport-fit=cover, user-scalable=no");
+        }
+      })();
+    </script>
     <meta name="color-scheme" content="light dark" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -11,7 +23,7 @@
     <link rel="icon" type="image/png" href="assets/icon-512.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="assets/icon-180.png" />
     <title>피싱업체</title>
-    <link rel="stylesheet" href="css/style.css?v=2" />
+    <link rel="stylesheet" href="css/style.css?v=3" />
     <style>html,body{height:100%;width:100%;margin:0;padding:0;background:#0a2a52;overflow:hidden;overscroll-behavior:none;}img,svg,a,button{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none;}[data-generated-space-root]{position:fixed;inset:0;width:100%;height:100%;overflow:hidden;}.pt-safe{padding-top:env(safe-area-inset-top);}.pb-safe{padding-bottom:env(safe-area-inset-bottom);}</style>
     <script>document.addEventListener("contextmenu",function(e){e.preventDefault();});document.addEventListener("keydown",function(e){var k=e.keyCode||e.which;if(k===123||((e.ctrlKey||e.metaKey)&&e.shiftKey&&(k===73||k===74||k===67))||((e.ctrlKey||e.metaKey)&&e.altKey&&(k===73||k===74||k===67||k===85))||((e.ctrlKey||e.metaKey)&&k===85)){e.preventDefault();}});</script>
   </head>
@@ -20,7 +32,7 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="js/sound.js?v=9"></script>
     <script src="js/online.js"></script>
-    <script src="js/app.js?v=44"></script>
+    <script src="js/app.js?v=45"></script>
     <!-- 새 버전 자동 반영: 사파리가 예전 index.html을 최대 10분 들고 있어도, 열 때 version.json(캐시 안 씀)을 보고
          버전이 바뀌었으면 주소를 바꿔 새로 받는다. 배포할 때 version.json 의 v 를 app.js?v= 와 같은 숫자로 올릴 것 -->
     <script>

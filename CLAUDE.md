@@ -137,6 +137,8 @@
 
 ## 작업 방식
 
+- 화면은 폭 375px 기준. 그보다 좁은 폰은 index.html 의 스크립트가 viewport 를 width=375 로 바꿔 브라우저가 통째로 축소한다(부분 zoom 은 낚싯줄 좌표가 어긋나서 쓰지 않음). 좁은 화면 테스트는 280·320·360px 에서.
+
 - 배포(GitHub Pages)할 때: `index.html` 의 `app.js?v=N`(바꿨으면 `sound.js?v=`도)를 올리고, `version.json` 의 `v` 도 같은 N 으로 맞춘다. 사파리가 예전 index.html 을 최대 10분 들고 있어도, 열 때 version.json 을 보고 새 주소로 다시 받는다(돌아왔을 때는 "새 버전" 띠).
 - 랭킹 함수(`supabase/ranking.sql`)를 바꾸면 Supabase SQL Editor 에서 직접 다시 실행해야 반영된다. 칭호(title) 표시와 이상 수치 걸러내기가 여기 들어 있다.
 - 물 위 그림 찌는 높이 30px, 폭은 아이템의 `bobberAspect`(가로/세로), 꼭지 위치는 `bobberTipX`(0~1) 로 줄 끝에 맞춘다. 새 찌 그림을 넣으면 두 값도 같이 적는다.
