@@ -22616,7 +22616,7 @@ Error generating stack: ` +
           style:
             window.navigator.standalone ||
             window.matchMedia?.("(display-mode: standalone)").matches
-              ? { paddingBottom: 8 }
+              ? { paddingBottom: 14 }
               : void 0,
           children: [
             ["dex", "도감", Ot.dex],
