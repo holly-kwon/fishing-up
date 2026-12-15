@@ -15740,30 +15740,23 @@ Error generating stack: ` +
       strokeLinejoin: "round",
     };
   function rg({ size: t = 22, className: e }) {
+    /* 미끼: 진한 외곽선이 있는 통통한 분홍 지렁이 */
+    let body = "M12 46 C12 30 26 24 34 30 C40 35 46 32 48 24 C50 17 56 16 56 22";
     return pt.jsxs("svg", {
       ...br(t, e),
       children: [
+        pt.jsx("path", { d: body, fill: "none", stroke: "#5a1430", strokeWidth: 17, strokeLinecap: "round", strokeLinejoin: "round" }),
+        pt.jsx("path", { d: body, fill: "none", stroke: "#ff7aa8", strokeWidth: 12, strokeLinecap: "round", strokeLinejoin: "round" }),
+        pt.jsx("path", { d: "M11 43 C12 32 24 27 32 31", fill: "none", stroke: "#ffc4d8", strokeWidth: 3.2, strokeLinecap: "round" }),
         pt.jsx("path", {
-          d: "M10 44 q8-20 20-18 q13 2 12 12 q-1 9-11 8",
+          d: "M19 33 l4 8 M28 29 l1 9 M38 33 l5 -7 M47 27 l6 3",
           fill: "none",
-          stroke: "#1d3a5f",
-          strokeWidth: 13,
+          stroke: "#c2386b",
+          strokeWidth: 2.4,
           strokeLinecap: "round",
         }),
-        pt.jsx("path", {
-          d: "M10 44 q8-20 20-18 q13 2 12 12 q-1 9-11 8",
-          fill: "none",
-          stroke: "#e07a9a",
-          strokeWidth: 8.6,
-          strokeLinecap: "round",
-        }),
-        pt.jsx("path", {
-          d: "M20 32 q3 5 1 10 M31 27 q3 5 1 10",
-          fill: "none",
-          stroke: "#c9557d",
-          strokeWidth: 3,
-        }),
-        pt.jsx("circle", { cx: 41, cy: 37, r: 2.6, fill: "#1d3a5f" }),
+        pt.jsx("circle", { cx: 55, cy: 20, r: 2.4, fill: "#5a1430" }),
+        pt.jsx("circle", { cx: 55.7, cy: 19.3, r: 0.8, fill: "#fff" }),
       ],
     });
   }
@@ -19981,6 +19974,8 @@ Error generating stack: ` +
           if (!mk || !mk.parentElement) return;
           let best = null;
           for (let im of mk.parentElement.querySelectorAll("img")) {
+            /* 날개·이펙트 그림은 낚싯대가 없으니 건너뛴다 */
+            if (/\/(wing|fx|design)\//.test(im.getAttribute("src") || "")) continue;
             let t = findTip(im);
             if (!t || !im.offsetWidth) continue;
             let px = im.offsetLeft + t[0] * im.offsetWidth,
@@ -20965,10 +20960,10 @@ Error generating stack: ` +
                           "absolute inset-x-4 z-[6] animate-[fadeIn_.2s_ease-out]",
                         style: {
                           top: "24dvh",
-                          padding: "18px 16px 14px",
-                          borderRadius: 20,
+                          padding: "30px 18px 18px",
+                          borderRadius: 22,
                           background: "linear-gradient(180deg,#1d4f8f,#0d2f63)",
-                          border: "2px solid #f3dfc0",
+                          border: "2.5px solid #f3dfc0",
                           boxShadow:
                             "inset 0 2px 0 rgba(255,255,255,.18), 0 4px 0 #082248, 0 8px 14px rgba(0,20,50,.35)",
                         },
@@ -20977,15 +20972,15 @@ Error generating stack: ` +
                             className: "leading-none whitespace-nowrap text-white",
                             style: {
                               position: "absolute",
-                              top: -14,
+                              top: -16,
                               left: "50%",
                               transform: "translateX(-50%)",
-                              padding: "5px 16px 6px",
+                              padding: "6px 20px 7px",
                               borderRadius: 999,
                               background: "linear-gradient(180deg,#ffd23e,#ff9a00)",
                               border: "1.5px solid #d96a00",
                               boxShadow: "0 2px 0 #b85200",
-                              fontSize: 15,
+                              fontSize: 16,
                               WebkitTextStroke: "0.6px #c05a00",
                             },
                             children:
@@ -21567,15 +21562,15 @@ Error generating stack: ` +
                   children: [
                     r.jsx("div", {
                       className:
-                        "line-clamp-2 rounded-2xl bg-white px-3.5 py-2.5 text-[15px] leading-snug font-bold",
-                      style: { color: Le },
+                        "line-clamp-2 rounded-2xl px-3.5 py-2.5 text-[15px] leading-snug font-bold",
+                      style: { color: Le, background: "rgba(255,255,255,.82)" },
                       children: b,
                     }),
                     r.jsx("span", {
                       "aria-hidden": !0,
                       className:
-                        "absolute -bottom-[6px] left-[18px] h-[11px] w-[13px] bg-white",
-                      style: { clipPath: "polygon(0 0, 100% 0, 30% 100%)" },
+                        "absolute -bottom-[6px] left-[18px] h-[11px] w-[13px]",
+                      style: { clipPath: "polygon(0 0, 100% 0, 30% 100%)", background: "rgba(255,255,255,.82)" },
                     }),
                   ],
                 },
@@ -21681,7 +21676,7 @@ Error generating stack: ` +
                                 z ? "linear-gradient(180deg,#7e22ce,#4c1d95)" : "linear-gradient(180deg,#1d4f8f,#0d2f63)",
                                 void 0,
                               ),
-                              children: r.jsx(rg, { size: 30 }),
+                              children: r.jsx(rg, { size: 40 }),
                             }),
                             badge(e.specialBait > 99 ? "99+" : `${e.specialBait}`, z ? "#a21caf" : "#0d2f63"),
                             r.jsx("span", {
