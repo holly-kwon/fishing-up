@@ -20071,6 +20071,8 @@ Error generating stack: ` +
       [bossLeft, setBossLeft] = H.useState(0),
       /* 보스 기회(하트) 10개: 빗나갈 때마다 1개씩 줄고, 다 쓰면 보스가 도망 */
       [bossHearts, setBossHearts] = H.useState(BOSS_HEARTS),
+      /* 펫 선물: 물고기를 낚으면 가끔 펫이 선물을 물어옴(눌러서 받기) */
+      [petGift, setPetGift] = H.useState(null),
       bossEndRef = H.useRef(0),
       Mr = H.useRef({ fish: null, junkId: null, special: !1 }),
       Er = H.useRef([]),
@@ -20333,7 +20335,7 @@ Error generating stack: ` +
         if (n !== "result" || R?.boss) return;
         let v = window.setTimeout(() => {
           (T(null), i("idle"));
-        }, 1400);
+        }, R?.record ? 2600 : 1400);
         return () => window.clearTimeout(v);
       }, [n, R]));
     let Or = (v, M) => {
@@ -20794,7 +20796,11 @@ Error generating stack: ` +
           Math.round((v.minCm + Math.random() * (v.maxCm - v.minCm)) * 10) / 10,
         Ji = 0.7 + 0.6 * ((yt - v.minCm) / Math.max(1, v.maxCm - v.minCm)),
         ce = Math.round(v.price * 0.7 * Ji * (K ? 1.3 : 1)),
-        ue = !e.dex.includes(v.id);
+        ue = !e.dex.includes(v.id),
+        /* 크기 기록: 이 물고기 내 최고 길이를 넘으면 신기록, 크기 범위 상위 10%면 월척 */
+        prevCm = e.fishStats[v.id]?.maxCm ?? 0,
+        isRecord = !ue && yt > prevCm,
+        isBig = yt >= v.minCm + (v.maxCm - v.minCm) * 0.9;
       (Dt((Z) => {
         Z.bag.push({ fishId: v.id, cm: yt, price: ce, by: Z.char });
         let Ne = Z.fishStats[v.id] ?? { count: 0, maxCm: 0 };
@@ -20830,10 +20836,13 @@ Error generating stack: ` +
             className: "h-[84px] w-[84px] object-contain",
           }),
           grade: v.grade,
-          title: `${K ? "Perfect! " : ""}${v.name} 잡았어요!`,
+          title: `${K ? "Perfect! " : ""}${isBig ? "월척! " : ""}${v.name} 잡았어요!`,
+          /* 신기록 카드는 조금 더 오래 보여줌 */
+          record: isRecord,
           lines: [
             `${v.grade} · ${yt}cm · 판매가 ${Rt(ce)}코인`,
             ue && "도감에 새로 등록!",
+            isRecord && `🏆 신기록! 이전 최고 ${prevCm}cm`,
             e.combo + 1 >= 2 &&
               `콤보 ${e.combo + 1}연속!${(e.combo + 1) % 5 === 0 ? ` 보너스 +${Math.min(300, (e.combo + 1) * 10)}코인` : ""}`,
             `경험치 +${Math.round(v.exp * (1 + _s.exp))}`,
@@ -20845,8 +20854,36 @@ Error generating stack: ` +
           Snd(gi >= 4 ? "catchLegend" : gi >= 2 ? "catchRare" : "catch");
         }, 220),
         m(`${v.name} 잡았다!`),
+        rollPetGift(),
         at({ kind: K ? "perfect" : "catch", nonce: Date.now() }),
         i("result"));
+    }
+    /* 펫 선물: 데려온 펫이 있으면 낚을 때마다 확률로 선물(좋은 펫일수록 자주). 받기 전엔 새로 안 생김 */
+    function rollPetGift() {
+      if (!Hr || petGift) return;
+      let chance = Hr.id === "platy_white" ? 0.16 : Hr.id === "platy_orange" ? 0.13 : 0.1;
+      if (Math.random() >= chance) return;
+      let x = Math.random(),
+        g =
+          x < 0.04
+            ? { kind: "pieces", n: 1, label: "의상 조각 +1" }
+            : x < 0.1
+              ? { kind: "specialBait", n: 1, label: "특수 미끼 +1" }
+              : x < 0.4
+                ? { kind: "bait", n: 3 + Math.floor(Math.random() * 3) }
+                : { kind: "coins", n: Math.round((40 + e.zone * 40) * (1 + Math.random() * 1.5)) };
+      if (g.kind === "bait") g.label = `미끼 +${g.n}`;
+      if (g.kind === "coins") g.label = `코인 +${Rt(g.n)}`;
+      window.setTimeout(() => setPetGift({ ...g, nonce: Date.now() }), 900);
+    }
+    function takePetGift() {
+      let g = petGift;
+      if (!g) return;
+      setPetGift(null);
+      Dt((y) => ((y[g.kind] = (y[g.kind] ?? 0) + g.n), y));
+      Snd("coins");
+      vib(30);
+      Se(`${(Hr?.name ?? "펫").split(" (")[0]}가 물어온 선물! ${g.label}`);
     }
     function sb(v) {
       let M = Dn.find((B) => B.id === v) ?? Dn[0],
@@ -22010,6 +22047,49 @@ Error generating stack: ` +
               ],
             }),
             Hr &&
+              petGift &&
+              n !== "reel" &&
+              n !== "boss" &&
+              r.jsx("button", {
+                /* 펫 선물 상자: 펫 오른쪽에서 통통 튐. 누르면 받기 */
+                "aria-label": "펫이 물어온 선물 받기",
+                onClick: takePetGift,
+                className: "absolute z-[6] animate-[pop_.4s_ease-out]",
+                style: {
+                  left: 84,
+                  top: `calc(69% + ${18 - Dr - 46}px)`,
+                  width: 44,
+                  height: 44,
+                  border: "none",
+                  background: "transparent",
+                  padding: 0,
+                },
+                children: r.jsxs("span", {
+                  className: "animate-[petGiftBob_1.1s_ease-in-out_infinite]",
+                  style: { position: "relative", display: "block", fontSize: 30, lineHeight: "44px", filter: "drop-shadow(0 2px 3px rgba(0,0,0,.35))" },
+                  children: [
+                    "🎁",
+                    r.jsx("span", {
+                      style: {
+                        position: "absolute",
+                        right: -4,
+                        top: -2,
+                        minWidth: 18,
+                        height: 18,
+                        borderRadius: 999,
+                        background: "#e0483e",
+                        color: "#fff",
+                        fontSize: 12,
+                        fontWeight: 900,
+                        lineHeight: "18px",
+                        border: "2px solid #fff",
+                      },
+                      children: "!",
+                    }),
+                  ],
+                }),
+              }),
+            Hr &&
               r.jsx("div", {
                 /* 펫: 캐릭터 머리 위 왼쪽(얼굴과 안 겹치게), 말풍선 바로 아래 */
                 className: "pet-wrap absolute left-2.5 z-[5] w-[80px]",
@@ -22440,7 +22520,24 @@ Error generating stack: ` +
                       children: R.lines.map((v, M) =>
                         r.jsx(
                           "div",
-                          /^콤보 /.test(v)
+                          /^🏆 /.test(v)
+                            ? {
+                                className: "my-1 flex justify-center",
+                                children: r.jsx("span", {
+                                  className: "font-sans font-bold animate-[pop_.45s_ease-out]",
+                                  style: {
+                                    fontSize: 13,
+                                    padding: "3px 12px",
+                                    borderRadius: 999,
+                                    color: "#5c3a00",
+                                    background: "linear-gradient(180deg,#fff2a8,#f5c542)",
+                                    border: "1.5px solid #c8901a",
+                                    boxShadow: "0 2px 0 #b07a10",
+                                  },
+                                  children: v,
+                                }),
+                              }
+                            : /^콤보 /.test(v)
                             ? {
                                 className: "my-1 flex justify-center",
                                 children: r.jsx("span", {
@@ -23015,6 +23112,7 @@ Error generating stack: ` +
         @keyframes cast { 0%{transform:rotate(-5deg) translateY(2px)} 55%{transform:rotate(3deg) translateY(-1px)} 100%{transform:rotate(0)} }
         @keyframes needle { from{left:0%} to{left:100%} }
         @keyframes pop { 0%{transform:scale(.7);opacity:0} 100%{transform:scale(1);opacity:1} }
+        @keyframes petGiftBob { 0%,100%{transform:translateY(0) rotate(-6deg)} 50%{transform:translateY(-6px) rotate(6deg)} }
         @keyframes heartLose { 0%{transform:scale(1.35)} 40%{transform:scale(.8) rotate(-12deg)} 100%{transform:scale(1)} }
         @keyframes bossShake { 0%,100%{transform:translate(0,0)} 20%{transform:translate(-5px,3px)} 45%{transform:translate(5px,-3px)} 70%{transform:translate(-3px,-2px)} }
         @keyframes petFloat { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-4px)} }
