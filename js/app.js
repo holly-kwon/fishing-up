@@ -20728,13 +20728,21 @@ Error generating stack: ` +
       while (v.exp >= gr(v.lv)) ((v.exp -= gr(v.lv)), (v.lv += 1));
     }
     function getHotZone() {
-      let slot = Math.floor(Date.now() / 600000),
-        leftMin = 10 - Math.floor((Date.now() % 600000) / 60000);
+      /* 핫타임: 15분 주기로 10분 쉬고 5분 열림. 열릴 때마다 낚시터가 차례로 바뀌고,
+         4번(1시간)마다 대어·판매 종류가 번갈아 온다. 쉬는 동안 zone = 0 (어디에도 효과 없음) */
+      let now = Date.now(),
+        cyc = Math.floor(now / 900000),
+        pos = now % 900000,
+        on = pos >= 600000,
+        zone = 1 + (cyc % 4),
+        type = Math.floor(cyc / 4) % 2 === 0 ? "rare" : "sell";
       return {
-        zone: 1 + (slot % 4),
-        /* 4칸(40분)마다 종류가 바뀌어 낚시터마다 대어·판매 핫타임이 번갈아 온다 */
-        type: Math.floor(slot / 4) % 2 === 0 ? "rare" : "sell",
-        leftMin,
+        on,
+        zone: on ? zone : 0,
+        nextZone: zone,
+        type,
+        leftMin: Math.ceil((900000 - pos) / 60000),
+        waitMin: Math.ceil((600000 - pos) / 60000),
       };
     }
     let hotZone = getHotZone();
@@ -21152,7 +21160,7 @@ Error generating stack: ` +
           _s.sell +
           titleBonus.sell +
           (e.house - 1) * 0.02 +
-          (e.zone === hotZone.zone && hotZone.type === "sell" ? 0.3 : 0),
+          (e.zone === hotZone.zone && hotZone.type === "sell" ? 0.2 : 0),
         M = Math.round(e.bag.reduce((X, B) => X + B.price, 0) * v),
         O = e.bag.length;
       (Dt((X) => {
@@ -21565,7 +21573,7 @@ Error generating stack: ` +
                         e.zone !== hotZone.zone &&
                           r.jsx("button", {
                             type: "button",
-                            "aria-label": "핫타임 낚시터 보기",
+                            "aria-label": hotZone.on ? "핫타임 낚시터 보기" : "다음 핫타임 보기",
                             onClick: () => s("spot"),
                             className: "font-sans",
                             style: {
@@ -21579,13 +21587,15 @@ Error generating stack: ` +
                               padding: "0 10px",
                               borderRadius: 999,
                               background: "rgba(13,42,80,.82)",
-                              border: `1px solid ${hotZone.type === "rare" ? "rgba(253,186,116,.75)" : "rgba(110,231,183,.75)"}`,
-                              color: hotZone.type === "rare" ? "#fed7aa" : "#a7f3d0",
+                              border: `1px solid ${!hotZone.on ? "rgba(203,213,225,.5)" : hotZone.type === "rare" ? "rgba(253,186,116,.75)" : "rgba(110,231,183,.75)"}`,
+                              color: !hotZone.on ? "#cbd5e1" : hotZone.type === "rare" ? "#fed7aa" : "#a7f3d0",
                               fontSize: 11,
                               fontWeight: 900,
                               lineHeight: 1,
                             },
-                            children: `${hotZone.type === "rare" ? "🔥" : "💰"} 핫타임: ${os.find((z) => z.id === hotZone.zone)?.name ?? ""} (${hotZone.leftMin}분) ›`,
+                            children: hotZone.on
+                              ? `${hotZone.type === "rare" ? "🔥" : "💰"} 핫타임: ${os.find((z) => z.id === hotZone.zone)?.name ?? ""} (${hotZone.leftMin}분) ›`
+                              : `⏰ 다음 핫타임 ${hotZone.waitMin}분 뒤 · ${os.find((z) => z.id === hotZone.nextZone)?.name ?? ""} ›`,
                           }),
                         e.zone === hotZone.zone &&
                           r.jsx("div", {
@@ -21615,7 +21625,7 @@ Error generating stack: ` +
                             children:
                               hotZone.type === "rare"
                                 ? `🔥 핫타임 · 대어2배 (${hotZone.leftMin}분)`
-                                : `💰 핫타임 · 판매+30% (${hotZone.leftMin}분)`,
+                                : `💰 핫타임 · 판매+20% (${hotZone.leftMin}분)`,
                           }),
                       ],
                     }),
@@ -24081,7 +24091,7 @@ Error generating stack: ` +
                           children:
                             h.type === "rare"
                               ? `🔥 핫타임 · 대어2배 (${h.leftMin}분)`
-                              : `💰 핫타임 · 판매+30% (${h.leftMin}분)`,
+                              : `💰 핫타임 · 판매+20% (${h.leftMin}분)`,
                         }),
                     ],
                   }),
