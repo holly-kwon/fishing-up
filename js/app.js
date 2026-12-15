@@ -14933,6 +14933,32 @@ Error generating stack: ` +
   /* 마스터(관리자) 계정 여부 — Supabase profiles.is_admin (js/online.js) */
   var isAdmin = () => !!window.FOnline?.isAdmin;
   /* 이름 뒤 조사 '가': 받침 있으면 '이가'(하영이가), 없으면 '가'(예리가) */
+  /* 진동 (안드로이드 등 지원 기기만, 설정에서 끌 수 있음) */
+  /* 산호색 리본·버튼 안 글씨 공통: 굵은 흰 글씨 + 글자 뒤에 칠한 진한 외곽선 */
+  var RIB_TXT = {
+    color: "#fff4e2",
+    fontWeight: 900,
+    WebkitTextStroke: "3px #8a3a1c",
+    paintOrder: "stroke fill",
+    textShadow: "0 1.5px 0 #8a3a1c",
+  };
+  /* 보스전 시간제한(초) */
+  var BOSS_TIME = 25;
+  function vib(p) {
+    try {
+      if (window.localStorage.getItem("pisingeobce2-vibe-v1") === "off") return;
+      navigator.vibrate && navigator.vibrate(p);
+    } catch (e) {}
+  }
+  /* 받침에 따라 조사 고르기: jo("금실", "과", "와") → "금실과", jo("마을", "으로", "로") → "마을로"(ㄹ 받침은 '로') */
+  var jo = (w, withB, noB) => {
+    if (!w) return "";
+    let c = w.charCodeAt(w.length - 1);
+    if (c < 0xac00 || c > 0xd7a3) return w + noB;
+    let b = (c - 0xac00) % 28;
+    if (withB === "으로" && b === 8) return w + "로";
+    return w + (b ? withB : noB);
+  };
   var nameGa = (n) => {
     if (!n) return "";
     let c = n.charCodeAt(n.length - 1);
@@ -16005,7 +16031,8 @@ Error generating stack: ` +
       style: e
         ? {
             background: "linear-gradient(180deg,#f7a07a 0%,#ef7d55 50%,#e2633c 100%)",
-            color: "#fff8ec",
+            ...RIB_TXT,
+            WebkitTextStroke: "2.5px #8a3a1c",
             border: "1.5px solid #f4d9a8",
             boxShadow: "inset 0 1px 0 rgba(255,255,255,.35), 0 2px 0 #a8492a",
           }
@@ -18108,7 +18135,7 @@ Error generating stack: ` +
                   : "그래도 찌는 잘 보여~",
       l = [
         `오늘 서울 최고 ${a}도래! ${i}`,
-        `서울은 지금 ${e}도, ${n}이래~ ${i}`,
+        `서울은 지금 ${e}도, ${jo(n, "이래", "래")}~ ${i}`,
         `오늘 서울은 ${n}, 최고 ${a}도래! ${i}`,
       ];
     return l[Math.floor(Math.random() * l.length)];
@@ -19864,6 +19891,24 @@ Error generating stack: ` +
       [q, at] = H.useState(null),
       [jt, rd] = H.useState(null),
       bs = (v, M) => rd({ text: v, kind: M, nonce: Date.now() });
+    /* 보스 시간제한: 끝나면 보스가 물속으로 도망 (게이지는 절반 남김) */
+    H.useEffect(() => {
+      if (n !== "boss") return;
+      let id = window.setInterval(() => {
+        let left = Math.ceil((bossEndRef.current - performance.now()) / 1000);
+        if (left > 0) {
+          setBossLeft(left);
+          return;
+        }
+        window.clearInterval(id);
+        setBossLeft(0);
+        Dt((yt) => ((yt.bossGauge = 10), yt));
+        Snd("escape");
+        m("시간 초과! 보스가 물속으로 도망갔어요");
+        i("idle");
+      }, 200);
+      return () => window.clearInterval(id);
+    }, [n]);
     H.useEffect(() => {
       if (!jt) return;
       let v = window.setTimeout(() => rd(null), 980);
@@ -19873,6 +19918,8 @@ Error generating stack: ` +
       /* 기다리는 동안 계획: 입질 시각, 가짜 입질(톡톡) 시각들 */
       waitPlan = H.useRef({ start: 0, biteAt: 0, nibbles: [] }),
       [cd, ud] = H.useState(0),
+      [bossLeft, setBossLeft] = H.useState(0),
+      bossEndRef = H.useRef(0),
       Mr = H.useRef({ fish: null, junkId: null, special: !1 }),
       Er = H.useRef([]),
       [un, Tr] = H.useState(null),
@@ -20597,7 +20644,7 @@ Error generating stack: ` +
           alt: M.name,
           className: "h-[72px] w-[72px] object-contain",
         }),
-        title: `${M.name}을(를) 건졌어요!`,
+        title: `${jo(M.name, "을", "를")} 건졌어요!`,
         lines: [
           ...X,
           e.combo + 1 >= 2 &&
@@ -20621,6 +20668,8 @@ Error generating stack: ` +
         d("angry"),
         s(null),
         T(null),
+        (bossEndRef.current = performance.now() + BOSS_TIME * 1000),
+        setBossLeft(BOSS_TIME),
         (kr.current = performance.now()),
         i("boss"),
         Snd("bossAppear"),
@@ -21000,7 +21049,9 @@ Error generating stack: ` +
                             }),
                             r.jsx("span", {
                               className:
-                                "min-w-0 flex-1 truncate text-[15px] leading-tight font-bold",
+                                "min-w-0 flex-1 truncate text-[15px] font-bold",
+                              /* Jua 글꼴은 위로 떠 보여서 살짝 내림 */
+                              style: { lineHeight: 1, paddingTop: 3 },
                               children: qr.name,
                             }),
                             r.jsx("span", {
@@ -21093,20 +21144,19 @@ Error generating stack: ` +
                               top: -17,
                               left: "50%",
                               transform: "translateX(-50%)",
-                              padding: "7px 22px 8px",
+                              /* 높이 고정 + 가운데 정렬 (Jua 글꼴은 위로 떠 보여서 위 여백을 조금 더 줌) */
+                              height: 34,
+                              display: "flex",
+                              alignItems: "center",
+                              padding: "3px 22px 0",
                               borderRadius: 999,
                               background:
                                 "linear-gradient(180deg,#f7a07a 0%,#ef7d55 48%,#e2633c 100%)",
                               border: "2px solid #f4d9a8",
                               boxShadow:
                                 "inset 0 2px 0 rgba(255,255,255,.35), 0 0 0 1px rgba(150,70,20,.5), 0 3px 6px rgba(60,20,10,.35)",
-                              color: "#fff4e2",
                               fontSize: 17,
-                              fontWeight: 900,
-                              /* 외곽선을 글자 뒤에 칠해서 흰 글씨가 얇아지지 않게 */
-                              WebkitTextStroke: "3px #8a3a1c",
-                              paintOrder: "stroke fill",
-                              textShadow: "0 1.5px 0 #8a3a1c",
+                              ...RIB_TXT,
                             },
                             children:
                               n === "boss"
@@ -21278,46 +21328,91 @@ Error generating stack: ` +
                           style: { width: `${cd}%` },
                         }),
                       }),
+                      /* 남은 시간 */
+                      r.jsxs("div", {
+                        className: bossLeft <= 5 ? "animate-pulse" : "",
+                        style: {
+                          margin: "4px auto 0",
+                          width: "fit-content",
+                          padding: "2px 10px 0",
+                          borderRadius: 999,
+                          background: bossLeft <= 5 ? "#c62828" : "rgba(13,47,99,.85)",
+                          color: "#fff",
+                          fontSize: 13,
+                          fontWeight: 900,
+                          border: "1.5px solid rgba(255,255,255,.8)",
+                        },
+                        children: ["⏱ ", bossLeft, "초"],
+                      }),
                     ],
                   }),
-                  /* 보스: 물보라와 함께 수면 위로 튀어 올라 수면에 떠 있음 (몸 전체가 보임) */
+                  /* 보스: 몸 아래쪽이 살짝 물에 잠김(레퍼런스) — 수면선 위만 보이고, 수면선에 흰 물결 테두리,
+                     물속엔 옅게 비친 몸, 둘레엔 물결 고리와 물방울 */
                   r.jsxs("div", {
                     style: { position: "relative", height: 150 },
                     children: [
-                      /* 수면에 비친 어두운 그림자 */
-                      r.jsx("span", {
+                      r.jsx("span", { className: "boss-ripple", style: { top: 128 } }),
+                      r.jsx("span", { className: "boss-ripple", style: { top: 128, animationDelay: ".9s" } }),
+                      /* 물속에 비친 몸 (옅고 푸르게, 아래로 갈수록 사라짐) */
+                      r.jsx("div", {
                         "aria-hidden": !0,
                         style: {
-                          position: "absolute", left: "50%", bottom: 2, width: 124, height: 18,
-                          transform: "translateX(-50%)", borderRadius: "50%",
-                          background: "radial-gradient(ellipse at 50% 50%, rgba(10,50,80,.45), rgba(10,50,80,0) 70%)",
+                          position: "absolute", left: 0, right: 0, top: 126, height: 24, overflow: "hidden",
+                          opacity: 0.35,
+                          WebkitMaskImage: "linear-gradient(180deg,#000,transparent)",
+                          maskImage: "linear-gradient(180deg,#000,transparent)",
                         },
-                      }),
-                      r.jsx("span", { className: "boss-ripple", style: { top: 140 } }),
-                      r.jsx("span", { className: "boss-ripple", style: { top: 140, animationDelay: ".9s" } }),
-                      r.jsx("div", {
-                        className: "boss-pop",
-                        style: { position: "absolute", left: 0, right: 0, bottom: 6 },
-                        children: r.jsx("img", {
-                          src: u === "hit" ? y3 : b3,
-                          alt: Gi,
-                          className: "animate-[bob_2.2s_ease-in-out_infinite]",
-                          /* 그림 맨 아래 검은 찌꺼기는 잘라냄 */
-                          style: { display: "block", width: 150, maxWidth: "none", clipPath: "inset(0 0 9% 0)", marginBottom: -13, filter: "drop-shadow(0 3px 4px rgba(20,40,70,.25))" },
+                        children: r.jsx("div", {
+                          className: "boss-rise",
+                          style: { position: "absolute", left: 0, top: -124 },
+                          children: r.jsx("img", {
+                            src: u === "hit" ? y3 : b3,
+                            alt: "",
+                            className: "animate-[bob_2.2s_ease-in-out_infinite]",
+                            style: { display: "block", width: 150, maxWidth: "none", filter: "sepia(.3) hue-rotate(150deg) saturate(1.4) brightness(.9)" },
+                          }),
                         }),
                       }),
-                      /* 몸 앞 흰 물거품 */
-                      r.jsx("span", {
+                      /* 수면 위 몸 */
+                      r.jsx("div", {
+                        style: { position: "absolute", left: 0, right: 0, top: 0, height: 126, overflow: "hidden" },
+                        children: r.jsx("div", {
+                          className: "boss-rise",
+                          style: { position: "absolute", left: 0, top: 2 },
+                          children: r.jsx("img", {
+                            src: u === "hit" ? y3 : b3,
+                            alt: Gi,
+                            className: "animate-[bob_2.2s_ease-in-out_infinite]",
+                            style: { display: "block", width: 150, maxWidth: "none" },
+                          }),
+                        }),
+                      }),
+                      /* 수면선 흰 물결 테두리 */
+                      r.jsx("svg", {
                         "aria-hidden": !0,
                         className: "boss-foam",
-                        style: { position: "absolute", left: "50%", bottom: 2, width: 118, height: 14 },
+                        viewBox: "0 0 120 16",
+                        style: { position: "absolute", left: "50%", top: 117, width: 120, height: 16, overflow: "visible" },
+                        children: r.jsx("path", {
+                          d: "M2 9 Q8 3 14 8 T26 7 T38 9 T50 6 T62 9 T74 6 T86 9 T98 6 T110 8 T118 9 Q112 14 98 13 Q80 15 60 13 Q40 15 22 13 Q8 14 2 9 Z",
+                          fill: "rgba(255,255,255,.82)",
+                          stroke: "#fff",
+                          strokeWidth: 1.6,
+                          strokeLinejoin: "round",
+                        }),
                       }),
-                      /* 등장 물보라 */
+                      ...[[-52, 116, 4], [-40, 110, 3], [44, 112, 4], [55, 118, 3], [-20, 112, 2.5], [24, 110, 2.5]].map(([dx, y, sz], k) =>
+                        r.jsx("span", {
+                          "aria-hidden": !0,
+                          className: "boss-dot",
+                          style: { left: `calc(50% + ${dx}px)`, top: y, width: sz * 2, height: sz * 2, animationDelay: `${k * 0.27}s` },
+                        }, "d" + k),
+                      ),
                       ...[-46, -26, -8, 10, 28, 46].map((dx, k) =>
                         r.jsx("span", {
                           "aria-hidden": !0,
                           className: "boss-drop",
-                          style: { left: `calc(50% + ${dx}px)`, "--dx": `${dx * 0.7}px`, "--dy": `${-48 - (k % 3) * 18}px`, animationDelay: `${(k % 2) * 0.05}s` },
+                          style: { left: `calc(50% + ${dx}px)`, bottom: 26, "--dx": `${dx * 0.7}px`, "--dy": `${-48 - (k % 3) * 18}px`, animationDelay: `${(k % 2) * 0.05}s` },
                         }, k),
                       ),
                     ],
@@ -21645,17 +21740,24 @@ Error generating stack: ` +
                 {
                   "aria-hidden": !0,
                   className:
-                    "pointer-events-none absolute inset-x-4 z-[13] animate-[reelPop_.95s_ease-out_forwards] text-center text-[30px] leading-none font-bold",
+                    "pointer-events-none absolute inset-x-4 z-[13] animate-[reelPop_.95s_ease-out_forwards] text-center leading-none font-display",
+                  /* 판정 글씨: 보스전은 게이지 바로 아래, 낚시는 물고기 카드 바로 위.
+                     굵은 Jua + 등급색 채움 + 진한 외곽선(글자 뒤) + 아래 두께 그림자 */
                   style: {
-                    top: "calc(36% - 36px)",
-                    color:
-                      jt.kind === "perfect"
-                        ? "#ffd23e"
-                        : jt.kind === "good"
-                          ? "#4ade80"
-                          : "#f87171",
+                    top: n === "boss" ? "calc(24dvh + 160px)" : "calc(36% - 50px)",
+                    zIndex: 13,
+                    fontSize: jt.kind === "perfect" ? 42 : 36,
+                    fontWeight: 900,
+                    letterSpacing: 0.5,
+                    paintOrder: "stroke fill",
+                    color: jt.kind === "perfect" ? "#ffe066" : jt.kind === "good" ? "#8dffb0" : "#ff9a9a",
+                    WebkitTextStroke: `6px ${jt.kind === "perfect" ? "#9a4a06" : jt.kind === "good" ? "#0f5e33" : "#7a1c1c"}`,
                     textShadow:
-                      "0 2px 0 rgba(10,30,60,.55), 0 0 12px rgba(255,255,255,.35)",
+                      jt.kind === "perfect"
+                        ? "0 4px 0 #6b3204, 0 0 18px rgba(255,214,90,.75)"
+                        : jt.kind === "good"
+                          ? "0 4px 0 #0a4223, 0 0 14px rgba(120,255,170,.5)"
+                          : "0 4px 0 #551212",
                   },
                   children: jt.text,
                 },
@@ -21924,15 +22026,16 @@ Error generating stack: ` +
                           top: -20,
                           left: "50%",
                           transform: "translateX(-50%)",
-                          padding: "8px 24px 9px",
+                          height: 40,
+                          display: "flex",
+                          alignItems: "center",
+                          padding: "3px 24px 0",
                           borderRadius: 999,
                           background: "linear-gradient(180deg,#f7a07a 0%,#ef7d55 48%,#e2633c 100%)",
                           border: "2px solid #f4d9a8",
                           boxShadow: "inset 0 2px 0 rgba(255,255,255,.35), 0 3px 6px rgba(60,20,10,.35)",
-                          color: "#fff4e2",
                           fontSize: 20,
-                          WebkitTextStroke: "0.8px #8a3a1c",
-                          textShadow: "0 1.5px 0 #8a3a1c",
+                          ...RIB_TXT,
                         },
                         children: "레벨 업!",
                       }),
@@ -22669,7 +22772,7 @@ Error generating stack: ` +
                 ],
               }),
               r.jsx(Qt, {
-                ariaLabel: `${i.name}으로 이동`,
+                ariaLabel: `${jo(i.name, "으로", "로")} 이동`,
                 disabled: l || t.zone === i.id,
                 onClick: () => {
                   (e((o) => ((o.zone = i.id), o)), a(`${i.name} 도착!`), n());
@@ -23178,7 +23281,7 @@ Error generating stack: ` +
                                         r.jsxs("span", {
                                           className:
                                             "rounded-full bg-violet-100 px-1.5 py-px align-middle text-[10px] font-black text-violet-700",
-                                          children: [q.pair, "와 세트"],
+                                          children: [jo(q.pair, "과", "와"), " 세트"],
                                         }),
                                     ],
                                   }),

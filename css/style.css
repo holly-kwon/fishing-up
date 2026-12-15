@@ -2445,8 +2445,21 @@ button {
   55% { transform: translate(var(--dx), var(--dy)) scale(1); opacity: 1; }
   100% { transform: translate(calc(var(--dx) * 1.4), 6px) scale(.7); opacity: 0; }
 }
+.boss-dot {
+  position: absolute;
+  margin-left: -3px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 3px rgba(255,255,255,.9);
+  animation: bossDot 1.6s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes bossDot {
+  0%, 100% { transform: translateY(0); opacity: .9; }
+  50% { transform: translateY(-4px); opacity: .5; }
+}
 @media (prefers-reduced-motion: reduce) {
-  .boss-rise, .boss-ripple, .boss-pop, .boss-foam, .boss-drop { animation: none; }
+  .boss-rise, .boss-ripple, .boss-pop, .boss-foam, .boss-drop, .boss-dot { animation: none; }
 }
 
 /* 보스 링 버튼: 게이지가 차면 반짝 */
