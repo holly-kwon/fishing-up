@@ -28,7 +28,7 @@
 - `js/sound.js`(app.js보다 먼저 로드)가 효과음·배경음악을 Web Audio로 직접 합성한다. 소리 파일은 없다.
 - 게임 코드는 `Snd("이름")`(= `window.FSound.play`), `window.FSound.bgm(낚시터번호 | "boss")`,
   `window.FSound.startTick(5)` / `stopTick()`만 부른다. 효과음 이름 목록은 sound.js의 `SFX` 객체.
-- 배경음악: mp3 파일을 반복 재생한다(sound.js의 `BGM_FILES`). 파일이 없으면 조용하다. 보스전은 `assets/bgm/boss.mp3`(Suno "Golden Snail Showdown", 60초 반복). 합성 곡(`SONGS`)은 이제 쓰이지 않는다(BGM_FILES에 boss가 있으면 파일만 튼다).
+- 배경음악: mp3 파일을 반복 재생한다(sound.js의 `BGM_FILES`). 파일이 없으면 조용하다. 보스전은 `assets/bgm/boss.mp3`(Suno "Golden Snail Showdown" 원곡 32.0초부터 25초 하이라이트, 보스 시간제한과 같은 길이, 끝 1.4초 페이드아웃. 원곡 60초는 휴지통 '피싱업체-원본음악'). 합성 곡(`SONGS`)은 이제 쓰이지 않는다(BGM_FILES에 boss가 있으면 파일만 튼다).
   - `assets/bgm/title.mp3` 시작 음악(로그인·회원가입·캐릭터 만들기) — Suno "The Music Box Waltz"
   - `assets/bgm/village-chobo.mp3` 초보마을 — Suno "Sandy Beach Breeze"
   - `village-hayoung.mp3` 하영이네
