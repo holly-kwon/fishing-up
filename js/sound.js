@@ -498,6 +498,7 @@
     2: "assets/bgm/village-jaeyong.mp3", // 재용이네
     3: "assets/bgm/village-hayoung.mp3", // 하영이네
     4: "assets/bgm/village-yeri.mp3", // 예리마을
+    boss: "assets/bgm/boss.mp3", // 보스전 (Suno "Golden Snail Showdown")
   };
   var BGM_FILE_VOLUME = 0.55;
   var fileAudio = null;
