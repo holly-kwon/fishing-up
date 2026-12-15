@@ -21838,7 +21838,7 @@ Error generating stack: ` +
               r.jsx("div", {
                 /* 펫: 캐릭터 머리 위 왼쪽(얼굴과 안 겹치게), 말풍선 바로 아래 */
                 className: "pet-wrap absolute left-2.5 z-[5] w-[80px]",
-                style: { top: `calc(69% + ${12 - Dr - 66}px)` },
+                style: { top: `calc(69% + ${18 - Dr - 58}px)` },
                 children: r.jsx(ed, {
                   src: td[Hr.id] ?? "",
                   name: Hr.name,
@@ -22303,10 +22303,10 @@ Error generating stack: ` +
                   className:
                     "pet-bubble absolute left-3 z-[6] w-max max-w-[54%] animate-[pop_.25s_ease-out]",
                   style: {
-                    bottom: `min(calc(31% + ${Dr + 56}px), calc(100% - 262px - env(safe-area-inset-top, 0px)))`,
+                    bottom: `min(calc(31% + ${Dr + 64}px), calc(100% - 210px))`,
                     filter: "drop-shadow(0 2px 8px rgba(10,30,60,.12))",
                     /* 풍선과 꼬리를 한 덩어리로 반투명하게(겹친 부분이 진해지지 않게) */
-                    opacity: 0.85,
+                    opacity: 0.94,
                   },
                   children: [
                     r.jsx("div", {
