@@ -14943,7 +14943,8 @@ Error generating stack: ` +
     textShadow: "0 1.5px 0 #8a3a1c",
   };
   /* 보스전 시간제한(초) */
-  var BOSS_TIME = 20;
+  var BOSS_TIME = 20,
+    BOSS_HEARTS = 10;
   function vib(p) {
     try {
       if (window.localStorage.getItem("pisingeobce2-vibe-v1") === "off") return;
@@ -16240,7 +16241,7 @@ Error generating stack: ` +
       suit_cat: {
         jaeyong: "assets/suit/cat_jaeyong.webp",
         hayoung: "assets/suit/cat_hayoung.webp",
-        yeri: "assets/suit/cat_yeri.webp",
+        yeri: "assets/suit/cat_yeri.webp?v=2" /* 배경에 흐린 분홍 박스가 남아 있던 그림을 정리함 */,
       },
     },
     fs = [
@@ -20021,6 +20022,8 @@ Error generating stack: ` +
       waitPlan = H.useRef({ start: 0, biteAt: 0, nibbles: [] }),
       [cd, ud] = H.useState(0),
       [bossLeft, setBossLeft] = H.useState(0),
+      /* 보스 기회(하트) 10개: 빗나갈 때마다 1개씩 줄고, 다 쓰면 보스가 도망 */
+      [bossHearts, setBossHearts] = H.useState(BOSS_HEARTS),
       bossEndRef = H.useRef(0),
       Mr = H.useRef({ fish: null, junkId: null, special: !1 }),
       Er = H.useRef([]),
@@ -20280,7 +20283,7 @@ Error generating stack: ` +
       );
     }, [n, l]),
       H.useEffect(() => {
-        if (n !== "result") return;
+        if (n !== "result" || R?.boss) return;
         let v = window.setTimeout(() => {
           (T(null), i("idle"));
         }, 1400);
@@ -20852,6 +20855,7 @@ Error generating stack: ` +
         T(null),
         (bossEndRef.current = performance.now() + BOSS_TIME * 1000),
         setBossLeft(BOSS_TIME),
+        setBossHearts(BOSS_HEARTS),
         (kr.current = performance.now()),
         i("boss"),
         Snd("bossAppear"),
@@ -20861,7 +20865,21 @@ Error generating stack: ` +
       let v = gaugeHalf("boss"),
         M = Math.abs(Md("에픽") - gaugeCenter("boss"));
       if (M > v) {
-        (bs("Miss", "miss"), Snd("miss"), vib([25, 30, 25]), m("빗나감! 다시 공격!"));
+        /* 빗나감: 하트 1개 차감 + 화면 빨갛게 번쩍. 하트를 다 쓰면 시간 초과와 똑같이 도망(게이지 절반 남김) */
+        let left = bossHearts - 1;
+        setBossHearts(left);
+        bs("Miss", "miss");
+        vib([25, 30, 25]);
+        setBossFlash("miss");
+        window.setTimeout(() => setBossFlash(null), 420);
+        if (left <= 0) {
+          Dt((yt) => ((yt.bossGauge = 10), yt));
+          Snd("escape");
+          m("기회를 다 썼어요! 보스가 물속으로 도망갔어요");
+          i("idle");
+          return;
+        }
+        (Snd("miss"), m(`빗나감! 남은 기회 ${left}번`));
         return;
       }
       let O = M <= v * 0.28;
@@ -20906,6 +20924,8 @@ Error generating stack: ` +
             className: "h-[80px] w-[100px] object-contain",
           }),
           grade: "전설",
+          /* 보스 처치 카드는 자동으로 닫히지 않음(눌러서 닫기) */
+          boss: !0,
           title: `${Gi} 처치!`,
           lines: [
             `코인 +${Rt(K)}`,
@@ -20986,7 +21006,9 @@ Error generating stack: ` +
                   zIndex: 7,
                   transition: "background 0.12s ease-out",
                   background:
-                    bossFlash === "crit"
+                    bossFlash === "miss"
+                      ? "radial-gradient(ellipse 85% 75% at 50% 50%, rgba(230,30,30,0.18) 0%, rgba(210,0,0,0.42) 70%, rgba(170,0,0,0.6) 100%)"
+                      : bossFlash === "crit"
                       ? "radial-gradient(circle at 60% 42%, rgba(255,245,175,0.42) 0%, rgba(255,195,60,0.22) 38%, rgba(255,140,30,0) 72%)"
                       : bossFlash === "hit"
                         ? "radial-gradient(circle at 60% 42%, rgba(255,250,210,0.26) 0%, rgba(255,215,110,0.12) 35%, rgba(255,200,80,0) 68%)"
@@ -21706,6 +21728,32 @@ Error generating stack: ` +
                         },
                         children: ["⏱ ", bossLeft, "초"],
                       }),
+                      /* 남은 기회(하트) */
+                      r.jsx("div", {
+                        "aria-label": `남은 기회 ${bossHearts}번`,
+                        style: {
+                          marginTop: 3,
+                          display: "flex",
+                          justifyContent: "center",
+                          gap: 1,
+                          fontSize: 11,
+                          lineHeight: 1,
+                          filter: "drop-shadow(0 1px 1px rgba(0,0,0,.5))",
+                        },
+                        children: Array.from({ length: BOSS_HEARTS }, (_, k) =>
+                          r.jsx(
+                            "span",
+                            {
+                              style: {
+                                color: k < bossHearts ? "#ff4d5e" : "rgba(255,255,255,.35)",
+                                transition: "color .2s",
+                              },
+                              children: "♥",
+                            },
+                            k,
+                          ),
+                        ),
+                      }),
                     ],
                   }),
                   /* 보스: 몸 아래쪽이 물결 경계로 물에 잠김 — SVG clipPath 물결 + 다층 포말 + 수면 반사 + 물방울 */
@@ -21949,9 +21997,10 @@ Error generating stack: ` +
                       d: "",
                       fill: "none",
                       stroke: la.color,
-                      strokeWidth: "2.4",
+                      /* 효과 줄도 기본 줄처럼 가늘게: 번짐 폭·빛 번짐을 줄임 (예전 2.4 + 그림자 3px 은 굵어 보였음) */
+                      strokeWidth: "1.3",
                       strokeLinecap: "round",
-                      opacity: "0.22",
+                      opacity: "0.16",
                       style: { mixBlendMode: "screen" },
                     }),
                   r.jsx("path", {
@@ -21966,7 +22015,7 @@ Error generating stack: ` +
                         ? "animate-[fxHue_3.2s_linear_infinite]"
                         : void 0,
                     style: la
-                      ? { filter: `drop-shadow(0 0 3px ${la.color})` }
+                      ? { filter: `drop-shadow(0 0 1px ${la.color})`, opacity: 0.9 }
                       : void 0,
                   }),
                   /* 낚싯대 끝 흰 점은 뺌(거슬림) */
