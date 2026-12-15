@@ -20953,35 +20953,42 @@ Error generating stack: ` +
                         }),
                       ],
                     }),
-                    /* 타이밍 게이지(A안) — 낚시하기 버튼과 한 세트: 크림 테두리 네이비 패널, 주황 리본 제목, 광택 초록 칸, 화살표 바늘 */
+                    /* 타이밍 게이지 — 사용자 시안: 금테 남색 패널, 산호색 리본, 눈금 트랙, 광택 노랑·초록 칸, 금색 핀 바늘 */
                     (n === "reel" || n === "boss") &&
                       r.jsxs("div", {
                         className:
-                          "absolute inset-x-4 z-[6] animate-[fadeIn_.2s_ease-out]",
+                          "absolute z-[6] animate-[fadeIn_.2s_ease-out]",
                         style: {
+                          left: 12,
+                          right: 12,
                           top: "24dvh",
-                          padding: "30px 18px 18px",
+                          padding: "26px 12px 14px",
                           borderRadius: 22,
-                          background: "linear-gradient(180deg,#1d4f8f,#0d2f63)",
-                          border: "2.5px solid #f3dfc0",
+                          background:
+                            "linear-gradient(180deg,#3b5078 0%,#2a3c5e 55%,#22324f 100%)",
+                          border: "2px solid #e8c88a",
                           boxShadow:
-                            "inset 0 2px 0 rgba(255,255,255,.18), 0 4px 0 #082248, 0 8px 14px rgba(0,20,50,.35)",
+                            "inset 0 1px 0 rgba(255,255,255,.22), inset 0 -2px 6px rgba(0,0,0,.25), 0 0 0 1px rgba(120,80,20,.35), 0 6px 14px rgba(10,15,45,.45)",
                         },
                         children: [
                           r.jsx("div", {
-                            className: "leading-none whitespace-nowrap text-white",
+                            className: "leading-none whitespace-nowrap",
                             style: {
                               position: "absolute",
-                              top: -16,
+                              top: -17,
                               left: "50%",
                               transform: "translateX(-50%)",
-                              padding: "6px 20px 7px",
+                              padding: "7px 22px 8px",
                               borderRadius: 999,
-                              background: "linear-gradient(180deg,#ffd23e,#ff9a00)",
-                              border: "1.5px solid #d96a00",
-                              boxShadow: "0 2px 0 #b85200",
-                              fontSize: 16,
-                              WebkitTextStroke: "0.6px #c05a00",
+                              background:
+                                "linear-gradient(180deg,#f7a07a 0%,#ef7d55 48%,#e2633c 100%)",
+                              border: "2px solid #f4d9a8",
+                              boxShadow:
+                                "inset 0 2px 0 rgba(255,255,255,.35), 0 0 0 1px rgba(150,70,20,.5), 0 3px 6px rgba(60,20,10,.35)",
+                              color: "#fff4e2",
+                              fontSize: 17,
+                              WebkitTextStroke: "0.8px #8a3a1c",
+                              textShadow: "0 1.5px 0 #8a3a1c",
                             },
                             children:
                               n === "boss"
@@ -20989,91 +20996,131 @@ Error generating stack: ` +
                                 : "초록 칸에서 멈추기!",
                           }),
                           r.jsxs("div", {
-                            style: { position: "relative", height: 24 },
+                            style: { position: "relative", height: 34 },
                             children: [
+                              /* 트랙: 진한 남색 홈 + 위아래 눈금 */
                               r.jsxs("div", {
                                 style: {
                                   position: "absolute",
                                   inset: 0,
                                   borderRadius: 999,
                                   overflow: "hidden",
-                                  background: "#061c3c",
-                                  boxShadow: "inset 0 3px 4px rgba(0,0,0,.6)",
+                                  background: "#16223a",
+                                  border: "2px solid #5a7096",
+                                  boxShadow: "inset 0 3px 5px rgba(0,0,0,.55)",
                                 },
                                 children: [
+                                  ["top", "bottom"].map((side) =>
+                                    r.jsx(
+                                      "div",
+                                      {
+                                        style: {
+                                          position: "absolute",
+                                          left: "6%",
+                                          right: "6%",
+                                          [side]: 0,
+                                          height: 9,
+                                          backgroundImage:
+                                            "repeating-linear-gradient(90deg, rgba(150,170,205,.55) 0 1.5px, transparent 1.5px 100%), repeating-linear-gradient(90deg, rgba(150,170,205,.55) 0 1.5px, transparent 1.5px 100%)",
+                                          backgroundSize: "7.14% 100%, 3.57% 55%",
+                                          backgroundRepeat: "repeat-x",
+                                          backgroundPosition:
+                                            side === "top" ? "0 0, 0 0" : "0 100%, 0 100%",
+                                        },
+                                      },
+                                      side,
+                                    ),
+                                  ),
                                   r.jsx("div", {
                                     style: {
                                       position: "absolute",
-                                      top: 3,
-                                      bottom: 3,
+                                      top: 6,
+                                      bottom: 6,
                                       left: `${50 - ks}%`,
                                       width: `${ks * 2}%`,
                                       borderRadius: 999,
-                                      background: "linear-gradient(180deg,#ffe27a,#f5a700)",
+                                      background:
+                                        "linear-gradient(180deg,#ffe9a0 0%,#ffc94a 40%,#f0a520 100%)",
+                                      boxShadow:
+                                        "inset 0 -2px 0 rgba(160,90,0,.45), 0 0 0 1px rgba(150,90,10,.45)",
                                     },
                                   }),
                                   r.jsx("div", {
                                     style: {
                                       position: "absolute",
-                                      top: 3,
-                                      bottom: 3,
+                                      top: 7,
+                                      bottom: 7,
                                       left: `${50 - ks * 0.28}%`,
                                       width: `${ks * 0.56}%`,
                                       borderRadius: 999,
-                                      background: "linear-gradient(180deg,#a7f36d,#22b45e)",
-                                      boxShadow: "0 0 10px rgba(120,255,140,.9)",
+                                      background:
+                                        "linear-gradient(180deg,#7fe08e 0%,#46c062 60%,#38a852 100%)",
+                                      border: "2px solid #8dffa6",
+                                      boxShadow: "0 0 10px rgba(110,255,150,.85)",
                                     },
                                   }),
                                   r.jsx("div", {
                                     style: {
                                       position: "absolute",
-                                      left: `${50 - ks}%`,
-                                      width: `${ks * 2}%`,
-                                      top: 4,
-                                      height: 5,
+                                      left: `${50 - ks + 1.5}%`,
+                                      width: `${ks * 2 - 3}%`,
+                                      top: 8,
+                                      height: 4,
                                       borderRadius: 999,
-                                      background: "rgba(255,255,255,.35)",
+                                      background: "rgba(255,255,255,.45)",
                                     },
                                   }),
                                 ],
                               }),
-                              r.jsxs("div", {
+                              /* 바늘: 금색 핀(삼각 머리 + 아래로 뾰족한 몸) */
+                              r.jsx("div", {
                                 className:
                                   "animate-[needle_.65s_linear_infinite_alternate]",
                                 style: {
                                   position: "absolute",
-                                  top: -8,
+                                  top: -9,
                                   width: 0,
-                                  height: 40,
+                                  height: 54,
                                   animationDuration: `${(cn[jd] ?? cn["일반"]).period / 2}ms`,
                                 },
-                                children: [
-                                  r.jsx("div", {
-                                    style: {
-                                      position: "absolute",
-                                      left: -3,
-                                      top: 0,
-                                      width: 6,
-                                      height: 40,
-                                      borderRadius: 3,
-                                      background: "#fff",
-                                      boxShadow: "0 0 0 1.5px #0d2f63, 0 2px 4px rgba(0,0,0,.4)",
-                                    },
-                                  }),
-                                  r.jsx("div", {
-                                    style: {
-                                      position: "absolute",
-                                      left: -7,
-                                      top: -7,
-                                      width: 0,
-                                      height: 0,
-                                      borderLeft: "7px solid transparent",
-                                      borderRight: "7px solid transparent",
-                                      borderTop: "9px solid #fff",
-                                      filter: "drop-shadow(0 1px 0 #0d2f63)",
-                                    },
-                                  }),
-                                ],
+                                children: r.jsxs("svg", {
+                                  width: 16,
+                                  height: 54,
+                                  viewBox: "0 0 16 54",
+                                  style: {
+                                    position: "absolute",
+                                    left: -8,
+                                    top: 0,
+                                    overflow: "visible",
+                                    filter: "drop-shadow(0 2px 2px rgba(0,0,0,.45))",
+                                  },
+                                  children: [
+                                    r.jsx("path", {
+                                      d: "M5.6 9 L10.4 9 L9.6 48 L8 53 L6.4 48 Z",
+                                      fill: "#f3e2bd",
+                                      stroke: "#a67b2e",
+                                      strokeWidth: 1,
+                                      strokeLinejoin: "round",
+                                    }),
+                                    r.jsx("path", {
+                                      d: "M7 10 L7.6 47",
+                                      stroke: "#fffaf0",
+                                      strokeWidth: 1,
+                                      strokeLinecap: "round",
+                                    }),
+                                    r.jsx("path", {
+                                      d: "M1 1 L15 1 L8 11 Z",
+                                      fill: "#f6e6c4",
+                                      stroke: "#a67b2e",
+                                      strokeWidth: 1.2,
+                                      strokeLinejoin: "round",
+                                    }),
+                                    r.jsx("path", {
+                                      d: "M8 2 L8 10 L14 2 Z",
+                                      fill: "#d9b779",
+                                    }),
+                                  ],
+                                }),
                               }),
                             ],
                           }),
