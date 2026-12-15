@@ -95,17 +95,12 @@
   document.addEventListener("visibilitychange", function () {
     if (document.hidden) {
       if (ctx) ctx.suspend();
-      if (fileAudio && !fileAudio.paused) fileAudio.pause();
     } else if (unlocked) {
       if (ctx) ctx.resume();
-      if (settings.bgm && fileAudio && bgmState.key !== null) {
-        fileAudio.play().catch(function () {});
-      }
     }
   });
   window.addEventListener("pagehide", function () {
     if (ctx) ctx.suspend();
-    if (fileAudio && !fileAudio.paused) fileAudio.pause();
   });
 
   /* ---------------- 소리 재료 ---------------- */
@@ -562,30 +557,24 @@
     boss: "assets/bgm/boss.mp3", // 보스전 (Suno "Golden Snail Showdown" 하이라이트 25초)
   };
   var BGM_FILE_VOLUME = 0.55;
-  var fileAudio = null;
+  var fileAudio = null; // Web Audio AudioBufferSourceNode (iOS 잠금화면 미디어 위젯 미표시)
   var fileFailed = {};
-  // 곡은 처음 틀 때 받는다(전부 미리 받으면 첫 접속에 데이터가 많이 든다)
-  var fileCache = {};
-  function getFileAudio(src) {
-    if (!fileCache[src]) {
-      var a = new Audio();
-      a.preload = "auto";
-      a.loop = true;
-      a.src = src;
-      a.onerror = function () {
-        fileFailed[src] = true;
-        if (fileAudio === a) startBgm(bgmState.key);
-      };
-      // loop 가 서버 사정으로 안 먹을 때를 대비해 끝나면 처음부터 다시
-      a.onended = function () {
-        if (fileAudio === a) {
-          a.currentTime = 0;
-          a.play().catch(function () {});
-        }
-      };
-      fileCache[src] = a;
+  var bgmBuffers = {};
+  var bgmLoadToken = 0;
+  var bgmFileGain = null;
+  function playBgmBuffer(buf) {
+    if (!ensureContext() || !settings.bgm) return;
+    if (!bgmFileGain) {
+      bgmFileGain = ctx.createGain();
+      bgmFileGain.gain.value = BGM_FILE_VOLUME;
+      bgmFileGain.connect(ctx.destination);
     }
-    return fileCache[src];
+    var srcNode = ctx.createBufferSource();
+    srcNode.buffer = buf;
+    srcNode.loop = true;
+    srcNode.connect(bgmFileGain);
+    srcNode.start(0);
+    fileAudio = srcNode;
   }
 
   var bgmState = { key: null, timer: null, nextTime: 0, step: 0, bars: null, song: null };
@@ -645,10 +634,14 @@
   }
 
   function stopBgm() {
+    bgmLoadToken++;
     if (bgmState.timer) clearInterval(bgmState.timer);
     bgmState.timer = null;
     bgmState.song = null;
-    if (fileAudio) fileAudio.pause();
+    if (fileAudio) {
+      try { fileAudio.stop(); } catch (e) {}
+      try { fileAudio.disconnect(); } catch (e) {}
+    }
     fileAudio = null;
   }
 
@@ -658,12 +651,23 @@
     if (key === null || !settings.bgm) return;
     var src = BGM_FILES[key];
     if (src) {
-      if (fileFailed[src]) return;
-      var a = getFileAudio(src);
-      a.volume = BGM_FILE_VOLUME;
-      a.currentTime = 0;
-      fileAudio = a;
-      a.play().catch(function () {});
+      if (fileFailed[src] || !ensureContext()) return;
+      if (bgmBuffers[src]) {
+        playBgmBuffer(bgmBuffers[src]);
+        return;
+      }
+      var tok = ++bgmLoadToken;
+      fetch(src)
+        .then(function (r) { return r.ok ? r.arrayBuffer() : null; })
+        .then(function (ab) { return ab ? ctx.decodeAudioData(ab) : null; })
+        .then(function (buf) {
+          if (!buf) { fileFailed[src] = true; return; }
+          bgmBuffers[src] = buf;
+          if (tok === bgmLoadToken && bgmState.key === key && settings.bgm) {
+            playBgmBuffer(buf);
+          }
+        })
+        .catch(function () { fileFailed[src] = true; });
       return;
     }
     if (key !== "boss") return;

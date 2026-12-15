@@ -15774,15 +15774,15 @@ Error generating stack: ` +
       let adm = isAdmin();
       return [
         { id: "초보 낚시꾼", cond: "기본 칭호", ok: !0, exp: 0.05, label: "경험치 +5%" },
-        { id: "물고기 박사", cond: "도감 10종 이상 달성", ok: adm || t.dex.length >= 10, rare: 0.08, label: "대어 확률 +8%" },
-        { id: "타점의 달인", cond: "5콤보 이상 달성", ok: adm || t.bestCombo >= 5, gauge: 1, label: "초록 칸 +1" },
-        { id: "피버 마스터", cond: "10콤보 이상 달성", ok: adm || t.bestCombo >= 10, rare: 0.12, label: "대어 확률 +12%" },
-        { id: "구역 정복자", cond: "낚시터 도감 100% 완성 보상 수령", ok: adm || (t.dexRewards?.length ?? 0) >= 1, sell: 0.1, label: "판매가 +10%" },
-        { id: "장비 장인", cond: "낚싯대 Lv.5 이상 강화", ok: adm || t.rod >= 5, gauge: 1.5, label: "초록 칸 +1.5" },
+        { id: "물고기 박사", cond: "도감 25종 이상 달성", ok: adm || t.dex.length >= 25, rare: 0.08, label: "대어 확률 +8%" },
+        { id: "타점의 달인", cond: "8콤보 이상 달성", ok: adm || t.bestCombo >= 8, gauge: 1, label: "초록 칸 +1" },
+        { id: "피버 마스터", cond: "15콤보 이상 달성", ok: adm || t.bestCombo >= 15, rare: 0.12, label: "대어 확률 +12%" },
+        { id: "구역 정복자", cond: "낚시터 도감 100% 완성 2곳 이상", ok: adm || (t.dexRewards?.length ?? 0) >= 2, sell: 0.1, label: "판매가 +10%" },
+        { id: "장비 장인", cond: "낚싯대 Lv.8 이상 강화", ok: adm || t.rod >= 8, gauge: 1.5, label: "초록 칸 +1.5" },
         {
           id: "신화의 목격자",
-          cond: "신화 등급 물고기 획득",
-          ok: adm || ["j16", "h16", "f19", "c16"].some((id) => t.dex.includes(id)),
+          cond: "신화 등급 물고기 2종 이상 획득",
+          ok: adm || ["j16", "h16", "f19", "c16"].filter((id) => t.dex.includes(id)).length >= 2,
           sell: 0.15,
           label: "판매가 +15%",
         },
@@ -19968,6 +19968,8 @@ Error generating stack: ` +
       [o, c] = H.useState("coordi"),
       [u, d] = H.useState("angry"),
       [bossFlash, setBossFlash] = H.useState(null),
+      [titlePop, setTitlePop] = H.useState(null),
+      unlockedTitlesRef = H.useRef(null),
       [, setHotTick] = H.useState(0),
       [b, p] = H.useState(""),
       [g, S] = H.useState(!1),
@@ -20063,6 +20065,22 @@ Error generating stack: ` +
       let id = window.setInterval(() => setHotTick((v) => v + 1), 60000);
       return () => window.clearInterval(id);
     }, []);
+    H.useEffect(() => {
+      if (!e) return;
+      let cur = getTitles(e).filter((it) => it.ok).map((it) => it.id);
+      if (!unlockedTitlesRef.current) {
+        unlockedTitlesRef.current = new Set(cur);
+        return;
+      }
+      let added = cur.find((id) => !unlockedTitlesRef.current.has(id));
+      unlockedTitlesRef.current = new Set(cur);
+      if (added) {
+        let info = getTitles(e).find((it) => it.id === added);
+        Snd("reward");
+        setTitlePop(info);
+        window.setTimeout(() => setTitlePop(null), 3800);
+      }
+    }, [e?.dex?.length, e?.bestCombo, e?.dexRewards?.length, e?.rod]);
     let Dt = H.useCallback(
       (v) => {
         a((M) => {
@@ -22187,7 +22205,7 @@ Error generating stack: ` +
                   /* 판정 글씨: 보스전은 게이지 바로 아래, 낚시는 물고기 카드 바로 위.
                      굵은 Jua + 등급색 채움 + 진한 외곽선(글자 뒤) + 아래 두께 그림자 */
                   style: {
-                    top: n === "boss" ? "calc(24dvh + 160px)" : "calc(43% - 56px)",
+                    top: n === "boss" ? "calc(24dvh + 160px)" : "calc(38% - 56px)",
                     zIndex: 13,
                     fontSize: jt.kind === "perfect" ? 42 : 36,
                     fontWeight: 900,
@@ -22211,7 +22229,7 @@ Error generating stack: ` +
               r.jsx("div", {
                 className:
                   "absolute inset-x-0 z-[12] flex justify-center px-6",
-                style: { top: "43%" },
+                style: { top: "38%" },
                 children: r.jsxs("button", {
                   "aria-label": "결과 카드 닫기",
                   onClick: () => {
@@ -22518,6 +22536,38 @@ Error generating stack: ` +
               })(),
             }),
             /* 레벨업 팝업 — 눌러서 닫거나 3초 뒤 자동으로 닫힘 */
+            titlePop &&
+              r.jsx("button", {
+                onClick: () => {
+                  setTitlePop(null);
+                  s("titles");
+                },
+                className: "absolute left-1/2 -translate-x-1/2 animate-[pop_.3s_ease-out] rounded-2xl px-4 py-2.5 text-center font-sans",
+                style: {
+                  top: "17dvh",
+                  zIndex: 19,
+                  minHeight: 0,
+                  width: "max-content",
+                  maxWidth: "88%",
+                  background: "linear-gradient(180deg, #fffdf4 0%, #fcebb8 100%)",
+                  border: "2.5px solid #e6a825",
+                  boxShadow: "0 6px 18px rgba(10,20,50,.35)",
+                  color: "#4a2a04",
+                },
+                children: r.jsxs("div", {
+                  children: [
+                    r.jsxs("div", {
+                      className: "text-[12px] font-black",
+                      style: { color: "#b45309" },
+                      children: ["✨ 새 칭호 해금! (터치해서 보기)"],
+                    }),
+                    r.jsxs("div", {
+                      className: "mt-0.5 text-[15px] font-black",
+                      children: [titleIcon(titlePop.id), " ", titlePop.id, " · ", titlePop.label],
+                    }),
+                  ],
+                }),
+              }),
             lvPop &&
               r.jsx(
                 "button",
