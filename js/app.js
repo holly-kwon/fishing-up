@@ -20376,6 +20376,10 @@ Error generating stack: ` +
       }),
       zr = H.useRef(null);
     zr.current = Xg.data ?? null;
+    /* 특수 미끼를 다 쓰면(0개) 자동으로 OFF */
+    H.useEffect(() => {
+      if (z && e && (e.specialBait ?? 0) <= 0) G(!1);
+    }, [z, e?.specialBait]);
     let xs = H.useRef(""),
       wd = H.useRef(!0),
       hasPetRef = H.useRef(!1);
@@ -20654,7 +20658,12 @@ Error generating stack: ` +
       gaugeHalf = (g) =>
         g === "boss"
           ? (cn["에픽"].half + ((e?.rod ?? 1) - 1) * 1.2) * [1, 0.9, 0.78][bossStage(cd)]
-          : (cn[g] ?? cn["일반"]).half + ((e?.rod ?? 1) - 1) * 1.2,
+          : fishHalf(g) * YELLOW_K,
+      /* 물고기 게이지: 노란 칸(Good)은 예전의 80%로 좁힘, 초록 칸(Perfect) 너비는 그대로.
+         판정과 화면이 같은 값을 쓰도록 칭호·콤보 보너스도 여기서 함께 계산 */
+      YELLOW_K = 0.8,
+      fishHalf = (g) => (cn[g] ?? cn["일반"]).half + ((e?.rod ?? 1) - 1) * 1.2 + (titleBonus?.gauge ?? 0) + ((e?.combo ?? 0) >= 5 ? 3 : 0),
+      greenK = (g) => (g === "boss" ? 0.28 : 0.28 / YELLOW_K),
       gaugeCenter = (g) => {
         let A =
           g === "boss"
@@ -20678,7 +20687,7 @@ Error generating stack: ` +
             nd = gaugeNeedleRef.current;
           if (y) ((y.style.left = `${c - h}%`), (y.style.width = `${h * 2}%`));
           if (sh) ((sh.style.left = `${c - h + 1.5}%`), (sh.style.width = `${h * 2 - 3}%`));
-          if (gr) ((gr.style.left = `${c - h * 0.28}%`), (gr.style.width = `${h * 0.56}%`));
+          if (gr) ((gr.style.left = `${c - h * greenK(g)}%`), (gr.style.width = `${h * 2 * greenK(g)}%`));
           if (nd) nd.style.left = `${Md(n === "boss" ? "에픽" : g)}%`;
           raf = requestAnimationFrame(loop);
         };
@@ -20722,6 +20731,9 @@ Error generating stack: ` +
       bobD = bobCfg ? 8 : 0,
       Rr = Dg[e.zone] ?? Dg[1],
       Dr = ((A?.h ?? 738) * Rr.bottomPct) / 100 - 26,
+      /* 펫·펫 말풍선·선물상자 높이를 캐릭터 키(머리 위치)에 맞춤. 하영 기준, 화면 높이 % 만큼 위(-)/아래(+)로 */
+      headH = (k) => (we[k] ? we[k].boxH * (1 - we[k].headTop / 100) : 23.6),
+      petShift = +(headH("hayoung") - headH(e.char)).toFixed(2),
       Hr =
         Li.find((v) => v.id === e.activePet) ??
         (isAdmin() ? Li[2] : void 0),
@@ -20764,7 +20776,8 @@ Error generating stack: ` +
               1 +
               _s.rare +
               titleBonus.rare +
-              (M ? 0.6 : 0) +
+              /* 특수 미끼: 레어 이상 확률 크게 업(+150%) */
+              (M ? 1.5 : 0) +
               (v.bobberLv - 1) * 0.06 +
               (v.combo >= 5 ? 0.5 : 0) +
               (v.zone === hotZone.zone && hotZone.type === "rare" ? 1.0 : 0);
@@ -20817,7 +20830,8 @@ Error generating stack: ` +
               return W;
             })() &&
             Or(waitPlan.current.biteAt - performance.now(), () => {
-              let M = Math.random() < 0.12;
+              /* 특수 미끼를 쓰면 잡동사니가 안 걸림 */
+              let M = !v && Math.random() < 0.12;
               ((Mr.current = {
                 fish: M ? null : ab(e, v),
                 junkId: M ? ib() : null,
@@ -20857,7 +20871,7 @@ Error generating stack: ` +
       if (n !== "reel") return;
       let { fish: v, junkId: M } = Mr.current,
         O = v?.grade ?? "일반",
-        X = (cn[O] ?? cn["일반"]).half + (e.rod - 1) * 1.2 + titleBonus.gauge + (e.combo >= 5 ? 3 : 0),
+        X = gaugeHalf(O),
         B = Math.abs(Md(O) - gaugeCenter(O));
       if (B > X) {
         (bs("Miss", "miss"),
@@ -20870,7 +20884,7 @@ Error generating stack: ` +
           Dt((Z) => ((Z.combo = 0), Z)));
         return;
       }
-      let K = B <= X * 0.28;
+      let K = B <= X * greenK(O);
       vib(K ? [45, 25, 65] : 35);
       if ((bs(K ? "Perfect!" : "Good!", K ? "perfect" : "good"),
         Snd(K ? "perfect" : "good"),
@@ -20941,6 +20955,7 @@ Error generating stack: ` +
             K &&
               e.combo + 1 >= 2 &&
               `콤보 ${e.combo + 1}연속!${(e.combo + 1) % 5 === 0 ? ` 보너스 +${Math.min(300, (e.combo + 1) * 10)}코인` : ""}`,
+            Mr.current.special && "✨ 특수 미끼 효과 (희귀 확률 UP)",
             `경험치 +${Math.round(v.exp * (1 + _s.exp))}`,
           ].filter(Boolean),
         }),
@@ -21179,7 +21194,7 @@ Error generating stack: ` +
       ks =
         n === "boss"
           ? gaugeHalf("boss")
-          : (cn[jd] ?? cn["일반"]).half + (e.rod - 1) * 1.2 + titleBonus.gauge + (e.combo >= 5 ? 3 : 0);
+          : gaugeHalf(jd);
     return r.jsxs("div", {
       className:
         "mx-auto flex w-full max-w-[430px] flex-col bg-[#0a2a52] font-display select-none",
@@ -21863,8 +21878,8 @@ Error generating stack: ` +
                                       position: "absolute",
                                       top: 5,
                                       bottom: 5,
-                                      left: `${50 - ks * 0.28}%`,
-                                      width: `${ks * 0.56}%`,
+                                      left: `${50 - ks * greenK(jd)}%`,
+                                      width: `${ks * 2 * greenK(jd)}%`,
                                       borderRadius: 999,
                                       background:
                                         "linear-gradient(180deg,#a6ffad 0%,#44d168 52%,#239945 100%)",
@@ -22208,7 +22223,7 @@ Error generating stack: ` +
                 style: {
                   left: 84,
                   /* 하양이(펫)와 세로 가운데 맞춤 */
-                  top: `calc(69% + ${18 - Dr - 56}px)`,
+                  top: `calc(69% + ${petShift}% + ${18 - Dr - 56}px)`,
                   width: 44,
                   height: 44,
                   border: "none",
@@ -22244,7 +22259,7 @@ Error generating stack: ` +
               r.jsx("div", {
                 /* 펫: 캐릭터 머리 위 왼쪽(얼굴과 안 겹치게), 말풍선 바로 아래 */
                 className: "pet-wrap absolute left-2.5 z-[5] w-[80px]",
-                style: { top: `calc(69% + ${18 - Dr - 58}px)` },
+                style: { top: `calc(69% + ${petShift}% + ${18 - Dr - 58}px)` },
                 children: r.jsx(ed, {
                   src: td[Hr.id] ?? "",
                   name: Hr.name,
@@ -22674,7 +22689,8 @@ Error generating stack: ` +
                           "div",
                           /^🏆 /.test(v)
                             ? {
-                                className: "my-1 flex justify-center",
+                                /* 신기록 뱃지: 금색. 콤보 뱃지와 겹치지 않게 위아래 여백 */
+                                className: "my-1.5 flex justify-center",
                                 children: r.jsx("span", {
                                   className: "font-sans font-bold animate-[pop_.45s_ease-out]",
                                   style: {
@@ -22691,15 +22707,17 @@ Error generating stack: ` +
                               }
                             : /^콤보 /.test(v)
                             ? {
-                                className: "my-1 flex justify-center",
+                                /* 콤보 뱃지: 파란색(금색 신기록 뱃지와 구분) */
+                                className: "my-1.5 flex justify-center",
                                 children: r.jsx("span", {
                                   className: "font-sans font-bold text-white",
                                   style: {
                                     fontSize: 13,
                                     padding: "3px 12px",
                                     borderRadius: 999,
-                                    background: "linear-gradient(180deg,#ffa53a,#f07300)",
-                                    boxShadow: "0 2px 0 #c85a00",
+                                    background: "linear-gradient(180deg,#5fb8ff,#1f74d8)",
+                                    border: "1.5px solid #9fd6ff",
+                                    boxShadow: "0 2px 0 #14529c",
                                   },
                                   children: v,
                                 }),
@@ -22732,7 +22750,7 @@ Error generating stack: ` +
                         left: 12,
                         width: "max-content",
                         maxWidth: 210,
-                        bottom: `min(calc(31% + ${Dr + 64}px), calc(100% - 210px))`,
+                        bottom: `min(calc(31% - ${petShift}% + ${Dr + 64}px), calc(100% - 210px))`,
                       }
                     : {
                         left: `max(${Math.max(30, Rr.x)}%, 108px)` /* 좁은 폰에서 말풍선이 왼쪽 밖으로 잘리지 않게 */,
