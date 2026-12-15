@@ -15806,7 +15806,7 @@ Error generating stack: ` +
         { id: "전설의 강태공", cond: "레벨 15 달성", ok: adm || t.lv >= 15, prog: [Math.min(t.lv, 15), 15], rare: 0.05, label: "대어 확률 +5%" },
         { id: "신화의 어신", cond: "레벨 20 달성", ok: adm || t.lv >= 20, prog: [Math.min(t.lv, 20), 20], exp: 0.1, label: "경험치 +10%" },
         { id: "천 마리 낚시꾼", cond: "물고기 누적 1,000마리", ok: adm || totalCatch >= 1000, prog: [Math.min(totalCatch, 1000), 1000], gauge: 0.5, label: "초록 칸 +0.5" },
-        { id: "보스 사냥꾼", cond: "보스 5번 처치", ok: adm || (t.bossKills ?? 0) >= 5, prog: [Math.min(t.bossKills ?? 0, 5), 5], sell: 0.05, label: "판매가 +5%" },
+        { id: "보스 사냥꾼", cond: "보스 20번 처치", ok: adm || (t.bossKills ?? 0) >= 20, prog: [Math.min(t.bossKills ?? 0, 20), 20], sell: 0.05, label: "판매가 +5%" },
         { id: "잡동사니 수집가", cond: "잡동사니 도감 전부 모으기", ok: adm || (t.junkDex?.length ?? 0) >= Dn.length, prog: [t.junkDex?.length ?? 0, Dn.length], exp: 0.05, label: "경험치 +5%" },
         { id: "펫 애호가", cond: "펫 3마리 모두 데려오기", ok: adm || (t.pets?.length ?? 0) >= 3, prog: [t.pets?.length ?? 0, 3], rare: 0.03, label: "대어 확률 +3%" },
         { id: "부자 낚시꾼", cond: "물고기 판매로 누적 10만 코인", ok: adm || totalSold >= 100000, prog: [Math.min(totalSold, 100000), 100000], sell: 0.05, label: "판매가 +5%" },
