@@ -34,6 +34,7 @@
   - `village-hayoung.mp3` 하영이네
   - `village-jaeyong.mp3` 재용이네
   - `village-yeri.mp3` 예리마을 — Suno "Whale Calls in the Deep"
+  - 효과음은 파일 없이 js/sound.js에서 합성. 재료: pluck(마림바)·chime(맑은 풍경)·bell·drop/bubbles(물방울)·coin·soft(깎은 사각파), 전체에 살짝 울림(리버브 0.22). 거친 날 사각파는 쓰지 않는다. 가짜 입질은 "nibble".
   - 곡은 처음 틀 때 받는다(첫 접속 데이터 절약). mp3는 96kbps로 줄여 둠(원본은 휴지통 '피싱업체-원본음악').
   - 보스전은 합성 곡.
 - 레벨업·구매·퀘스트 보상 소리는 메인 화면에서 저장 값 변화(lv 증가, coins 감소, quest.claimed 증가)를 보고 낸다.

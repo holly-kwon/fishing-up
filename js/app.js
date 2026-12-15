@@ -20441,7 +20441,7 @@ Error generating stack: ` +
               for (let k = 0; k < cnt; k++) nibs.push(now + 500 + Math.random() * (W - 1400));
               nibs.sort((a, b) => a - b);
               waitPlan.current = { start: now, biteAt: now + W, nibbles: nibs };
-              nibs.forEach((t) => window.setTimeout(() => vib(18), t - now));
+              nibs.forEach((t) => window.setTimeout(() => { vib(18); Snd("nibble"); }, t - now));
               return W;
             })() &&
             Or(waitPlan.current.biteAt - performance.now(), () => {

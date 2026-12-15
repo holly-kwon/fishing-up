@@ -51,6 +51,24 @@
       sfxOut = ctx.createGain();
       sfxOut.gain.value = settings.sfx ? SFX_VOLUME : 0;
       sfxOut.connect(master);
+      // 효과음에 살짝 울림(작은 방). 저음은 빼고 보내서 쿵 소리가 뭉개지지 않게
+      var verbHp = ctx.createBiquadFilter();
+      verbHp.type = "highpass";
+      verbHp.frequency.value = 500;
+      var verb = ctx.createConvolver();
+      var len = Math.floor(ctx.sampleRate * 0.9);
+      var ir = ctx.createBuffer(2, len, ctx.sampleRate);
+      for (var ch = 0; ch < 2; ch++) {
+        var d = ir.getChannelData(ch);
+        for (var k = 0; k < len; k++) d[k] = (Math.random() * 2 - 1) * Math.pow(1 - k / len, 3);
+      }
+      verb.buffer = ir;
+      var verbWet = ctx.createGain();
+      verbWet.gain.value = 0.22;
+      sfxOut.connect(verbHp);
+      verbHp.connect(verb);
+      verb.connect(verbWet);
+      verbWet.connect(master);
       bgmOut = ctx.createGain();
       bgmOut.gain.value = settings.bgm ? BGM_VOLUME : 0;
       bgmOut.connect(master);
@@ -132,135 +150,206 @@
   function arp(out, notes, t, step, dur, vol, type) {
     notes.forEach(function (n, i) {
       if (type === "bell") bell(out, midi(n), t + i * step, dur, vol);
+      else if (type === "chime") chime(out, midi(n), t + i * step, dur, vol);
+      else if (type === "pluck") pluck(out, midi(n), t + i * step, dur, vol);
       else tone(out, midi(n), t + i * step, dur, type || "triangle", vol);
     });
+  }
+
+  // 부드러운 사각파: 거친 고음을 깎은 레트로 음 (8비트 느낌은 남김)
+  function soft(out, freq, t, dur, vol, freqEnd) {
+    var f = ctx.createBiquadFilter();
+    f.type = "lowpass";
+    f.frequency.value = Math.min(freq * 3, 9000);
+    f.Q.value = 0.5;
+    f.connect(out);
+    tone(f, freq, t, dur, "square", vol, freqEnd);
+  }
+
+  // 유리 풍경·반짝 소리: 비정수 배음이라 맑게 울림
+  function chime(out, freq, t, dur, vol) {
+    tone(out, freq, t, dur, "sine", vol, null, 0.002);
+    tone(out, freq * 2.76, t, dur * 0.45, "sine", vol * 0.3, null, 0.002);
+    tone(out, freq * 5.4, t, dur * 0.2, "sine", vol * 0.12, null, 0.002);
+  }
+
+  // 퉁기는 소리(마림바): 짧고 동글동글
+  function pluck(out, freq, t, dur, vol) {
+    tone(out, freq, t, dur, "sine", vol, null, 0.003);
+    tone(out, freq * 4, t, dur * 0.15, "sine", vol * 0.25, null, 0.002);
+    tone(out, freq * 0.5, t, dur * 0.6, "triangle", vol * 0.25, null, 0.004);
+  }
+
+  // 물방울 "똑/퐁": 위로 빠르게 미끄러지는 사인
+  function drop(out, freq, t, vol) {
+    tone(out, freq, t, 0.09, "sine", vol, freq * 2.3, 0.003);
+  }
+
+  // 물거품: 작은 물방울 여러 개를 흩뿌림
+  function bubbles(out, t, n, span, lo, hi, vol) {
+    for (var i = 0; i < n; i++) {
+      var f = lo + Math.random() * (hi - lo);
+      drop(out, f, t + Math.random() * span, vol * (0.5 + Math.random() * 0.5));
+    }
+  }
+
+  // 동전 "찰랑": 높고 금속적인 두 음
+  function coin(out, t, vol) {
+    chime(out, 1975, t, 0.12, vol);
+    chime(out, 2637, t + 0.06, 0.35, vol * 1.1);
   }
 
   /* ---------------- 효과음 목록 ---------------- */
 
   var SFX = {
-    // 버튼 탭
+    // 버튼 탭: 짧은 나무 톡
     tap: function (o, t) {
-      tone(o, 1400, t, 0.04, "sine", 0.12, 900);
+      tone(o, 1100, t, 0.045, "sine", 0.16, 700, 0.002);
+      noise(o, t, 0.02, "bandpass", 2500, null, 0.06, 3);
     },
-    // 던지기: 휙
+    // 던지기: 낚싯줄 휘익 + 릴이 풀리는 짧은 지르르
     cast: function (o, t) {
-      noise(o, t, 0.38, "bandpass", 3200, 500, 0.5, 2);
-      tone(o, 900, t, 0.3, "sine", 0.08, 300);
+      noise(o, t, 0.34, "bandpass", 900, 4200, 0.38, 3);
+      noise(o, t + 0.05, 0.3, "bandpass", 4200, 1500, 0.26, 3);
+      for (var i = 0; i < 7; i++) noise(o, t + 0.12 + i * 0.03, 0.015, "highpass", 4000, null, 0.07 - i * 0.007);
     },
-    // 찌 착수: 퐁당
+    // 찌 착수: 퐁당 + 물방울 튀김
     splash: function (o, t) {
-      tone(o, 700, t, 0.16, "sine", 0.45, 160);
-      noise(o, t + 0.02, 0.3, "lowpass", 2500, 400, 0.35);
+      tone(o, 420, t, 0.11, "sine", 0.5, 1100, 0.003);
+      noise(o, t, 0.28, "lowpass", 3000, 500, 0.3);
+      bubbles(o, t + 0.06, 5, 0.25, 900, 1800, 0.09);
     },
-    // 입질 알림: 띠링!
+    // 가짜 입질: 찌가 톡
+    nibble: function (o, t) {
+      drop(o, 600, t, 0.18);
+      noise(o, t, 0.06, "lowpass", 1500, 400, 0.08);
+    },
+    // 입질: 첨벙! + 알림 차임
     bite: function (o, t) {
-      arp(o, [84, 88, 91], t, 0.07, 0.18, 0.35, "square");
-      noise(o, t, 0.15, "highpass", 3000, null, 0.12);
+      tone(o, 300, t, 0.14, "sine", 0.45, 900, 0.003);
+      noise(o, t, 0.22, "lowpass", 2600, 600, 0.3);
+      arp(o, [84, 91], t + 0.06, 0.08, 0.3, 0.22, "chime");
     },
-    // 카운트다운 째깍
+    // 카운트다운: 나무 블록 똑딱
     tick: function (o, t) {
-      tone(o, 1600, t, 0.035, "square", 0.12);
+      tone(o, 1250, t, 0.05, "sine", 0.15, 1100, 0.001);
+      noise(o, t, 0.015, "bandpass", 3000, null, 0.05, 4);
     },
     tickLast: function (o, t) {
-      tone(o, 2100, t, 0.05, "square", 0.18);
+      tone(o, 1650, t, 0.07, "sine", 0.2, 1500, 0.001);
+      noise(o, t, 0.02, "bandpass", 3500, null, 0.07, 4);
     },
-    // 당기기 시작
+    // 당기기 시작: 릴 감는 다르륵
     reel: function (o, t) {
-      tone(o, 300, t, 0.18, "sawtooth", 0.08, 700);
+      for (var i = 0; i < 10; i++) {
+        noise(o, t + i * 0.028, 0.018, "bandpass", 2200 + i * 120, null, 0.3, 3);
+      }
+      tone(o, 260, t, 0.28, "triangle", 0.1, 520);
     },
-    // 바 판정
+    // 판정
     perfect: function (o, t) {
-      arp(o, [84, 88, 91, 96], t, 0.05, 0.25, 0.3, "bell");
-      noise(o, t + 0.15, 0.3, "highpass", 6000, null, 0.08);
+      arp(o, [79, 84, 88, 91, 96], t, 0.045, 0.45, 0.2, "chime");
+      noise(o, t + 0.18, 0.35, "highpass", 7000, null, 0.05);
     },
     good: function (o, t) {
-      arp(o, [79, 84], t, 0.07, 0.2, 0.3, "bell");
+      arp(o, [79, 84], t, 0.07, 0.3, 0.22, "pluck");
     },
     miss: function (o, t) {
-      tone(o, 330, t, 0.28, "triangle", 0.3, 140);
+      arp(o, [64, 60], t, 0.1, 0.22, 0.22, "pluck");
+      tone(o, 200, t + 0.1, 0.25, "triangle", 0.1, 120);
     },
-    // 물고기가 도망감
+    // 물고기가 도망감: 첨벙 + 내려가는 음
     escape: function (o, t) {
-      noise(o, t, 0.25, "lowpass", 1800, 300, 0.25);
-      arp(o, [67, 63, 60], t + 0.1, 0.14, 0.28, 0.22, "triangle");
+      noise(o, t, 0.3, "lowpass", 2200, 400, 0.28);
+      bubbles(o, t + 0.05, 4, 0.2, 700, 1400, 0.07);
+      arp(o, [67, 63, 60], t + 0.12, 0.13, 0.3, 0.18, "pluck");
     },
     // 낚시 성공 (등급별)
     catch: function (o, t) {
-      arp(o, [72, 76, 79, 84], t, 0.08, 0.3, 0.28, "bell");
+      tone(o, 380, t, 0.1, "sine", 0.3, 950, 0.003);
+      noise(o, t, 0.2, "lowpass", 2500, 500, 0.18);
+      arp(o, [72, 76, 79, 84], t + 0.08, 0.07, 0.35, 0.2, "pluck");
     },
     catchRare: function (o, t) {
-      arp(o, [72, 76, 79, 84, 88, 91], t, 0.07, 0.35, 0.28, "bell");
-      noise(o, t + 0.3, 0.5, "highpass", 7000, null, 0.08);
+      tone(o, 380, t, 0.1, "sine", 0.3, 950, 0.003);
+      noise(o, t, 0.2, "lowpass", 2500, 500, 0.18);
+      arp(o, [72, 76, 79, 84, 88, 91], t + 0.08, 0.06, 0.5, 0.18, "chime");
+      noise(o, t + 0.4, 0.5, "highpass", 7500, null, 0.05);
     },
     catchLegend: function (o, t) {
-      arp(o, [67, 72, 76, 79], t, 0.09, 0.3, 0.22, "triangle");
+      tone(o, 380, t, 0.12, "sine", 0.32, 950, 0.003);
+      noise(o, t, 0.25, "lowpass", 2500, 500, 0.2);
+      arp(o, [67, 72, 76, 79], t + 0.08, 0.08, 0.3, 0.16, "pluck");
       [72, 76, 79, 84].forEach(function (n) {
-        tone(o, midi(n), t + 0.42, 0.9, "triangle", 0.12);
-        tone(o, midi(n) * 1.004, t + 0.42, 0.9, "sawtooth", 0.025);
+        tone(o, midi(n), t + 0.45, 1.1, "triangle", 0.09, null, 0.03);
+        tone(o, midi(n) * 1.005, t + 0.45, 1.1, "sine", 0.05, null, 0.03);
       });
-      noise(o, t + 0.42, 0.8, "highpass", 6000, null, 0.1);
+      arp(o, [96, 100, 103, 108], t + 0.5, 0.06, 0.6, 0.08, "chime");
     },
     // 잡동사니: 띠요옹
     junk: function (o, t) {
-      tone(o, 220, t, 0.12, "sine", 0.35, 440);
-      tone(o, 440, t + 0.12, 0.25, "sine", 0.3, 180);
+      tone(o, 240, t, 0.14, "triangle", 0.3, 420);
+      tone(o, 420, t + 0.13, 0.32, "triangle", 0.26, 170);
     },
-    // 보물상자
+    // 보물상자: 덜컥 + 반짝
     chest: function (o, t) {
-      arp(o, [79, 83, 86, 91, 95], t, 0.06, 0.4, 0.25, "bell");
-      noise(o, t + 0.2, 0.5, "highpass", 7000, null, 0.1);
+      tone(o, 160, t, 0.1, "sine", 0.35, 90);
+      noise(o, t, 0.06, "bandpass", 1200, null, 0.15, 2);
+      arp(o, [79, 83, 86, 91, 95], t + 0.1, 0.06, 0.5, 0.16, "chime");
     },
-    // 판매: 코인 짤랑
+    // 판매: 동전 찰랑찰랑
     coins: function (o, t) {
-      for (var i = 0; i < 4; i++) {
-        tone(o, 1975, t + i * 0.07, 0.12, "square", 0.08);
-        tone(o, 2637, t + i * 0.07 + 0.03, 0.15, "square", 0.06);
-      }
+      for (var i = 0; i < 4; i++) coin(o, t + i * 0.075, 0.13 - i * 0.016);
     },
-    // 구매
+    // 구매: 띵동
     buy: function (o, t) {
-      tone(o, 1318, t, 0.08, "square", 0.1);
-      tone(o, 1760, t + 0.08, 0.25, "square", 0.1);
-      noise(o, t + 0.08, 0.2, "highpass", 5000, null, 0.06);
+      coin(o, t, 0.1);
+      arp(o, [84, 91], t + 0.1, 0.1, 0.35, 0.16, "pluck");
     },
-    // 퀘스트 보상 받기
+    // 퀘스트 보상
     reward: function (o, t) {
-      arp(o, [76, 79, 84], t, 0.09, 0.3, 0.28, "bell");
+      arp(o, [76, 79, 84], t, 0.08, 0.4, 0.2, "pluck");
+      coin(o, t + 0.25, 0.08);
     },
-    // 레벨업
+    // 레벨업: 올라가는 마림바 + 화음 반짝
     levelup: function (o, t) {
-      arp(o, [60, 64, 67, 72, 76, 79], t, 0.06, 0.25, 0.2, "square");
+      arp(o, [60, 64, 67, 72, 76, 79], t, 0.06, 0.3, 0.18, "pluck");
       [72, 76, 79, 84].forEach(function (n) {
-        bell(o, midi(n), t + 0.4, 0.8, 0.1);
+        bell(o, midi(n), t + 0.4, 0.9, 0.08);
       });
+      arp(o, [96, 100, 103], t + 0.45, 0.07, 0.5, 0.06, "chime");
     },
-    // 보스 등장: 쿠구궁 + 물 솟구침
+    // 보스 등장: 물속 우르릉 + 첨벙 솟구침 + 물보라
     bossAppear: function (o, t) {
-      noise(o, t, 1.2, "lowpass", 300, 80, 0.6);
-      tone(o, 110, t, 1.1, "sawtooth", 0.15, 55);
-      noise(o, t + 0.5, 0.6, "bandpass", 1500, 400, 0.35, 0.8);
-      arp(o, [52, 55, 58], t + 0.6, 0.18, 0.4, 0.15, "square");
+      noise(o, t, 0.9, "lowpass", 250, 90, 0.55);
+      tone(o, 70, t, 0.9, "sine", 0.35, 45);
+      tone(o, 180, t + 0.55, 0.22, "sine", 0.45, 600, 0.004);
+      noise(o, t + 0.55, 0.6, "lowpass", 4000, 500, 0.4);
+      bubbles(o, t + 0.65, 8, 0.45, 700, 1700, 0.08);
+      soft(o, midi(52), t + 0.75, 0.35, 0.08);
+      soft(o, midi(51), t + 0.95, 0.5, 0.08);
     },
-    // 보스 명중
+    // 보스 명중: 퍽 + 물 튐
     bossHit: function (o, t) {
-      tone(o, 180, t, 0.18, "sine", 0.6, 50);
-      noise(o, t, 0.12, "lowpass", 2000, 300, 0.35);
+      tone(o, 170, t, 0.16, "sine", 0.55, 55);
+      noise(o, t, 0.1, "bandpass", 1400, 500, 0.3, 1.5);
+      bubbles(o, t + 0.04, 3, 0.12, 800, 1500, 0.06);
     },
     bossCritical: function (o, t) {
-      tone(o, 200, t, 0.25, "sine", 0.7, 45);
-      noise(o, t, 0.2, "lowpass", 3000, 300, 0.45);
-      arp(o, [84, 91], t + 0.05, 0.06, 0.2, 0.15, "square");
+      tone(o, 190, t, 0.22, "sine", 0.65, 45);
+      noise(o, t, 0.16, "bandpass", 1800, 500, 0.4, 1.2);
+      arp(o, [88, 95], t + 0.05, 0.06, 0.35, 0.14, "chime");
     },
-    // 보스 처치
+    // 보스 처치: 쿵 + 팡파레
     bossDefeat: function (o, t) {
-      tone(o, 150, t, 0.3, "sine", 0.6, 40);
-      arp(o, [67, 67, 67, 72], t + 0.25, 0.12, 0.2, 0.2, "square");
+      tone(o, 140, t, 0.3, "sine", 0.55, 40);
+      noise(o, t, 0.5, "lowpass", 3500, 400, 0.3);
+      arp(o, [67, 67, 67, 72], t + 0.25, 0.12, 0.22, 0.14, "pluck");
       [72, 76, 79].forEach(function (n) {
-        tone(o, midi(n), t + 0.75, 1.0, "square", 0.08);
-        bell(o, midi(n + 12), t + 0.75, 1.0, 0.08);
+        soft(o, midi(n), t + 0.75, 1.0, 0.05);
+        bell(o, midi(n + 12), t + 0.75, 1.1, 0.07);
       });
-      noise(o, t + 0.75, 1.0, "highpass", 6000, null, 0.1);
+      arp(o, [96, 100, 103, 108], t + 0.8, 0.07, 0.6, 0.06, "chime");
     },
   };
 
