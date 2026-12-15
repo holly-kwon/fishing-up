@@ -413,7 +413,7 @@
   var BGM_FILE_VOLUME = 0.55;
   var fileAudio = null;
   var fileFailed = {};
-  // 페이지가 열리자마자 모든 곡을 미리 받아 둔다 (재생 시작·마을 이동 때 기다리지 않게)
+  // 곡은 처음 틀 때 받는다(전부 미리 받으면 첫 접속에 데이터가 많이 든다)
   var fileCache = {};
   function getFileAudio(src) {
     if (!fileCache[src]) {
@@ -436,9 +436,6 @@
     }
     return fileCache[src];
   }
-  Object.keys(BGM_FILES).forEach(function (k) {
-    getFileAudio(BGM_FILES[k]);
-  });
 
   var bgmState = { key: null, timer: null, nextTime: 0, step: 0, bars: null, song: null };
   var pendingBgm;
