@@ -583,6 +583,7 @@
   var fileFailed = {};
   var bgmBuffers = {};
   var bgmLoadToken = 0;
+  var bgmLoading = {};
   var bgmFileGain = null;
   function playBgmBuffer(buf) {
     if (!ensureContext() || !settings.bgm) return;
@@ -673,23 +674,33 @@
     if (key === null || !settings.bgm) return;
     var src = BGM_FILES[key];
     if (src) {
-      if (fileFailed[src] || !ensureContext()) return;
+      // 받기 실패한 곡은 15초 뒤 다시 시도(잠깐 끊긴 것 때문에 계속 무음이 되지 않게)
+      if ((fileFailed[src] && Date.now() - fileFailed[src] < 15000) || !ensureContext()) return;
       if (bgmBuffers[src]) {
         playBgmBuffer(bgmBuffers[src]);
         return;
       }
-      var tok = ++bgmLoadToken;
-      fetch(src)
-        .then(function (r) { return r.ok ? r.arrayBuffer() : null; })
-        .then(function (ab) { return ab ? ctx.decodeAudioData(ab) : null; })
-        .then(function (buf) {
-          if (!buf) { fileFailed[src] = true; return; }
-          bgmBuffers[src] = buf;
-          if (tok === bgmLoadToken && bgmState.key === key && settings.bgm) {
-            playBgmBuffer(buf);
-          }
-        })
-        .catch(function () { fileFailed[src] = true; });
+      // 이미 받는 중이면 다시 받지 않고 그 결과를 기다린다(받는 동안 화면을 눌러도 중복 다운로드 없음)
+      if (!bgmLoading[src]) {
+        bgmLoading[src] = fetch(src)
+          .then(function (r) { return r.ok ? r.arrayBuffer() : null; })
+          .then(function (ab) { return ab ? ctx.decodeAudioData(ab) : null; })
+          .then(function (buf) {
+            delete bgmLoading[src];
+            if (!buf) { fileFailed[src] = Date.now(); return null; }
+            delete fileFailed[src];
+            // 풀어 둔 곡은 곡당 수십 MB라, 지금 곡과 보스곡(25초)만 남기고 버린다(아이폰 탭 꺼짐 방지)
+            Object.keys(bgmBuffers).forEach(function (k) {
+              if (k !== src && k !== BGM_FILES.boss) delete bgmBuffers[k];
+            });
+            bgmBuffers[src] = buf;
+            return buf;
+          })
+          .catch(function () { delete bgmLoading[src]; fileFailed[src] = Date.now(); return null; });
+      }
+      bgmLoading[src].then(function (buf) {
+        if (buf && bgmState.key === key && !fileAudio && settings.bgm) playBgmBuffer(buf);
+      });
       return;
     }
     if (key !== "boss") return;

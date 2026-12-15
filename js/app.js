@@ -15770,19 +15770,22 @@ Error generating stack: ` +
           : String(t).includes("고양이")
             ? "🐱"
             : "🏅")),
-    getTitles = (t) => {
-      let adm = isAdmin();
+    /* real: 마스터 계정도 실제 달성한 칭호만(능력치 계산용). 표시는 마스터면 전부 해금 */
+    getTitles = (t, real) => {
+      let adm = !real && isAdmin(),
+        myth = ["j16", "h16", "f19", "c16"].filter((id) => t.dex.includes(id)).length;
       return [
         { id: "초보 낚시꾼", cond: "기본 칭호", ok: !0, exp: 0.05, label: "경험치 +5%" },
-        { id: "물고기 박사", cond: "도감 25종 이상 달성", ok: adm || t.dex.length >= 25, rare: 0.08, label: "대어 확률 +8%" },
-        { id: "타점의 달인", cond: "8콤보 이상 달성", ok: adm || t.bestCombo >= 8, gauge: 1, label: "초록 칸 +1" },
-        { id: "피버 마스터", cond: "15콤보 이상 달성", ok: adm || t.bestCombo >= 15, rare: 0.12, label: "대어 확률 +12%" },
-        { id: "구역 정복자", cond: "낚시터 도감 100% 완성 2곳 이상", ok: adm || (t.dexRewards?.length ?? 0) >= 2, sell: 0.1, label: "판매가 +10%" },
-        { id: "장비 장인", cond: "낚싯대 Lv.8 이상 강화", ok: adm || t.rod >= 8, gauge: 1.5, label: "초록 칸 +1.5" },
+        { id: "물고기 박사", cond: "도감 25종 이상 달성", ok: adm || t.dex.length >= 25, prog: [t.dex.length, 25], rare: 0.08, label: "대어 확률 +8%" },
+        { id: "타점의 달인", cond: "8콤보 이상 달성", ok: adm || t.bestCombo >= 8, prog: [t.bestCombo ?? 0, 8], gauge: 1, label: "초록 칸 +1" },
+        { id: "피버 마스터", cond: "15콤보 이상 달성", ok: adm || t.bestCombo >= 15, prog: [t.bestCombo ?? 0, 15], rare: 0.12, label: "대어 확률 +12%" },
+        { id: "구역 정복자", cond: "낚시터 도감 100% 완성 2곳 이상", ok: adm || (t.dexRewards?.length ?? 0) >= 2, prog: [t.dexRewards?.length ?? 0, 2], sell: 0.1, label: "판매가 +10%" },
+        { id: "장비 장인", cond: "낚싯대 Lv.8 이상 강화", ok: adm || t.rod >= 8, prog: [t.rod, 8], gauge: 1.5, label: "초록 칸 +1.5" },
         {
           id: "신화의 목격자",
           cond: "신화 등급 물고기 2종 이상 획득",
-          ok: adm || ["j16", "h16", "f19", "c16"].filter((id) => t.dex.includes(id)).length >= 2,
+          ok: adm || myth >= 2,
+          prog: [myth, 2],
           sell: 0.15,
           label: "판매가 +15%",
         },
@@ -15791,7 +15794,7 @@ Error generating stack: ` +
     calcTitleBonus = (t) => {
       let b = { exp: 0, rare: 0, sell: 0, gauge: 0 };
       if (!t) return b;
-      for (let it of getTitles(t)) {
+      for (let it of getTitles(t, !0)) {
         if (!it.ok) continue;
         b.exp += it.exp ?? 0;
         b.rare += it.rare ?? 0;
@@ -20581,7 +20584,8 @@ Error generating stack: ` +
         leftMin = 10 - Math.floor((Date.now() % 600000) / 60000);
       return {
         zone: 1 + (slot % 4),
-        type: slot % 2 === 0 ? "rare" : "sell",
+        /* 4칸(40분)마다 종류가 바뀌어 낚시터마다 대어·판매 핫타임이 번갈아 온다 */
+        type: Math.floor(slot / 4) % 2 === 0 ? "rare" : "sell",
         leftMin,
       };
     }
@@ -20849,7 +20853,7 @@ Error generating stack: ` +
       bs(O ? "Perfect!" : "Good!", O ? "perfect" : "good");
       setBossFlash(O ? "crit" : "hit");
       window.setTimeout(() => setBossFlash(null), 240);
-      /* 체력 단계(움직이는 칸·빨라지는 바늘)를 겪도록 Perfect 4번 / Good 7번 (피버 시 +5 보너스) */
+      /* 체력 단계(움직이는 칸·빨라지는 바늘)를 겪도록 Perfect 4번 / Good 6번 (피버 시 +5 보너스) */
       let X = (O ? 25 : 18) + (e.combo >= 5 ? 5 : 0),
         B = cd - X;
       if (B > 0) {
@@ -21302,6 +21306,31 @@ Error generating stack: ` +
                             }),
                           ],
                         }),
+                        e.zone !== hotZone.zone &&
+                          r.jsx("button", {
+                            type: "button",
+                            "aria-label": "핫타임 낚시터 보기",
+                            onClick: () => s("spot"),
+                            className: "font-sans",
+                            style: {
+                              alignSelf: "flex-start",
+                              display: "inline-flex",
+                              alignItems: "center",
+                              width: "max-content",
+                              whiteSpace: "nowrap",
+                              height: 22,
+                              minHeight: 0,
+                              padding: "0 10px",
+                              borderRadius: 999,
+                              background: "rgba(13,42,80,.82)",
+                              border: `1px solid ${hotZone.type === "rare" ? "rgba(253,186,116,.75)" : "rgba(110,231,183,.75)"}`,
+                              color: hotZone.type === "rare" ? "#fed7aa" : "#a7f3d0",
+                              fontSize: 11,
+                              fontWeight: 900,
+                              lineHeight: 1,
+                            },
+                            children: `${hotZone.type === "rare" ? "🔥" : "💰"} 핫타임: ${os.find((z) => z.id === hotZone.zone)?.name ?? ""} (${hotZone.leftMin}분) ›`,
+                          }),
                         e.zone === hotZone.zone &&
                           r.jsx("div", {
                             className: "font-sans",
@@ -23390,7 +23419,30 @@ Error generating stack: ` +
                       ],
                     }),
                     r.jsx("div", { className: "text-[11px] font-bold text-slate-400", children: it.cond }),
+                    !it.ok &&
+                      it.prog &&
+                      r.jsxs("div", {
+                        style: { display: "flex", alignItems: "center", gap: 6, marginTop: 4 },
+                        children: [
+                          r.jsx("div", {
+                            style: { width: 110, height: 6, borderRadius: 999, background: "#e2e8f0", overflow: "hidden" },
+                            children: r.jsx("div", {
+                              style: {
+                                width: `${Math.min(100, (it.prog[0] / it.prog[1]) * 100)}%`,
+                                height: "100%",
+                                borderRadius: 999,
+                                background: "linear-gradient(90deg,#fbbf24,#f59e0b)",
+                              },
+                            }),
+                          }),
+                          r.jsx("span", {
+                            style: { fontSize: 10, fontWeight: 800, color: "#94a3b8" },
+                            children: `${Math.min(it.prog[0], it.prog[1])}/${it.prog[1]}`,
+                          }),
+                        ],
+                      }),
                   ],
+                  style: { minWidth: 0 },
                 }),
                 it.ok
                   ? r.jsx(yr, {
