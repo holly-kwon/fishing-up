@@ -20897,7 +20897,7 @@ Error generating stack: ` +
           r.jsx("div", {
             "aria-hidden": !0,
             style: {
-              height: "env(safe-area-inset-top)",
+              height: "calc(env(safe-area-inset-top) + 22px)",
               background: "#0d2a50",
               flexShrink: 0,
             },
