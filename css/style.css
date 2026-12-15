@@ -2309,18 +2309,11 @@ body {
   button[aria-label="낚시터 이동"] {
     padding: 7px 10px;
   }
-  button[aria-label="보스전"] {
-    padding: 7px;
-  }
-  button[aria-label="보스전"] img {
-    height: 18px;
-  }
   .pet-wrap {
     width: 68px;
   }
   .pet-bubble {
     max-width: 58%;
-    bottom: min(calc(31% + 54px), calc(100% - 292px)) !important;
   }
   .game-nav button {
     padding-top: 6px;
@@ -2413,8 +2406,47 @@ button {
   0% { transform: translate(-50%,-50%) scale(.6); opacity: .85; }
   100% { transform: translate(-50%,-50%) scale(1.5); opacity: 0; }
 }
+/* 보스 등장 2: 튀어 오름 + 물보라 + 물거품 */
+.boss-pop {
+  transform-origin: 50% 100%;
+  animation: bossPop .9s cubic-bezier(.2,.9,.3,1.2) both;
+}
+@keyframes bossPop {
+  0% { transform: translateY(60px) scale(.5, .4); opacity: 0; }
+  45% { transform: translateY(-26px) scale(.95, 1.1); opacity: 1; }
+  70% { transform: translateY(4px) scale(1.08, .92); }
+  100% { transform: translateY(0) scale(1); opacity: 1; }
+}
+.boss-foam {
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 40%, rgba(255,255,255,.95) 0%, rgba(235,250,255,.75) 45%, rgba(255,255,255,0) 72%);
+  animation: bossFoam 2.2s ease-in-out infinite;
+}
+@keyframes bossFoam {
+  0%, 100% { transform: translateX(-50%) scaleX(1); opacity: .9; }
+  50% { transform: translateX(-50%) scaleX(1.08); opacity: 1; }
+}
+.boss-drop {
+  position: absolute;
+  bottom: 8px;
+  width: 9px;
+  height: 12px;
+  margin-left: -4px;
+  border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+  background: radial-gradient(circle at 35% 30%, #fff, #bfe9ff 60%, #7cc8ee);
+  opacity: 0;
+  animation: bossDrop .85s ease-out .15s both;
+  pointer-events: none;
+}
+@keyframes bossDrop {
+  0% { transform: translate(0, 0) scale(.6); opacity: 0; }
+  15% { opacity: 1; }
+  55% { transform: translate(var(--dx), var(--dy)) scale(1); opacity: 1; }
+  100% { transform: translate(calc(var(--dx) * 1.4), 6px) scale(.7); opacity: 0; }
+}
 @media (prefers-reduced-motion: reduce) {
-  .boss-rise, .boss-ripple { animation: none; }
+  .boss-rise, .boss-ripple, .boss-pop, .boss-foam, .boss-drop { animation: none; }
 }
 
 /* 보스 링 버튼: 게이지가 차면 반짝 */
@@ -2453,3 +2485,6 @@ button {
   100% { transform: translate(14px, 9px) scale(1); opacity: 0.65; }
 }
 @media (prefers-reduced-motion: reduce) { .fish-shadow { animation: none; opacity: 0; } }
+
+/* 물결·물보라 링: 알약 모양이 아니라 진짜 타원 */
+.rounded-\[50\%\] { border-radius: 50%; }

@@ -15966,10 +15966,10 @@ Error generating stack: ` +
   }) {
     /* 게임 스타일 버튼: 위 광택 + 아래 두께 (낚시하기·게이지와 같은 톤) */
     let tones = {
-        blue: ["linear-gradient(180deg,#6cc4ff 0%,#2f8fd0 55%,#1f74b8 100%)", "#155a93"],
-        dark: ["linear-gradient(180deg,#4a6290 0%,#2a3c5e 60%,#22324f 100%)", "#141f36"],
-        light: ["linear-gradient(180deg,#fffaf0 0%,#f3e6cc 100%)", "#c9ad78"],
-        amber: ["linear-gradient(180deg,#ffd76a 0%,#ffb020 60%,#f39a00 100%)", "#b86a00"],
+        blue: ["linear-gradient(180deg,#6cc4ff 0%,#2f8fd0 55%,#1f74b8 100%)", "#155a93", "#5aaee6"],
+        dark: ["linear-gradient(180deg,#4a6290 0%,#2a3c5e 60%,#22324f 100%)", "#141f36", "#4d6590"],
+        light: ["linear-gradient(180deg,#fffaf0 0%,#f3e6cc 100%)", "#c9ad78", "#e8d3a6"],
+        amber: ["linear-gradient(180deg,#ffd76a 0%,#ffb020 60%,#f39a00 100%)", "#b86a00", "#ffc95a"],
       },
       tt = a ? ["#cfd4db", "#a9b0ba"] : (tones[n] ?? tones.blue),
       s = tt[0],
@@ -15988,8 +15988,8 @@ Error generating stack: ` +
       style: {
         background: s,
         color: o,
-        border: a ? "none" : "1.5px solid rgba(255,255,255,.55)",
-        boxShadow: `inset 0 1px 0 rgba(255,255,255,.45), 0 3px 0 ${tt[1]}`,
+        border: a ? "none" : `1.5px solid ${tt[2]}`,
+        boxShadow: `inset 0 1px 0 rgba(255,255,255,.22), 0 3px 0 ${tt[1]}`,
         marginBottom: 3,
       },
       children: t,
@@ -17526,7 +17526,7 @@ Error generating stack: ` +
           Lt.jsx("span", {
             "aria-hidden": !0,
             className:
-              "absolute top-[46px] left-1/2 h-[9px] w-[38px] -translate-x-1/2 animate-[ripplePulse_1.8s_ease-out_infinite] rounded-full border border-white/90",
+              "absolute top-[46px] left-1/2 h-[9px] w-[38px] animate-[ripplePulse_1.8s_ease-out_infinite] rounded-[50%] border border-white/90",
           }),
           Lt.jsx("img", {
             src: t.bobberImg,
@@ -20240,7 +20240,7 @@ Error generating stack: ` +
                 Xe = (Math.random() * 2 - 1) * 7,
                 Ht = (Math.random() * 2 - 1) * 5,
                 Ur = (Math.random() * 2 - 1) * 70;
-              ((mt.style.cssText = `position:absolute;left:0;top:0;width:${Ge}px;max-width:none;pointer-events:none;filter:drop-shadow(0 0 6px ${Gn.color});${Gn.id === "fx_trail_star" || Gn.id === "fx_trail_flame" || Gn.id === "fx_trail_rainbow" ? "mix-blend-mode:screen;" : ""}`),
+              ((mt.style.cssText = `position:absolute;left:0;top:0;width:${Ge}px;max-width:none;pointer-events:none;filter:drop-shadow(0 0 2px ${Gn.color});${Gn.id === "fx_trail_star" || Gn.id === "fx_trail_flame" || Gn.id === "fx_trail_rainbow" ? "mix-blend-mode:screen;" : ""}`),
                 Dd.appendChild(mt));
               let Br = mt.animate(
                 [
@@ -21102,7 +21102,10 @@ Error generating stack: ` +
                                 "inset 0 2px 0 rgba(255,255,255,.35), 0 0 0 1px rgba(150,70,20,.5), 0 3px 6px rgba(60,20,10,.35)",
                               color: "#fff4e2",
                               fontSize: 17,
-                              WebkitTextStroke: "0.8px #8a3a1c",
+                              fontWeight: 900,
+                              /* 외곽선을 글자 뒤에 칠해서 흰 글씨가 얇아지지 않게 */
+                              WebkitTextStroke: "3px #8a3a1c",
+                              paintOrder: "stroke fill",
                               textShadow: "0 1.5px 0 #8a3a1c",
                             },
                             children:
@@ -21136,7 +21139,7 @@ Error generating stack: ` +
                                           [side]: 0,
                                           height: 9,
                                           backgroundImage:
-                                            "repeating-linear-gradient(90deg, rgba(150,170,205,.55) 0 1.5px, transparent 1.5px 100%), repeating-linear-gradient(90deg, rgba(150,170,205,.55) 0 1.5px, transparent 1.5px 100%)",
+                                            "repeating-linear-gradient(90deg, rgba(150,170,205,.3) 0 1.5px, transparent 1.5px 100%), repeating-linear-gradient(90deg, rgba(150,170,205,.3) 0 1.5px, transparent 1.5px 100%)",
                                           backgroundSize: "7.14% 100%, 3.57% 55%",
                                           backgroundRepeat: "repeat-x",
                                           backgroundPosition:
@@ -21277,72 +21280,47 @@ Error generating stack: ` +
                       }),
                     ],
                   }),
-                  /* 수면 위 (아래쪽 잘림) */
-                  r.jsx("div", {
-                    style: { position: "relative", height: 104, overflow: "hidden" },
-                    children: r.jsx("div", {
-                      className: "boss-rise",
-                      children: r.jsx("img", {
-                        src: u === "hit" ? y3 : b3,
-                        alt: Gi,
-                        className: "animate-[bob_2.2s_ease-in-out_infinite]",
-                        style: { display: "block", width: 150, maxWidth: "none" },
-                      }),
-                    }),
-                  }),
-                  /* 수면 아래 비친 몸 */
+                  /* 보스: 물보라와 함께 수면 위로 튀어 올라 수면에 떠 있음 (몸 전체가 보임) */
                   r.jsxs("div", {
-                    "aria-hidden": !0,
-                    style: {
-                      position: "relative",
-                      height: 34,
-                      overflow: "hidden",
-                      opacity: 0.45,
-                      WebkitMaskImage:
-                        "radial-gradient(ellipse 50% 100% at 50% 0%, #000 55%, transparent 100%)",
-                      maskImage:
-                        "radial-gradient(ellipse 50% 100% at 50% 0%, #000 55%, transparent 100%)",
-                    },
+                    style: { position: "relative", height: 150 },
                     children: [
-                      r.jsx("div", {
-                        className: "boss-rise",
-                        style: { position: "absolute", top: -104, left: 0 },
-                        children: r.jsx("img", {
-                          src: u === "hit" ? y3 : b3,
-                          alt: "",
-                          className: "animate-[bob_2.2s_ease-in-out_infinite]",
-                          style: { display: "block", width: 150, maxWidth: "none" },
-                        }),
-                      }),
-                      r.jsx("div", {
+                      /* 수면에 비친 어두운 그림자 */
+                      r.jsx("span", {
+                        "aria-hidden": !0,
                         style: {
-                          position: "absolute",
-                          inset: 0,
-                          background:
-                            "linear-gradient(180deg, rgba(30,140,190,.55), rgba(20,90,150,.95))",
+                          position: "absolute", left: "50%", bottom: 2, width: 124, height: 18,
+                          transform: "translateX(-50%)", borderRadius: "50%",
+                          background: "radial-gradient(ellipse at 50% 50%, rgba(10,50,80,.45), rgba(10,50,80,0) 70%)",
                         },
                       }),
+                      r.jsx("span", { className: "boss-ripple", style: { top: 140 } }),
+                      r.jsx("span", { className: "boss-ripple", style: { top: 140, animationDelay: ".9s" } }),
+                      r.jsx("div", {
+                        className: "boss-pop",
+                        style: { position: "absolute", left: 0, right: 0, bottom: 6 },
+                        children: r.jsx("img", {
+                          src: u === "hit" ? y3 : b3,
+                          alt: Gi,
+                          className: "animate-[bob_2.2s_ease-in-out_infinite]",
+                          /* 그림 맨 아래 검은 찌꺼기는 잘라냄 */
+                          style: { display: "block", width: 150, maxWidth: "none", clipPath: "inset(0 0 9% 0)", marginBottom: -13, filter: "drop-shadow(0 3px 4px rgba(20,40,70,.25))" },
+                        }),
+                      }),
+                      /* 몸 앞 흰 물거품 */
+                      r.jsx("span", {
+                        "aria-hidden": !0,
+                        className: "boss-foam",
+                        style: { position: "absolute", left: "50%", bottom: 2, width: 118, height: 14 },
+                      }),
+                      /* 등장 물보라 */
+                      ...[-46, -26, -8, 10, 28, 46].map((dx, k) =>
+                        r.jsx("span", {
+                          "aria-hidden": !0,
+                          className: "boss-drop",
+                          style: { left: `calc(50% + ${dx}px)`, "--dx": `${dx * 0.7}px`, "--dy": `${-48 - (k % 3) * 18}px`, animationDelay: `${(k % 2) * 0.05}s` },
+                        }, k),
+                      ),
                     ],
-                  }),
-                  /* 물결 */
-                  r.jsx("span", { className: "boss-ripple", style: { top: 162 } }),
-                  r.jsx("span", {
-                    className: "boss-ripple",
-                    style: { top: 162, animationDelay: ".9s" },
-                  }),
-                  r.jsx("span", {
-                    "aria-hidden": !0,
-                    style: {
-                      position: "absolute",
-                      left: "50%",
-                      top: 162,
-                      width: 132,
-                      height: 12,
-                      transform: "translate(-50%,-50%)",
-                      borderRadius: "50%",
-                      background: "rgba(255,255,255,.55)",
-                      filter: "blur(2px)",
-                    },
                   }),
                 ],
               }),
@@ -21528,22 +21506,29 @@ Error generating stack: ` +
                         alt: "",
                         draggable: !1,
                         className:
-                          "absolute top-0 left-0 w-[104px] animate-[fxSplash_.95s_ease-out_forwards] select-none",
+                          "absolute top-0 left-0 animate-[fxSplash_.95s_ease-out_forwards] select-none",
+                        /* 물보라 그림: 번진 빛을 줄이고 가장자리를 부드럽게 (네모·타원 덩어리로 안 보이게) */
                         style: {
+                          width: 92,
                           maxWidth: "none",
-                          filter: `drop-shadow(0 0 8px ${$i.color})`,
+                          mixBlendMode: "screen",
+                          WebkitMaskImage: "radial-gradient(ellipse 50% 50% at 50% 50%, #000 55%, transparent 100%)",
+                          maskImage: "radial-gradient(ellipse 50% 50% at 50% 50%, #000 55%, transparent 100%)",
                         },
                       }),
                     r.jsx("span", {
                       className:
-                        "absolute top-0 left-0 h-5 w-14 -translate-x-1/2 -translate-y-1/2 animate-[splashRing_.9s_ease-out_forwards] rounded-full border-2",
+                        "absolute top-0 left-0 h-5 w-14 animate-[splashRing_.9s_ease-out_forwards] border-2",
+                      /* 가운데 맞춤은 애니메이션(translate -50%)이 한다. 클래스로 또 옮기면 왼쪽 위로 밀림 */
                       style: {
+                        borderRadius: "50%",
                         borderColor: $i ? $i.color : "rgba(255,255,255,.9)",
                       },
                     }),
                     r.jsx("span", {
                       className:
-                        "absolute top-0 left-0 h-5 w-14 -translate-x-1/2 -translate-y-1/2 animate-[splashRing_.9s_ease-out_.18s_forwards] rounded-full border border-white/70 opacity-0",
+                        "absolute top-0 left-0 h-5 w-14 animate-[splashRing_.9s_ease-out_.18s_forwards] border border-white/70 opacity-0",
+                      style: { borderRadius: "50%" },
                     }),
                     [-16, -6, 5, 15].map((v, M) =>
                       r.jsx(
@@ -21588,7 +21573,8 @@ Error generating stack: ` +
                             children: r.jsx("img", {
                               src: Ar,
                               alt: "",
-                              className: `block h-full w-full object-contain ${n === "bite" ? "animate-[bobDip_.38s_ease-in-out_infinite]" : ""}`,
+                              /* 입질 흔들림은 찌 전체(줄 끝 포함)를 움직이는 쪽에서 한다 — 그림만 따로 움직이면 줄과 떨어져 보임 */
+                              className: "block h-full w-full object-contain",
                               style: {
                                 clipPath: "inset(0 0 36% 0)",
                                 maxWidth: "none",
@@ -21615,7 +21601,7 @@ Error generating stack: ` +
                           }),
                           r.jsx("span", {
                             className:
-                              "absolute top-[10px] left-1/2 block h-[7px] w-[30px] -translate-x-1/2 animate-[ripplePulse_1.6s_ease-out_infinite] rounded-full border",
+                              "absolute top-[10px] left-1/2 block h-[7px] w-[30px] animate-[ripplePulse_1.6s_ease-out_infinite] rounded-[50%] border",
                             style: {
                               borderColor: dn
                                 ? dn.color
@@ -21624,7 +21610,7 @@ Error generating stack: ` +
                           }),
                           r.jsx("span", {
                             className:
-                              "absolute top-[11px] left-1/2 block h-[5px] w-[18px] -translate-x-1/2 animate-[ripplePulse_1.6s_ease-out_.5s_infinite] rounded-full border border-white/60",
+                              "absolute top-[11px] left-1/2 block h-[5px] w-[18px] animate-[ripplePulse_1.6s_ease-out_.5s_infinite] rounded-[50%] border border-white/60",
                           }),
                         ],
                       })
@@ -21742,19 +21728,21 @@ Error generating stack: ` +
                   style: {
                     bottom: `min(calc(31% + ${Dr + 56}px), calc(100% - 262px - env(safe-area-inset-top, 0px)))`,
                     filter: "drop-shadow(0 2px 8px rgba(10,30,60,.12))",
+                    /* 풍선과 꼬리를 한 덩어리로 반투명하게(겹친 부분이 진해지지 않게) */
+                    opacity: 0.85,
                   },
                   children: [
                     r.jsx("div", {
                       className:
                         "line-clamp-2 rounded-2xl px-3.5 py-2.5 text-[15px] leading-snug font-bold",
-                      style: { color: Le, background: "rgba(255,255,255,.82)" },
+                      style: { color: Le, background: "#fff" },
                       children: b,
                     }),
                     r.jsx("span", {
                       "aria-hidden": !0,
                       className:
                         "absolute -bottom-[6px] left-[18px] h-[11px] w-[13px]",
-                      style: { clipPath: "polygon(0 0, 100% 0, 30% 100%)", background: "rgba(255,255,255,.82)" },
+                      style: { clipPath: "polygon(0 0, 100% 0, 30% 100%)", background: "#fff" },
                     }),
                   ],
                 },
@@ -23408,7 +23396,9 @@ Error generating stack: ` +
       let v = window.setTimeout(() => setSellMsg(""), 2600);
       return () => window.clearTimeout(v);
     }, [sellMsg]);
+    /* 비워도 창 높이 유지 — 창이 바닥으로 쪼그라들어 말풍선이 잘리지 않게 */
     return r.jsxs("div", {
+      style: { minHeight: "46dvh", display: "flex", flexDirection: "column" },
       children: [
         r.jsxs("div", {
           className: "relative mb-2 flex items-center justify-between",
@@ -23426,7 +23416,6 @@ Error generating stack: ` +
                 "/",
                 e,
                 " ",
-                t.bag.length ? "" : "가방이 비어 있어요",
               ],
             }),
             r.jsxs(Qt, {
@@ -23468,6 +23457,14 @@ Error generating stack: ` +
               }),
           ],
         }),
+        !t.bag.length &&
+          r.jsxs("div", {
+            style: { flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 8, color: "#8a7350", fontWeight: 800, fontSize: 15 },
+            children: [
+              r.jsx("img", { src: Ot.bag, alt: "", style: { width: 64, height: 64, objectFit: "contain", opacity: 0.55 } }),
+              "가방이 비어 있어요",
+            ],
+          }),
         r.jsx("div", {
           className: "flex flex-col gap-1.5",
           children: [...t.bag].reverse().map((i, l) => {
