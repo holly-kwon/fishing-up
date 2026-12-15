@@ -15706,7 +15706,7 @@ Error generating stack: ` +
         name: "빨강이 (빨강 미키마우스플래티)",
         emoji: "\uD83D\uDC1F",
         color: "#ef4444",
-        cost: 750,
+        cost: 2500,
         bonus: "어획 경험치 +20%",
         expBonus: 0.2,
         sellBonus: 0,
@@ -15717,7 +15717,7 @@ Error generating stack: ` +
         name: "주황이 (주황 미키마우스플래티)",
         emoji: "\uD83D\uDC20",
         color: "#f97316",
-        cost: 2250,
+        cost: 7500,
         bonus: "판매 금액 +30% · 경험치 +15%",
         expBonus: 0.15,
         sellBonus: 0.3,
@@ -15728,7 +15728,7 @@ Error generating stack: ` +
         name: "하양이 (하얀 미키마우스플래티 · 최고)",
         emoji: "\uD83E\uDD0D",
         color: "#e2e8f0",
-        cost: 6000,
+        cost: 18000,
         bonus: "레어 확률 크게 ↑ · 판매 금액 +40% · 경험치 +30%",
         expBonus: 0.3,
         sellBonus: 0.4,
@@ -17349,7 +17349,7 @@ Error generating stack: ` +
         cat: "trail",
         name: "물방울 궤적",
         desc: "투명한 물방울 꼬리 · 착수하면 큰 물보라가 튀어요",
-        cost: 2250,
+        cost: 3800,
         color: "#7dd3fc",
         particle: "assets/fx/droplet.webp",
         splash: "assets/fx/splash_water.webp",
@@ -17360,7 +17360,7 @@ Error generating stack: ` +
         cat: "trail",
         name: "벚꽃 궤적",
         desc: "꽃잎 꼬리 · 착수하면 꽃잎이 수면에 퍼져요",
-        cost: 2750,
+        cost: 4600,
         color: "#f9a8d4",
         particle: "assets/fx/petal.webp",
         splash: "assets/fx/splash_petal.webp",
@@ -17371,7 +17371,7 @@ Error generating stack: ` +
         cat: "trail",
         name: "불꽃 궤적",
         desc: "불씨 꼬리 · 착수하면 김이 피어올라요",
-        cost: 3250,
+        cost: 5500,
         color: "#fb923c",
         particle: "assets/wing/particle_ember.webp",
         splash: "assets/fx/splash_steam.webp",
@@ -17382,7 +17382,7 @@ Error generating stack: ` +
         cat: "trail",
         name: "무지개 궤적",
         desc: "무지개 리본 꼬리 · 착수하면 무지개 동심원이 번져요",
-        cost: 4500,
+        cost: 8000,
         color: "#c084fc",
         particle: "assets/fx/rainbow_ribbon.webp",
         splash: "assets/fx/splash_rainbow.webp",
@@ -17393,7 +17393,7 @@ Error generating stack: ` +
         cat: "bobber",
         name: "황금 찌",
         desc: "금속 광택과 반사가 번쩍이는 찌",
-        cost: 2500,
+        cost: 4200,
         color: "#f7c948",
         particle: "assets/fx/sparkle_gold.webp",
         bobberImg: "assets/fx/bobber_gold.webp",
@@ -17407,7 +17407,7 @@ Error generating stack: ` +
         cat: "bobber",
         name: "별 찌",
         desc: "노란 별 모양 · 은은하게 빛나요",
-        cost: 2250,
+        cost: 3800,
         color: "#ffd23e",
         particle: "assets/fx/sparkle_gold.webp",
         bobberImg: "assets/fx/bobber_star.webp",
@@ -17421,7 +17421,7 @@ Error generating stack: ` +
         cat: "bobber",
         name: "플래티 찌",
         desc: "흰 몸에 검은 꼬리 무늬, 플래티 모양 찌",
-        cost: 3500,
+        cost: 6000,
         color: "#bae6fd",
         particle: "assets/wing/particle_bubble.webp",
         bobberImg: "assets/fx/bobber_platy.webp",
@@ -17434,7 +17434,7 @@ Error generating stack: ` +
         cat: "bobber",
         name: "오리 찌",
         desc: "노란 고무 오리 · 말랑한 광택",
-        cost: 2000,
+        cost: 3500,
         color: "#fde047",
         particle: "assets/fx/droplet.webp",
         bobberImg: "assets/fx/bobber_duck.webp",
@@ -17447,7 +17447,7 @@ Error generating stack: ` +
         cat: "bobber",
         name: "수박 찌",
         desc: "초록 줄무늬 수박 · 시원한 광택",
-        cost: 2000,
+        cost: 3500,
         color: "#4ade80",
         particle: "assets/fx/droplet.webp",
         bobberImg: "assets/fx/bobber_melon.webp",
@@ -17460,7 +17460,7 @@ Error generating stack: ` +
         cat: "bobber",
         name: "닭다리 찌",
         desc: "바삭한 황금빛 닭다리",
-        cost: 2000,
+        cost: 3500,
         color: "#f0a040",
         particle: "assets/fx/sparkle_gold.webp",
         bobberImg: "assets/fx/bobber_drumstick.webp",
@@ -17473,7 +17473,7 @@ Error generating stack: ` +
         cat: "line",
         name: "금실",
         desc: "금색 줄 · 반짝임이 줄을 따라 흘러요",
-        cost: 2250,
+        cost: 3800,
         color: "#f7c948",
         particle: "assets/fx/sparkle_gold.webp",
         lineColor: "#f5c542",
@@ -17485,7 +17485,7 @@ Error generating stack: ` +
         cat: "line",
         name: "별빛 줄",
         desc: "하늘색 발광 · 작은 별가루가 흘러요",
-        cost: 2750,
+        cost: 4600,
         color: "#7dd3fc",
         particle: "assets/wing/particle_star.webp",
         lineColor: "#8fd8ff",
@@ -17497,7 +17497,7 @@ Error generating stack: ` +
         cat: "line",
         name: "하트 줄",
         desc: "분홍 줄 · 작은 하트가 가끔 떠올라요",
-        cost: 2500,
+        cost: 4200,
         color: "#f9a8d4",
         particle: "assets/fx/heart.webp",
         lineColor: "#f9a8d4",
@@ -17508,7 +17508,7 @@ Error generating stack: ` +
         cat: "line",
         name: "무지개 줄",
         desc: "줄 색이 천천히 무지개로 변해요",
-        cost: 4000,
+        cost: 7000,
         color: "#c084fc",
         particle: "assets/fx/rainbow_ribbon.webp",
         lineColor: "#ff8fab",
@@ -17520,7 +17520,7 @@ Error generating stack: ` +
         cat: "ambiance",
         name: "벚꽃 흩날림",
         desc: "분홍 꽃잎이 바람에 흩날려요",
-        cost: 3000,
+        cost: 5000,
         color: "#f9a8d4",
         particle: "assets/fx/petal.webp",
         ready: !0,
@@ -17530,7 +17530,7 @@ Error generating stack: ` +
         cat: "ambiance",
         name: "반딧불이",
         desc: "따뜻한 빛이 둥실둥실 떠다녀요",
-        cost: 3250,
+        cost: 5500,
         color: "#d9f99d",
         particle: "assets/fx/firefly.webp",
         ready: !0,
@@ -17540,7 +17540,7 @@ Error generating stack: ` +
         cat: "ambiance",
         name: "눈송이",
         desc: "하얀 눈송이가 살랑살랑 내려요",
-        cost: 2750,
+        cost: 4600,
         color: "#e0f2fe",
         particle: "assets/wing/particle_snow.webp",
         ready: !0,
@@ -17550,7 +17550,7 @@ Error generating stack: ` +
         cat: "ambiance",
         name: "비눗방울",
         desc: "투명한 방울이 위로 떠올라요",
-        cost: 2500,
+        cost: 4200,
         color: "#bae6fd",
         particle: "assets/wing/particle_bubble.webp",
         ready: !0,
@@ -20136,8 +20136,8 @@ Error generating stack: ` +
               cw = w - x0;
             for (let yy = 0; yy < Math.floor(h * 0.5) && !res; yy++)
               for (let xx = 0; xx < cw; xx++)
-                if (D[(yy * cw + xx) * 4 + 3] > 100) {
-                  res = [(x0 + xx) / w, yy / h];
+                if (D[(yy * cw + xx) * 4 + 3] > 180) {
+                  res = [Math.max(0, x0 + xx - 2) / w, Math.min(h - 1, yy + 2) / h];
                   break;
                 }
           } catch {}
@@ -20175,8 +20175,8 @@ Error generating stack: ` +
           yt = we[e.char],
           /* 낚싯대 끝 표시점(캐릭터와 같이 움직임)이 있으면 그 위치를 쓴다 */
           tp = rodTipRef.current?.getBoundingClientRect(),
-          nx = tp ? tp.left - B.left : K.left - B.left + K.width * yt.tipX,
-          ny = tp ? tp.top - B.top : K.top - B.top + K.height * yt.tipY,
+          nx = tp ? tp.left - B.left - 1 : K.left - B.left + K.width * yt.tipX,
+          ny = tp ? tp.top - B.top + 1 : K.top - B.top + K.height * yt.tipY,
           key = `${Math.round(nx * 2)},${Math.round(ny * 2)},${Math.round(B.width)},${Math.round(B.height)}`;
         if (key === rodTipLast.current) return;
         rodTipLast.current = key;
@@ -20476,10 +20476,10 @@ Error generating stack: ` +
         : 0,
       Kg = e ? Math.max(0, e.dex.length + e.junkDex.length - e.dexSeen) : 0,
       Vg =
-        e && e.coins >= Math.min(e.rod * 225, e.bobberLv * 190, e.bagLv * 250)
+        e && e.coins >= Math.min(e.rod * 350, e.bobberLv * 300, e.bagLv * 400)
           ? 1
           : 0,
-      $g = e && e.coins >= e.house * 1000 ? 1 : 0,
+      $g = e && e.coins >= e.house * 1500 ? 1 : 0,
       Jg = e && (isAdmin() || e.bossGauge >= 20) ? 1 : 0,
       Wg = e && e.bait <= 0 ? 1 : 0,
       Fg = e && e.bag.length >= ws ? 1 : 0,
@@ -20723,7 +20723,7 @@ Error generating stack: ` +
       let yt =
           Math.round((v.minCm + Math.random() * (v.maxCm - v.minCm)) * 10) / 10,
         Ji = 0.7 + 0.6 * ((yt - v.minCm) / Math.max(1, v.maxCm - v.minCm)),
-        ce = Math.round(v.price * Ji * (K ? 1.3 : 1)),
+        ce = Math.round(v.price * 0.7 * Ji * (K ? 1.3 : 1)),
         ue = !e.dex.includes(v.id);
       (Dt((Z) => {
         Z.bag.push({ fishId: v.id, cm: yt, price: ce, by: Z.char });
@@ -20868,7 +20868,7 @@ Error generating stack: ` +
           ));
         return;
       }
-      let K = 1500 + e.lv * 120;
+      let K = 800 + e.lv * 70;
       (Dt(
         (yt) => (
           (yt.bossGauge = 0),
@@ -21394,9 +21394,10 @@ Error generating stack: ` +
                     /* 콤보 피버 배지 (5콤보 이상) */
                     e.combo >= 5 &&
                       r.jsxs("div", {
-                        className: "pointer-events-none absolute left-1/2 z-[6] -translate-x-1/2",
+                        className: "pointer-events-none absolute z-[6]",
                         style: {
-                          top: "15.5dvh",
+                          right: 12,
+                          top: 62,
                           padding: "4px 12px",
                           borderRadius: 999,
                           background: "linear-gradient(180deg,#ff8c28 0%,#e03a1e 100%)",
@@ -21903,17 +21904,17 @@ Error generating stack: ` +
                       d: "",
                       fill: "none",
                       stroke: la.color,
-                      strokeWidth: "4.5",
+                      strokeWidth: "2.4",
                       strokeLinecap: "round",
-                      opacity: "0.32",
+                      opacity: "0.22",
                       style: { mixBlendMode: "screen" },
                     }),
                   r.jsx("path", {
                     ref: pd,
                     d: "",
                     fill: "none",
-                    stroke: la?.lineColor ?? "rgba(255,255,255,0.65)",
-                    strokeWidth: "1.3",
+                    stroke: la?.lineColor ?? "rgba(255,255,255,0.45)",
+                    strokeWidth: "0.75",
                     strokeLinecap: "round",
                     className:
                       la?.id === "fx_line_rainbow"
@@ -23099,7 +23100,7 @@ Error generating stack: ` +
         name: "낚싯대 강화",
         icon: r.jsx(ug, { size: 44 }),
         lv: t.rod,
-        cost: t.rod * 225,
+        cost: t.rod * 350,
         desc: `초록 칸이 넓어져요 · 던지기 ${t.rod >= 7 ? "원거리" : t.rod >= 4 ? "중거리" : "근거리"}`,
       },
       {
@@ -23111,7 +23112,7 @@ Error generating stack: ` +
           className: "h-11 w-11 object-contain",
         }),
         lv: t.bobberLv,
-        cost: t.bobberLv * 190,
+        cost: t.bobberLv * 300,
         desc: "레어 이상 물고기가 더 잘 와요",
       },
       {
@@ -23123,7 +23124,7 @@ Error generating stack: ` +
           className: "h-11 w-11 object-contain",
         }),
         lv: t.bagLv,
-        cost: t.bagLv * 250,
+        cost: t.bagLv * 400,
         desc: `가방 칸 ${14 + t.bagLv - 1} → ${14 + t.bagLv}`,
       },
     ];
@@ -23199,7 +23200,7 @@ Error generating stack: ` +
    * 펫·홈 화면
    * ============================================================ */
   function B3({ s: t, update: e, say: a }) {
-    let n = t.house * 1000;
+    let n = t.house * 1500;
     return r.jsxs("div", {
       className: "flex flex-col gap-2",
       children: [
@@ -23794,7 +23795,7 @@ Error generating stack: ` +
                   r.jsxs("div", {
                     className:
                       "flex items-center gap-2 font-black text-slate-800",
-                    children: [r.jsx(rg, { size: 30 }), " 미끼 20개 = 50코인"],
+                    children: [r.jsx(rg, { size: 30 }), " 미끼 20개 = 200코인"],
                   }),
                   r.jsxs("div", {
                     className: "text-[12px] font-bold text-slate-500",
@@ -23808,13 +23809,13 @@ Error generating stack: ` +
                   }),
                   r.jsx(Qt, {
                     ariaLabel: "미끼 20개 사기",
-                    disabled: t.coins < 50,
+                    disabled: t.coins < 200,
                     className: "mt-2 w-full py-2.5 text-[14px]",
                     onClick: () => {
-                      (e((y) => ((y.coins -= 50), (y.bait += 20), y)),
+                      (e((y) => ((y.coins -= 200), (y.bait += 20), y)),
                         a(`미끼 20개 구매! (보유 ${t.bait + 20}개)`));
                     },
-                    children: "미끼 20개 사기 (50코인)",
+                    children: "미끼 20개 사기 (200코인)",
                   }),
                   r.jsx(Qt, {
                     ariaLabel: "오늘의 무료 미끼 받기",

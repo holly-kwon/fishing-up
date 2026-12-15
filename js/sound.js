@@ -81,26 +81,48 @@
 
   function unlock() {
     if (!ensureContext()) return;
-    if (ctx.state === "suspended") ctx.resume();
+    if (ctx.state !== "running") {
+      ctx.resume().then(function () {
+        if (unlocked && settings.bgm && pendingBgm !== undefined && pendingBgm !== null && !fileAudio && !bgmState.song) {
+          startBgm(pendingBgm);
+        }
+      }).catch(function () {});
+    }
     if (!unlocked) {
       unlocked = true;
       preloadSfx();
       if (pendingBgm !== undefined) startBgm(pendingBgm);
+    } else if (settings.bgm && pendingBgm !== undefined && pendingBgm !== null && !fileAudio && !bgmState.song) {
+      startBgm(pendingBgm);
     }
   }
   ["pointerdown", "touchstart", "keydown"].forEach(function (type) {
     window.addEventListener(type, unlock, { capture: true, passive: true });
   });
 
+  function resumeAudio() {
+    if (!unlocked || !ctx) return;
+    if (ctx.state !== "running") {
+      ctx.resume().then(function () {
+        if (settings.bgm && pendingBgm !== undefined && pendingBgm !== null && !fileAudio && !bgmState.song) {
+          startBgm(pendingBgm);
+        }
+      }).catch(function () {});
+    } else if (settings.bgm && pendingBgm !== undefined && pendingBgm !== null && !fileAudio && !bgmState.song) {
+      startBgm(pendingBgm);
+    }
+  }
   document.addEventListener("visibilitychange", function () {
     if (document.hidden) {
-      if (ctx) ctx.suspend();
-    } else if (unlocked) {
-      if (ctx) ctx.resume();
+      if (ctx && ctx.state === "running") ctx.suspend().catch(function () {});
+    } else {
+      resumeAudio();
     }
   });
+  window.addEventListener("pageshow", resumeAudio);
+  window.addEventListener("focus", resumeAudio);
   window.addEventListener("pagehide", function () {
-    if (ctx) ctx.suspend();
+    if (ctx && ctx.state === "running") ctx.suspend().catch(function () {});
   });
 
   /* ---------------- 소리 재료 ---------------- */
