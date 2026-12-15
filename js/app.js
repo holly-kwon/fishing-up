@@ -15093,7 +15093,7 @@ Error generating stack: ` +
       [
         "j16",
         2,
-        "구름비늘 이무기",
+        "최재용",
         "신화",
         150,
         300,
@@ -15120,7 +15120,7 @@ Error generating stack: ` +
       [
         "h16",
         3,
-        "월하 백룡",
+        "하용이",
         "신화",
         80,
         160,
@@ -15147,7 +15147,7 @@ Error generating stack: ` +
       [
         "f19",
         4,
-        "바다 요정",
+        "최예리",
         "신화",
         155,
         175,
@@ -15746,7 +15746,60 @@ Error generating stack: ` +
             ? "베테랑 낚시꾼"
             : t >= 3
               ? "숙련 낚시꾼"
-              : "초보 낚시꾼";
+              : "초보 낚시꾼",
+    titleIcon = (t) =>
+      ({
+        "초보 낚시꾼": "🎣",
+        "숙련 낚시꾼": "🐟",
+        "베테랑 낚시꾼": "⚓",
+        "전설의 강태공": "🏆",
+        "신화의 어신": "🔱",
+        "물고기 박사": "📘",
+        "타점의 달인": "🎯",
+        "피버 마스터": "🔥",
+        "구역 정복자": "🗺️",
+        "장비 장인": "⚒️",
+        "신화의 목격자": "🐉",
+        "피싱업체 마스터": "👑",
+        마린: "⛵",
+      }[t] ??
+      (String(t).includes("상어")
+        ? "🦈"
+        : String(t).includes("토끼")
+          ? "🐰"
+          : String(t).includes("고양이")
+            ? "🐱"
+            : "🏅")),
+    getTitles = (t) => {
+      let adm = isAdmin();
+      return [
+        { id: "초보 낚시꾼", cond: "기본 칭호", ok: !0, exp: 0.05, label: "경험치 +5%" },
+        { id: "물고기 박사", cond: "도감 10종 이상 달성", ok: adm || t.dex.length >= 10, rare: 0.08, label: "대어 확률 +8%" },
+        { id: "타점의 달인", cond: "5콤보 이상 달성", ok: adm || t.bestCombo >= 5, gauge: 1, label: "초록 칸 +1" },
+        { id: "피버 마스터", cond: "10콤보 이상 달성", ok: adm || t.bestCombo >= 10, rare: 0.12, label: "대어 확률 +12%" },
+        { id: "구역 정복자", cond: "낚시터 도감 100% 완성 보상 수령", ok: adm || (t.dexRewards?.length ?? 0) >= 1, sell: 0.1, label: "판매가 +10%" },
+        { id: "장비 장인", cond: "낚싯대 Lv.5 이상 강화", ok: adm || t.rod >= 5, gauge: 1.5, label: "초록 칸 +1.5" },
+        {
+          id: "신화의 목격자",
+          cond: "신화 등급 물고기 획득",
+          ok: adm || ["j16", "h16", "f19", "c16"].some((id) => t.dex.includes(id)),
+          sell: 0.15,
+          label: "판매가 +15%",
+        },
+      ];
+    },
+    calcTitleBonus = (t) => {
+      let b = { exp: 0, rare: 0, sell: 0, gauge: 0 };
+      if (!t) return b;
+      for (let it of getTitles(t)) {
+        if (!it.ok) continue;
+        b.exp += it.exp ?? 0;
+        b.rare += it.rare ?? 0;
+        b.sell += it.sell ?? 0;
+        b.gauge += it.gauge ?? 0;
+      }
+      return b;
+    };
 
   /* ============================================================
    * 아이콘·공통 UI 부품 — 버튼, 칩, 패널 등
@@ -16021,12 +16074,13 @@ Error generating stack: ` +
       children: t,
     });
   }
-  function yr({ children: t, selected: e, onClick: a }) {
+  function yr({ children: t, selected: e, onClick: a, compact: c }) {
     return aa.jsx("button", {
       "aria-pressed": e,
       onClick: a,
-      className:
-        "rounded-full px-3.5 py-1.5 text-[13px] font-black whitespace-nowrap select-none",
+      className: c
+        ? "flex-1 rounded-full px-1.5 py-1.5 text-[12px] font-black whitespace-nowrap select-none text-center"
+        : "rounded-full px-3.5 py-1.5 text-[13px] font-black whitespace-nowrap select-none",
       /* 탭: 선택은 산호색 리본(게이지 제목과 같은 색), 나머지는 크림 칩 */
       style: e
         ? {
@@ -16895,31 +16949,14 @@ Error generating stack: ` +
           },
           children: [
             Y.jsx("img", {
-              src: t.glow,
-              alt: "",
-              draggable: !1,
-              className:
-                "animate-[wingGlowPulse_1.8s_ease-in-out_infinite] select-none",
-              style: {
-                ...i,
-                transform: "scale(1.06)",
-                transformOrigin: `${t.rootX * 100}% ${t.rootY * 100}%`,
-              },
-            }),
-            Y.jsx("img", {
               src: t.body,
               alt: "",
               draggable: !1,
               className: "select-none",
-              style: { ...i, filter: `drop-shadow(0 0 10px ${t.color})` },
-            }),
-            Y.jsx("img", {
-              src: t.glow,
-              alt: "",
-              draggable: !1,
-              className:
-                "animate-[wingGlowPulseSoft_1.8s_ease-in-out_infinite] select-none",
-              style: { ...i, mixBlendMode: "screen" },
+              style: {
+                ...i,
+                filter: `drop-shadow(0 0 8px ${t.color})`,
+              },
             }),
           ],
         }),
@@ -17216,18 +17253,14 @@ Error generating stack: ` +
                 maxWidth: "none",
                 maxHeight: "none",
                 height: i.hat ? "118%" : "100%",
-                filter: k
-                  ? `drop-shadow(0 5px 5px rgba(0,40,80,0.35)) drop-shadow(0 0 7px ${k})`
-                  : "drop-shadow(0 5px 5px rgba(0,40,80,0.35))",
+                filter: "drop-shadow(0 5px 5px rgba(0,40,80,0.35))",
               }
             : {
                 left: 0,
                 top: 0,
                 width: "100%",
                 height: "100%",
-                filter: k
-                  ? `drop-shadow(0 5px 5px rgba(0,40,80,0.35)) drop-shadow(0 0 7px ${k})`
-                  : "drop-shadow(0 5px 5px rgba(0,40,80,0.35))",
+                filter: "drop-shadow(0 5px 5px rgba(0,40,80,0.35))",
               },
         }),
         R[0] && R.length > 1 ? R[0] : null,
@@ -17387,7 +17420,7 @@ Error generating stack: ` +
         cost: 3500,
         color: "#bae6fd",
         particle: "assets/wing/particle_bubble.webp",
-        bobberImg: "assets/pets/pet_white.webp",
+        bobberImg: "assets/fx/bobber_platy.webp",
         ready: !0,
       },
       {
@@ -17560,23 +17593,34 @@ Error generating stack: ` +
     if (t.cat === "bobber" && t.bobberImg)
       return Lt.jsxs("div", {
         className:
-          "relative h-[72px] w-[76px] shrink-0 overflow-hidden rounded-2xl bg-[#bfe3f5]",
+          "relative h-[72px] w-[76px] shrink-0 overflow-hidden rounded-2xl",
+        style: {
+          background: "linear-gradient(180deg, #b8e4fa 0%, #8cd3f5 58%, #4daee0 59%, #2f89c5 100%)",
+          border: "1.5px solid #7ec0e6",
+          boxShadow: "inset 0 2px 4px rgba(255,255,255,.45)",
+        },
         "aria-label": `${t.name} 미리보기`,
         children: [
           Lt.jsx("span", {
             "aria-hidden": !0,
             className:
-              "absolute top-[46px] left-1/2 h-[9px] w-[38px] animate-[ripplePulse_1.8s_ease-out_infinite] rounded-[50%] border border-white/90",
+              "absolute left-1/2 h-[9px] animate-[ripplePulse_1.8s_ease-out_infinite] rounded-[50%] border border-white/90",
+            style: { width: 42 },
+            style: { top: 48 },
           }),
           Lt.jsx("img", {
             src: t.bobberImg,
             alt: "",
             draggable: !1,
             className:
-              "absolute top-[14px] left-1/2 w-[38px] -translate-x-1/2 animate-[bob_2s_ease-in-out_infinite] select-none",
+              "absolute left-1/2 -translate-x-1/2 animate-[bob_2s_ease-in-out_infinite] select-none object-contain",
             style: {
+              top: 10,
+              width: 56,
+              height: 52,
+              objectFit: "contain",
               maxWidth: "none",
-              filter: `drop-shadow(0 0 7px ${t.color})`,
+              filter: `drop-shadow(0 0 6px ${t.color})`,
             },
           }),
         ],
@@ -17584,7 +17628,12 @@ Error generating stack: ` +
     if (t.cat === "line")
       return Lt.jsxs("div", {
         className:
-          "relative h-[72px] w-[76px] shrink-0 overflow-hidden rounded-2xl bg-[#bfe3f5]",
+          "relative h-[72px] w-[76px] shrink-0 overflow-hidden rounded-2xl",
+        style: {
+          background: "linear-gradient(180deg, #b8e4fa 0%, #8cd3f5 58%, #4daee0 59%, #2f89c5 100%)",
+          border: "1.5px solid #7ec0e6",
+          boxShadow: "inset 0 2px 4px rgba(255,255,255,.45)",
+        },
         "aria-label": `${t.name} 미리보기`,
         children: [
           Lt.jsxs("svg", {
@@ -17593,7 +17642,7 @@ Error generating stack: ` +
             "aria-hidden": !0,
             children: [
               Lt.jsx("path", {
-                d: "M6 8 Q 38 34 66 58",
+                d: "M6 8 Q 34 36 58 50",
                 fill: "none",
                 stroke: t.color,
                 strokeWidth: "5",
@@ -17601,16 +17650,18 @@ Error generating stack: ` +
                 opacity: "0.35",
               }),
               Lt.jsx("path", {
-                d: "M6 8 Q 38 34 66 58",
+                d: "M6 8 Q 34 36 58 50",
                 fill: "none",
                 stroke: t.lineColor,
-                strokeWidth: "1.6",
+                strokeWidth: "2",
                 strokeLinecap: "round",
                 className:
                   t.id === "fx_line_rainbow"
                     ? "animate-[fxHue_3.2s_linear_infinite]"
                     : void 0,
               }),
+              Lt.jsx("circle", { cx: 58, cy: 52, r: 5.5, fill: "#ef4444", stroke: "#5a2818", strokeWidth: 1.5 }),
+              Lt.jsx("path", { d: "M52.8 53 A 5.5 5.5 0 0 0 63.2 53 Z", fill: "#ffffff" }),
             ],
           }),
           [0, 1, 2].map((n) =>
@@ -17625,7 +17676,7 @@ Error generating stack: ` +
                 style: {
                   maxWidth: "none",
                   animationDelay: `${n * 0.87}s`,
-                  filter: `drop-shadow(0 0 5px ${t.color})`,
+                  filter: `drop-shadow(0 0 4px ${t.color})`,
                 },
               },
               n,
@@ -17636,7 +17687,12 @@ Error generating stack: ` +
     if (t.cat === "trail")
       return Lt.jsxs("div", {
         className:
-          "relative h-[72px] w-[76px] shrink-0 overflow-hidden rounded-2xl bg-[#bfe3f5]",
+          "relative h-[72px] w-[76px] shrink-0 overflow-hidden rounded-2xl",
+        style: {
+          background: "linear-gradient(180deg, #b8e4fa 0%, #8cd3f5 58%, #4daee0 59%, #2f89c5 100%)",
+          border: "1.5px solid #7ec0e6",
+          boxShadow: "inset 0 2px 4px rgba(255,255,255,.45)",
+        },
         "aria-label": `${t.name} 미리보기`,
         children: [
           [0, 1, 2, 3].map((n) =>
@@ -17651,7 +17707,7 @@ Error generating stack: ` +
                 style: {
                   maxWidth: "none",
                   animationDelay: `${n * 0.22}s`,
-                  filter: `drop-shadow(0 0 6px ${t.color})`,
+                  filter: `drop-shadow(0 0 5px ${t.color})`,
                 },
               },
               n,
@@ -17668,10 +17724,18 @@ Error generating stack: ` +
             }),
         ],
       });
-    let a = t.id === "fx_amb_bubble" || t.id === "fx_amb_firefly";
+    let a = t.id === "fx_amb_bubble" || t.id === "fx_amb_firefly",
+      nightBg = t.id === "fx_amb_firefly";
     return Lt.jsx("div", {
       className:
-        "relative h-[72px] w-[76px] shrink-0 overflow-hidden rounded-2xl bg-[#bfe3f5]",
+        "relative h-[72px] w-[76px] shrink-0 overflow-hidden rounded-2xl",
+      style: {
+        background: nightBg
+          ? "linear-gradient(180deg, #10254a 0%, #19386b 58%, #0d2140 59%, #08162b 100%)"
+          : "linear-gradient(180deg, #b8e4fa 0%, #8cd3f5 58%, #4daee0 59%, #2f89c5 100%)",
+        border: nightBg ? "1.5px solid #35588c" : "1.5px solid #7ec0e6",
+        boxShadow: "inset 0 2px 4px rgba(255,255,255,.3)",
+      },
       "aria-label": `${t.name} 미리보기`,
       children: [8, 30, 52, 66, 20].map((n, i) =>
         Lt.jsx(
@@ -18920,7 +18984,8 @@ Error generating stack: ` +
                                 }),
                                 x.jsx("span", {
                                   className:
-                                    "flex h-[18px] w-[18px] items-center justify-center rounded-full bg-[#f7c948] font-sans text-[13px] font-bold text-[#7a4a08]",
+                                    "flex h-[18px] w-[18px] items-center justify-center rounded-full bg-[#f7c948] font-sans text-[13px] font-bold",
+                                  style: { color: "#7a4a08" },
                                   children: "+",
                                 }),
                               ],
@@ -18942,7 +19007,8 @@ Error generating stack: ` +
                                 }),
                                 x.jsx("span", {
                                   className:
-                                    "flex h-[18px] w-[18px] items-center justify-center rounded-full bg-[#f7c948] font-sans text-[13px] font-bold text-[#7a4a08]",
+                                    "flex h-[18px] w-[18px] items-center justify-center rounded-full bg-[#f7c948] font-sans text-[13px] font-bold",
+                                  style: { color: "#7a4a08" },
                                   children: "+",
                                 }),
                               ],
@@ -19827,6 +19893,7 @@ Error generating stack: ` +
         yeri: { catches: 0, coins: 0 },
       },
       freeBaitDate: "",
+      dexRewards: [],
       quest: Ug(),
     }),
     cn = {
@@ -19888,6 +19955,8 @@ Error generating stack: ` +
       [l, s] = H.useState(null),
       [o, c] = H.useState("coordi"),
       [u, d] = H.useState("angry"),
+      [bossFlash, setBossFlash] = H.useState(null),
+      [, setHotTick] = H.useState(0),
       [b, p] = H.useState(""),
       [g, S] = H.useState(!1),
       [k, j] = H.useState(0),
@@ -19978,6 +20047,10 @@ Error generating stack: ` +
       }
       a(v);
     }, [t.isPending, t.data, e]);
+    H.useEffect(() => {
+      let id = window.setInterval(() => setHotTick((v) => v + 1), 60000);
+      return () => window.clearInterval(id);
+    }, []);
     let Dt = H.useCallback(
       (v) => {
         a((M) => {
@@ -20353,7 +20426,7 @@ Error generating stack: ` +
           ? 1
           : 0,
       $g = e && e.coins >= e.house * 2000 ? 1 : 0,
-      Jg = e && e.bossGauge >= 20 ? 1 : 0,
+      Jg = e && (isAdmin() || e.bossGauge >= 20) ? 1 : 0,
       Wg = e && e.bait <= 0 ? 1 : 0,
       Fg = e && e.bag.length >= ws ? 1 : 0,
       /* 빨간 배지는 꼭 봐야 할 때만: 도감 새로 등록(숫자, 도감을 열면 사라짐), 미끼가 떨어졌을 때 상점.
@@ -20413,7 +20486,8 @@ Error generating stack: ` +
     }, [n, cd]);
     function Md(v) {
       let M =
-          (cn[v] ?? cn["일반"]).period * (n === "boss" ? [1, 0.85, 0.72][bossStage(cd)] : 1),
+          (cn[v] ?? cn["일반"]).period *
+          (n === "boss" ? [1, 0.85, 0.72][bossStage(cd)] * (1 - (e.zone - 1) * 0.04) : 1),
         O = ((performance.now() - kr.current) % M) / M;
       return O < 0.5 ? O * 200 : 200 - O * 200;
     }
@@ -20442,11 +20516,22 @@ Error generating stack: ` +
       Dr = ((A?.h ?? 738) * Rr.bottomPct) / 100 - 26,
       Hr =
         Li.find((v) => v.id === e.activePet) ??
-        (isAdmin() ? Li[2] : void 0);
+        (isAdmin() ? Li[2] : void 0),
+      titleBonus = calcTitleBonus(e);
     function Yr(v, M) {
-      v.exp += Math.round(M * (1 + _s.exp));
+      v.exp += Math.round(M * (1 + _s.exp + titleBonus.exp));
       while (v.exp >= gr(v.lv)) ((v.exp -= gr(v.lv)), (v.lv += 1));
     }
+    function getHotZone() {
+      let slot = Math.floor(Date.now() / 600000),
+        leftMin = 10 - Math.floor((Date.now() % 600000) / 60000);
+      return {
+        zone: 1 + (slot % 4),
+        type: slot % 2 === 0 ? "rare" : "sell",
+        leftMin,
+      };
+    }
+    let hotZone = getHotZone();
     function ab(v, M) {
       let O = rs.filter((K) => K.zone === v.zone);
       O = O.filter((K) => {
@@ -20458,7 +20543,14 @@ Error generating stack: ` +
       let X = O.map((K) => {
           let yt = K.w;
           if (Xf.indexOf(K.grade) >= 2)
-            yt *= 1 + _s.rare + (M ? 0.6 : 0) + (v.bobberLv - 1) * 0.06;
+            yt *=
+              1 +
+              _s.rare +
+              titleBonus.rare +
+              (M ? 0.6 : 0) +
+              (v.bobberLv - 1) * 0.06 +
+              (v.combo >= 5 ? 0.5 : 0) +
+              (v.zone === hotZone.zone && hotZone.type === "rare" ? 1.0 : 0);
           return { f: K, w: yt };
         }),
         B = Math.random() * X.reduce((K, yt) => K + yt.w, 0);
@@ -20546,7 +20638,7 @@ Error generating stack: ` +
       if (n !== "reel") return;
       let { fish: v, junkId: M } = Mr.current,
         O = v?.grade ?? "일반",
-        X = (cn[O] ?? cn["일반"]).half + (e.rod - 1) * 1.2,
+        X = (cn[O] ?? cn["일반"]).half + (e.rod - 1) * 1.2 + titleBonus.gauge + (e.combo >= 5 ? 3 : 0),
         B = Math.abs(Md(O) - gaugeCenter(O));
       if (B > X) {
         (bs("Miss", "miss"),
@@ -20568,7 +20660,7 @@ Error generating stack: ` +
         (Snd("escape"),
           Vi(),
           i("idle"),
-          m("월하 백룡은 Perfect로만 잡을 수 있어요 — 놓쳤어요"),
+          m("하용이는 Perfect로만 잡을 수 있어요 — 놓쳤어요"),
           Dt((Z) => ((Z.combo = 0), Z)));
         return;
       }
@@ -20674,7 +20766,7 @@ Error generating stack: ` +
         i("result"));
     }
     function ob() {
-      if (e.bossGauge < 20) {
+      if (!isAdmin() && e.bossGauge < 20) {
         Se("물고기 20마리를 낚으면 보스를 소환할 수 있어요!");
         return;
       }
@@ -20687,7 +20779,7 @@ Error generating stack: ` +
         (kr.current = performance.now()),
         i("boss"),
         Snd("bossAppear"),
-        m(`보스 출현! ${Gi}!`));
+        m(e.combo >= 5 ? `보스 출현! ${Gi}! (피버 공격력 +5 적용)` : `보스 출현! ${Gi}!`));
     }
     function rb() {
       let v = gaugeHalf("boss"),
@@ -20698,8 +20790,10 @@ Error generating stack: ` +
       }
       let O = M <= v * 0.28;
       bs(O ? "Perfect!" : "Good!", O ? "perfect" : "good");
-      /* 체력 단계(움직이는 칸·빨라지는 바늘)를 겪도록 Perfect 4번 / Good 7번 */
-      let X = O ? 25 : 15,
+      setBossFlash(O ? "crit" : "hit");
+      window.setTimeout(() => setBossFlash(null), 240);
+      /* 체력 단계(움직이는 칸·빨라지는 바늘)를 겪도록 Perfect 4번 / Good 7번 (피버 시 +5 보너스) */
+      let X = (O ? 25 : 15) + (e.combo >= 5 ? 5 : 0),
         B = cd - X;
       if (B > 0) {
         (ud(B),
@@ -20748,7 +20842,12 @@ Error generating stack: ` +
     }
     function cb(quiet) {
       if (!e.bag.length) return;
-      let v = 1 + _s.sell + (e.house - 1) * 0.008,
+      let v =
+          1 +
+          _s.sell +
+          titleBonus.sell +
+          (e.house - 1) * 0.008 +
+          (e.zone === hotZone.zone && hotZone.type === "sell" ? 0.3 : 0),
         M = Math.round(e.bag.reduce((X, B) => X + B.price, 0) * v),
         O = e.bag.length;
       (Dt((X) => {
@@ -20761,7 +20860,10 @@ Error generating stack: ` +
       return `${O}마리 판매! +${Rt(M)}코인`;
     }
     let jd = n === "boss" ? "에픽" : (Mr.current.fish?.grade ?? "일반"),
-      ks = n === "boss" ? gaugeHalf("boss") : (cn[jd] ?? cn["일반"]).half + (e.rod - 1) * 1.2;
+      ks =
+        n === "boss"
+          ? gaugeHalf("boss")
+          : (cn[jd] ?? cn["일반"]).half + (e.rod - 1) * 1.2 + titleBonus.gauge + (e.combo >= 5 ? 3 : 0);
     return r.jsxs("div", {
       className:
         "mx-auto flex h-dvh w-full max-w-[430px] flex-col bg-[#0a2a52] font-display select-none",
@@ -20769,6 +20871,9 @@ Error generating stack: ` +
         r.jsxs("div", {
           ref: N,
           className: "relative min-h-0 flex-1 overflow-hidden",
+          style: bossFlash
+            ? { animation: "bossShake 0.22s ease-in-out" }
+            : void 0,
           children: [
             r.jsx("img", {
               src: od[e.zone],
@@ -20785,6 +20890,21 @@ Error generating stack: ` +
                   "radial-gradient(ellipse 62% 46% at 34% 78%, rgba(255,255,255,0.20), rgba(0,30,70,0) 55%), radial-gradient(ellipse 120% 90% at 50% 45%, rgba(0,0,0,0) 62%, rgba(0,25,60,0.20) 100%)",
               },
             }),
+            n === "boss" &&
+              r.jsx("div", {
+                "aria-hidden": !0,
+                className: "pointer-events-none absolute inset-0",
+                style: {
+                  zIndex: 7,
+                  transition: "background 0.12s ease-out",
+                  background:
+                    bossFlash === "crit"
+                      ? "radial-gradient(circle at 60% 42%, rgba(255,245,175,0.42) 0%, rgba(255,195,60,0.22) 38%, rgba(255,140,30,0) 72%)"
+                      : bossFlash === "hit"
+                        ? "radial-gradient(circle at 60% 42%, rgba(255,250,210,0.26) 0%, rgba(255,215,110,0.12) 35%, rgba(255,200,80,0) 68%)"
+                        : "radial-gradient(ellipse 110% 85% at 50% 48%, rgba(0,0,0,0) 60%, rgba(45,10,55,0.26) 100%)",
+                },
+              }),
             zd && r.jsx(_g, { item: zd, night: e.zone === 3 || e.zone === 4 }),
             r.jsxs("div", {
               className: "absolute inset-x-0 top-0 z-[8] pt-safe",
@@ -20910,6 +21030,45 @@ Error generating stack: ` +
                               background: "#5ec8f5",
                             },
                           }),
+                        }),
+                        r.jsxs("div", {
+                          style: {
+                            marginTop: 4,
+                            display: "flex",
+                            alignItems: "center",
+                            gap: 4,
+                            position: "relative",
+                            zIndex: 2,
+                          },
+                          children: [
+                            r.jsx("button", {
+                              type: "button",
+                              onClick: (ev) => {
+                                ev.stopPropagation();
+                                Snd("tap");
+                                s("titles");
+                              },
+                              className: "font-sans",
+                              style: {
+                                display: "inline-flex",
+                                alignItems: "center",
+                                justifyContent: "center",
+                                gap: 3,
+                                height: 21,
+                                minHeight: 0,
+                                padding: "0 9px",
+                                borderRadius: 999,
+                                background: "rgba(255,215,100,.22)",
+                                border: "1px solid rgba(255,224,125,.55)",
+                                color: "#ffec99",
+                                fontSize: 11,
+                                fontWeight: 800,
+                                lineHeight: 1,
+                                cursor: "pointer",
+                              },
+                              children: `${titleIcon(Pg)} ${Pg} ▾`,
+                            }),
+                          ],
                         }),
                       ],
                     }),
@@ -21047,14 +21206,15 @@ Error generating stack: ` +
                   children: [
                     /* 왼쪽: 낚시터 칩 (보스 게이지는 낚시하기 버튼 왼쪽 링으로 옮김) */
                     r.jsxs("div", {
-                      className: `ml-2.5 flex w-[148px] flex-col gap-1.5 transition-opacity duration-200 ${n === "reel" || n === "boss" ? "pointer-events-none opacity-0" : "opacity-100"}`,
+                      className: `ml-2.5 flex w-[148px] flex-col items-start transition-opacity duration-200 ${n === "reel" || n === "boss" ? "pointer-events-none opacity-0" : "opacity-100"}`,
+                      style: { gap: 2 },
                       children: [
                         r.jsxs("button", {
                           "aria-label": "낚시터 이동",
                           onClick: () => s("spot"),
                           className:
                             "flex min-h-0 items-center gap-1.5 rounded-full py-1.5 pr-3 pl-2 text-left text-white",
-                          style: na,
+                          style: { ...na, width: "100%" },
                           children: [
                             r.jsx("img", {
                               src: Ot.spot,
@@ -21074,6 +21234,36 @@ Error generating stack: ` +
                             }),
                           ],
                         }),
+                        e.zone === hotZone.zone &&
+                          r.jsx("div", {
+                            className: "font-sans",
+                            style: {
+                              alignSelf: "flex-start",
+                              marginLeft: 0,
+                              display: "inline-flex",
+                              alignItems: "center",
+                              justifyContent: "flex-start",
+                              width: "max-content",
+                              whiteSpace: "nowrap",
+                              height: 22,
+                              padding: "0 10px",
+                              borderRadius: 999,
+                              background:
+                                hotZone.type === "rare"
+                                  ? "rgba(249,115,22,.94)"
+                                  : "rgba(16,185,129,.94)",
+                              border: "1px solid rgba(255,255,255,.32)",
+                              boxShadow: "0 2px 6px rgba(0,0,0,.22)",
+                              color: "#fff",
+                              fontSize: 11,
+                              fontWeight: 900,
+                              lineHeight: 1,
+                            },
+                            children:
+                              hotZone.type === "rare"
+                                ? `🔥 핫타임 · 대어2배 (${hotZone.leftMin}분)`
+                                : `💰 핫타임 · 판매+30% (${hotZone.leftMin}분)`,
+                          }),
                       ],
                     }),
                     /* 오른쪽: 가방·일일 퀘스트·랭킹·설정 아이콘 가로 줄(우측 정렬) */
@@ -21133,7 +21323,25 @@ Error generating stack: ` +
                         }),
                       ],
                     }),
-                    /* 타이밍 게이지 — 사용자 시안: 금테 남색 패널, 산호색 리본, 눈금 트랙, 광택 노랑·초록 칸, 금색 핀 바늘 */
+                    /* 콤보 피버 배지 (5콤보 이상) */
+                    e.combo >= 5 &&
+                      r.jsxs("div", {
+                        className: "pointer-events-none absolute left-1/2 z-[6] -translate-x-1/2",
+                        style: {
+                          top: "15.5dvh",
+                          padding: "4px 12px",
+                          borderRadius: 999,
+                          background: "linear-gradient(180deg,#ff8c28 0%,#e03a1e 100%)",
+                          border: "2px solid #ffe680",
+                          boxShadow: "0 3px 10px rgba(255,100,30,.5)",
+                          color: "#ffffff",
+                          fontSize: 12,
+                          fontWeight: 900,
+                          whiteSpace: "nowrap",
+                        },
+                        children: ["🔥 FEVER ", e.combo, "콤보 · 희귀↑"],
+                      }),
+                    /* 타이밍 게이지 — 금테 남색 패널 + 4귀퉁이 금리벳 + 산호색 리본 + 선명한 눈금 + 발광 초록 칸 + 카툰 금핀 */
                     (n === "reel" || n === "boss") &&
                       r.jsxs("div", {
                         className:
@@ -21142,33 +21350,58 @@ Error generating stack: ` +
                           left: 12,
                           right: 12,
                           top: "24dvh",
-                          padding: "26px 12px 14px",
-                          borderRadius: 22,
+                          padding: "28px 14px 16px",
+                          borderRadius: 24,
                           background:
-                            "linear-gradient(180deg,#3b5078 0%,#2a3c5e 55%,#22324f 100%)",
-                          border: "2px solid #e8c88a",
+                            "linear-gradient(180deg,#445d8c 0%,#2b3e63 52%,#1d2b48 100%)",
+                          border: "2.5px solid #f0cb78",
                           boxShadow:
-                            "inset 0 1px 0 rgba(255,255,255,.22), inset 0 -2px 6px rgba(0,0,0,.25), 0 0 0 1px rgba(120,80,20,.35), 0 6px 14px rgba(10,15,45,.45)",
+                            "inset 0 2px 0 rgba(255,255,255,.28), inset 0 -3px 8px rgba(0,0,0,.35), 0 0 0 2px #5c3e10, 0 8px 18px rgba(8,15,40,.5)",
                         },
                         children: [
+                          /* 4귀퉁이 금색 리벳 장식 */
+                          [
+                            { left: 10, top: 10 },
+                            { right: 10, top: 10 },
+                            { left: 10, bottom: 10 },
+                            { right: 10, bottom: 10 },
+                          ].map((pos, idx) =>
+                            r.jsx(
+                              "span",
+                              {
+                                "aria-hidden": !0,
+                                style: {
+                                  position: "absolute",
+                                  ...pos,
+                                  width: 7,
+                                  height: 7,
+                                  borderRadius: 999,
+                                  background: "radial-gradient(circle at 35% 30%, #fff4c2, #e5aa3b 70%, #8f5c10)",
+                                  boxShadow: "0 1px 1px rgba(0,0,0,.5)",
+                                },
+                              },
+                              idx,
+                            ),
+                          ),
                           r.jsx("div", {
                             className: "leading-none whitespace-nowrap",
                             style: {
                               position: "absolute",
-                              top: -17,
+                              top: -18,
                               left: "50%",
                               transform: "translateX(-50%)",
-                              /* 높이 고정 + 가운데 정렬 (Jua 글꼴은 위로 떠 보여서 위 여백을 조금 더 줌) */
-                              height: 34,
+                              height: 36,
                               display: "flex",
                               alignItems: "center",
-                              padding: "3px 22px 0",
+                              padding: "3px 24px 0",
                               borderRadius: 999,
                               background:
-                                "linear-gradient(180deg,#f7a07a 0%,#ef7d55 48%,#e2633c 100%)",
-                              border: "2px solid #f4d9a8",
+                                n === "boss"
+                                  ? "linear-gradient(180deg,#ff8b7b 0%,#ee5244 48%,#cc2e22 100%)"
+                                  : "linear-gradient(180deg,#ffab82 0%,#f2794e 48%,#db562d 100%)",
+                              border: "2.5px solid #f9e2b4",
                               boxShadow:
-                                "inset 0 2px 0 rgba(255,255,255,.35), 0 0 0 1px rgba(150,70,20,.5), 0 3px 6px rgba(60,20,10,.35)",
+                                "inset 0 2px 0 rgba(255,255,255,.45), 0 0 0 1.5px #6f3510, 0 4px 8px rgba(40,15,5,.4)",
                               fontSize: 17,
                               ...RIB_TXT,
                             },
@@ -21178,18 +21411,18 @@ Error generating stack: ` +
                                 : "초록 칸에서 멈추기!",
                           }),
                           r.jsxs("div", {
-                            style: { position: "relative", height: 34 },
+                            style: { position: "relative", height: 36 },
                             children: [
-                              /* 트랙: 진한 남색 홈 + 위아래 눈금 */
+                              /* 트랙: 금테 베젤 + 진한 남색 홈 + 선명한 눈금 */
                               r.jsxs("div", {
                                 style: {
                                   position: "absolute",
                                   inset: 0,
                                   borderRadius: 999,
                                   overflow: "hidden",
-                                  background: "#16223a",
-                                  border: "2px solid #5a7096",
-                                  boxShadow: "inset 0 3px 5px rgba(0,0,0,.55)",
+                                  background: "linear-gradient(180deg,#0f1a30 0%,#1a2c4d 60%,#223860 100%)",
+                                  border: "2.5px solid #f0cb78",
+                                  boxShadow: "inset 0 4px 7px rgba(0,0,0,.7), 0 0 0 1.5px #5c3e10",
                                 },
                                 children: [
                                   ["top", "bottom"].map((side) =>
@@ -21198,12 +21431,12 @@ Error generating stack: ` +
                                       {
                                         style: {
                                           position: "absolute",
-                                          left: "6%",
-                                          right: "6%",
+                                          left: "5%",
+                                          right: "5%",
                                           [side]: 0,
-                                          height: 9,
+                                          height: 10,
                                           backgroundImage:
-                                            "repeating-linear-gradient(90deg, rgba(150,170,205,.3) 0 1.5px, transparent 1.5px 100%), repeating-linear-gradient(90deg, rgba(150,170,205,.3) 0 1.5px, transparent 1.5px 100%)",
+                                            "repeating-linear-gradient(90deg, rgba(210,228,255,.48) 0 1.5px, transparent 1.5px 100%), repeating-linear-gradient(90deg, rgba(180,205,245,.28) 0 1.5px, transparent 1.5px 100%)",
                                           backgroundSize: "7.14% 100%, 3.57% 55%",
                                           backgroundRepeat: "repeat-x",
                                           backgroundPosition:
@@ -21223,24 +21456,24 @@ Error generating stack: ` +
                                       width: `${ks * 2}%`,
                                       borderRadius: 999,
                                       background:
-                                        "linear-gradient(180deg,#ffe9a0 0%,#ffc94a 40%,#f0a520 100%)",
+                                        "linear-gradient(180deg,#fff2b2 0%,#ffd04d 42%,#e89611 100%)",
                                       boxShadow:
-                                        "inset 0 -2px 0 rgba(160,90,0,.45), 0 0 0 1px rgba(150,90,10,.45)",
+                                        "inset 0 -2px 0 rgba(150,75,0,.55), 0 0 0 1.5px #8a5208",
                                     },
                                   }),
                                   r.jsx("div", {
                                     ref: gaugeGreenRef,
                                     style: {
                                       position: "absolute",
-                                      top: 7,
-                                      bottom: 7,
+                                      top: 5,
+                                      bottom: 5,
                                       left: `${50 - ks * 0.28}%`,
                                       width: `${ks * 0.56}%`,
                                       borderRadius: 999,
                                       background:
-                                        "linear-gradient(180deg,#7fe08e 0%,#46c062 60%,#38a852 100%)",
-                                      border: "2px solid #8dffa6",
-                                      boxShadow: "0 0 10px rgba(110,255,150,.85)",
+                                        "linear-gradient(180deg,#a6ffad 0%,#44d168 52%,#239945 100%)",
+                                      border: "2px solid #d4ffdc",
+                                      boxShadow: "0 0 14px rgba(90,255,140,.95), inset 0 2px 0 rgba(255,255,255,.55)",
                                     },
                                   }),
                                   r.jsx("div", {
@@ -21252,56 +21485,56 @@ Error generating stack: ` +
                                       top: 8,
                                       height: 4,
                                       borderRadius: 999,
-                                      background: "rgba(255,255,255,.45)",
+                                      background: "rgba(255,255,255,.55)",
                                     },
                                   }),
                                 ],
                               }),
-                              /* 바늘: 금색 핀(삼각 머리 + 아래로 뾰족한 몸) */
+                              /* 바늘: 굵은 카툰 금색 핀 */
                               r.jsx("div", {
                                 ref: gaugeNeedleRef,
                                 style: {
                                   position: "absolute",
-                                  top: -9,
+                                  top: -11,
                                   left: "0%",
                                   width: 0,
-                                  height: 54,
+                                  height: 58,
                                 },
                                 children: r.jsxs("svg", {
-                                  width: 16,
-                                  height: 54,
-                                  viewBox: "0 0 16 54",
+                                  width: 20,
+                                  height: 58,
+                                  viewBox: "0 0 20 58",
                                   style: {
                                     position: "absolute",
-                                    left: -8,
+                                    left: -10,
                                     top: 0,
                                     overflow: "visible",
-                                    filter: "drop-shadow(0 2px 2px rgba(0,0,0,.45))",
+                                    filter: "drop-shadow(0 2px 3px rgba(0,0,0,.55))",
                                   },
                                   children: [
                                     r.jsx("path", {
-                                      d: "M5.6 9 L10.4 9 L9.6 48 L8 53 L6.4 48 Z",
-                                      fill: "#f3e2bd",
-                                      stroke: "#a67b2e",
-                                      strokeWidth: 1,
+                                      d: "M7.2 10 L12.8 10 L11.8 51 L10 56.5 L8.2 51 Z",
+                                      fill: "#fff0c4",
+                                      stroke: "#6f440e",
+                                      strokeWidth: 1.6,
                                       strokeLinejoin: "round",
                                     }),
                                     r.jsx("path", {
-                                      d: "M7 10 L7.6 47",
-                                      stroke: "#fffaf0",
-                                      strokeWidth: 1,
+                                      d: "M9 12 L9.5 49",
+                                      stroke: "#ffffff",
+                                      strokeWidth: 1.3,
                                       strokeLinecap: "round",
                                     }),
                                     r.jsx("path", {
-                                      d: "M1 1 L15 1 L8 11 Z",
-                                      fill: "#f6e6c4",
-                                      stroke: "#a67b2e",
-                                      strokeWidth: 1.2,
+                                      d: "M2 2 L18 2 L10 13 Z",
+                                      fill: "#ffe082",
+                                      stroke: "#6f440e",
+                                      strokeWidth: 1.6,
                                       strokeLinejoin: "round",
                                     }),
                                     r.jsx("path", {
-                                      d: "M8 2 L8 10 L14 2 Z",
-                                      fill: "#d9b779",
+                                      d: "M10 3 L10 11.5 L16 3 Z",
+                                      fill: "#e09f2d",
                                     }),
                                   ],
                                 }),
@@ -21317,8 +21550,9 @@ Error generating stack: ` +
             /* 보스: 선착장 오른쪽 물(찌 자리)에서 솟아오름. 수면 아래는 잘리고 물속에 비친 모습 + 물결 */
             n === "boss" &&
               r.jsxs("div", {
-                className: "pointer-events-none absolute z-[3] text-center",
+                className: "pointer-events-none absolute text-center",
                 style: {
+                  zIndex: 3,
                   left: "70%",
                   top: "calc(77% - 158px)",
                   width: 150,
@@ -21360,73 +21594,141 @@ Error generating stack: ` +
                       }),
                     ],
                   }),
-                  /* 보스: 몸 아래쪽이 살짝 물에 잠김(레퍼런스) — 수면선 위만 보이고, 수면선에 흰 물결 테두리,
-                     물속엔 옅게 비친 몸, 둘레엔 물결 고리와 물방울 */
+                  /* 보스: 몸 아래쪽이 물결 경계로 물에 잠김 — SVG clipPath 물결 + 다층 포말 + 수면 반사 + 물방울 */
                   r.jsxs("div", {
-                    style: { position: "relative", height: 150 },
+                    style: { position: "relative", height: 154 },
                     children: [
-                      r.jsx("span", { className: "boss-ripple", style: { top: 128 } }),
-                      r.jsx("span", { className: "boss-ripple", style: { top: 128, animationDelay: ".9s" } }),
+                      r.jsx("svg", {
+                        width: 0,
+                        height: 0,
+                        style: { position: "absolute" },
+                        "aria-hidden": !0,
+                        children: r.jsx("defs", {
+                          children: r.jsx("clipPath", {
+                            id: "bossWaterClip",
+                            clipPathUnits: "objectBoundingBox",
+                            children: r.jsx("path", {
+                              d: "M 0 0 L 1 0 L 1 0.85 Q 0.75 0.87 0.5 0.85 T 0 0.85 Z",
+                            }),
+                          }),
+                        }),
+                      }),
                       /* 물속에 비친 몸 (옅고 푸르게, 아래로 갈수록 사라짐) */
                       r.jsx("div", {
                         "aria-hidden": !0,
                         style: {
-                          position: "absolute", left: 0, right: 0, top: 126, height: 24, overflow: "hidden",
-                          opacity: 0.35,
-                          WebkitMaskImage: "linear-gradient(180deg,#000,transparent)",
-                          maskImage: "linear-gradient(180deg,#000,transparent)",
+                          position: "absolute", left: 0, right: 0, top: 120, height: 32, overflow: "hidden",
+                          opacity: 0.34,
+                          WebkitMaskImage: "linear-gradient(180deg, rgba(0,0,0,.9), transparent)",
+                          maskImage: "linear-gradient(180deg, rgba(0,0,0,.9), transparent)",
                         },
                         children: r.jsx("div", {
-                          className: "boss-rise",
-                          style: { position: "absolute", left: 0, top: -124 },
-                          children: r.jsx("img", {
-                            src: u === "hit" ? y3 : b3,
-                            alt: "",
-                            className: "animate-[bob_2.2s_ease-in-out_infinite]",
-                            style: { display: "block", width: 150, maxWidth: "none", filter: "sepia(.3) hue-rotate(150deg) saturate(1.4) brightness(.9)" },
+                          style: {
+                            position: "absolute",
+                            left: 0,
+                            top: -116,
+                            width: 150,
+                            transform: "scale(-1, -0.5)",
+                            transformOrigin: "50% 85%",
+                          },
+                          children: r.jsx("div", {
+                            className: "boss-rise",
+                            children: r.jsx("img", {
+                              src: u === "hit" ? y3 : b3,
+                              alt: "",
+                              className: "animate-[bob_2.2s_ease-in-out_infinite]",
+                              style: {
+                                display: "block",
+                                width: 150,
+                                maxWidth: "none",
+                                filter: "sepia(.4) hue-rotate(165deg) saturate(1.3) brightness(.72) blur(0.6px)",
+                              },
+                            }),
                           }),
                         }),
                       }),
-                      /* 수면 위 몸 */
+                      /* 수면 위 몸 (물결 모양 clipPath로 선명하게 잠김) */
                       r.jsx("div", {
-                        style: { position: "absolute", left: 0, right: 0, top: 0, height: 126, overflow: "hidden" },
+                        style: {
+                          position: "absolute",
+                          left: 0,
+                          right: 0,
+                          top: 0,
+                          height: 150,
+                          clipPath: "url(#bossWaterClip)",
+                        },
                         children: r.jsx("div", {
-                          className: "boss-rise",
-                          style: { position: "absolute", left: 0, top: 2 },
-                          children: r.jsx("img", {
-                            src: u === "hit" ? y3 : b3,
-                            alt: Gi,
-                            className: "animate-[bob_2.2s_ease-in-out_infinite]",
-                            style: { display: "block", width: 150, maxWidth: "none" },
+                          style: {
+                            position: "absolute",
+                            left: 0,
+                            top: 4,
+                            width: 150,
+                            transform: "scaleX(-1)",
+                          },
+                          children: r.jsx("div", {
+                            className: "boss-rise",
+                            children: r.jsx("img", {
+                              src: u === "hit" ? y3 : b3,
+                              alt: Gi,
+                              className: "animate-[bob_2.2s_ease-in-out_infinite]",
+                              style: {
+                                display: "block",
+                                width: 150,
+                                maxWidth: "none",
+                                filter: u === "hit"
+                                  ? "drop-shadow(0 0 10px rgba(255,90,60,.85)) brightness(1.12)"
+                                  : "drop-shadow(0 3px 6px rgba(10,35,70,.3))",
+                              },
+                            }),
                           }),
                         }),
                       }),
-                      /* 수면선 흰 물결 테두리 */
-                      r.jsx("svg", {
+                      /* 두 번째 시안 스타일: 달팽이 밑단 굴곡을 빈틈없이 감싸는 물보라 포말 + 물방울 + 아래쪽 물결 호 */
+                      r.jsxs("svg", {
                         "aria-hidden": !0,
-                        className: "boss-foam",
-                        viewBox: "0 0 120 16",
-                        style: { position: "absolute", left: "50%", top: 117, width: 120, height: 16, overflow: "visible" },
-                        children: r.jsx("path", {
-                          d: "M2 9 Q8 3 14 8 T26 7 T38 9 T50 6 T62 9 T74 6 T86 9 T98 6 T110 8 T118 9 Q112 14 98 13 Q80 15 60 13 Q40 15 22 13 Q8 14 2 9 Z",
-                          fill: "rgba(255,255,255,.82)",
-                          stroke: "#fff",
-                          strokeWidth: 1.6,
-                          strokeLinejoin: "round",
-                        }),
+                        viewBox: "0 0 160 36",
+                        style: { position: "absolute", left: "50%", top: 114, width: 160, height: 36, transform: "translateX(-50%)", overflow: "visible" },
+                        children: [
+                          /* 뒤쪽 옅은 물결 호 (반사 아래를 감싸는 얇은 윤슬) */
+                          r.jsx("path", {
+                            d: "M16 21 Q48 30 80 28 Q114 29 144 20",
+                            fill: "none",
+                            stroke: "rgba(210,245,255,0.5)",
+                            strokeWidth: 1.5,
+                            strokeLinecap: "round",
+                          }),
+                          r.jsx("path", {
+                            d: "M36 28 Q64 34 90 33 Q116 32 134 26",
+                            fill: "none",
+                            stroke: "rgba(235,252,255,0.45)",
+                            strokeWidth: 1.2,
+                            strokeLinecap: "round",
+                          }),
+                          /* 몸과 빈틈없이 맞닿는 선명한 흰 물보라 띠 (20..140 범위로 몸 윤곽에 밀착) */
+                          r.jsx("path", {
+                            d: "M20 12 Q26 7 34 11 Q42 6 51 11 Q60 7 70 11 Q80 6 90 11 Q100 7 110 11 Q120 6 129 11 Q136 8 140 12 Q134 17 120 16 Q104 19 88 16 Q72 19 56 16 Q38 18 26 15 Q20 16 20 12 Z",
+                            fill: "rgba(240,251,255,0.92)",
+                            stroke: "rgba(135,205,240,0.65)",
+                            strokeWidth: 0.9,
+                            strokeLinejoin: "round",
+                          }),
+                          /* 작은 튀는 물방울들 */
+                          ...[
+                            [17, 9, 1.4], [24, 5, 1.7], [38, 6, 1.2], [62, 7, 1.3],
+                            [96, 6, 1.4], [118, 5, 1.7], [131, 7, 1.3], [143, 9, 1.5],
+                          ].map(([cx, cy, rad], idx) =>
+                            r.jsx("circle", {
+                              cx, cy, r: rad,
+                              fill: "rgba(245,253,255,0.92)",
+                            }, "sp" + idx),
+                          ),
+                        ],
                       }),
-                      ...[[-52, 116, 4], [-40, 110, 3], [44, 112, 4], [55, 118, 3], [-20, 112, 2.5], [24, 110, 2.5]].map(([dx, y, sz], k) =>
-                        r.jsx("span", {
-                          "aria-hidden": !0,
-                          className: "boss-dot",
-                          style: { left: `calc(50% + ${dx}px)`, top: y, width: sz * 2, height: sz * 2, animationDelay: `${k * 0.27}s` },
-                        }, "d" + k),
-                      ),
-                      ...[-46, -26, -8, 10, 28, 46].map((dx, k) =>
+                      ...[-50, -28, -8, 12, 32, 52].map((dx, k) =>
                         r.jsx("span", {
                           "aria-hidden": !0,
                           className: "boss-drop",
-                          style: { left: `calc(50% + ${dx}px)`, bottom: 26, "--dx": `${dx * 0.7}px`, "--dy": `${-48 - (k % 3) * 18}px`, animationDelay: `${(k % 2) * 0.05}s` },
+                          style: { left: `calc(50% + ${dx}px)`, bottom: 26, "--dx": `${dx * 0.72}px`, "--dy": `${-52 - (k % 3) * 18}px`, animationDelay: `${(k % 2) * 0.05}s` },
                         }, k),
                       ),
                     ],
@@ -21520,7 +21822,8 @@ Error generating stack: ` +
             A &&
               n !== "boss" &&
               r.jsxs("svg", {
-                className: "pointer-events-none absolute inset-0 z-[1]",
+                className: "pointer-events-none absolute inset-0",
+                style: { zIndex: 4 },
                 width: A.w,
                 height: A.h,
                 viewBox: `0 0 ${A.w} ${A.h}`,
@@ -21560,7 +21863,8 @@ Error generating stack: ` +
               r.jsx("div", {
                 ref: bd,
                 "aria-hidden": !0,
-                className: "pointer-events-none absolute inset-0 z-[1]",
+                className: "pointer-events-none absolute inset-0",
+                style: { zIndex: 4 },
                 children: [0, 1, 2, 3, 4].map((v) =>
                   r.jsx(
                     "img",
@@ -21627,17 +21931,23 @@ Error generating stack: ` +
                       }),
                     r.jsx("span", {
                       className:
-                        "absolute top-0 left-0 h-5 w-14 animate-[splashRing_.9s_ease-out_forwards] border-2",
+                        "absolute top-0 left-0 h-5 w-14 animate-[splashRing_.9s_ease-out_forwards]",
                       /* 가운데 맞춤은 애니메이션(translate -50%)이 한다. 클래스로 또 옮기면 왼쪽 위로 밀림 */
                       style: {
                         borderRadius: "50%",
-                        borderColor: $i ? $i.color : "rgba(255,255,255,.9)",
+                        background: $i
+                          ? `radial-gradient(ellipse at 50% 50%, transparent 38%, ${$i.color}66 64%, transparent 82%)`
+                          : "radial-gradient(ellipse at 50% 50%, transparent 38%, rgba(200,242,255,.72) 64%, transparent 82%)",
                       },
                     }),
                     r.jsx("span", {
                       className:
-                        "absolute top-0 left-0 h-5 w-14 animate-[splashRing_.9s_ease-out_.18s_forwards] border border-white/70 opacity-0",
-                      style: { borderRadius: "50%" },
+                        "absolute top-0 left-0 h-5 w-14 animate-[splashRing_.9s_ease-out_.18s_forwards] opacity-0",
+                      style: {
+                        borderRadius: "50%",
+                        background:
+                          "radial-gradient(ellipse at 50% 50%, transparent 45%, rgba(235,250,255,.55) 68%, transparent 85%)",
+                      },
                     }),
                     [-16, -6, 5, 15].map((v, M) =>
                       r.jsx(
@@ -21663,71 +21973,140 @@ Error generating stack: ` +
                 ref: hd,
                 "aria-hidden": !0,
                 className:
-                  "pointer-events-none absolute top-0 left-0 z-[1] h-[18px] w-[18px] will-change-transform",
-                style: { transform: "translate(-100px, -100px)" },
+                  "pointer-events-none absolute top-0 left-0 h-[18px] w-[18px] will-change-transform",
+                style: { transform: "translate(-100px, -100px)", zIndex: 6 },
                 children: [
                   n === "bite" &&
                     r.jsx("div", {
                       className:
-                        "absolute -top-11 left-1/2 flex h-9 w-9 -translate-x-1/2 animate-bounce items-center justify-center rounded-full bg-white text-[26px] font-bold text-[#e0483e]",
-                      style: { boxShadow: "0 2px 8px rgba(10,30,60,.2)" },
-                      children: "!",
+                        "absolute left-1/2 flex -translate-x-1/2 animate-bounce items-center justify-center rounded-full",
+                      style: {
+                        top: -54,
+                        width: 44,
+                        height: 44,
+                        border: "3px solid #ffffff",
+                        background:
+                          "linear-gradient(180deg, #ffe95a 0%, #ff9d1c 100%)",
+                        boxShadow:
+                          "0 4px 10px rgba(10,15,40,0.45), 0 0 16px rgba(255,220,70,0.9)",
+                      },
+                      children: r.jsxs("svg", {
+                        viewBox: "0 0 24 24",
+                        style: { width: 26, height: 26 },
+                        children: [
+                          r.jsx("rect", {
+                            x: "9.5",
+                            y: "3",
+                            width: "5",
+                            height: "12",
+                            rx: "2.5",
+                            fill: "#6b1508",
+                          }),
+                          r.jsx("circle", {
+                            cx: "12",
+                            cy: "19",
+                            r: "2.6",
+                            fill: "#6b1508",
+                          }),
+                        ],
+                      }),
                     }),
                   (n === "waiting" || n === "bite" || n === "reel") && un && !Cr
                     ? r.jsxs(r.Fragment, {
                         children: [
+                          /* 찌 반사 (수면 아래 흐린 비침) */
+                          r.jsx("span", {
+                            "aria-hidden": !0,
+                            className:
+                              "absolute left-1/2 block -translate-x-1/2 overflow-hidden",
+                            style: {
+                              top: 11,
+                              width: 22,
+                              height: 11,
+                              opacity: 0.24,
+                              filter: "blur(0.6px)",
+                            },
+                            children: r.jsx("img", {
+                              src: Ar,
+                              alt: "",
+                              className: "block -scale-y-100 object-contain",
+                              style: {
+                                width: 22,
+                                height: 22,
+                                WebkitMaskImage:
+                                  "linear-gradient(to bottom, #000 0%, transparent 75%)",
+                                maskImage:
+                                  "linear-gradient(to bottom, #000 0%, transparent 75%)",
+                                maxWidth: "none",
+                              },
+                            }),
+                          }),
+                          /* 수면 파문 (얇은 선 대신 부드러운 수면 빛 퍼짐) */
                           r.jsx("span", {
                             className:
-                              "absolute top-0 left-1/2 block h-[18px] w-[18px] -translate-x-1/2",
+                              "absolute left-1/2 block animate-[ripplePulse_1.6s_ease-out_infinite] rounded-[50%]",
+                            style: {
+                              top: 12,
+                              width: 38,
+                              height: 11,
+                              background: dn
+                                ? `radial-gradient(ellipse at 50% 50%, ${dn.color}55 0%, ${dn.color}18 55%, transparent 78%)`
+                                : "radial-gradient(ellipse at 50% 50%, rgba(175,235,255,0.42) 0%, rgba(110,195,255,0.14) 55%, transparent 78%)",
+                            },
+                          }),
+                          r.jsx("span", {
+                            className:
+                              "absolute left-1/2 block animate-[ripplePulse_1.6s_ease-out_.5s_infinite] rounded-[50%]",
+                            style: {
+                              top: 12,
+                              width: 26,
+                              height: 7,
+                              background:
+                                "radial-gradient(ellipse at 50% 50%, rgba(220,248,255,0.48) 0%, transparent 74%)",
+                            },
+                          }),
+                          /* 찌 본체 (기존 18px 대비 약 20% 확대): 아래쪽이 물속으로 부드럽게 잠기도록 마스크 처리 */
+                          r.jsx("span", {
+                            className: "absolute left-1/2 block -translate-x-1/2",
+                            style: { top: -3, width: 24, height: 22 },
                             children: r.jsx("img", {
                               src: Ar,
                               alt: "",
                               /* 입질 흔들림은 찌 전체(줄 끝 포함)를 움직이는 쪽에서 한다 — 그림만 따로 움직이면 줄과 떨어져 보임 */
                               className: "block h-full w-full object-contain",
                               style: {
-                                clipPath: "inset(0 0 36% 0)",
+                                WebkitMaskImage:
+                                  "linear-gradient(to bottom, #000 0%, #000 54%, rgba(0,0,0,0.42) 68%, transparent 84%)",
+                                maskImage:
+                                  "linear-gradient(to bottom, #000 0%, #000 54%, rgba(0,0,0,0.42) 68%, transparent 84%)",
                                 maxWidth: "none",
-                                filter: dn
-                                  ? `drop-shadow(0 0 5px ${dn.color})`
-                                  : void 0,
                               },
                             }),
                           }),
+                          /* 은은한 수면 윤슬 (딱딱한 원형띠 대신 부드러운 반짝임 호) */
                           r.jsx("span", {
                             "aria-hidden": !0,
                             className:
-                              "absolute top-[11px] left-1/2 block h-[10px] w-[18px] -translate-x-1/2 overflow-hidden opacity-35",
-                            children: r.jsx("img", {
-                              src: Ar,
-                              alt: "",
-                              className:
-                                "block h-[18px] w-[18px] -scale-y-100 object-contain",
-                              style: {
-                                clipPath: "inset(0 0 45% 0)",
-                                maxWidth: "none",
-                              },
-                            }),
-                          }),
-                          r.jsx("span", {
-                            className:
-                              "absolute top-[10px] left-1/2 block h-[7px] w-[30px] animate-[ripplePulse_1.6s_ease-out_infinite] rounded-[50%] border",
+                              "absolute left-1/2 block -translate-x-1/2 rounded-[50%]",
                             style: {
-                              borderColor: dn
-                                ? dn.color
-                                : "rgba(255,255,255,.8)",
+                              top: 10,
+                              width: 24,
+                              height: 5,
+                              background:
+                                "radial-gradient(ellipse at 50% 80%, rgba(220,248,255,0.55) 0%, transparent 72%)",
+                              filter: "blur(0.4px)",
                             },
-                          }),
-                          r.jsx("span", {
-                            className:
-                              "absolute top-[11px] left-1/2 block h-[5px] w-[18px] animate-[ripplePulse_1.6s_ease-out_.5s_infinite] rounded-[50%] border border-white/60",
                           }),
                         ],
                       })
                     : r.jsx("img", {
                         src: Ar,
                         alt: "",
-                        className: "block h-[18px] w-[18px] object-contain",
+                        className: "block object-contain",
                         style: {
+                          width: 22,
+                          height: 22,
+                          transform: "translate(-2px, -2px)",
                           maxWidth: "none",
                           filter: dn
                             ? `drop-shadow(0 0 5px ${dn.color})`
@@ -21758,7 +22137,7 @@ Error generating stack: ` +
                   /* 판정 글씨: 보스전은 게이지 바로 아래, 낚시는 물고기 카드 바로 위.
                      굵은 Jua + 등급색 채움 + 진한 외곽선(글자 뒤) + 아래 두께 그림자 */
                   style: {
-                    top: n === "boss" ? "calc(24dvh + 160px)" : "calc(36% - 50px)",
+                    top: n === "boss" ? "calc(24dvh + 160px)" : "calc(43% - 56px)",
                     zIndex: 13,
                     fontSize: jt.kind === "perfect" ? 42 : 36,
                     fontWeight: 900,
@@ -21781,54 +22160,102 @@ Error generating stack: ` +
               R &&
               r.jsx("div", {
                 className:
-                  "absolute inset-x-0 top-[36%] z-[12] flex justify-center px-6",
+                  "absolute inset-x-0 z-[12] flex justify-center px-6",
+                style: { top: "43%" },
                 children: r.jsxs("button", {
                   "aria-label": "결과 카드 닫기",
                   onClick: () => {
                     (T(null), i("idle"));
                   },
                   className:
-                    "w-full max-w-[250px] animate-[pop_.35s_ease-out] rounded-3xl border-[3px] bg-white px-3 py-2.5 text-center",
+                    "relative w-full max-w-[264px] animate-[pop_.35s_ease-out] rounded-[26px] text-center",
                   style: {
-                    borderColor: R.grade ? ss[R.grade] : "#f7c948",
-                    boxShadow: "0 4px 16px rgba(10,30,60,.2)",
+                    padding: "16px 14px 12px",
+                    background: "linear-gradient(180deg, #fffdf8 0%, #f5ebd4 100%)",
+                    border: "3px solid #f0cb78",
+                    boxShadow:
+                      "inset 0 2px 0 rgba(255,255,255,.9), 0 0 0 2px #6b4714, 0 8px 20px rgba(10,25,55,.35)",
                   },
                   children: [
-                    r.jsx("div", {
-                      className: "flex justify-center",
-                      children: R.icon,
+                    /* 상단 등급/결과 리본 */
+                    r.jsx("span", {
+                      className: "leading-none whitespace-nowrap",
+                      style: {
+                        position: "absolute",
+                        top: -13,
+                        left: "50%",
+                        transform: "translateX(-50%)",
+                        height: 26,
+                        display: "inline-flex",
+                        alignItems: "center",
+                        padding: "2px 14px 0",
+                        borderRadius: 999,
+                        background: R.grade
+                          ? ss[R.grade]
+                          : "linear-gradient(180deg,#f7a07a 0%,#e2633c 100%)",
+                        border: "2px solid #fff3d6",
+                        boxShadow: "0 2px 0 rgba(0,0,0,.25)",
+                        fontSize: 13,
+                        color: "#fff",
+                        fontWeight: 900,
+                        WebkitTextStroke: "2px rgba(25,20,15,.65)",
+                        paintOrder: "stroke fill",
+                      },
+                      children: R.grade ?? "낚시 결과",
+                    }),
+                    /* 물고기/보상 아이콘 + 수면 광채 배경 */
+                    r.jsxs("div", {
+                      className: "relative mx-auto flex items-center justify-center rounded-2xl",
+                      style: {
+                        width: 124,
+                        height: 92,
+                        background:
+                          "radial-gradient(circle, rgba(255,255,255,.95) 0%, rgba(190,230,250,.75) 65%, rgba(155,212,245,.55) 100%)",
+                        border: "1.5px solid #c5e1f2",
+                        boxShadow: "inset 0 2px 5px rgba(255,255,255,.8)",
+                      },
+                      children: [
+                        R.icon,
+                      ],
                     }),
                     r.jsx("div", {
-                      className: "mt-0.5 text-[17px] leading-tight font-bold",
-                      style: { color: Le },
+                      className: "mt-1.5 text-[18px] leading-tight font-black",
+                      style: { color: "#1d3252" },
                       children: R.title,
                     }),
-                    R.lines.map((v, M) =>
-                      r.jsx(
-                        "div",
-                        /^콤보 /.test(v)
-                          ? {
-                              className: "my-1 flex justify-center",
-                              children: r.jsx("span", {
-                                className: "font-sans font-bold text-white",
-                                style: {
-                                  fontSize: 13,
-                                  padding: "3px 12px",
-                                  borderRadius: 999,
-                                  background: "linear-gradient(180deg,#ffa53a,#f07300)",
-                                  boxShadow: "0 2px 0 #c85a00",
-                                },
+                    r.jsx("div", {
+                      className: "mt-1 flex flex-col gap-0.5",
+                      children: R.lines.map((v, M) =>
+                        r.jsx(
+                          "div",
+                          /^콤보 /.test(v)
+                            ? {
+                                className: "my-1 flex justify-center",
+                                children: r.jsx("span", {
+                                  className: "font-sans font-bold text-white",
+                                  style: {
+                                    fontSize: 13,
+                                    padding: "3px 12px",
+                                    borderRadius: 999,
+                                    background: "linear-gradient(180deg,#ffa53a,#f07300)",
+                                    boxShadow: "0 2px 0 #c85a00",
+                                  },
+                                  children: v,
+                                }),
+                              }
+                            : {
+                                className:
+                                  "font-sans text-[12px] font-bold text-slate-600",
                                 children: v,
-                              }),
-                            }
-                          : {
-                              className:
-                                "font-sans text-[12px] font-bold text-slate-500",
-                              children: v,
-                            },
-                        M,
+                              },
+                          M,
+                        ),
                       ),
-                    ),
+                    }),
+                    r.jsx("div", {
+                      className: "mt-1.5 font-sans text-[10px] font-bold text-amber-700/70",
+                      children: "터치해서 닫기",
+                    }),
                   ],
                 }),
               }),
@@ -21876,8 +22303,8 @@ Error generating stack: ` +
               },
               children: (() => {
                 let side = n === "idle" || n === "result" || n === "casting" || n === "waiting",
-                  full = e.bossGauge >= 20,
-                  pct = Math.min(1, e.bossGauge / 20),
+                  full = isAdmin() || e.bossGauge >= 20,
+                  pct = full ? 1 : Math.min(1, e.bossGauge / 20),
                   ring = (c, deg) =>
                     `conic-gradient(${c} ${deg}deg, rgba(255,255,255,.18) ${deg}deg 360deg)`,
                   round = {
@@ -22202,11 +22629,26 @@ Error generating stack: ` +
             title: D3(l),
             onClose: () => s(null),
             children: [
-              l === "dex" && r.jsx(Y3, { s: e }),
+              l === "dex" &&
+                r.jsx(Y3, {
+                  s: e,
+                  onClaimZone: (zoneId) => {
+                    if ((e.dexRewards ?? []).includes(zoneId)) return;
+                    Snd("reward");
+                    Dt((v) => ({
+                      ...v,
+                      coins: v.coins + 500,
+                      pieces: v.pieces + 2,
+                      dexRewards: [...(v.dexRewards ?? []), zoneId],
+                    }));
+                    Se("도감 100% 완성 보상! +500코인 · 의상 조각 +2");
+                  },
+                }),
               l === "gear" && r.jsx(U3, { s: e, update: Dt, say: Se }),
               l === "pet" && r.jsx(B3, { s: e, update: Dt, say: Se }),
               l === "spot" &&
-                r.jsx(Q3, { s: e, update: Dt, say: Se, close: () => s(null) }),
+                r.jsx(Q3, { s: e, hot: hotZone, update: Dt, say: Se, close: () => s(null) }),
+              l === "titles" && r.jsx(TitleModal, { s: e, update: Dt, say: Se }),
               l === "shop" &&
                 r.jsx(L3, { s: e, update: Dt, say: Se, tab: o, setTab: c }),
               l === "bag" && r.jsx(G3, { s: e, bagCap: ws, sellAll: () => cb(!0) }),
@@ -22227,12 +22669,13 @@ Error generating stack: ` +
         l === "coordi" && r.jsx(Rg, { onClose: () => s("settings") }),
         r.jsx("style", {
           children: `
-        .ds-card { box-shadow: 0 2px 0 #e6d3ad; border: 1.5px solid #efdfbd; }
+        .ds-card { box-shadow: 0 3px 0 #d9be8c, 0 4px 10px rgba(13,42,80,.08); border: 1.5px solid #e2cba0; }
         @keyframes bob { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-6px)} }
         @keyframes wiggle { 0%,100%{transform:rotate(-1deg)} 50%{transform:rotate(1deg)} }
         @keyframes cast { 0%{transform:rotate(-5deg) translateY(2px)} 55%{transform:rotate(3deg) translateY(-1px)} 100%{transform:rotate(0)} }
         @keyframes needle { from{left:0%} to{left:100%} }
         @keyframes pop { 0%{transform:scale(.7);opacity:0} 100%{transform:scale(1);opacity:1} }
+        @keyframes bossShake { 0%,100%{transform:translate(0,0)} 20%{transform:translate(-5px,3px)} 45%{transform:translate(5px,-3px)} 70%{transform:translate(-3px,-2px)} }
         @keyframes petFloat { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-4px)} }
         @keyframes petTilt { 0%,100%{transform:rotate(-4deg)} 50%{transform:rotate(4deg)} }
         @keyframes droplet { 0%{transform:translateY(0) scale(1);opacity:1} 60%{transform:translateY(-16px) scale(1);opacity:1} 100%{transform:translateY(-4px) scale(.6);opacity:0} }
@@ -22279,6 +22722,7 @@ Error generating stack: ` +
       quest: "일일 퀘스트",
       rank: "랭킹",
       settings: "설정",
+      titles: "업적 칭호",
       design: "디자인 시트",
       coordi: "착용 테스트",
     }[t ?? "dex"];
@@ -22343,8 +22787,9 @@ Error generating stack: ` +
   /* ============================================================
    * 도감 화면
    * ============================================================ */
-  function Y3({ s: t }) {
-    let [e, a] = H.useState("fish");
+  function Y3({ s: t, onClaimZone }) {
+    let [e, a] = H.useState("fish"),
+      adm = isAdmin();
     return r.jsxs("div", {
       children: [
         r.jsxs("div", {
@@ -22353,12 +22798,12 @@ Error generating stack: ` +
             r.jsxs(yr, {
               selected: e === "fish",
               onClick: () => a("fish"),
-              children: ["물고기 (", t.dex.length, "/64)"],
+              children: ["물고기 (", adm ? 64 : t.dex.length, "/64)"],
             }),
             r.jsxs(yr, {
               selected: e === "junk",
               onClick: () => a("junk"),
-              children: ["잡동사니 (", t.junkDex.length, "/6)"],
+              children: ["잡동사니 (", adm ? 6 : t.junkDex.length, "/6)"],
             }),
           ],
         }),
@@ -22371,7 +22816,8 @@ Error generating stack: ` +
                 }),
                 os.map((n) => {
                   let i = rs.filter((s) => s.zone === n.id),
-                    l = i.filter((s) => t.dex.includes(s.id)).length;
+                    l = adm ? i.length : i.filter((s) => t.dex.includes(s.id)).length,
+                    claimed = (t.dexRewards ?? []).includes(n.id);
                   return r.jsxs(
                     "div",
                     {
@@ -22390,15 +22836,28 @@ Error generating stack: ` +
                             n.name,
                             " ",
                             r.jsxs("span", {
-                              className: "text-[#1f7fc4]",
+                              style: { color: "#1f7fc4" },
                               children: [l, "/16종"],
                             }),
+                            l >= i.length &&
+                              (claimed
+                                ? r.jsx("span", {
+                                    className:
+                                      "ml-auto rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-black text-emerald-700",
+                                    children: "완성 보상 완료",
+                                  })
+                                : r.jsx("button", {
+                                    onClick: () => onClaimZone?.(n.id),
+                                    className:
+                                      "ml-auto rounded-full bg-amber-400 px-2.5 py-0.5 text-[11px] font-black text-amber-950 shadow-sm",
+                                    children: "보상 받기 (+500코인 · 조각+2)",
+                                  })),
                           ],
                         }),
                         r.jsx("div", {
                           className: "grid grid-cols-4 gap-1.5",
                           children: i.map((s) => {
-                            let o = t.dex.includes(s.id);
+                            let o = adm || t.dex.includes(s.id);
                             return r.jsxs(
                               "div",
                               {
@@ -22465,7 +22924,7 @@ Error generating stack: ` +
           : r.jsx("div", {
               className: "grid grid-cols-3 gap-1.5",
               children: Dn.map((n) => {
-                let i = t.junkDex.includes(n.id);
+                let i = adm || t.junkDex.includes(n.id);
                 return r.jsxs(
                   "div",
                   {
@@ -22732,13 +23191,105 @@ Error generating stack: ` +
   }
 
   /* ============================================================
+   * 업적 칭호 화면
+   * ============================================================ */
+  function TitleModal({ s: t, update: e, say: a }) {
+    let list = getTitles(t),
+      bonus = calcTitleBonus(t),
+      cur = t.titleOverride,
+      parts = [];
+    if (bonus.exp) parts.push(`경험치 +${Math.round(bonus.exp * 100)}%`);
+    if (bonus.rare) parts.push(`대어 +${Math.round(bonus.rare * 100)}%`);
+    if (bonus.sell) parts.push(`판매가 +${Math.round(bonus.sell * 100)}%`);
+    if (bonus.gauge) parts.push(`초록칸 +${bonus.gauge}`);
+    return r.jsxs("div", {
+      className: "flex flex-col gap-2",
+      children: [
+        r.jsxs("div", {
+          className: "flex items-center justify-between rounded-2xl bg-white p-3 ds-card",
+          children: [
+            r.jsxs("div", {
+              children: [
+                r.jsx("div", { className: "text-[11px] font-bold text-slate-400", children: "현재 장착 칭호 · 해금된 모든 칭호는 보유 효과 적용" }),
+                r.jsx("div", { className: "text-[15px] font-black text-slate-800", children: `${titleIcon(cur ?? Kf(t.lv))} ${cur ?? Kf(t.lv)}` }),
+                parts.length > 0 &&
+                  r.jsxs("div", {
+                    className: "mt-1 text-[11px] font-bold",
+                    style: { color: "#1f74b8" },
+                    children: ["보유 효과 합계: ", parts.join(" · ")],
+                  }),
+              ],
+            }),
+            cur &&
+              r.jsx(yr, {
+                onClick: () => {
+                  Snd("tap");
+                  e((o) => ({ ...o, titleOverride: null }));
+                  a("레벨 기본 칭호로 변경했어요");
+                },
+                children: "기본 칭호로",
+              }),
+          ],
+        }),
+        list.map((it) => {
+          let eq = cur === it.id;
+          return r.jsxs(
+            "div",
+            {
+              className: "flex items-center justify-between gap-2 rounded-2xl bg-white p-3 ds-card",
+              style: { opacity: it.ok ? 1 : 0.6 },
+              children: [
+                r.jsxs("div", {
+                  children: [
+                    r.jsxs("div", {
+                      className: "flex flex-wrap items-center gap-1.5 text-[14px] font-black text-slate-800",
+                      children: [
+                        `${titleIcon(it.id)} ${it.id}`,
+                        r.jsx("span", {
+                          className: "rounded-md px-1.5 py-0.5 text-[10px] font-black",
+                          style: {
+                            background: it.ok ? "#e0f2fe" : "#f1f5f9",
+                            color: it.ok ? "#0369a1" : "#64748b",
+                          },
+                          children: it.label,
+                        }),
+                      ],
+                    }),
+                    r.jsx("div", { className: "text-[11px] font-bold text-slate-400", children: it.cond }),
+                  ],
+                }),
+                it.ok
+                  ? r.jsx(yr, {
+                      selected: eq,
+                      onClick: () => {
+                        Snd("tap");
+                        e((o) => ({ ...o, titleOverride: it.id }));
+                        a(`칭호 [${it.id}] 장착!`);
+                      },
+                      children: eq ? "장착중" : "장착",
+                    })
+                  : r.jsx("span", {
+                      className: "rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-bold text-slate-400",
+                      children: "미해금",
+                    }),
+              ],
+            },
+            it.id,
+          );
+        }),
+      ],
+    });
+  }
+
+  /* ============================================================
    * 낚시터 이동 화면
    * ============================================================ */
-  function Q3({ s: t, update: e, say: a, close: n }) {
+  function Q3({ s: t, hot: h, update: e, say: a, close: n }) {
     return r.jsx("div", {
       className: "flex flex-col gap-2",
       children: os.map((i) => {
         let l = t.lv < i.minLv && !isAdmin(),
+          isHot = h && h.zone === i.id,
           s = rs
             .filter((o) => o.zone === i.id)
             .map((o) => o.name)
@@ -22764,14 +23315,26 @@ Error generating stack: ` +
                 className: "min-w-0 flex-1",
                 children: [
                   r.jsxs("div", {
-                    className: "font-black text-slate-800",
+                    className: "flex flex-wrap items-center gap-1.5 font-black text-slate-800",
                     children: [
                       i.name,
-                      " ",
                       r.jsxs("span", {
                         className: "text-[12px] text-slate-400",
                         children: ["(Lv.", i.minLv, "+)"],
                       }),
+                      isHot &&
+                        r.jsx("span", {
+                          className:
+                            "rounded-md px-2 py-0.5 text-[10px] font-black text-white",
+                          style: {
+                            borderRadius: 6,
+                            background: h.type === "rare" ? "#f97316" : "#10b981",
+                          },
+                          children:
+                            h.type === "rare"
+                              ? `🔥 핫타임 · 대어2배 (${h.leftMin}분)`
+                              : `💰 핫타임 · 판매+30% (${h.leftMin}분)`,
+                        }),
                     ],
                   }),
                   r.jsx("div", {
@@ -22812,7 +23375,8 @@ Error generating stack: ` +
   function L3({ s: t, update: e, say: a, tab: n, setTab: i }) {
     let l = [
         ["coordi", "코디"],
-        ["fx", "이펙트"],
+        ["fx_fish", "낚시효과"],
+        ["fx_bg", "배경효과"],
         ["bait", "미끼"],
         ["piece", "교환"],
       ],
@@ -22968,11 +23532,11 @@ Error generating stack: ` +
           ],
         }),
         r.jsx("div", {
-          className: "mb-2 flex flex-wrap gap-1.5",
+          className: "mb-2 flex gap-1",
           children: l.map(([y, z]) =>
             r.jsx(
               yr,
-              { selected: n === y, onClick: () => i(y), children: z },
+              { selected: n === y, onClick: () => i(y), compact: !0, children: z },
               y,
             ),
           ),
@@ -23242,11 +23806,13 @@ Error generating stack: ` +
               }),
             ],
           }),
-        n === "fx" &&
+        (n === "fx_fish" || n === "fx_bg") &&
           r.jsxs("div", {
             className: "flex flex-col gap-2",
             children: [
-              If.map(({ key: y, label: z, hint: G }) =>
+              If.filter(({ key: y }) =>
+                n === "fx_fish" ? y !== "ambiance" : y === "ambiance",
+              ).map(({ key: y, label: z, hint: G }) =>
                 r.jsxs(
                   "div",
                   {
@@ -23357,34 +23923,58 @@ Error generating stack: ` +
                 children: "날개",
               }),
               fs.map((y) => {
-                let z = u(y.id),
-                  G = s.wing === y.id;
+                let soon = [
+                    "wing_dragon",
+                    "wing_ice",
+                    "wing_phoenix",
+                    "wing_galaxy",
+                    "wing_deepsea",
+                  ].includes(y.id),
+                  z = !soon && u(y.id),
+                  G = !soon && s.wing === y.id;
                 return r.jsxs(
                   "div",
                   {
                     className:
                       "flex items-center gap-3 rounded-2xl bg-white p-3 ds-card",
+                    style: soon ? { opacity: 0.65 } : void 0,
                     children: [
-                      r.jsx(id, {
-                        char: t.char,
-                        w: 118,
-                        h: 104,
-                        label: `${y.name} 착용 미리보기`,
-                        children: r.jsx(sn, {
-                          char: t.char,
-                          equip: { wing: y.id },
-                          alt: `${o} ${y.name} 미리보기`,
-                          coordi: p
-                            ? { img: p, hat: !0 }
-                            : d && C
-                              ? {
-                                  img: C,
-                                  hat: d.hat,
-                                  pad: Yn(d.id, t.char, d.hat),
-                                }
-                              : void 0,
-                        }),
-                      }),
+                      soon
+                        ? r.jsxs("div", {
+                            className:
+                              "flex shrink-0 flex-col items-center justify-center rounded-2xl border border-slate-200 bg-slate-100 text-slate-400",
+                            style: { width: 118, height: 104 },
+                            children: [
+                              r.jsx("span", {
+                                className: "text-[22px] leading-none",
+                                children: "🔒",
+                              }),
+                              r.jsx("span", {
+                                className: "mt-1 text-[11px] font-black",
+                                children: "준비중",
+                              }),
+                            ],
+                          })
+                        : r.jsx(id, {
+                            char: t.char,
+                            w: 118,
+                            h: 104,
+                            label: `${y.name} 착용 미리보기`,
+                            children: r.jsx(sn, {
+                              char: t.char,
+                              equip: { wing: y.id },
+                              alt: `${o} ${y.name} 미리보기`,
+                              coordi: p
+                                ? { img: p, hat: !0 }
+                                : d && C
+                                  ? {
+                                      img: C,
+                                      hat: d.hat,
+                                      pad: Yn(d.id, t.char, d.hat),
+                                    }
+                                  : void 0,
+                            }),
+                          }),
                       r.jsxs("div", {
                         className: "relative min-w-0 flex-1",
                         children: [
@@ -23410,17 +24000,21 @@ Error generating stack: ` +
                         ],
                       }),
                       r.jsx(Qt, {
-                        ariaLabel: z
-                          ? `${y.name} ${G ? "벗기" : "착용"}`
-                          : `${y.name} 교환`,
-                        disabled: !z && t.pieces < y.pieces,
-                        tone: G ? "dark" : "blue",
-                        onClick: () => T(y),
-                        children: G
-                          ? "착용 중 · 벗기"
+                        ariaLabel: soon
+                          ? `${y.name} 준비중`
                           : z
-                            ? "착용"
-                            : `조각 ${y.pieces}개로 교환`,
+                            ? `${y.name} ${G ? "벗기" : "착용"}`
+                            : `${y.name} 교환`,
+                        disabled: soon || (!z && t.pieces < y.pieces),
+                        tone: G ? "dark" : "blue",
+                        onClick: () => !soon && T(y),
+                        children: soon
+                          ? "준비중"
+                          : G
+                            ? "착용 중 · 벗기"
+                            : z
+                              ? "착용"
+                              : `조각 ${y.pieces}개로 교환`,
                       }),
                     ],
                   },
@@ -23617,9 +24211,7 @@ Error generating stack: ` +
                         className: "text-[12px] font-bold text-slate-500",
                         children: [
                           i.cm,
-                          "cm · ",
-                          nameGa(zt.find((o) => o.key === i.by)?.name),
-                          " 잡음",
+                          "cm",
                         ],
                       }),
                     ],
@@ -23835,7 +24427,8 @@ Error generating stack: ` +
                 ],
               }),
               r.jsx("span", {
-                className: "shrink-0 font-black text-[#1f74b8]",
+                className: "shrink-0 font-black",
+                style: { color: "#1f74b8" },
                 children: value(p),
               }),
             ],

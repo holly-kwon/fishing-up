@@ -84,6 +84,7 @@
     if (ctx.state === "suspended") ctx.resume();
     if (!unlocked) {
       unlocked = true;
+      preloadSfx();
       if (pendingBgm !== undefined) startBgm(pendingBgm);
     }
   }
@@ -202,61 +203,64 @@
   /* ---------------- 효과음 목록 ---------------- */
 
   var SFX = {
-    // 버튼 탭: 짧은 나무 톡
+    // 버튼 탭: 귀에 부담 없는 부드러운 우드 톡
     tap: function (o, t) {
-      tone(o, 1100, t, 0.045, "sine", 0.16, 700, 0.002);
-      noise(o, t, 0.02, "bandpass", 2500, null, 0.06, 3);
+      tone(o, 760, t, 0.04, "triangle", 0.14, 480, 0.002);
+      noise(o, t, 0.016, "bandpass", 1900, null, 0.045, 2.5);
     },
-    // 던지기: 낚싯줄 휘익 + 릴이 풀리는 짧은 지르르
+    // 던지기: 낚싯대 휘익 스윙 + 릴 풀리는 촘촘한 지르르
     cast: function (o, t) {
-      noise(o, t, 0.34, "bandpass", 900, 4200, 0.38, 3);
-      noise(o, t + 0.05, 0.3, "bandpass", 4200, 1500, 0.26, 3);
-      for (var i = 0; i < 7; i++) noise(o, t + 0.12 + i * 0.03, 0.015, "highpass", 4000, null, 0.07 - i * 0.007);
+      tone(o, 220, t, 0.16, "triangle", 0.12, 620, 0.01);
+      noise(o, t, 0.32, "bandpass", 750, 3800, 0.36, 2.4);
+      noise(o, t + 0.06, 0.28, "bandpass", 3600, 1200, 0.22, 2.5);
+      for (var i = 0; i < 8; i++) noise(o, t + 0.11 + i * 0.026, 0.012, "highpass", 3600, null, 0.065 - i * 0.006);
     },
-    // 찌 착수: 퐁당 + 물방울 튀김
+    // 찌 착수: 묵직한 풍덩 바디 + 물방울 흩어짐
     splash: function (o, t) {
-      tone(o, 420, t, 0.11, "sine", 0.5, 1100, 0.003);
-      noise(o, t, 0.28, "lowpass", 3000, 500, 0.3);
-      bubbles(o, t + 0.06, 5, 0.25, 900, 1800, 0.09);
+      tone(o, 260, t, 0.13, "sine", 0.42, 95, 0.003);
+      tone(o, 440, t + 0.015, 0.1, "sine", 0.34, 1080, 0.003);
+      noise(o, t, 0.3, "lowpass", 2800, 420, 0.32);
+      bubbles(o, t + 0.05, 6, 0.26, 850, 1850, 0.09);
     },
     // 가짜 입질: 찌가 톡
     nibble: function (o, t) {
-      drop(o, 600, t, 0.18);
-      noise(o, t, 0.06, "lowpass", 1500, 400, 0.08);
+      drop(o, 560, t, 0.18);
+      noise(o, t, 0.055, "lowpass", 1400, 380, 0.075);
     },
-    // 입질: 첨벙! + 알림 차임
+    // 입질: 첨벙! + 또렷한 알림 차임
     bite: function (o, t) {
-      tone(o, 300, t, 0.14, "sine", 0.45, 900, 0.003);
-      noise(o, t, 0.22, "lowpass", 2600, 600, 0.3);
-      arp(o, [84, 91], t + 0.06, 0.08, 0.3, 0.22, "chime");
+      tone(o, 280, t, 0.15, "sine", 0.48, 920, 0.003);
+      noise(o, t, 0.24, "lowpass", 2800, 550, 0.32);
+      arp(o, [84, 91], t + 0.05, 0.075, 0.32, 0.24, "chime");
     },
-    // 카운트다운: 나무 블록 똑딱
+    // 카운트다운: 덜 날카로운 나무 블록 똑딱
     tick: function (o, t) {
-      tone(o, 1250, t, 0.05, "sine", 0.15, 1100, 0.001);
-      noise(o, t, 0.015, "bandpass", 3000, null, 0.05, 4);
+      tone(o, 920, t, 0.045, "triangle", 0.13, 760, 0.001);
+      noise(o, t, 0.014, "bandpass", 2400, null, 0.04, 3.5);
     },
     tickLast: function (o, t) {
-      tone(o, 1650, t, 0.07, "sine", 0.2, 1500, 0.001);
-      noise(o, t, 0.02, "bandpass", 3500, null, 0.07, 4);
+      tone(o, 1240, t, 0.065, "triangle", 0.18, 1060, 0.001);
+      noise(o, t, 0.018, "bandpass", 2900, null, 0.06, 3.5);
     },
-    // 당기기 시작: 릴 감는 다르륵
+    // 당기기 시작: 릴 감는 탄력적인 다르륵
     reel: function (o, t) {
       for (var i = 0; i < 10; i++) {
-        noise(o, t + i * 0.028, 0.018, "bandpass", 2200 + i * 120, null, 0.3, 3);
+        noise(o, t + i * 0.025, 0.016, "bandpass", 2100 + i * 140, null, 0.28, 3.2);
       }
-      tone(o, 260, t, 0.28, "triangle", 0.1, 520);
+      tone(o, 240, t, 0.26, "triangle", 0.12, 540);
     },
-    // 판정
+    // 판정: PERFECT는 타격감 있는 어택 + 상행 차임
     perfect: function (o, t) {
-      arp(o, [79, 84, 88, 91, 96], t, 0.045, 0.45, 0.2, "chime");
-      noise(o, t + 0.18, 0.35, "highpass", 7000, null, 0.05);
+      pluck(o, midi(84), t, 0.16, 0.22);
+      arp(o, [79, 84, 88, 91, 96], t, 0.04, 0.48, 0.21, "chime");
+      noise(o, t + 0.16, 0.34, "highpass", 6800, null, 0.055);
     },
     good: function (o, t) {
-      arp(o, [79, 84], t, 0.07, 0.3, 0.22, "pluck");
+      arp(o, [79, 84], t, 0.065, 0.28, 0.22, "pluck");
     },
     miss: function (o, t) {
-      arp(o, [64, 60], t, 0.1, 0.22, 0.22, "pluck");
-      tone(o, 200, t + 0.1, 0.25, "triangle", 0.1, 120);
+      arp(o, [64, 59], t, 0.095, 0.22, 0.22, "pluck");
+      tone(o, 190, t + 0.09, 0.24, "triangle", 0.11, 110);
     },
     // 물고기가 도망감: 첨벙 + 내려가는 음
     escape: function (o, t) {
@@ -268,23 +272,25 @@
     catch: function (o, t) {
       tone(o, 380, t, 0.1, "sine", 0.3, 950, 0.003);
       noise(o, t, 0.2, "lowpass", 2500, 500, 0.18);
-      arp(o, [72, 76, 79, 84], t + 0.08, 0.07, 0.35, 0.2, "pluck");
+      arp(o, [72, 76, 79, 84], t + 0.08, 0.065, 0.35, 0.2, "pluck");
     },
     catchRare: function (o, t) {
-      tone(o, 380, t, 0.1, "sine", 0.3, 950, 0.003);
-      noise(o, t, 0.2, "lowpass", 2500, 500, 0.18);
-      arp(o, [72, 76, 79, 84, 88, 91], t + 0.08, 0.06, 0.5, 0.18, "chime");
-      noise(o, t + 0.4, 0.5, "highpass", 7500, null, 0.05);
+      tone(o, 380, t, 0.1, "sine", 0.32, 960, 0.003);
+      noise(o, t, 0.22, "lowpass", 2600, 500, 0.2);
+      arp(o, [72, 76, 79, 84, 88, 91], t + 0.07, 0.055, 0.52, 0.2, "chime");
+      noise(o, t + 0.38, 0.5, "highpass", 7200, null, 0.055);
     },
     catchLegend: function (o, t) {
-      tone(o, 380, t, 0.12, "sine", 0.32, 950, 0.003);
-      noise(o, t, 0.25, "lowpass", 2500, 500, 0.2);
-      arp(o, [67, 72, 76, 79], t + 0.08, 0.08, 0.3, 0.16, "pluck");
-      [72, 76, 79, 84].forEach(function (n) {
-        tone(o, midi(n), t + 0.45, 1.1, "triangle", 0.09, null, 0.03);
-        tone(o, midi(n) * 1.005, t + 0.45, 1.1, "sine", 0.05, null, 0.03);
+      tone(o, 140, t, 0.18, "sine", 0.36, 75, 0.003);
+      tone(o, 380, t, 0.12, "sine", 0.32, 980, 0.003);
+      noise(o, t, 0.28, "lowpass", 2800, 480, 0.22);
+      arp(o, [67, 72, 76, 79], t + 0.07, 0.07, 0.32, 0.18, "pluck");
+      [60, 72, 76, 79, 84].forEach(function (n) {
+        tone(o, midi(n), t + 0.4, 1.15, "triangle", 0.085, null, 0.03);
+        tone(o, midi(n) * 1.004, t + 0.4, 1.15, "sine", 0.055, null, 0.03);
       });
-      arp(o, [96, 100, 103, 108], t + 0.5, 0.06, 0.6, 0.08, "chime");
+      arp(o, [88, 91, 96, 100, 103, 108], t + 0.45, 0.05, 0.65, 0.085, "chime");
+      noise(o, t + 0.48, 0.65, "highpass", 7500, null, 0.05);
     },
     // 잡동사니: 띠요옹
     junk: function (o, t) {
@@ -329,16 +335,18 @@
       soft(o, midi(52), t + 0.75, 0.35, 0.08);
       soft(o, midi(51), t + 0.95, 0.5, 0.08);
     },
-    // 보스 명중: 퍽 + 물 튐
+    // 보스 명중: 묵직한 타격 펀치 + 물 튐
     bossHit: function (o, t) {
-      tone(o, 170, t, 0.16, "sine", 0.55, 55);
-      noise(o, t, 0.1, "bandpass", 1400, 500, 0.3, 1.5);
-      bubbles(o, t + 0.04, 3, 0.12, 800, 1500, 0.06);
+      tone(o, 180, t, 0.17, "sine", 0.62, 50);
+      tone(o, 95, t, 0.12, "triangle", 0.32, 42);
+      noise(o, t, 0.12, "bandpass", 1500, 480, 0.34, 1.4);
+      bubbles(o, t + 0.04, 4, 0.14, 800, 1600, 0.07);
     },
     bossCritical: function (o, t) {
-      tone(o, 190, t, 0.22, "sine", 0.65, 45);
-      noise(o, t, 0.16, "bandpass", 1800, 500, 0.4, 1.2);
-      arp(o, [88, 95], t + 0.05, 0.06, 0.35, 0.14, "chime");
+      tone(o, 210, t, 0.24, "sine", 0.7, 42);
+      tone(o, 110, t, 0.16, "triangle", 0.38, 40);
+      noise(o, t, 0.18, "bandpass", 1900, 480, 0.42, 1.2);
+      arp(o, [88, 95, 100], t + 0.04, 0.05, 0.38, 0.16, "chime");
     },
     // 보스 처치: 쿵 + 팡파레
     bossDefeat: function (o, t) {
@@ -353,10 +361,53 @@
     },
   };
 
+  var SFX_FILES = {
+    tap: "assets/sfx/tap.wav",
+    cast: "assets/sfx/cast.wav",
+    splash: "assets/sfx/splash.wav?v=2",
+    bite: "assets/sfx/bite.wav",
+    reel: "assets/sfx/reel.wav",
+    perfect: "assets/sfx/perfect.wav",
+    good: "assets/sfx/good.wav",
+    miss: "assets/sfx/miss.wav",
+    catch: "assets/sfx/catch.wav",
+    catchRare: "assets/sfx/catchRare.wav",
+    catchLegend: "assets/sfx/catchLegend.wav",
+    coins: "assets/sfx/coins.wav",
+    bossHit: "assets/sfx/bossHit.wav?v=2",
+    bossCritical: "assets/sfx/bossCritical.wav?v=2",
+    bossDefeat: "assets/sfx/bossDefeat.wav",
+  };
+  var sfxBuffers = {};
+  var sfxPreloaded = false;
+  function preloadSfx() {
+    if (sfxPreloaded || !ensureContext()) return;
+    sfxPreloaded = true;
+    Object.keys(SFX_FILES).forEach(function (k) {
+      fetch(SFX_FILES[k])
+        .then(function (r) { return r.ok ? r.arrayBuffer() : null; })
+        .then(function (ab) { return ab ? ctx.decodeAudioData(ab) : null; })
+        .then(function (buf) { if (buf) sfxBuffers[k] = buf; })
+        .catch(function () {});
+    });
+  }
+
   function play(name) {
     if (!settings.sfx || !unlocked) return;
+    if (!ensureContext()) return;
+    preloadSfx();
+    var buf = sfxBuffers[name];
+    if (buf) {
+      try {
+        var src = ctx.createBufferSource();
+        src.buffer = buf;
+        src.connect(sfxOut);
+        src.start(0);
+        return;
+      } catch (e) {}
+    }
     var fn = SFX[name];
-    if (!fn || !ensureContext()) return;
+    if (!fn) return;
     try {
       fn(sfxOut, ctx.currentTime + 0.01);
     } catch (e) {}
