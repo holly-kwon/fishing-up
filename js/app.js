@@ -17397,6 +17397,8 @@ Error generating stack: ` +
         color: "#f7c948",
         particle: "assets/fx/sparkle_gold.webp",
         bobberImg: "assets/fx/bobber_gold.webp",
+        bobberAspect: 0.797,
+        bobberTipX: 0.5,
         ready: !0,
         pair: "금실",
       },
@@ -17409,6 +17411,8 @@ Error generating stack: ` +
         color: "#ffd23e",
         particle: "assets/fx/sparkle_gold.webp",
         bobberImg: "assets/fx/bobber_star.webp",
+        bobberAspect: 0.805,
+        bobberTipX: 0.5,
         ready: !0,
         pair: "별빛 줄",
       },
@@ -17421,6 +17425,8 @@ Error generating stack: ` +
         color: "#bae6fd",
         particle: "assets/wing/particle_bubble.webp",
         bobberImg: "assets/fx/bobber_platy.webp",
+        bobberAspect: 1.34,
+        bobberTipX: 0.33,
         ready: !0,
       },
       {
@@ -17432,6 +17438,8 @@ Error generating stack: ` +
         color: "#fde047",
         particle: "assets/fx/droplet.webp",
         bobberImg: "assets/fx/bobber_duck.webp",
+        bobberAspect: 0.785,
+        bobberTipX: 0.44,
         ready: !0,
       },
       {
@@ -17443,6 +17451,8 @@ Error generating stack: ` +
         color: "#4ade80",
         particle: "assets/fx/droplet.webp",
         bobberImg: "assets/fx/bobber_melon.webp",
+        bobberAspect: 0.824,
+        bobberTipX: 0.5,
         ready: !0,
       },
       {
@@ -17454,6 +17464,8 @@ Error generating stack: ` +
         color: "#f0a040",
         particle: "assets/fx/sparkle_gold.webp",
         bobberImg: "assets/fx/bobber_drumstick.webp",
+        bobberAspect: 0.457,
+        bobberTipX: 0.5,
         ready: !0,
       },
       {
@@ -20880,6 +20892,14 @@ Error generating stack: ` +
         "mx-auto flex w-full max-w-[430px] flex-col bg-[#0a2a52] font-display select-none",
       style: { height: "100%", minHeight: "100%" },
       children: [
+        r.jsx("div", {
+          "aria-hidden": !0,
+          style: {
+            height: "env(safe-area-inset-top)",
+            background: "#0d2a50",
+            flexShrink: 0,
+          },
+        }),
         r.jsxs("div", {
           ref: N,
           className: "relative min-h-0 flex-1 overflow-hidden",
@@ -20917,19 +20937,9 @@ Error generating stack: ` +
                         : "radial-gradient(ellipse 110% 85% at 50% 48%, rgba(0,0,0,0) 60%, rgba(45,10,55,0.26) 100%)",
                 },
               }),
-            r.jsx("div", {
-              "aria-hidden": !0,
-              className: "pointer-events-none absolute inset-x-0 top-0",
-              style: {
-                height: 62,
-                zIndex: 1,
-                background:
-                  "linear-gradient(180deg, #0a2a52 0%, rgba(10,42,82,0.82) 38%, rgba(10,42,82,0) 100%)",
-              },
-            }),
             zd && r.jsx(_g, { item: zd, night: e.zone === 3 || e.zone === 4 }),
             r.jsxs("div", {
-              className: "absolute inset-x-0 top-0 z-[8] pt-safe",
+              className: "absolute inset-x-0 top-0 z-[8]",
               children: [
                 /* 상단 바: 얼굴(레벨 배지) · 닉네임+경험치 · 미끼 · 코인 */
                 r.jsxs("div", {
