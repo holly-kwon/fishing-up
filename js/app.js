@@ -16170,40 +16170,40 @@ Error generating stack: ` +
         id: "suit_shark",
         name: "상어 슈트",
         desc: "회색 후드에 상어 이빨, 등지느러미와 꼬리",
-        pieces: 2,
+        pieces: 10,
         legacyId: "body_shark",
       },
       {
         id: "suit_pig",
         name: "돼지 슈트",
         desc: "분홍 돼지코와 귀, 돌돌 말린 꼬리",
-        pieces: 2,
+        pieces: 10,
         legacyId: "body_pig",
       },
       {
         id: "suit_dino",
         name: "공룡 슈트",
         desc: "초록 몸에 등에 뾰족한 돌기, 긴 꼬리",
-        pieces: 2,
+        pieces: 10,
       },
       {
         id: "suit_penguin",
         name: "펭귄 슈트",
         desc: "검정·흰색 몸, 노란 부리 장식, 짧은 날개 팔",
-        pieces: 2,
+        pieces: 10,
         legacyId: "body_penguin",
       },
       {
         id: "suit_bear",
         name: "곰 슈트",
         desc: "갈색 몸, 둥근 귀, 배에 밝은 원형 무늬",
-        pieces: 2,
+        pieces: 10,
       },
       {
         id: "suit_cat",
         name: "고양이 슈트",
         desc: "크림 몸에 주황 줄무늬, 고양이 귀와 줄무늬 꼬리",
-        pieces: 2,
+        pieces: 10,
         legacyId: "body_cat",
       },
     ],
@@ -16245,7 +16245,7 @@ Error generating stack: ` +
         id: "wing_angel",
         name: "천사 날개",
         desc: "큰 깃털·작은 깃털·솜털 3층, 깃털 끝은 은은한 금빛",
-        pieces: 3,
+        pieces: 20,
         body: "assets/wing/angel.webp",
         glow: "assets/wing/angel_glow.webp",
         particle: "assets/wing/particle_feather.webp",
@@ -16260,7 +16260,7 @@ Error generating stack: ` +
         id: "wing_devil",
         name: "악마 날개",
         desc: "박쥐형 막 날개, 검붉은 막에 붉은 림 라이트와 발톱",
-        pieces: 3,
+        pieces: 20,
         body: "assets/wing/devil.webp",
         glow: "assets/wing/devil_glow.webp",
         particle: "assets/wing/particle_ember.webp",
@@ -16275,7 +16275,7 @@ Error generating stack: ` +
         id: "wing_fairy",
         name: "요정 날개",
         desc: "투명한 나비·잠자리형 날개 4장, 무지갯빛 오색 광택",
-        pieces: 3,
+        pieces: 20,
         body: "assets/wing/fairy2.webp",
         glow: "assets/wing/fairy2_glow.webp",
         particle: "assets/wing/particle_pollen.webp",
@@ -16290,7 +16290,7 @@ Error generating stack: ` +
         id: "wing_dragon",
         name: "드래곤 날개",
         desc: "비늘 뼈대와 가죽 막, 비늘 틈에서 새는 청록빛",
-        pieces: 3,
+        pieces: 20,
         body: "assets/wing/dragon.webp",
         glow: "assets/wing/dragon_glow.webp",
         particle: "assets/wing/particle_spark.webp",
@@ -16305,7 +16305,7 @@ Error generating stack: ` +
         id: "wing_ice",
         name: "얼음 크리스탈 날개",
         desc: "깃털 모양 얼음 결정이 겹겹이, 빛 반사와 굴절",
-        pieces: 3,
+        pieces: 20,
         body: "assets/wing/ice.webp",
         glow: "assets/wing/ice_glow.webp",
         particle: "assets/wing/particle_snow.webp",
@@ -16320,7 +16320,7 @@ Error generating stack: ` +
         id: "wing_phoenix",
         name: "불사조 날개",
         desc: "붉은·주황·금색 깃털 끝이 불꽃으로 타오름",
-        pieces: 3,
+        pieces: 20,
         body: "assets/wing/phoenix.webp",
         glow: "assets/wing/phoenix_glow.webp",
         particle: "assets/wing/particle_goldfeather.webp",
@@ -16335,7 +16335,7 @@ Error generating stack: ` +
         id: "wing_galaxy",
         name: "은하수 날개",
         desc: "날개 안에 담긴 우주, 별과 성운, 별빛 테두리",
-        pieces: 3,
+        pieces: 20,
         body: "assets/wing/galaxy.webp",
         glow: "assets/wing/galaxy_glow.webp",
         particle: "assets/wing/particle_star.webp",
@@ -16350,7 +16350,7 @@ Error generating stack: ` +
         id: "wing_deepsea",
         name: "심해 지느러미 날개",
         desc: "반투명 지느러미·촉수 날개, 청록·보라 생체 발광",
-        pieces: 3,
+        pieces: 20,
         body: "assets/wing/deepsea.webp",
         glow: "assets/wing/deepsea_glow.webp",
         particle: "assets/wing/particle_bubble.webp",
@@ -18524,7 +18524,7 @@ Error generating stack: ` +
       },
     ],
     Mg = (t) => ds.find((e) => e.id === t),
-    nd = (t) => t.price ?? t.items.reduce((e, a) => e + (mr(a)?.cost ?? 0), 0),
+    nd = (t) => Math.min(7500, t.price ?? t.items.reduce((e, a) => e + (mr(a)?.cost ?? 0), 0)),
     X5 = {
       santa: {
         jaeyong: { plain: rx, hat: fx },
@@ -20458,10 +20458,10 @@ Error generating stack: ` +
         : 0,
       Kg = e ? Math.max(0, e.dex.length + e.junkDex.length - e.dexSeen) : 0,
       Vg =
-        e && e.coins >= Math.min(e.rod * 450, e.bobberLv * 380, e.bagLv * 500)
+        e && e.coins >= Math.min(e.rod * 225, e.bobberLv * 190, e.bagLv * 250)
           ? 1
           : 0,
-      $g = e && e.coins >= e.house * 2000 ? 1 : 0,
+      $g = e && e.coins >= e.house * 1000 ? 1 : 0,
       Jg = e && (isAdmin() || e.bossGauge >= 20) ? 1 : 0,
       Wg = e && e.bait <= 0 ? 1 : 0,
       Fg = e && e.bag.length >= ws ? 1 : 0,
@@ -20832,7 +20832,7 @@ Error generating stack: ` +
       setBossFlash(O ? "crit" : "hit");
       window.setTimeout(() => setBossFlash(null), 240);
       /* 체력 단계(움직이는 칸·빨라지는 바늘)를 겪도록 Perfect 4번 / Good 7번 (피버 시 +5 보너스) */
-      let X = (O ? 25 : 15) + (e.combo >= 5 ? 5 : 0),
+      let X = (O ? 25 : 18) + (e.combo >= 5 ? 5 : 0),
         B = cd - X;
       if (B > 0) {
         (ud(B),
@@ -20885,7 +20885,7 @@ Error generating stack: ` +
           1 +
           _s.sell +
           titleBonus.sell +
-          (e.house - 1) * 0.008 +
+          (e.house - 1) * 0.02 +
           (e.zone === hotZone.zone && hotZone.type === "sell" ? 0.3 : 0),
         M = Math.round(e.bag.reduce((X, B) => X + B.price, 0) * v),
         O = e.bag.length;
