@@ -22878,7 +22878,7 @@ Error generating stack: ` +
                               ),
                               children: [
                                 r.jsx("span", {
-                                  style: { display: "block", filter: e.specialBait > 0 ? void 0 : "grayscale(.7) opacity(.6)" },
+                                  style: { display: "block", marginTop: 8, filter: e.specialBait > 0 ? void 0 : "grayscale(.7) opacity(.6)" },
                                   children: r.jsx(rg, { size: 40 }),
                                 }),
                                 /* 버튼 안 작은 글씨 */
@@ -22886,7 +22886,7 @@ Error generating stack: ` +
                                   className: "font-sans",
                                   style: {
                                     position: "absolute",
-                                    top: 5,
+                                    top: 8,
                                     left: "50%",
                                     transform: "translateX(-50%)",
                                     fontSize: 9,
