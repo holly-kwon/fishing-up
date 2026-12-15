@@ -20987,7 +20987,7 @@ Error generating stack: ` +
               }),
             zd && r.jsx(_g, { item: zd, night: e.zone === 3 || e.zone === 4 }),
             r.jsxs("div", {
-              className: "absolute inset-x-0 top-0 z-[8]",
+              className: "hud-top absolute inset-x-0 top-0 z-[8]",
               children: [
                 /* 상단 바: 얼굴(레벨 배지) · 닉네임+경험치 · 미끼 · 코인 */
                 r.jsxs("div", {
@@ -22382,7 +22382,7 @@ Error generating stack: ` +
                         bottom: `min(calc(31% + ${Dr + 64}px), calc(100% - 210px))`,
                       }
                     : {
-                        left: `${Math.max(30, Rr.x)}%`,
+                        left: `max(${Math.max(30, Rr.x)}%, 108px)` /* 좁은 폰에서 말풍선이 왼쪽 밖으로 잘리지 않게 */,
                         transform: "translateX(-50%)",
                         width: "max-content",
                         maxWidth: 196,
@@ -22970,7 +22970,7 @@ Error generating stack: ` +
       children: r.jsxs("div", {
         /* 창: 금테 남색 머리띠 + 크림색 본문 (낚시 화면 게이지와 같은 계열) */
         className:
-          "flex max-h-[82dvh] w-full max-w-[430px] flex-col overflow-hidden font-sans",
+          "sheet-panel flex max-h-[82dvh] w-full max-w-[430px] flex-col overflow-hidden font-sans",
         style: {
           borderRadius: "26px 26px 0 0",
           background: "#f8f0df",
