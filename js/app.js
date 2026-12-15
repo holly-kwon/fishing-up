@@ -20917,6 +20917,16 @@ Error generating stack: ` +
                         : "radial-gradient(ellipse 110% 85% at 50% 48%, rgba(0,0,0,0) 60%, rgba(45,10,55,0.26) 100%)",
                 },
               }),
+            r.jsx("div", {
+              "aria-hidden": !0,
+              className: "pointer-events-none absolute inset-x-0 top-0",
+              style: {
+                height: 62,
+                zIndex: 1,
+                background:
+                  "linear-gradient(180deg, #0a2a52 0%, rgba(10,42,82,0.82) 38%, rgba(10,42,82,0) 100%)",
+              },
+            }),
             zd && r.jsx(_g, { item: zd, night: e.zone === 3 || e.zone === 4 }),
             r.jsxs("div", {
               className: "absolute inset-x-0 top-0 z-[8] pt-safe",
