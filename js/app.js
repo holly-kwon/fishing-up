@@ -15213,7 +15213,7 @@ Error generating stack: ` +
         emoji: "\uD83C\uDF81",
         min: 60,
         max: 140,
-        desc: "보너스 코인 또는 미끼",
+        desc: "상자 3개 중 하나를 골라 열어요",
         w: 7,
       },
       {
@@ -20073,6 +20073,8 @@ Error generating stack: ` +
       [bossHearts, setBossHearts] = H.useState(BOSS_HEARTS),
       /* 펫 선물: 물고기를 낚으면 가끔 펫이 선물을 물어옴(눌러서 받기) */
       [petGift, setPetGift] = H.useState(null),
+      /* 보물상자 미니게임: 상자 3개 중 하나 고르기 { prizes:[...3], pick:null|0..2 } */
+      [chestGame, setChestGame] = H.useState(null),
       bossEndRef = H.useRef(0),
       Mr = H.useRef({ fish: null, junkId: null, special: !1 }),
       Er = H.useRef([]),
@@ -20885,6 +20887,29 @@ Error generating stack: ` +
       vib(30);
       Se(`${(Hr?.name ?? "펫").split(" (")[0]}가 물어온 선물! ${g.label}`);
     }
+    /* 보물상자 미니게임: 상자를 건지면 결과 카드 대신 상자 3개가 뜨고 하나를 골라 보상을 받음 */
+    function chestPrize() {
+      let x = Math.random();
+      if (x < 0.06) return { kind: "pieces", n: 1, icon: "🧵", label: "의상 조각 +1", good: 3 };
+      if (x < 0.16) return { kind: "specialBait", n: 1, icon: "✨", label: "특수 미끼 +1", good: 2 };
+      if (x < 0.4) return { kind: "bait", n: 5, icon: "🪱", label: "미끼 +5", good: 1 };
+      if (x < 0.78) {
+        let n = Math.round((120 + e.zone * 80) * (1 + Math.random()));
+        return { kind: "coins", n, icon: "🪙", label: `코인 +${Rt(n)}`, good: 1 };
+      }
+      return { kind: "coins", n: 20, icon: "💨", label: "꽝! 코인 +20", good: 0 };
+    }
+    function startChestGame() {
+      setChestGame({ prizes: [chestPrize(), chestPrize(), chestPrize()], pick: null, nonce: Date.now() });
+    }
+    function pickChest(k) {
+      if (!chestGame || chestGame.pick !== null) return;
+      let g = chestGame.prizes[k];
+      setChestGame({ ...chestGame, pick: k });
+      Dt((y) => ((y[g.kind] = (y[g.kind] ?? 0) + g.n), y));
+      Snd(g.good >= 2 ? "catchRare" : g.good ? "coins" : "junk");
+      vib(g.good ? [40, 30, 60] : 30);
+    }
     function sb(v) {
       let M = Dn.find((B) => B.id === v) ?? Dn[0],
         O = Math.round(M.min + Math.random() * (M.max - M.min)),
@@ -20897,9 +20922,10 @@ Error generating stack: ` +
             (B.bestCombo = Math.max(B.bestCombo, B.combo)),
             B.combo % 5 === 0 && (B.coins += Math.min(300, B.combo * 10)),
             (B.quest.catches += 1),
-            M.id === "junk_chest" && Math.random() < 0.5)
+            M.id === "junk_chest")
           )
-            ((B.bait += 5), (X[0] = "보너스 미끼 +5"), (B.coins -= O));
+            /* 보물상자는 상자 고르기 미니게임에서 보상 */
+            B.coins -= O;
           if (M.id === "junk_gold" && Math.random() < 0.4)
             ((B.specialBait += 1), X.push("희귀 보상 · 특수 미끼 +1"));
           return (Yr(B, 8), B);
@@ -20907,6 +20933,13 @@ Error generating stack: ` +
         M.id === "junk_bottle")
       )
         X.push(Zf[Math.floor(Math.random() * Zf.length)]);
+      if (M.id === "junk_chest") {
+        (startChestGame(),
+          window.setTimeout(() => Snd("chest"), 220),
+          m("보물상자다! 하나를 골라봐"),
+          i("idle"));
+        return;
+      }
       (T({
         icon: r.jsx("img", {
           src: Yg[M.id],
@@ -22778,6 +22811,137 @@ Error generating stack: ` +
             }),
             /* 레벨업 팝업 — 눌러서 닫거나 3초 뒤 자동으로 닫힘 */
             /* 미끼 0개: 바로 사기 */
+            chestGame &&
+              r.jsx("div", {
+                className: "flex flex-col items-center justify-center animate-[fadeIn_.2s_ease-out]",
+                /* 보물상자 창: 미끼 팝업처럼 맨 위 층(캐릭터·펫·말풍선 위) */
+                style: { position: "absolute", inset: 0, zIndex: 30, background: "rgba(8,20,45,.62)", padding: "0 14px" },
+                children: r.jsxs("div", {
+                  style: {
+                    width: "100%",
+                    maxWidth: 330,
+                    padding: "30px 14px 16px",
+                    borderRadius: 26,
+                    position: "relative",
+                    background: "linear-gradient(180deg,#fffdf8 0%,#f5ebd4 100%)",
+                    border: "3px solid #f0cb78",
+                    boxShadow: "inset 0 2px 0 rgba(255,255,255,.9), 0 0 0 2px #6b4714, 0 10px 26px rgba(5,15,40,.5)",
+                    textAlign: "center",
+                  },
+                  children: [
+                    r.jsx("div", {
+                      className: "leading-none whitespace-nowrap",
+                      style: {
+                        position: "absolute",
+                        top: -18,
+                        left: "50%",
+                        transform: "translateX(-50%)",
+                        height: 36,
+                        display: "flex",
+                        alignItems: "center",
+                        padding: "3px 22px 0",
+                        borderRadius: 999,
+                        background: "linear-gradient(180deg,#ffd36e 0%,#f2a92b 55%,#d98410 100%)",
+                        border: "2.5px solid #fff1c8",
+                        boxShadow: "inset 0 2px 0 rgba(255,255,255,.5), 0 0 0 1.5px #6f3510, 0 4px 8px rgba(40,15,5,.4)",
+                        fontSize: 17,
+                        ...RIB_TXT,
+                      },
+                      children: chestGame.pick === null ? "보물상자 하나를 골라요!" : "상자를 열었어요!",
+                    }),
+                    r.jsx("div", {
+                      style: { display: "flex", justifyContent: "space-around", gap: 6 },
+                      children: chestGame.prizes.map((g, k) => {
+                        let done = chestGame.pick !== null,
+                          mine = chestGame.pick === k;
+                        return r.jsxs(
+                          "button",
+                          {
+                            "aria-label": done ? `${k + 1}번 상자: ${g.label}` : `${k + 1}번 상자 고르기`,
+                            onClick: () => pickChest(k),
+                            disabled: done,
+                            style: {
+                              flex: 1,
+                              border: "none",
+                              background: "transparent",
+                              padding: "4px 0",
+                              opacity: done && !mine ? 0.55 : 1,
+                              transform: mine ? "scale(1.12)" : void 0,
+                              transition: "transform .25s, opacity .25s",
+                            },
+                            children: [
+                              r.jsxs("div", {
+                                style: { position: "relative", height: 78 },
+                                children: [
+                                  r.jsx("img", {
+                                    src: N3,
+                                    alt: "",
+                                    draggable: !1,
+                                    className: done ? "" : "animate-[petGiftBob_1.2s_ease-in-out_infinite]",
+                                    style: {
+                                      width: 76,
+                                      height: 76,
+                                      objectFit: "contain",
+                                      margin: "0 auto",
+                                      animationDelay: `${-k * 0.35}s`,
+                                      filter: mine ? "drop-shadow(0 0 10px rgba(255,200,60,.95))" : "drop-shadow(0 3px 3px rgba(0,0,0,.25))",
+                                    },
+                                  }),
+                                  done &&
+                                    r.jsx("span", {
+                                      className: mine ? "animate-[pop_.45s_ease-out]" : "",
+                                      style: {
+                                        position: "absolute",
+                                        left: "50%",
+                                        top: -6,
+                                        transform: "translateX(-50%)",
+                                        fontSize: mine ? 34 : 26,
+                                        lineHeight: 1,
+                                        filter: "drop-shadow(0 2px 2px rgba(0,0,0,.3))",
+                                      },
+                                      children: g.icon,
+                                    }),
+                                ],
+                              }),
+                              r.jsx("div", {
+                                className: "font-sans",
+                                style: {
+                                  marginTop: 4,
+                                  minHeight: 30,
+                                  fontSize: 11.5,
+                                  fontWeight: 900,
+                                  lineHeight: 1.25,
+                                  color: mine ? (g.good ? "#a05a00" : "#64748b") : "#94a3b8",
+                                  wordBreak: "keep-all",
+                                },
+                                children: done ? g.label : "?",
+                              }),
+                            ],
+                          },
+                          k,
+                        );
+                      }),
+                    }),
+                    chestGame.pick !== null &&
+                      r.jsx("button", {
+                        onClick: () => setChestGame(null),
+                        className: "font-sans",
+                        style: {
+                          marginTop: 10,
+                          padding: "9px 30px",
+                          borderRadius: 999,
+                          border: "none",
+                          color: "#fff",
+                          fontSize: 15,
+                          fontWeight: 900,
+                          background: "linear-gradient(180deg,#5fb2ff,#2f7fe0)",
+                          boxShadow: "0 3px 0 #1d5aa8",
+                        },
+                        children: chestGame.prizes[chestGame.pick].good ? "받기!" : "아쉽다! 닫기",
+                      }),
+                  ],
+                }),
+              }),
             baitAsk &&
               r.jsx("div", {
                 style: {
