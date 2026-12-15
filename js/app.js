@@ -22315,15 +22315,19 @@ Error generating stack: ` +
               r.jsx(
                 "div",
                 {
-                  className: "pet-bubble absolute z-[6] w-max max-w-[56%]",
+                  className: "pet-bubble absolute z-[6]",
                   style: Hr
                     ? {
                         left: 12,
+                        width: "max-content",
+                        maxWidth: 210,
                         bottom: `min(calc(31% + ${Dr + 64}px), calc(100% - 210px))`,
                       }
                     : {
-                        left: `${Rr.x}%`,
+                        left: `${Math.max(30, Rr.x)}%`,
                         transform: "translateX(-50%)",
+                        width: "max-content",
+                        maxWidth: 196,
                         bottom: `calc(${Rr.bottomPct}% + 22%)`,
                       },
                   children: r.jsxs("div", {
@@ -22335,8 +22339,13 @@ Error generating stack: ` +
                     children: [
                       r.jsx("div", {
                         className:
-                          "line-clamp-2 rounded-2xl px-3.5 py-2.5 text-[15px] leading-snug font-bold",
-                        style: { color: Le, background: "#fff" },
+                          "rounded-2xl px-3.5 py-2.5 text-[14px] leading-snug font-bold",
+                        style: {
+                          color: Le,
+                          background: "#fff",
+                          whiteSpace: "normal",
+                          wordBreak: "keep-all",
+                        },
                         children: b,
                       }),
                       r.jsx("span", {
