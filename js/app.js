@@ -20213,7 +20213,9 @@ Error generating stack: ` +
       zr = H.useRef(null);
     zr.current = Xg.data ?? null;
     let xs = H.useRef(""),
-      wd = H.useRef(!0);
+      wd = H.useRef(!0),
+      hasPetRef = H.useRef(!1);
+    hasPetRef.current = !!(e?.activePet || isAdmin());
     (H.useEffect(() => {
       if (n !== "idle" || l) return;
       let v = 0,
@@ -20223,7 +20225,17 @@ Error generating stack: ` +
           v = window.setTimeout(() => {
             if (!M) return;
             wd.current = !1;
-            let B = ad(zr.current, xs.current);
+            let B = hasPetRef.current
+              ? ad(zr.current, xs.current)
+              : (() => {
+                  let lines = [
+                    "펫 입양하고 싶다…",
+                    "플래티는 말도 한다던데?!",
+                    "동반자 펫이 있으면 더 잘 낚일 텐데!",
+                    "펫·홈에서 귀여운 펫을 만나볼까?",
+                  ].filter((s) => s !== xs.current);
+                  return lines[Math.floor(Math.random() * lines.length)];
+                })();
             ((xs.current = B), m(B, 5000), O());
           }, X);
         };
@@ -22294,20 +22306,27 @@ Error generating stack: ` +
                 }),
               }),
             g &&
-              Hr /* 펫 입양 전에는 말풍선 없음 */ &&
               n !== "reel" &&
               n !== "boss" &&
               r.jsxs(
                 "div",
                 {
                   className:
-                    "pet-bubble absolute left-3 z-[6] w-max max-w-[54%] animate-[pop_.25s_ease-out]",
-                  style: {
-                    bottom: `min(calc(31% + ${Dr + 64}px), calc(100% - 210px))`,
-                    filter: "drop-shadow(0 2px 8px rgba(10,30,60,.12))",
-                    /* 풍선과 꼬리를 한 덩어리로 반투명하게(겹친 부분이 진해지지 않게) */
-                    opacity: 0.94,
-                  },
+                    "pet-bubble absolute z-[6] w-max max-w-[56%] animate-[pop_.25s_ease-out]",
+                  style: Hr
+                    ? {
+                        left: 12,
+                        bottom: `min(calc(31% + ${Dr + 64}px), calc(100% - 210px))`,
+                        filter: "drop-shadow(0 2px 8px rgba(10,30,60,.12))",
+                        opacity: 0.94,
+                      }
+                    : {
+                        left: `${Rr.x}%`,
+                        transform: "translateX(-50%)",
+                        bottom: `calc(${Rr.bottomPct}% + 22%)`,
+                        filter: "drop-shadow(0 2px 8px rgba(10,30,60,.12))",
+                        opacity: 0.94,
+                      },
                   children: [
                     r.jsx("div", {
                       className:
@@ -22317,9 +22336,19 @@ Error generating stack: ` +
                     }),
                     r.jsx("span", {
                       "aria-hidden": !0,
-                      className:
-                        "absolute -bottom-[6px] left-[18px] h-[11px] w-[13px]",
-                      style: { clipPath: "polygon(0 0, 100% 0, 30% 100%)", background: "#fff" },
+                      className: "absolute -bottom-[6px] h-[11px] w-[13px]",
+                      style: Hr
+                        ? {
+                            left: 18,
+                            clipPath: "polygon(0 0, 100% 0, 30% 100%)",
+                            background: "#fff",
+                          }
+                        : {
+                            left: "50%",
+                            transform: "translateX(-50%)",
+                            clipPath: "polygon(0 0, 100% 0, 45% 100%)",
+                            background: "#fff",
+                          },
                     }),
                   ],
                 },
