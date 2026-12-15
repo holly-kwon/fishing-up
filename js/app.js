@@ -15941,7 +15941,7 @@ Error generating stack: ` +
       bobber: "assets/design/bobber.webp",
       dex: "assets/design/icon_dex.webp",
       gear: "assets/design/icon_gear.webp",
-      pet: "assets/design/icon_pet.webp",
+      pet: "assets/design/icon_pet.webp?v=2",
       spot: "assets/design/icon_spot.webp",
       shop: "assets/design/icon_shop.webp",
       bag: "assets/design/icon_bag.webp",
