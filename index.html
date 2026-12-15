@@ -20,6 +20,49 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="js/sound.js?v=9"></script>
     <script src="js/online.js"></script>
-    <script src="js/app.js?v=37"></script>
+    <script src="js/app.js?v=38"></script>
+    <!-- 새 버전 자동 반영: 사파리가 예전 index.html을 최대 10분 들고 있어도, 열 때 version.json(캐시 안 씀)을 보고
+         버전이 바뀌었으면 주소를 바꿔 새로 받는다. 배포할 때 version.json 의 v 를 app.js?v= 와 같은 숫자로 올릴 것 -->
+    <script>
+      (function () {
+        var cur = (document.querySelector('script[src*="js/app.js?v="]') || {}).src || "";
+        cur = (cur.match(/app\.js\?v=(\d+)/) || [])[1];
+        function fresh(v) {
+          var u = new URL(location.href);
+          u.searchParams.set("v", v);
+          location.replace(u.toString());
+        }
+        function check(onStart) {
+          fetch("version.json?nc=" + Date.now(), { cache: "no-store" })
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (j) {
+              if (!j || !j.v || !cur || String(j.v) === cur) return;
+              // 같은 버전으로 계속 새로고침하는 일이 없게 한 번만
+              var key = "fu-reload-" + j.v;
+              if (onStart) {
+                if (sessionStorage.getItem(key)) return;
+                sessionStorage.setItem(key, "1");
+                fresh(j.v);
+                return;
+              }
+              // 게임 중(다시 돌아왔을 때)에는 바로 끊지 않고 띠를 띄워 직접 누르게
+              if (document.getElementById("fu-update")) return;
+              var b = document.createElement("button");
+              b.id = "fu-update";
+              b.type = "button";
+              b.textContent = "새 버전이 있어요 · 눌러서 업데이트";
+              b.style.cssText =
+                "position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 8px);z-index:9999;" +
+                "padding:9px 16px;border-radius:999px;border:2px solid #fff3d6;background:linear-gradient(180deg,#ffab82,#db562d);" +
+                "color:#fff;font:800 13px/1 system-ui,sans-serif;box-shadow:0 4px 12px rgba(0,0,0,.3);white-space:nowrap";
+              b.onclick = function () { fresh(j.v); };
+              document.body.appendChild(b);
+            })
+            .catch(function () {});
+        }
+        check(true);
+        document.addEventListener("visibilitychange", function () { if (!document.hidden) check(false); });
+      })();
+    </script>
   </body>
 </html>

@@ -17620,8 +17620,7 @@ Error generating stack: ` +
             "aria-hidden": !0,
             className:
               "absolute left-1/2 h-[9px] animate-[ripplePulse_1.8s_ease-out_infinite] rounded-[50%] border border-white/90",
-            style: { width: 42 },
-            style: { top: 48 },
+            style: { width: 42, top: 48 },
           }),
           Lt.jsx("img", {
             src: t.bobberImg,
@@ -19972,6 +19971,7 @@ Error generating stack: ` +
       [u, d] = H.useState("angry"),
       [bossFlash, setBossFlash] = H.useState(null),
       [titlePop, setTitlePop] = H.useState(null),
+      [baitAsk, setBaitAsk] = H.useState(!1),
       unlockedTitlesRef = H.useRef(null),
       [, setHotTick] = H.useState(0),
       [b, p] = H.useState(""),
@@ -20569,6 +20569,11 @@ Error generating stack: ` +
       la = on(Ns.line),
       zd = on(Ns.ambiance),
       Ar = dn?.bobberImg ?? E3,
+      /* 그림 찌(상점 찌 스킨): 높이 30px로 통일하고 그림 비율대로 폭을 정한다. 꼭지(tipX)가 줄 끝에 오게 옆으로 맞추고,
+         그림이 커진 만큼 물결·비침을 bobD만큼 아래로 내린다 */
+      bobCfg = dn?.bobberImg ? { h: 30, ar: dn.bobberAspect ?? 1, tx: dn.bobberTipX ?? 0.5 } : null,
+      bobW = bobCfg ? Math.round(bobCfg.h * bobCfg.ar) : 24,
+      bobD = bobCfg ? 8 : 0,
       Rr = Dg[e.zone] ?? Dg[1],
       Dr = ((A?.h ?? 738) * Rr.bottomPct) / 100 - 26,
       Hr =
@@ -20622,7 +20627,9 @@ Error generating stack: ` +
         return;
       }
       if (e.bait <= 0) {
-        (Se("미끼가 다 떨어졌어요! 상점에서 사세요."), c("bait"), s("shop"));
+        /* 코인이 있으면 그 자리에서 바로 사게 묻고, 없으면 상점 미끼 칸으로 */
+        if (e.coins >= 200) setBaitAsk(!0);
+        else (Se("미끼가 다 떨어졌어요! 코인이 부족해요."), c("bait"), s("shop"));
         return;
       }
       let v = z && e.specialBait > 0;
@@ -22118,9 +22125,9 @@ Error generating stack: ` +
                             className:
                               "absolute left-1/2 block -translate-x-1/2 overflow-hidden",
                             style: {
-                              top: 11,
-                              width: 22,
-                              height: 11,
+                              top: 11 + bobD,
+                              width: bobCfg ? bobW : 22,
+                              height: bobCfg ? 13 : 11,
                               opacity: 0.24,
                               filter: "blur(0.6px)",
                             },
@@ -22129,8 +22136,8 @@ Error generating stack: ` +
                               alt: "",
                               className: "block -scale-y-100 object-contain",
                               style: {
-                                width: 22,
-                                height: 22,
+                                width: bobCfg ? bobW : 22,
+                                height: bobCfg ? bobCfg.h : 22,
                                 WebkitMaskImage:
                                   "linear-gradient(to bottom, #000 0%, transparent 75%)",
                                 maskImage:
@@ -22144,8 +22151,8 @@ Error generating stack: ` +
                             className:
                               "absolute left-1/2 block animate-[ripplePulse_1.6s_ease-out_infinite] rounded-[50%]",
                             style: {
-                              top: 12,
-                              width: 38,
+                              top: 12 + bobD,
+                              width: bobCfg ? Math.max(44, bobW + 14) : 38,
                               height: 11,
                               background: dn
                                 ? `radial-gradient(ellipse at 50% 50%, ${dn.color}55 0%, ${dn.color}18 55%, transparent 78%)`
@@ -22156,8 +22163,8 @@ Error generating stack: ` +
                             className:
                               "absolute left-1/2 block animate-[ripplePulse_1.6s_ease-out_.5s_infinite] rounded-[50%]",
                             style: {
-                              top: 12,
-                              width: 26,
+                              top: 12 + bobD,
+                              width: bobCfg ? Math.max(30, bobW) : 26,
                               height: 7,
                               background:
                                 "radial-gradient(ellipse at 50% 50%, rgba(220,248,255,0.48) 0%, transparent 74%)",
@@ -22165,8 +22172,10 @@ Error generating stack: ` +
                           }),
                           /* 찌 본체 (기존 18px 대비 약 20% 확대): 아래쪽이 물속으로 부드럽게 잠기도록 마스크 처리 */
                           r.jsx("span", {
-                            className: "absolute left-1/2 block -translate-x-1/2",
-                            style: { top: -3, width: 24, height: 22 },
+                            className: bobCfg ? "absolute left-1/2 block" : "absolute left-1/2 block -translate-x-1/2",
+                            style: bobCfg
+                              ? { top: -1, width: bobW, height: bobCfg.h, transform: `translateX(-${bobCfg.tx * 100}%)` }
+                              : { top: -3, width: 24, height: 22 },
                             children: r.jsx("img", {
                               src: Ar,
                               alt: "",
@@ -22187,8 +22196,8 @@ Error generating stack: ` +
                             className:
                               "absolute left-1/2 block -translate-x-1/2 rounded-[50%]",
                             style: {
-                              top: 10,
-                              width: 24,
+                              top: 10 + bobD,
+                              width: bobCfg ? Math.max(30, bobW) : 24,
                               height: 5,
                               background:
                                 "radial-gradient(ellipse at 50% 80%, rgba(220,248,255,0.55) 0%, transparent 72%)",
@@ -22202,9 +22211,9 @@ Error generating stack: ` +
                         alt: "",
                         className: "block object-contain",
                         style: {
-                          width: 22,
-                          height: 22,
-                          transform: "translate(-2px, -2px)",
+                          width: bobCfg ? 26 : 22,
+                          height: bobCfg ? 26 : 22,
+                          transform: bobCfg ? "translate(-4px, -2px)" : "translate(-2px, -2px)",
                           maxWidth: "none",
                           filter: dn
                             ? `drop-shadow(0 0 5px ${dn.color})`
@@ -22566,6 +22575,64 @@ Error generating stack: ` +
               })(),
             }),
             /* 레벨업 팝업 — 눌러서 닫거나 3초 뒤 자동으로 닫힘 */
+            /* 미끼 0개: 바로 사기 */
+            baitAsk &&
+              r.jsx("div", {
+                style: {
+                  position: "absolute",
+                  inset: 0,
+                  zIndex: 30,
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  padding: "0 32px",
+                  background: "rgba(5,20,45,.45)",
+                },
+                onClick: () => setBaitAsk(!1),
+                children: r.jsxs("div", {
+                  className: "animate-[pop_.25s_ease-out] text-center",
+                  onClick: (ev) => ev.stopPropagation(),
+                  style: {
+                    width: "100%",
+                    maxWidth: 280,
+                    borderRadius: 24,
+                    padding: "18px 16px 14px",
+                    background: "linear-gradient(180deg, #fffdf8 0%, #f5ebd4 100%)",
+                    border: "3px solid #f0cb78",
+                    boxShadow: "0 0 0 2px #6b4714, 0 8px 20px rgba(10,25,55,.35)",
+                  },
+                  children: [
+                    r.jsx("div", { className: "text-[18px] font-black", style: { color: "#1d3252" }, children: "미끼가 다 떨어졌어요" }),
+                    r.jsx("div", {
+                      className: "mt-1 font-sans text-[12px] font-bold text-slate-500",
+                      children: `보유 코인 ${e.coins.toLocaleString()}`,
+                    }),
+                    r.jsx(Qt, {
+                      ariaLabel: "미끼 20개 사기",
+                      className: "mt-3 w-full py-2.5 text-[15px]",
+                      disabled: e.coins < 200,
+                      onClick: () => {
+                        Dt((y) => (y.coins < 200 ? y : ((y.coins -= 200), (y.bait += 20), y)));
+                        Snd("coins");
+                        setBaitAsk(!1);
+                        Se("미끼 20개 구매! 바로 던져 보세요");
+                      },
+                      children: "미끼 20개 사기 (200코인)",
+                    }),
+                    r.jsx("button", {
+                      type: "button",
+                      className: "mt-2 font-sans text-[12px] font-bold text-slate-500 underline",
+                      style: { minHeight: 0 },
+                      onClick: () => {
+                        setBaitAsk(!1);
+                        c("bait");
+                        s("shop");
+                      },
+                      children: "상점에서 보기",
+                    }),
+                  ],
+                }),
+              }),
             titlePop &&
               r.jsx("button", {
                 onClick: () => {
@@ -22798,12 +22865,17 @@ Error generating stack: ` +
                   onClaimZone: (zoneId) => {
                     if ((e.dexRewards ?? []).includes(zoneId)) return;
                     Snd("reward");
-                    Dt((v) => ({
-                      ...v,
-                      coins: v.coins + 500,
-                      pieces: v.pieces + 2,
-                      dexRewards: [...(v.dexRewards ?? []), zoneId],
-                    }));
+                    /* 빠르게 두 번 눌러도 한 번만: 지급하는 순간의 최신 상태로 다시 확인 */
+                    Dt((v) =>
+                      (v.dexRewards ?? []).includes(zoneId)
+                        ? v
+                        : {
+                            ...v,
+                            coins: v.coins + 500,
+                            pieces: v.pieces + 2,
+                            dexRewards: [...(v.dexRewards ?? []), zoneId],
+                          },
+                    );
                     Se("도감 100% 완성 보상! +500코인 · 의상 조각 +2");
                   },
                 }),
@@ -24599,9 +24671,13 @@ Error generating stack: ` +
                     ],
                   }),
                   r.jsxs("div", {
-                    className: "text-[11px] font-bold text-slate-400",
+                    className: "truncate text-[11px] font-bold text-slate-400",
                     children: [
-                      "Lv.",
+                      /* 장착 칭호(없으면 레벨 기본 칭호) 아이콘 — 예전 랭킹 함수면 title 이 없어 기본 칭호로 */
+                      titleIcon(p.title || Kf(p.lv)),
+                      " ",
+                      p.title || Kf(p.lv),
+                      " · Lv.",
                       p.lv,
                       " · ",
                       Rt(p.catches),
