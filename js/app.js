@@ -22836,11 +22836,13 @@ Error generating stack: ` +
                       })
                     : spacer,
                   baitBtn =
-                    side && e.specialBait > 0
+                    /* 특수 미끼가 0개여도 버튼은 항상 보임(0으로 표기). 0개면 켤 수 없고 안내만 */
+                    side
                       ? r.jsxs("button", {
                           "aria-label": `특수 미끼 ${z ? "끄기" : "켜기"} (${e.specialBait}개)`,
                           "aria-pressed": !!z,
-                          onClick: () => G(!z),
+                          onClick: () =>
+                            e.specialBait > 0 || z ? G(!z) : Se("특수 미끼가 없어요 · 상자·펫 선물·보스에서 얻어요"),
                           style: {
                             ...round,
                             background: z ? "conic-gradient(#e879f9, #a855f7, #e879f9)" : "#f3dfc0",
@@ -22854,7 +22856,31 @@ Error generating stack: ` +
                                 z ? "linear-gradient(180deg,#7e22ce,#4c1d95)" : "linear-gradient(180deg,#1d4f8f,#0d2f63)",
                                 void 0,
                               ),
-                              children: r.jsx(rg, { size: 40 }),
+                              children: [
+                                r.jsx("span", {
+                                  style: { display: "block", filter: e.specialBait > 0 ? void 0 : "grayscale(.7) opacity(.6)" },
+                                  children: r.jsx(rg, { size: 40 }),
+                                }),
+                                /* 버튼 안 작은 글씨 */
+                                r.jsx("span", {
+                                  className: "font-sans",
+                                  style: {
+                                    position: "absolute",
+                                    top: 5,
+                                    left: "50%",
+                                    transform: "translateX(-50%)",
+                                    fontSize: 9,
+                                    fontWeight: 900,
+                                    color: "#fff",
+                                    WebkitTextStroke: "2px rgba(20,10,40,.7)",
+                                    paintOrder: "stroke fill",
+                                    whiteSpace: "nowrap",
+                                    lineHeight: 1,
+                                    pointerEvents: "none",
+                                  },
+                                  children: "특수",
+                                }),
+                              ],
                             }),
                             badge(e.specialBait > 99 ? "99+" : `${e.specialBait}`, z ? "#a21caf" : "#0d2f63"),
                             r.jsx("span", {
