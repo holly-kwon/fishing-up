@@ -16299,9 +16299,10 @@ Error generating stack: ` +
         particle: "assets/wing/particle_spark.webp",
         particleKind: "rise",
         color: "#2ddcc8",
-        rootX: 0.13,
-        rootY: 0.7,
-        heightPct: 104,
+        rootX: 0.03,
+        rootY: 0.79,
+        /* 새 그림은 여백 없이 꽉 차고 가로로 넓어서, 기존 날개와 보이는 크기가 같도록 줄임 */
+        heightPct: 58,
         aspect: 1.216552,
       },
       {
@@ -16329,9 +16330,10 @@ Error generating stack: ` +
         particle: "assets/wing/particle_goldfeather.webp",
         particleKind: "rise",
         color: "#ff8c28",
-        rootX: 0.07,
-        rootY: 0.8,
-        heightPct: 104,
+        rootX: 0.03,
+        rootY: 0.77,
+        /* 새 그림은 여백 없이 꽉 차고 가로로 넓어서, 기존 날개와 보이는 크기가 같도록 줄임 */
+        heightPct: 64,
         aspect: 1.00641,
       },
       {
@@ -16344,9 +16346,10 @@ Error generating stack: ` +
         particle: "assets/wing/particle_star.webp",
         particleKind: "fall",
         color: "#9678ff",
-        rootX: 0.09,
-        rootY: 0.8,
-        heightPct: 104,
+        rootX: 0.03,
+        rootY: 0.77,
+        /* 새 그림은 여백 없이 꽉 차고 가로로 넓어서, 기존 날개와 보이는 크기가 같도록 줄임 */
+        heightPct: 64,
         aspect: 0.996319,
       },
       {
