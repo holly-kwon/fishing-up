@@ -24894,52 +24894,12 @@ Error generating stack: ` +
     openCoordi: i,
     char: ch,
   }) {
-    let [l, s] = H.useState(!1);
+    /* "처음부터 다시 시작"(저장 초기화)은 실수로 누르면 되돌릴 수 없어서 뺌 */
     return r.jsxs("div", {
       className: "flex flex-col gap-2",
       children: [
         r.jsx(AccountBox, { char: ch, update: t, say: e }),
         r.jsx(SoundToggles, {}),
-        !l
-          ? r.jsx("button", {
-              "aria-label": "처음부터 다시 시작",
-              onClick: () => s(!0),
-              className: "rounded-full bg-red-100 py-3 font-black text-red-600",
-              children: "처음부터 다시 시작",
-            })
-          : r.jsxs("div", {
-              className: "rounded-2xl bg-red-50 p-3 text-center",
-              children: [
-                r.jsx("p", {
-                  className: "mb-2 font-black text-red-600",
-                  children:
-                    "정말 처음부터 다시 시작할까요? 코인·도감·옷이 전부 사라져요. (계정·닉네임은 그대로)",
-                }),
-                r.jsxs("div", {
-                  className: "flex gap-2",
-                  children: [
-                    r.jsx("button", {
-                      "aria-label": "초기화 취소",
-                      onClick: () => s(!1),
-                      className:
-                        "flex-1 rounded-xl bg-slate-200 py-2.5 font-black text-slate-600",
-                      children: "취소",
-                    }),
-                    r.jsx("button", {
-                      "aria-label": "초기화 확인",
-                      onClick: () => {
-                        (t(() => ({ ...sd(), char: ch, onboarded: !0 })),
-                          e("새 게임 시작! Lv.1 · 코인 300 · 미끼 20"),
-                          a());
-                      },
-                      className:
-                        "flex-1 rounded-xl bg-red-500 py-2.5 font-black text-white",
-                      children: "초기화",
-                    }),
-                  ],
-                }),
-              ],
-            }),
       ],
     });
   }
