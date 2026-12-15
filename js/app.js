@@ -24673,18 +24673,8 @@ Error generating stack: ` +
                   }),
                   r.jsxs("div", {
                     className: "truncate text-[11px] font-bold text-slate-400",
-                    /* 아랫줄은 탭마다 다르게(오른쪽 큰 숫자와 겹치지 않게 짧게). 칭호가 없으면(예전 랭킹 함수 포함) 레벨 기본 칭호 */
-                    children: (() => {
-                      let tt = p.title || Kf(p.lv),
-                        ic = titleIcon(tt);
-                      return sort === "catches"
-                        ? `${ic} Lv.${p.lv} · 도감 ${p.dex}종`
-                        : sort === "combo"
-                          ? `${ic} Lv.${p.lv} · ${Rt(p.catches)}마리 낚음`
-                          : sort === "dex"
-                            ? `${ic} Lv.${p.lv} · 수집률 ${Math.round((p.dex / 64) * 100)}%`
-                            : `${ic} ${tt}`;
-                    })(),
+                    /* 아랫줄은 칭호만(탭의 숫자는 오른쪽에 크게 나옴). 칭호가 없으면(예전 랭킹 함수 포함) 레벨 기본 칭호 */
+                    children: `${titleIcon(p.title || Kf(p.lv))} ${p.title || Kf(p.lv)}`,
                   }),
                 ],
               }),
