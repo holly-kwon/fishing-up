@@ -15943,23 +15943,26 @@ Error generating stack: ` +
       ],
     });
   }
-  function rg({ size: t = 22, className: e }) {
-    /* 미끼: 진한 외곽선이 있는 통통한 분홍 지렁이 */
-    let body = "M12 46 C12 30 26 24 34 30 C40 35 46 32 48 24 C50 17 56 16 56 22";
+  function rg({ size: t = 22, className: e, purple: pu }) {
+    /* 미끼: 진한 외곽선이 있는 통통한 분홍 지렁이. purple = 특수 미끼(보라) */
+    let body = "M12 46 C12 30 26 24 34 30 C40 35 46 32 48 24 C50 17 56 16 56 22",
+      C = pu
+        ? { ol: "#2a0845", fill: "#d9a8ff", hi: "#f6e9ff", seg: "#8b3fd6" }
+        : { ol: "#5a1430", fill: "#ff7aa8", hi: "#ffc4d8", seg: "#c2386b" };
     return pt.jsxs("svg", {
       ...br(t, e),
       children: [
-        pt.jsx("path", { d: body, fill: "none", stroke: "#5a1430", strokeWidth: 17, strokeLinecap: "round", strokeLinejoin: "round" }),
-        pt.jsx("path", { d: body, fill: "none", stroke: "#ff7aa8", strokeWidth: 12, strokeLinecap: "round", strokeLinejoin: "round" }),
-        pt.jsx("path", { d: "M11 43 C12 32 24 27 32 31", fill: "none", stroke: "#ffc4d8", strokeWidth: 3.2, strokeLinecap: "round" }),
+        pt.jsx("path", { d: body, fill: "none", stroke: C.ol, strokeWidth: 17, strokeLinecap: "round", strokeLinejoin: "round" }),
+        pt.jsx("path", { d: body, fill: "none", stroke: C.fill, strokeWidth: 12, strokeLinecap: "round", strokeLinejoin: "round" }),
+        pt.jsx("path", { d: "M11 43 C12 32 24 27 32 31", fill: "none", stroke: C.hi, strokeWidth: 3.2, strokeLinecap: "round" }),
         pt.jsx("path", {
           d: "M19 33 l4 8 M28 29 l1 9 M38 33 l5 -7 M47 27 l6 3",
           fill: "none",
-          stroke: "#c2386b",
+          stroke: C.seg,
           strokeWidth: 2.4,
           strokeLinecap: "round",
         }),
-        pt.jsx("circle", { cx: 55, cy: 20, r: 2.4, fill: "#5a1430" }),
+        pt.jsx("circle", { cx: 55, cy: 20, r: 2.4, fill: C.ol }),
         pt.jsx("circle", { cx: 55.7, cy: 19.3, r: 0.8, fill: "#fff" }),
       ],
     });
@@ -21417,9 +21420,8 @@ Error generating stack: ` +
                           color: "#fff",
                         },
                         children: [
-                          r.jsx("img", {
-                            src: Ot.bobber,
-                            alt: "",
+                          /* 미끼 개수 옆 아이콘: 찌가 아니라 지렁이(특수 미끼 버튼과 같은 그림) */
+                          r.jsx("span", {
                             style: {
                               position: "absolute",
                               left: -4,
@@ -21427,9 +21429,12 @@ Error generating stack: ` +
                               width: 32,
                               height: 32,
                               transform: "translateY(-50%)",
-                              objectFit: "contain",
-                              
+                              display: "flex",
+                              alignItems: "center",
+                              justifyContent: "center",
+                              filter: "drop-shadow(0 1px 1px rgba(0,0,0,.35))",
                             },
+                            children: r.jsx(rg, { size: 30 }),
                           }),
                           r.jsx("span", {
                             "aria-hidden": !0,
@@ -21487,12 +21492,13 @@ Error generating stack: ` +
                           r.jsx("img", {
                             src: Ot.coin,
                             alt: "",
+                            /* 지렁이 아이콘과 크기 맞춤(32 → 27) */
                             style: {
                               position: "absolute",
-                              left: -4,
+                              left: -1,
                               top: "50%",
-                              width: 32,
-                              height: 32,
+                              width: 27,
+                              height: 27,
                               transform: "translateY(-50%)",
                               objectFit: "contain",
                               
@@ -22879,7 +22885,7 @@ Error generating stack: ` +
                               children: [
                                 r.jsx("span", {
                                   style: { display: "block", marginTop: 8, filter: e.specialBait > 0 ? void 0 : "grayscale(.7) opacity(.6)" },
-                                  children: r.jsx(rg, { size: 40 }),
+                                  children: r.jsx(rg, { size: 40, purple: !0 }),
                                 }),
                                 /* 버튼 안 작은 글씨 */
                                 r.jsx("span", {
