@@ -22613,6 +22613,11 @@ Error generating stack: ` +
         r.jsx("nav", {
           className:
             "game-nav grid grid-cols-5 bg-[#0d2a50] pb-safe text-white",
+          style:
+            window.navigator.standalone ||
+            window.matchMedia?.("(display-mode: standalone)").matches
+              ? { paddingBottom: 8 }
+              : void 0,
           children: [
             ["dex", "도감", Ot.dex],
             ["gear", "강화", Ot.gear],
