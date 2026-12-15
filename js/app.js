@@ -20463,8 +20463,8 @@ Error generating stack: ` +
                     2 * (1 - Ht) * Ht * Ad +
                     Ht * Ht * mt.y,
                   ub =
-                    /* 하트는 줄에 꿰인 채로 위아래 2px만 살랑 (예전엔 14px 떠서 줄과 떨어져 보였음) */
-                    Hd.id === "fx_line_heart" ? Math.sin(ce / 260 + Ge * 1.7) * 2 : 0;
+                    /* 모든 줄 장식: 줄에 꿰인 채로 위아래 2px만 살랑 (예전 하트는 14px 떠서 줄과 떨어져 보였음) */
+                    Math.sin(ce / 260 + Ge * 1.7) * 2;
                 ((Xe.style.transform = `translate(${Ur}px, ${Br - ub}px) translate(-50%,-50%) scale(${0.7 + Math.sin(Ht * Math.PI) * 0.5})`),
                   (Xe.style.opacity = `${Math.sin(Ht * Math.PI) * 0.95}`));
               }
