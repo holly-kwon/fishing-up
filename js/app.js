@@ -15762,6 +15762,12 @@ Error generating stack: ` +
         "장비 장인": "⚒️",
         "신화의 목격자": "🐉",
         "피싱업체 마스터": "👑",
+        "천 마리 낚시꾼": "🎏",
+        "보스 사냥꾼": "🐌",
+        "잡동사니 수집가": "🧺",
+        "펫 애호가": "🐾",
+        "부자 낚시꾼": "💰",
+        "가족 낚시단": "👨‍👩‍👧",
         마린: "⛵",
       }[t] ??
       (String(t).includes("상어")
@@ -15774,7 +15780,11 @@ Error generating stack: ` +
     /* real: 마스터 계정도 실제 달성한 칭호만(능력치 계산용). 표시는 마스터면 전부 해금 */
     getTitles = (t, real) => {
       let adm = !real && isAdmin(),
-        myth = ["j16", "h16", "f19", "c16"].filter((id) => t.dex.includes(id)).length;
+        myth = ["j16", "h16", "f19", "c16"].filter((id) => t.dex.includes(id)).length,
+        pc = Object.values(t.perChar ?? {}),
+        totalCatch = pc.reduce((a, c) => a + (c.catches ?? 0), 0),
+        totalSold = pc.reduce((a, c) => a + (c.coins ?? 0), 0),
+        famMin = ["jaeyong", "hayoung", "yeri"].reduce((a, k) => Math.min(a, t.perChar?.[k]?.catches ?? 0), 1e9);
       return [
         { id: "초보 낚시꾼", cond: "레벨 3 달성", ok: adm || t.lv >= 3, prog: [Math.min(t.lv, 3), 3], exp: 0.05, label: "경험치 +5%" },
         { id: "물고기 박사", cond: "도감 25종 이상 달성", ok: adm || t.dex.length >= 25, prog: [t.dex.length, 25], rare: 0.08, label: "대어 확률 +8%" },
@@ -15790,6 +15800,17 @@ Error generating stack: ` +
           sell: 0.15,
           label: "판매가 +15%",
         },
+        /* ---- 추가 칭호 (조건 달성 시에만) ---- */
+        { id: "숙련 낚시꾼", cond: "레벨 6 달성", ok: adm || t.lv >= 6, prog: [Math.min(t.lv, 6), 6], exp: 0.05, label: "경험치 +5%" },
+        { id: "베테랑 낚시꾼", cond: "레벨 10 달성", ok: adm || t.lv >= 10, prog: [Math.min(t.lv, 10), 10], sell: 0.05, label: "판매가 +5%" },
+        { id: "전설의 강태공", cond: "레벨 15 달성", ok: adm || t.lv >= 15, prog: [Math.min(t.lv, 15), 15], rare: 0.05, label: "대어 확률 +5%" },
+        { id: "신화의 어신", cond: "레벨 20 달성", ok: adm || t.lv >= 20, prog: [Math.min(t.lv, 20), 20], exp: 0.1, label: "경험치 +10%" },
+        { id: "천 마리 낚시꾼", cond: "물고기 누적 1,000마리", ok: adm || totalCatch >= 1000, prog: [Math.min(totalCatch, 1000), 1000], gauge: 0.5, label: "초록 칸 +0.5" },
+        { id: "보스 사냥꾼", cond: "보스 5번 처치", ok: adm || (t.bossKills ?? 0) >= 5, prog: [Math.min(t.bossKills ?? 0, 5), 5], sell: 0.05, label: "판매가 +5%" },
+        { id: "잡동사니 수집가", cond: "잡동사니 도감 전부 모으기", ok: adm || (t.junkDex?.length ?? 0) >= Dn.length, prog: [t.junkDex?.length ?? 0, Dn.length], exp: 0.05, label: "경험치 +5%" },
+        { id: "펫 애호가", cond: "펫 3마리 모두 데려오기", ok: adm || (t.pets?.length ?? 0) >= 3, prog: [t.pets?.length ?? 0, 3], rare: 0.03, label: "대어 확률 +3%" },
+        { id: "부자 낚시꾼", cond: "물고기 판매로 누적 10만 코인", ok: adm || totalSold >= 100000, prog: [Math.min(totalSold, 100000), 100000], sell: 0.05, label: "판매가 +5%" },
+        { id: "가족 낚시단", cond: "재용·하영·예리 모두 50마리 이상", ok: adm || famMin >= 50, prog: [Math.min(famMin, 50), 50], exp: 0.05, label: "경험치 +5%" },
       ];
     },
     calcTitleBonus = (t) => {
@@ -20621,7 +20642,7 @@ Error generating stack: ` +
     let Ss = zt.find((v) => v.key === e.char) ?? zt[1],
       qr = os.find((v) => v.id === e.zone) ?? os[0],
       /* 칭호는 조건 달성으로 얻은 것만. 레벨 기본 칭호는 없앰(고르지 않았으면 "칭호 없음") */
-      Pg = e.titleOverride && !["숙련 낚시꾼","베테랑 낚시꾼","전설의 강태공","신화의 어신"].includes(e.titleOverride) ? e.titleOverride : null,
+      Pg = e.titleOverride || null,
       tb = Math.min(100, (e.exp / gr(e.lv)) * 100),
       eb = e.equip[e.char],
       fn = e.coordiEquip[e.char],
@@ -20867,9 +20888,9 @@ Error generating stack: ` +
     }
     /* 펫 선물: 데려온 펫이 있으면 낚을 때마다 확률로 선물(좋은 펫일수록 자주). 받기 전엔 새로 안 생김 */
     function rollPetGift() {
-      /* 너무 자주 준다는 의견: 확률을 낮추고, 받은 뒤 3분은 선물 없음 */
+      /* 펫 선물 확률: 하양이 10% · 주황이 8% · 빨강이 6%. 받은 뒤 3분은 선물 없음 */
       if (!Hr || petGift || Date.now() - petGiftAt.current < 180000) return;
-      let chance = Hr.id === "platy_white" ? 0.06 : Hr.id === "platy_orange" ? 0.05 : 0.04;
+      let chance = Hr.id === "platy_white" ? 0.1 : Hr.id === "platy_orange" ? 0.08 : 0.06;
       if (Math.random() >= chance) return;
       let x = Math.random(),
         g =
@@ -21038,6 +21059,7 @@ Error generating stack: ` +
       (Dt(
         (yt) => (
           (yt.bossGauge = 0),
+          (yt.bossKills = (yt.bossKills ?? 0) + 1),
           (yt.coins += K),
           (yt.specialBait += 1),
           (yt.pieces += 1),
@@ -23889,7 +23911,7 @@ Error generating stack: ` +
                           }),
                           r.jsx("span", {
                             style: { fontSize: 10, fontWeight: 800, color: "#94a3b8" },
-                            children: `${Math.min(it.prog[0], it.prog[1])}/${it.prog[1]}`,
+                            children: `${Rt(Math.min(it.prog[0], it.prog[1]))}/${Rt(it.prog[1])}`,
                           }),
                         ],
                       }),
@@ -25050,7 +25072,7 @@ Error generating stack: ` +
                   r.jsxs("div", {
                     className: "truncate text-[11px] font-bold text-slate-400",
                     /* 아랫줄은 칭호만(탭의 숫자는 오른쪽에 크게 나옴). 칭호가 없으면 "칭호 없음" (레벨 기본 칭호는 없앰) */
-                    children: p.title && !["숙련 낚시꾼","베테랑 낚시꾼","전설의 강태공","신화의 어신"].includes(p.title) ? `${titleIcon(p.title)} ${p.title}` : "칭호 없음",
+                    children: p.title ? `${titleIcon(p.title)} ${p.title}` : "칭호 없음",
                   }),
                 ],
               }),
