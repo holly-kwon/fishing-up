@@ -20643,6 +20643,7 @@ Error generating stack: ` +
       if (B > X) {
         (bs("Miss", "miss"),
           Snd("miss"),
+          vib([25, 30, 25]),
           window.setTimeout(() => Snd("escape"), 250),
           Vi(),
           i("idle"),
@@ -20651,6 +20652,7 @@ Error generating stack: ` +
         return;
       }
       let K = B <= X * 0.28;
+      vib(K ? [45, 25, 65] : 35);
       if ((bs(K ? "Perfect!" : "Good!", K ? "perfect" : "good"),
         Snd(K ? "perfect" : "good"),
         M))
@@ -20785,10 +20787,11 @@ Error generating stack: ` +
       let v = gaugeHalf("boss"),
         M = Math.abs(Md("에픽") - gaugeCenter("boss"));
       if (M > v) {
-        (bs("Miss", "miss"), Snd("miss"), m("빗나감! 다시 공격!"));
+        (bs("Miss", "miss"), Snd("miss"), vib([25, 30, 25]), m("빗나감! 다시 공격!"));
         return;
       }
       let O = M <= v * 0.28;
+      vib(O ? [60, 30, 80] : 45);
       bs(O ? "Perfect!" : "Good!", O ? "perfect" : "good");
       setBossFlash(O ? "crit" : "hit");
       window.setTimeout(() => setBossFlash(null), 240);
