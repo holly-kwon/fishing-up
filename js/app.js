@@ -15843,6 +15843,36 @@ Error generating stack: ` +
       strokeLinecap: "round",
       strokeLinejoin: "round",
     };
+  function PetGiftBox({ size: e = 40 }) {
+    /* 펫 선물상자: 다른 그림처럼 굵은 갈색 외곽선 + 단계 음영. 분홍 상자에 노란 리본·리본매듭 */
+    let ol = { stroke: "#5a2410", strokeLinejoin: "round" };
+    return pt.jsxs("svg", {
+      ...br(e),
+      style: { overflow: "visible", display: "block" },
+      children: [
+        pt.jsxs("defs", {
+          children: [
+            pt.jsxs("linearGradient", { id: "pg-b", x1: "0", y1: "0", x2: "0", y2: "1", children: [pt.jsx("stop", { offset: "0", stopColor: "#ff9fc2" }), pt.jsx("stop", { offset: "1", stopColor: "#f0679a" })] }),
+            pt.jsxs("linearGradient", { id: "pg-l", x1: "0", y1: "0", x2: "0", y2: "1", children: [pt.jsx("stop", { offset: "0", stopColor: "#ffc1d8" }), pt.jsx("stop", { offset: "1", stopColor: "#ff8db5" })] }),
+            pt.jsxs("linearGradient", { id: "pg-r", x1: "0", y1: "0", x2: "0", y2: "1", children: [pt.jsx("stop", { offset: "0", stopColor: "#fff6c9" }), pt.jsx("stop", { offset: "1", stopColor: "#ffd257" })] }),
+          ],
+        }),
+        pt.jsx("rect", { x: 11, y: 29, width: 42, height: 28, rx: 5, fill: "url(#pg-b)", strokeWidth: 2.8, ...ol }),
+        /* 오른쪽 그늘 */
+        pt.jsx("path", { d: "M44 31 h6 a2 2 0 0 1 2 2 v19 a3 3 0 0 1 -3 3 h-5 z", fill: "#d94a80", opacity: 0.45 }),
+        pt.jsx("rect", { x: 8, y: 21, width: 48, height: 11, rx: 4.5, fill: "url(#pg-l)", strokeWidth: 2.8, ...ol }),
+        pt.jsx("path", { d: "M12 24.5 h13", stroke: "#fff", strokeWidth: 2.4, strokeLinecap: "round", opacity: 0.85 }),
+        pt.jsx("rect", { x: 27.5, y: 21, width: 9, height: 36, fill: "url(#pg-r)", strokeWidth: 2.4, ...ol }),
+        pt.jsx("path", { d: "M32 21 C24 8 12 12 17 19 C20 23 27 22 32 21 Z", fill: "url(#pg-r)", strokeWidth: 2.6, ...ol }),
+        pt.jsx("path", { d: "M32 21 C40 8 52 12 47 19 C44 23 37 22 32 21 Z", fill: "url(#pg-r)", strokeWidth: 2.6, ...ol }),
+        pt.jsx("path", { d: "M21 15.5 C24 14.5 27 16 29 19 M43 15.5 C40 14.5 37 16 35 19", fill: "none", stroke: "#e6a92a", strokeWidth: 1.8, strokeLinecap: "round" }),
+        pt.jsx("circle", { cx: 32, cy: 20.5, r: 4, fill: "#ffe27a", strokeWidth: 2.4, ...ol }),
+        pt.jsx("path", { d: "M15 35 v6", stroke: "#fff", strokeWidth: 2.6, strokeLinecap: "round", opacity: 0.75 }),
+        pt.jsx("circle", { cx: 15, cy: 45, r: 1.4, fill: "#fff", opacity: 0.75 }),
+        pt.jsx("path", { d: "M55 8 l1.2 3 3 1.2 -3 1.2 -1.2 3 -1.2 -3 -3 -1.2 3 -1.2z", fill: "#fff6c9", stroke: "#5a2410", strokeWidth: 1 }),
+      ],
+    });
+  }
   function BossHeart({ on: t, size: e = 18, lose: a }) {
     /* 보스전 기회 하트: 진한 외곽선 + 위가 밝은 그라데이션 + 반짝 하이라이트(다른 아이콘처럼 통통하게). 잃은 하트는 회색 */
     let d = "M32 57 C15 46 5 36 5 23 C5 13 12 6 21 6 C26 6 30 9 32 13 C34 9 38 6 43 6 C52 6 59 13 59 23 C59 36 49 46 32 57 Z";
@@ -22132,9 +22162,9 @@ Error generating stack: ` +
                 },
                 children: r.jsxs("span", {
                   className: "animate-[petGiftBob_1.1s_ease-in-out_infinite]",
-                  style: { position: "relative", display: "block", fontSize: 30, lineHeight: "44px", filter: "drop-shadow(0 2px 3px rgba(0,0,0,.35))" },
+                  style: { position: "relative", display: "block", filter: "drop-shadow(0 2px 3px rgba(0,0,0,.35))" },
                   children: [
-                    "🎁",
+                    r.jsx(PetGiftBox, { size: 44 }),
                     r.jsx("span", {
                       style: {
                         position: "absolute",
