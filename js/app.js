@@ -20892,14 +20892,16 @@ Error generating stack: ` +
         "mx-auto flex w-full max-w-[430px] flex-col bg-[#0a2a52] font-display select-none",
       style: { height: "100%", minHeight: "100%" },
       children: [
-        r.jsx("div", {
-          "aria-hidden": !0,
-          style: {
-            height: "env(safe-area-inset-top)",
-            background: "#0d2a50",
-            flexShrink: 0,
-          },
-        }),
+        (window.navigator.standalone ||
+          window.matchMedia?.("(display-mode: standalone)").matches) &&
+          r.jsx("div", {
+            "aria-hidden": !0,
+            style: {
+              height: "env(safe-area-inset-top)",
+              background: "#0d2a50",
+              flexShrink: 0,
+            },
+          }),
         r.jsxs("div", {
           ref: N,
           className: "relative min-h-0 flex-1 overflow-hidden",
