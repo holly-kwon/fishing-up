@@ -93,9 +93,19 @@
   });
 
   document.addEventListener("visibilitychange", function () {
-    if (!ctx) return;
-    if (document.hidden) ctx.suspend();
-    else if (unlocked) ctx.resume();
+    if (document.hidden) {
+      if (ctx) ctx.suspend();
+      if (fileAudio && !fileAudio.paused) fileAudio.pause();
+    } else if (unlocked) {
+      if (ctx) ctx.resume();
+      if (settings.bgm && fileAudio && bgmState.key !== null) {
+        fileAudio.play().catch(function () {});
+      }
+    }
+  });
+  window.addEventListener("pagehide", function () {
+    if (ctx) ctx.suspend();
+    if (fileAudio && !fileAudio.paused) fileAudio.pause();
   });
 
   /* ---------------- 소리 재료 ---------------- */

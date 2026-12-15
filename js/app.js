@@ -20878,6 +20878,7 @@ Error generating stack: ` +
     return r.jsxs("div", {
       className:
         "mx-auto flex h-dvh w-full max-w-[430px] flex-col bg-[#0a2a52] font-display select-none",
+      style: { height: "100%" },
       children: [
         r.jsxs("div", {
           ref: N,
