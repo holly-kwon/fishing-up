@@ -23796,12 +23796,6 @@ Error generating stack: ` +
                     className: "truncate font-black text-slate-800",
                     children: [
                       p.nickname,
-                      p.is_admin &&
-                        r.jsx("span", {
-                          className:
-                            "ml-1 rounded-full bg-amber-400 px-1.5 py-px align-middle font-sans text-[9px] font-black text-amber-900",
-                          children: "마스터",
-                        }),
                       p.is_me &&
                         r.jsx("span", {
                           className:
