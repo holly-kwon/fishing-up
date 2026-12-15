@@ -21007,6 +21007,7 @@ Error generating stack: ` +
           alt: M.name,
           className: "h-[72px] w-[72px] object-contain",
         }),
+        junk: !0,
         title: `${jo(M.name, "을", "를")} 건졌어요!`,
         lines: [
           ...X,
@@ -22153,7 +22154,8 @@ Error generating stack: ` +
                 className: "absolute z-[6] animate-[pop_.4s_ease-out]",
                 style: {
                   left: 84,
-                  top: `calc(69% + ${18 - Dr - 46}px)`,
+                  /* 하양이(펫)와 세로 가운데 맞춤 */
+                  top: `calc(69% + ${18 - Dr - 56}px)`,
                   width: 44,
                   height: 44,
                   border: "none",
@@ -22561,9 +22563,9 @@ Error generating stack: ` +
                   style: {
                     padding: "16px 14px 12px",
                     background: "linear-gradient(180deg, #fffdf8 0%, #f5ebd4 100%)",
-                    /* 테두리 색 = 도감 카드와 같은 등급색(ss). 잡동사니·보상은 기본 금색. 에픽 이상은 같은 색 바깥 빛 */
-                    border: `3px solid ${R.grade ? ss[R.grade] : "#f0cb78"}`,
-                    boxShadow: `inset 0 2px 0 rgba(255,255,255,.9), 0 0 0 2px ${R.grade ? "rgba(20,30,50,.55)" : "#6b4714"}, 0 8px 20px rgba(10,25,55,.35)${["에픽", "전설", "신화"].includes(R.grade) ? `, 0 0 18px ${ss[R.grade]}99` : ""}`,
+                    /* 테두리 색 = 도감 카드와 같은 등급색(ss). 잡동사니는 회색, 그 밖의 보상은 기본 금색. 에픽 이상은 같은 색 바깥 빛 */
+                    border: `3px solid ${R.grade ? ss[R.grade] : R.junk ? "#94a3b8" : "#f0cb78"}`,
+                    boxShadow: `inset 0 2px 0 rgba(255,255,255,.9), 0 0 0 2px ${R.grade || R.junk ? "rgba(20,30,50,.55)" : "#6b4714"}, 0 8px 20px rgba(10,25,55,.35)${["에픽", "전설", "신화"].includes(R.grade) ? `, 0 0 18px ${ss[R.grade]}99` : ""}`,
                   },
                   children: [
                     /* 상단 등급/결과 리본 */
@@ -22987,20 +22989,11 @@ Error generating stack: ` +
                       }),
                     }),
                     chestGame.pick !== null &&
-                      r.jsx("button", {
+                      /* 다른 화면과 같은 공용 버튼(Qt) */
+                      r.jsx(Qt, {
+                        ariaLabel: "보물상자 닫기",
+                        className: "mt-3 w-full py-2.5 text-[15px]",
                         onClick: () => setChestGame(null),
-                        className: "font-sans",
-                        style: {
-                          marginTop: 10,
-                          padding: "9px 30px",
-                          borderRadius: 999,
-                          border: "none",
-                          color: "#fff",
-                          fontSize: 15,
-                          fontWeight: 900,
-                          background: "linear-gradient(180deg,#5fb2ff,#2f7fe0)",
-                          boxShadow: "0 3px 0 #1d5aa8",
-                        },
                         children: chestGame.prizes[chestGame.pick].good ? "받기!" : "아쉽다! 닫기",
                       }),
                   ],
