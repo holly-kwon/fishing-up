@@ -3,16 +3,28 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
-    <!-- 좁은 폰(폭 375px 미만, 예: 갤럭시 폴드 바깥 화면·아이폰 SE 1세대): 화면을 375px 기준으로 그린 뒤
-         브라우저가 통째로 축소해 보여주게 한다. 부분만 줄이면 낚싯줄 좌표 등이 어긋나서 전체를 맞춘다 -->
+    <!-- 좁은 화면 대응: 화면은 폭 375px 기준.
+         1) 폰: viewport 를 width=375 로 바꿔 브라우저가 통째로 축소(폴드 바깥 화면·아이폰 SE 1세대 등)
+         2) 데스크톱 브라우저는 viewport 를 무시하므로, 창이 좁거나 낮으면 html 전체에 zoom 을 걸고 창 크기가 바뀔 때마다 다시 맞춘다.
+         부분만 줄이면 낚싯줄 좌표가 어긋나서 항상 전체를 맞춘다 -->
     <script>
       (function () {
-        var w = Math.min(screen.width || 9999, window.innerWidth || 9999);
-        if (w > 0 && w < 375) {
-          document
-            .querySelector('meta[name="viewport"]')
-            .setAttribute("content", "width=375, viewport-fit=cover, user-scalable=no");
+        var meta = document.querySelector('meta[name="viewport"]');
+        var sw = screen.width || 9999;
+        if (sw > 0 && sw < 375) meta.setAttribute("content", "width=375, viewport-fit=cover, user-scalable=no");
+        // 터치 폰은 1) 로 충분(폰에서 zoom 을 걸면 사파리 동작이 제각각이라 데스크톱만)
+        if (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) return;
+        function fit() {
+          var de = document.documentElement;
+          de.style.zoom = "";
+          var w = window.innerWidth, h = window.innerHeight;
+          // 폰은 1) 로 이미 375 가 됨. 여기서 남는 건 데스크톱 창이 좁거나(375 미만) 낮을(600 미만) 때
+          var z = Math.min(1, w / 375, h / 600);
+          if (z < 0.999) de.style.zoom = String(Math.max(0.5, z));
+          window.__uiZoom = z < 0.999 ? Math.max(0.5, z) : 1;
         }
+        fit();
+        window.addEventListener("resize", fit);
       })();
     </script>
     <meta name="color-scheme" content="light dark" />
@@ -32,7 +44,7 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="js/sound.js?v=9"></script>
     <script src="js/online.js"></script>
-    <script src="js/app.js?v=45"></script>
+    <script src="js/app.js?v=46"></script>
     <!-- 새 버전 자동 반영: 사파리가 예전 index.html을 최대 10분 들고 있어도, 열 때 version.json(캐시 안 씀)을 보고
          버전이 바뀌었으면 주소를 바꿔 새로 받는다. 배포할 때 version.json 의 v 를 app.js?v= 와 같은 숫자로 올릴 것 -->
     <script>

@@ -20178,12 +20178,17 @@ Error generating stack: ` +
           yt = we[e.char],
           /* 낚싯대 끝 표시점(캐릭터와 같이 움직임)이 있으면 그 위치를 쓴다 */
           tp = rodTipRef.current?.getBoundingClientRect(),
-          nx = tp ? tp.left - B.left - 1 : K.left - B.left + K.width * yt.tipX,
-          ny = tp ? tp.top - B.top + 1 : K.top - B.top + K.height * yt.tipY,
-          key = `${Math.round(nx * 2)},${Math.round(ny * 2)},${Math.round(B.width)},${Math.round(B.height)}`;
+          /* 화면 배율(좁은 데스크톱 창의 html zoom) 보정: 화면 좌표(getBoundingClientRect)를 이 칸의 CSS px 로 바꾼다.
+             배율이 없으면 zf = 1 */
+          zf = O.offsetWidth > 0 ? B.width / O.offsetWidth || 1 : 1,
+          nx = (tp ? tp.left - B.left - 1 : K.left - B.left + K.width * yt.tipX) / zf,
+          ny = (tp ? tp.top - B.top + 1 : K.top - B.top + K.height * yt.tipY) / zf,
+          bw = B.width / zf,
+          bh = B.height / zf,
+          key = `${Math.round(nx * 2)},${Math.round(ny * 2)},${Math.round(bw)},${Math.round(bh)}`;
         if (key === rodTipLast.current) return;
         rodTipLast.current = key;
-        y({ x1: nx, y1: ny, w: B.width, h: B.height });
+        y({ x1: nx, y1: ny, w: bw, h: bh });
       };
       v();
       /* 던지기·입질 흔들림 동안만 낚싯대 끝을 매 프레임 따라간다(배터리 절약).
