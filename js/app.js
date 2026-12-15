@@ -15822,6 +15822,53 @@ Error generating stack: ` +
       strokeLinecap: "round",
       strokeLinejoin: "round",
     };
+  function BossHeart({ on: t, size: e = 18, lose: a }) {
+    /* 보스전 기회 하트: 진한 외곽선 + 위가 밝은 그라데이션 + 반짝 하이라이트(다른 아이콘처럼 통통하게). 잃은 하트는 회색 */
+    let d = "M32 57 C15 46 5 36 5 23 C5 13 12 6 21 6 C26 6 30 9 32 13 C34 9 38 6 43 6 C52 6 59 13 59 23 C59 36 49 46 32 57 Z";
+    return pt.jsxs("svg", {
+      ...br(e),
+      className: a ? "animate-[heartLose_.5s_ease-out]" : void 0,
+      style: { overflow: "visible", display: "block" },
+      children: [
+        pt.jsx("defs", {
+          children: pt.jsxs("linearGradient", {
+            id: t ? "bh-on" : "bh-off",
+            x1: "0",
+            y1: "0",
+            x2: "0",
+            y2: "1",
+            children: t
+              ? [
+                  pt.jsx("stop", { offset: "0", stopColor: "#ff8a9a" }, 0),
+                  pt.jsx("stop", { offset: ".55", stopColor: "#ff3b55" }, 1),
+                  pt.jsx("stop", { offset: "1", stopColor: "#d81a3a" }, 2),
+                ]
+              : [
+                  pt.jsx("stop", { offset: "0", stopColor: "#e9edf3" }, 0),
+                  pt.jsx("stop", { offset: "1", stopColor: "#b8c1ce" }, 1),
+                ],
+          }),
+        }),
+        pt.jsx("path", {
+          d,
+          fill: `url(#${t ? "bh-on" : "bh-off"})`,
+          stroke: t ? "#6e0f24" : "#5b6577",
+          strokeWidth: 5,
+          strokeLinejoin: "round",
+        }),
+        t &&
+          pt.jsx("path", {
+            d: "M14 20 C14 15 18 12 22 12",
+            fill: "none",
+            stroke: "#fff",
+            strokeWidth: 5,
+            strokeLinecap: "round",
+            opacity: 0.85,
+          }),
+        t && pt.jsx("circle", { cx: 13.5, cy: 27, r: 2.6, fill: "#fff", opacity: 0.8 }),
+      ],
+    });
+  }
   function rg({ size: t = 22, className: e }) {
     /* 미끼: 진한 외곽선이 있는 통통한 분홍 지렁이 */
     let body = "M12 46 C12 30 26 24 34 30 C40 35 46 32 48 24 C50 17 56 16 56 22";
@@ -21546,6 +21593,32 @@ Error generating stack: ` +
                                 ? "초록 칸에서 공격!"
                                 : "초록 칸에서 멈추기!",
                           }),
+                          /* 보스전 남은 기회(하트 10개): "초록 칸에서 공격!" 리본 위 (캐릭터 머리 위는 펫과 겹쳐서 옮김) */
+                          n === "boss" &&
+                            r.jsx("div", {
+                              "aria-label": `남은 기회 ${bossHearts}번`,
+                              style: {
+                                position: "absolute",
+                                left: "50%",
+                                bottom: "calc(100% + 22px)",
+                                transform: "translateX(-50%)",
+                                display: "flex",
+                                gap: 2,
+                                padding: "4px 9px",
+                                borderRadius: 999,
+                                background: "rgba(13,47,99,.6)",
+                                border: "1.5px solid rgba(255,255,255,.5)",
+                                boxShadow: "0 2px 6px rgba(0,0,0,.3)",
+                                pointerEvents: "none",
+                              },
+                              children: Array.from({ length: BOSS_HEARTS }, (_, k) =>
+                                r.jsx(
+                                  BossHeart,
+                                  { on: k < bossHearts, size: 19, lose: k === bossHearts && bossFlash === "miss" },
+                                  k,
+                                ),
+                              ),
+                            }),
                           r.jsxs("div", {
                             style: { position: "relative", height: 36 },
                             children: [
@@ -21727,32 +21800,6 @@ Error generating stack: ` +
                           border: "1.5px solid rgba(255,255,255,.8)",
                         },
                         children: ["⏱ ", bossLeft, "초"],
-                      }),
-                      /* 남은 기회(하트) */
-                      r.jsx("div", {
-                        "aria-label": `남은 기회 ${bossHearts}번`,
-                        style: {
-                          marginTop: 3,
-                          display: "flex",
-                          justifyContent: "center",
-                          gap: 1,
-                          fontSize: 11,
-                          lineHeight: 1,
-                          filter: "drop-shadow(0 1px 1px rgba(0,0,0,.5))",
-                        },
-                        children: Array.from({ length: BOSS_HEARTS }, (_, k) =>
-                          r.jsx(
-                            "span",
-                            {
-                              style: {
-                                color: k < bossHearts ? "#ff4d5e" : "rgba(255,255,255,.35)",
-                                transition: "color .2s",
-                              },
-                              children: "♥",
-                            },
-                            k,
-                          ),
-                        ),
                       }),
                     ],
                   }),
@@ -22968,6 +23015,7 @@ Error generating stack: ` +
         @keyframes cast { 0%{transform:rotate(-5deg) translateY(2px)} 55%{transform:rotate(3deg) translateY(-1px)} 100%{transform:rotate(0)} }
         @keyframes needle { from{left:0%} to{left:100%} }
         @keyframes pop { 0%{transform:scale(.7);opacity:0} 100%{transform:scale(1);opacity:1} }
+        @keyframes heartLose { 0%{transform:scale(1.35)} 40%{transform:scale(.8) rotate(-12deg)} 100%{transform:scale(1)} }
         @keyframes bossShake { 0%,100%{transform:translate(0,0)} 20%{transform:translate(-5px,3px)} 45%{transform:translate(5px,-3px)} 70%{transform:translate(-3px,-2px)} }
         @keyframes petFloat { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-4px)} }
         @keyframes petTilt { 0%,100%{transform:rotate(-4deg)} 50%{transform:rotate(4deg)} }
