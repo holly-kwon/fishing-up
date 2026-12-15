@@ -22509,9 +22509,9 @@ Error generating stack: ` +
                   style: {
                     padding: "16px 14px 12px",
                     background: "linear-gradient(180deg, #fffdf8 0%, #f5ebd4 100%)",
-                    border: "3px solid #f0cb78",
-                    boxShadow:
-                      "inset 0 2px 0 rgba(255,255,255,.9), 0 0 0 2px #6b4714, 0 8px 20px rgba(10,25,55,.35)",
+                    /* 테두리 색 = 도감 카드와 같은 등급색(ss). 잡동사니·보상은 기본 금색. 에픽 이상은 같은 색 바깥 빛 */
+                    border: `3px solid ${R.grade ? ss[R.grade] : "#f0cb78"}`,
+                    boxShadow: `inset 0 2px 0 rgba(255,255,255,.9), 0 0 0 2px ${R.grade ? "rgba(20,30,50,.55)" : "#6b4714"}, 0 8px 20px rgba(10,25,55,.35)${["에픽", "전설", "신화"].includes(R.grade) ? `, 0 0 18px ${ss[R.grade]}99` : ""}`,
                   },
                   children: [
                     /* 상단 등급/결과 리본 */
