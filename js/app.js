@@ -15776,7 +15776,7 @@ Error generating stack: ` +
       let adm = !real && isAdmin(),
         myth = ["j16", "h16", "f19", "c16"].filter((id) => t.dex.includes(id)).length;
       return [
-        { id: "초보 낚시꾼", cond: "기본 칭호", ok: !0, exp: 0.05, label: "경험치 +5%" },
+        { id: "초보 낚시꾼", cond: "레벨 3 달성", ok: adm || t.lv >= 3, prog: [Math.min(t.lv, 3), 3], exp: 0.05, label: "경험치 +5%" },
         { id: "물고기 박사", cond: "도감 25종 이상 달성", ok: adm || t.dex.length >= 25, prog: [t.dex.length, 25], rare: 0.08, label: "대어 확률 +8%" },
         { id: "타점의 달인", cond: "8콤보 이상 달성", ok: adm || t.bestCombo >= 8, prog: [t.bestCombo ?? 0, 8], gauge: 1, label: "초록 칸 +1" },
         { id: "피버 마스터", cond: "15콤보 이상 달성", ok: adm || t.bestCombo >= 15, prog: [t.bestCombo ?? 0, 15], rare: 0.12, label: "대어 확률 +12%" },
@@ -20073,6 +20073,7 @@ Error generating stack: ` +
       [bossHearts, setBossHearts] = H.useState(BOSS_HEARTS),
       /* 펫 선물: 물고기를 낚으면 가끔 펫이 선물을 물어옴(눌러서 받기) */
       [petGift, setPetGift] = H.useState(null),
+      petGiftAt = H.useRef(0),
       /* 보물상자 미니게임: 상자 3개 중 하나 고르기 { prizes:[...3], pick:null|0..2 } */
       [chestGame, setChestGame] = H.useState(null),
       bossEndRef = H.useRef(0),
@@ -20619,7 +20620,8 @@ Error generating stack: ` +
       });
     let Ss = zt.find((v) => v.key === e.char) ?? zt[1],
       qr = os.find((v) => v.id === e.zone) ?? os[0],
-      Pg = e.titleOverride ?? Kf(e.lv),
+      /* 칭호는 조건 달성으로 얻은 것만. 레벨 기본 칭호는 없앰(고르지 않았으면 "칭호 없음") */
+      Pg = e.titleOverride && !["숙련 낚시꾼","베테랑 낚시꾼","전설의 강태공","신화의 어신"].includes(e.titleOverride) ? e.titleOverride : null,
       tb = Math.min(100, (e.exp / gr(e.lv)) * 100),
       eb = e.equip[e.char],
       fn = e.coordiEquip[e.char],
@@ -20784,7 +20786,7 @@ Error generating stack: ` +
       if ((bs(K ? "Perfect!" : "Good!", K ? "perfect" : "good"),
         Snd(K ? "perfect" : "good"),
         M))
-        return (Vi(), sb(M));
+        return (Vi(), sb(M, K));
       if (!v) return;
       if (v.id === "h16" && !K) {
         (Snd("escape"),
@@ -20813,9 +20815,11 @@ Error generating stack: ` +
           ue)
         )
           Z.dex.push(v.id);
-        ((Z.combo += 1), (Z.bestCombo = Math.max(Z.bestCombo, Z.combo)));
+        /* 콤보는 Perfect 연속일 때만 쌓이고, Good 이면 끊김 */
+        if (K) ((Z.combo += 1), (Z.bestCombo = Math.max(Z.bestCombo, Z.combo)));
+        else Z.combo = 0;
         /* 콤보 보너스: 5연속마다 코인 (연속 수 × 10, 최대 300) */
-        if (Z.combo % 5 === 0) Z.coins += Math.min(300, Z.combo * 10);
+        if (K && Z.combo % 5 === 0) Z.coins += Math.min(300, Z.combo * 10);
         let hn = Xf.indexOf(v.grade);
         if (
           ((Z.bossGauge = Math.min(20, Z.bossGauge + (hn >= 2 ? 2 : 1))),
@@ -20845,7 +20849,8 @@ Error generating stack: ` +
             `${v.grade} · ${yt}cm · 판매가 ${Rt(ce)}코인`,
             ue && "도감에 새로 등록!",
             isRecord && `🏆 신기록! 이전 최고 ${prevCm}cm`,
-            e.combo + 1 >= 2 &&
+            K &&
+              e.combo + 1 >= 2 &&
               `콤보 ${e.combo + 1}연속!${(e.combo + 1) % 5 === 0 ? ` 보너스 +${Math.min(300, (e.combo + 1) * 10)}코인` : ""}`,
             `경험치 +${Math.round(v.exp * (1 + _s.exp))}`,
           ].filter(Boolean),
@@ -20862,8 +20867,9 @@ Error generating stack: ` +
     }
     /* 펫 선물: 데려온 펫이 있으면 낚을 때마다 확률로 선물(좋은 펫일수록 자주). 받기 전엔 새로 안 생김 */
     function rollPetGift() {
-      if (!Hr || petGift) return;
-      let chance = Hr.id === "platy_white" ? 0.16 : Hr.id === "platy_orange" ? 0.13 : 0.1;
+      /* 너무 자주 준다는 의견: 확률을 낮추고, 받은 뒤 3분은 선물 없음 */
+      if (!Hr || petGift || Date.now() - petGiftAt.current < 180000) return;
+      let chance = Hr.id === "platy_white" ? 0.06 : Hr.id === "platy_orange" ? 0.05 : 0.04;
       if (Math.random() >= chance) return;
       let x = Math.random(),
         g =
@@ -20882,6 +20888,7 @@ Error generating stack: ` +
       let g = petGift;
       if (!g) return;
       setPetGift(null);
+      petGiftAt.current = Date.now();
       Dt((y) => ((y[g.kind] = (y[g.kind] ?? 0) + g.n), y));
       Snd("coins");
       vib(30);
@@ -20910,7 +20917,7 @@ Error generating stack: ` +
       Snd(g.good >= 2 ? "catchRare" : g.good ? "coins" : "junk");
       vib(g.good ? [40, 30, 60] : 30);
     }
-    function sb(v) {
+    function sb(v, perf) {
       let M = Dn.find((B) => B.id === v) ?? Dn[0],
         O = Math.round(M.min + Math.random() * (M.max - M.min)),
         X = [`코인 +${Rt(O)}`];
@@ -20918,9 +20925,12 @@ Error generating stack: ` +
         (Dt((B) => {
           if (((B.coins += O), !B.junkDex.includes(M.id))) B.junkDex.push(M.id);
           if (
-            ((B.combo += 1),
-            (B.bestCombo = Math.max(B.bestCombo, B.combo)),
-            B.combo % 5 === 0 && (B.coins += Math.min(300, B.combo * 10)),
+            /* 잡동사니도 Perfect 일 때만 콤보 */
+            ((perf
+              ? ((B.combo += 1),
+                (B.bestCombo = Math.max(B.bestCombo, B.combo)),
+                B.combo % 5 === 0 && (B.coins += Math.min(300, B.combo * 10)))
+              : (B.combo = 0)),
             (B.quest.catches += 1),
             M.id === "junk_chest")
           )
@@ -20949,7 +20959,8 @@ Error generating stack: ` +
         title: `${jo(M.name, "을", "를")} 건졌어요!`,
         lines: [
           ...X,
-          e.combo + 1 >= 2 &&
+          perf &&
+            e.combo + 1 >= 2 &&
             `콤보 ${e.combo + 1}연속!${(e.combo + 1) % 5 === 0 ? ` 보너스 +${Math.min(300, (e.combo + 1) * 10)}코인` : ""}`,
         ].filter(Boolean),
       }),
@@ -21293,7 +21304,7 @@ Error generating stack: ` +
                                 lineHeight: 1,
                                 cursor: "pointer",
                               },
-                              children: `${titleIcon(Pg)} ${Pg} ▾`,
+                              children: Pg ? `${titleIcon(Pg)} ${Pg} ▾` : "칭호 없음 ▾",
                             }),
                           ],
                         }),
@@ -22468,13 +22479,14 @@ Error generating stack: ` +
                     fontWeight: 900,
                     letterSpacing: 0.5,
                     paintOrder: "stroke fill",
-                    color: jt.kind === "perfect" ? "#ffe066" : jt.kind === "good" ? "#8dffb0" : "#ff9a9a",
-                    WebkitTextStroke: `6px ${jt.kind === "perfect" ? "#9a4a06" : jt.kind === "good" ? "#0f5e33" : "#7a1c1c"}`,
+                    /* Perfect = 초록, Good = 노랑, Miss = 빨강 */
+                    color: jt.kind === "perfect" ? "#8dffb0" : jt.kind === "good" ? "#ffe066" : "#ff9a9a",
+                    WebkitTextStroke: `6px ${jt.kind === "perfect" ? "#0f5e33" : jt.kind === "good" ? "#9a4a06" : "#7a1c1c"}`,
                     textShadow:
                       jt.kind === "perfect"
-                        ? "0 4px 0 #6b3204, 0 0 18px rgba(255,214,90,.75)"
+                        ? "0 4px 0 #0a4223, 0 0 18px rgba(120,255,170,.7)"
                         : jt.kind === "good"
-                          ? "0 4px 0 #0a4223, 0 0 14px rgba(120,255,170,.5)"
+                          ? "0 4px 0 #6b3204, 0 0 14px rgba(255,214,90,.55)"
                           : "0 4px 0 #551212",
                   },
                   children: jt.text,
@@ -23814,7 +23826,7 @@ Error generating stack: ` +
             r.jsxs("div", {
               children: [
                 r.jsx("div", { className: "text-[11px] font-bold text-slate-400", children: "현재 장착 칭호 · 해금된 모든 칭호는 보유 효과 적용" }),
-                r.jsx("div", { className: "text-[15px] font-black text-slate-800", children: `${titleIcon(cur ?? Kf(t.lv))} ${cur ?? Kf(t.lv)}` }),
+                r.jsx("div", { className: "text-[15px] font-black text-slate-800", children: cur ? `${titleIcon(cur)} ${cur}` : "칭호 없음 · 아래에서 해금한 칭호를 골라요" }),
                 parts.length > 0 &&
                   r.jsxs("div", {
                     className: "mt-1 text-[11px] font-bold",
@@ -25037,8 +25049,8 @@ Error generating stack: ` +
                   }),
                   r.jsxs("div", {
                     className: "truncate text-[11px] font-bold text-slate-400",
-                    /* 아랫줄은 칭호만(탭의 숫자는 오른쪽에 크게 나옴). 칭호가 없으면(예전 랭킹 함수 포함) 레벨 기본 칭호 */
-                    children: `${titleIcon(p.title || Kf(p.lv))} ${p.title || Kf(p.lv)}`,
+                    /* 아랫줄은 칭호만(탭의 숫자는 오른쪽에 크게 나옴). 칭호가 없으면 "칭호 없음" (레벨 기본 칭호는 없앰) */
+                    children: p.title && !["숙련 낚시꾼","베테랑 낚시꾼","전설의 강태공","신화의 어신"].includes(p.title) ? `${titleIcon(p.title)} ${p.title}` : "칭호 없음",
                   }),
                 ],
               }),
