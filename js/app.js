@@ -14943,7 +14943,7 @@ Error generating stack: ` +
     textShadow: "0 1.5px 0 #8a3a1c",
   };
   /* 보스전 시간제한(초) */
-  var BOSS_TIME = 25;
+  var BOSS_TIME = 20;
   function vib(p) {
     try {
       if (window.localStorage.getItem("pisingeobce2-vibe-v1") === "off") return;
@@ -20393,10 +20393,18 @@ Error generating stack: ` +
             let Hd = jr.current.line,
               Ms = bd.current;
             if (Hd && Ms) {
-              let mt = { x: kt.x, y: kt.y - 10 * Qn };
+              let mt = { x: kt.x, y: kt.y - 10 * Qn },
+                lineLen = Math.hypot(mt.x - ue.x, mt.y - ue.y),
+                showLineFx =
+                  (O === "casting" || O === "waiting" || O === "bite" || O === "reel") &&
+                  lineLen > 45;
               for (let Ge = 0; Ge < Ms.children.length; Ge++) {
-                let Xe = Ms.children[Ge],
-                  Ht = (ce / 2400 + Ge / Ms.children.length) % 1,
+                let Xe = Ms.children[Ge];
+                if (!showLineFx) {
+                  Xe.style.opacity = "0";
+                  continue;
+                }
+                let Ht = (ce / 2400 + Ge / Ms.children.length) % 1,
                   Ur =
                     (1 - Ht) * (1 - Ht) * ue.x +
                     2 * (1 - Ht) * Ht * qd +
