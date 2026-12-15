@@ -18483,6 +18483,7 @@ Error generating stack: ` +
     Q5 = "assets/coordi/devilhat_jaeyong.webp",
     L5 = "assets/coordi/devilhat_hayoung.webp",
     G5 = "assets/coordi/devilhat_yeri.webp",
+    isCostumeTitle = (t) => ds.some((d) => d.title === t),
     ds = [
       {
         id: "santa",
@@ -20672,7 +20673,8 @@ Error generating stack: ` +
     let Ss = zt.find((v) => v.key === e.char) ?? zt[1],
       qr = os.find((v) => v.id === e.zone) ?? os[0],
       /* 칭호는 조건 달성으로 얻은 것만. 레벨 기본 칭호는 없앰(고르지 않았으면 "칭호 없음") */
-      Pg = e.titleOverride || null,
+      /* 예전에 의상으로 받은 칭호(천사·악마·마법사 등)는 표시하지 않음 */
+      Pg = e.titleOverride && !isCostumeTitle(e.titleOverride) ? e.titleOverride : null,
       tb = Math.min(100, (e.exp / gr(e.lv)) * 100),
       eb = e.equip[e.char],
       fn = e.coordiEquip[e.char],
@@ -23856,7 +23858,7 @@ Error generating stack: ` +
   function TitleModal({ s: t, update: e, say: a }) {
     let list = getTitles(t),
       bonus = calcTitleBonus(t),
-      cur = t.titleOverride,
+      cur = t.titleOverride && !isCostumeTitle(t.titleOverride) ? t.titleOverride : null,
       parts = [];
     if (bonus.exp) parts.push(`경험치 +${Math.round(bonus.exp * 100)}%`);
     if (bonus.rare) parts.push(`대어 +${Math.round(bonus.rare * 100)}%`);
@@ -23885,9 +23887,9 @@ Error generating stack: ` +
                 onClick: () => {
                   Snd("tap");
                   e((o) => ({ ...o, titleOverride: null }));
-                  a("레벨 기본 칭호로 변경했어요");
+                  a("칭호를 뺐어요");
                 },
-                children: "기본 칭호로",
+                children: "칭호 빼기",
               }),
           ],
         }),
@@ -24128,18 +24130,18 @@ Error generating stack: ` +
           delete at.equip[at.char].top,
           delete at.equip[at.char].bottom,
           delete at.equip[at.char].body,
-          (at.titleOverride = y.title),
+          /* 의상으로는 칭호를 주지 않음(칭호는 조건 달성 시에만) */
           at
         );
       }),
         a(
           G
-            ? `${y.name} 코디 착용 완료! 칭호 「${y.title}」`
-            : `${y.name} 코디 구매 & 착용 완료! 칭호 「${y.title}」`,
+            ? `${y.name} 코디 착용 완료!`
+            : `${y.name} 코디 구매 & 착용 완료!`,
         ));
     }
     function E(y) {
-      (e((z) => ((z.coordiEquip[z.char] = null), (z.titleOverride = null), z)),
+      (e((z) => ((z.coordiEquip[z.char] = null), z)),
         a(`${y.name} 코디 벗기 완료`));
     }
     function R(y, z) {
@@ -25095,7 +25097,7 @@ Error generating stack: ` +
                   r.jsxs("div", {
                     className: "truncate text-[11px] font-bold text-slate-400",
                     /* 아랫줄은 칭호만(탭의 숫자는 오른쪽에 크게 나옴). 칭호가 없으면 "칭호 없음" (레벨 기본 칭호는 없앰) */
-                    children: p.title ? `${titleIcon(p.title)} ${p.title}` : "칭호 없음",
+                    children: p.title && !isCostumeTitle(p.title) ? `${titleIcon(p.title)} ${p.title}` : "칭호 없음",
                   }),
                 ],
               }),
