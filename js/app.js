@@ -14997,7 +14997,30 @@ Error generating stack: ` +
         return { players: [] };
       },
       async getPetTmi(t) {
-        return { weather: null, kospi: null, usdKrw: null, news: [] };
+        /* 펫 잡담용: 서울 날씨(Open-Meteo) + 원/달러 환율(open.er-api). 키 없는 무료 API, 30분마다 갱신.
+           코스피·뉴스는 바로 불러올 무료 경로가 없어 비워 둠 → 그 차례엔 물고기·요일 대사가 대신 나옴 */
+        let get = async (u) => {
+            let ctl = new AbortController(),
+              to = setTimeout(() => ctl.abort(), 6000);
+            try {
+              let res = await fetch(u, { signal: ctl.signal });
+              return res.ok ? await res.json() : null;
+            } catch {
+              return null;
+            } finally {
+              clearTimeout(to);
+            }
+          },
+          [w, fx] = await Promise.all([
+            get("https://api.open-meteo.com/v1/forecast?latitude=37.5665&longitude=126.978&current=temperature_2m,weather_code&daily=temperature_2m_max&timezone=Asia%2FSeoul&forecast_days=1"),
+            get("https://open.er-api.com/v6/latest/USD"),
+          ]),
+          weather =
+            w?.current && w?.daily
+              ? { temp: w.current.temperature_2m, code: w.current.weather_code, max: w.daily.temperature_2m_max?.[0] ?? w.current.temperature_2m }
+              : null,
+          usdKrw = fx?.rates?.KRW ?? null;
+        return { weather, kospi: null, usdKrw, news: [] };
       },
     };
 
