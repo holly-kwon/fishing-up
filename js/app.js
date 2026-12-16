@@ -22978,7 +22978,8 @@ Error generating stack: ` +
               r.jsx("div", {
                 className:
                   "absolute inset-x-0 z-[12] flex justify-center px-6",
-                style: { top: "38%" },
+                /* 하단 정렬: 낚시하기 버튼 바로 위에 카드 아래쪽을 붙임. 기록·콤보 줄이 늘면 위로 커져서 버튼을 가리지 않음 */
+                style: { bottom: 96 },
                 children: r.jsxs("button", {
                   "aria-label": "결과 카드 닫기",
                   onClick: () => {
