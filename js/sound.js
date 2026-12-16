@@ -82,6 +82,13 @@
   function unlock() {
     if (!ensureContext()) return;
     if (ctx.state !== "running") {
+      try {
+        var sb = ctx.createBuffer(1, 1, 22050);
+        var ss = ctx.createBufferSource();
+        ss.buffer = sb;
+        ss.connect(ctx.destination);
+        ss.start(0);
+      } catch (e) {}
       ctx.resume().then(function () {
         if (unlocked && settings.bgm && pendingBgm !== undefined && pendingBgm !== null && !fileAudio && !bgmState.song) {
           startBgm(pendingBgm);
@@ -96,7 +103,7 @@
       startBgm(pendingBgm);
     }
   }
-  ["pointerdown", "touchstart", "keydown"].forEach(function (type) {
+  ["pointerdown", "touchstart", "touchend", "click", "keydown"].forEach(function (type) {
     window.addEventListener(type, unlock, { capture: true, passive: true });
   });
 
