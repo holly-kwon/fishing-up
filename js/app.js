@@ -15798,9 +15798,9 @@ Error generating stack: ` +
         emoji: "\uD83D\uDC20",
         color: "#f97316",
         cost: 30000,
-        bonus: "판매 금액 +4% · 경험치 +5%",
+        bonus: "판매 금액 +3% · 경험치 +5%",
         expBonus: 0.05,
-        sellBonus: 0.04,
+        sellBonus: 0.03,
         rareBonus: 0,
       },
       {
@@ -15809,9 +15809,9 @@ Error generating stack: ` +
         emoji: "\uD83E\uDD0D",
         color: "#e2e8f0",
         cost: 60000,
-        bonus: "레어 가중치 +15% · 판매 금액 +6% · 경험치 +10%",
+        bonus: "레어 가중치 +15% · 판매 금액 +5% · 경험치 +10%",
         expBonus: 0.1,
-        sellBonus: 0.06,
+        sellBonus: 0.05,
         rareBonus: 0.15,
       },
     ],
@@ -15873,17 +15873,17 @@ Error generating stack: ` +
         { id: "숙련 낚시꾼", cond: "레벨 12 달성", ok: adm || t.lv >= 12, prog: [Math.min(t.lv, 12), 12], exp: 0.05, label: "경험치 +5%" },
         { id: "장비 장인", cond: "낚싯대 Lv.15 이상 강화", ok: adm || t.rod >= 15, prog: [Math.min(t.rod, 15), 15], gauge: 0.8, label: "초록 칸 +0.8" },
         { id: "잡동사니 수집가", cond: "잡동사니 도감 전부 모으기", ok: adm || (t.junkDex?.length ?? 0) >= Dn.length, prog: [t.junkDex?.length ?? 0, Dn.length], exp: 0.06, label: "경험치 +6%" },
-        { id: "베테랑 낚시꾼", cond: "레벨 18 달성", ok: adm || t.lv >= 18, prog: [Math.min(t.lv, 18), 18], sell: 0.03, label: "판매가 +3%" },
+        { id: "베테랑 낚시꾼", cond: "레벨 18 달성", ok: adm || t.lv >= 18, prog: [Math.min(t.lv, 18), 18], sell: 0.02, label: "판매가 +2%" },
         { id: "가족 낚시단", cond: "재용·하영·예리 모두 100마리 이상", ok: adm || famMin >= 100, prog: [famSum, 300], exp: 0.07, label: "경험치 +7%" },
         { id: "피버 마스터", cond: "30콤보 이상 달성", ok: adm || t.bestCombo >= 30, prog: [Math.min(t.bestCombo ?? 0, 30), 30], rare: 0.06, label: "대어 확률 +6%" },
         { id: "펫 애호가", cond: "펫 3마리 모두 데려오기", ok: adm || (t.pets?.length ?? 0) >= 3, prog: [Math.min(t.pets?.length ?? 0, 3), 3], rare: 0.07, label: "대어 확률 +7%" },
         { id: "물고기 박사", cond: "도감 70종 이상 달성", ok: adm || t.dex.length >= 70, prog: [Math.min(t.dex.length, 70), 70], rare: 0.08, label: "대어 확률 +8%" },
-        { id: "부자 낚시꾼", cond: "물고기 판매로 누적 30만 코인", ok: adm || totalSold >= 300000, prog: [Math.min(totalSold, 300000), 300000], sell: 0.04, label: "판매가 +4%" },
+        { id: "부자 낚시꾼", cond: "물고기 판매로 누적 30만 코인", ok: adm || totalSold >= 300000, prog: [Math.min(totalSold, 300000), 300000], sell: 0.02, label: "판매가 +2%" },
         { id: "전설의 강태공", cond: "레벨 25 달성", ok: adm || t.lv >= 25, prog: [Math.min(t.lv, 25), 25], rare: 0.09, label: "대어 확률 +9%" },
-        { id: "구역 정복자", cond: "낚시터 도감 100% 완성 2곳 이상", ok: adm || (t.dexRewards?.length ?? 0) >= 2, prog: [Math.min(t.dexRewards?.length ?? 0, 2), 2], sell: 0.05, label: "판매가 +5%" },
-        { id: "보스 사냥꾼", cond: "보스 30번 처치", ok: adm || (t.bossKills ?? 0) >= 30, prog: [Math.min(t.bossKills ?? 0, 30), 30], sell: 0.06, label: "판매가 +6%" },
+        { id: "구역 정복자", cond: "낚시터 도감 100% 완성 2곳 이상", ok: adm || (t.dexRewards?.length ?? 0) >= 2, prog: [Math.min(t.dexRewards?.length ?? 0, 2), 2], sell: 0.03, label: "판매가 +3%" },
+        { id: "보스 사냥꾼", cond: "보스 30번 처치", ok: adm || (t.bossKills ?? 0) >= 30, prog: [Math.min(t.bossKills ?? 0, 30), 30], sell: 0.04, label: "판매가 +4%" },
         { id: "천 마리 낚시꾼", cond: "물고기 누적 1,000마리", ok: adm || totalCatch >= 1000, prog: [Math.min(totalCatch, 1000), 1000], gauge: 1.5, label: "초록 칸 +1.5" },
-        { id: "신화의 목격자", cond: "신화 등급 물고기 2종 이상 획득", ok: adm || myth >= 2, prog: [Math.min(myth, 2), 2], sell: 0.07, label: "판매가 +7%" },
+        { id: "신화의 목격자", cond: "신화 등급 물고기 2종 이상 획득", ok: adm || myth >= 2, prog: [Math.min(myth, 2), 2], sell: 0.04, label: "판매가 +4%" },
         { id: "신화의 어신", cond: "레벨 30 달성", ok: adm || t.lv >= 30, prog: [Math.min(t.lv, 30), 30], exp: 0.15, label: "경험치 +15%" },
       ];
     },
@@ -24530,9 +24530,9 @@ Error generating stack: ` +
     let b = upgLv("bobberLv", lv);
     return b <= 10 ? (b - 1) * 0.03 : 0.27 + (b - 10) * 0.015;
   }
-  /* 수족관 하우스: 판매가 +0.5%씩 (20단계 최대 +9.5%) */
+  /* 수족관 하우스: 판매가 20단계 최대 +7% (판매 버프 최대: 칭호 15% + 펫 8% + 집 7% = 30%, 핫타임 별도) */
   function houseSell(lv) {
-    return (upgLv("house", lv) - 1) * 0.005;
+    return ((upgLv("house", lv) - 1) * 0.07) / 19;
   }
   /* 게이지 노란 칸 반폭 상한: 아무리 보너스가 쌓여도 막대의 70%까지만 */
   const GAUGE_HALF_MAX = 35;
