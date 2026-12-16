@@ -18541,12 +18541,12 @@ Error generating stack: ` +
     R5 = "assets/coordi/angelhat_jaeyong.webp",
     D5 = "assets/coordi/angelhat_hayoung.webp",
     H5 = "assets/coordi/angelhat_yeri.webp",
-    Y5 = "assets/coordi/devil_jaeyong.webp",
-    U5 = "assets/coordi/devil_hayoung.webp",
-    B5 = "assets/coordi/devil_yeri.webp",
-    Q5 = "assets/coordi/devilhat_jaeyong.webp",
-    L5 = "assets/coordi/devilhat_hayoung.webp",
-    G5 = "assets/coordi/devilhat_yeri.webp",
+    Y5 = "assets/coordi/devil_jaeyong.webp?v=107",
+    U5 = "assets/coordi/devil_hayoung.webp?v=107",
+    B5 = "assets/coordi/devil_yeri.webp?v=107",
+    Q5 = "assets/coordi/devilhat_jaeyong.webp?v=107",
+    L5 = "assets/coordi/devilhat_hayoung.webp?v=107",
+    G5 = "assets/coordi/devilhat_yeri.webp?v=107",
     isCostumeTitle = (t) => ds.some((d) => d.title === t),
     ds = [
       {
