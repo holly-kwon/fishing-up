@@ -25134,6 +25134,72 @@ Error generating stack: ` +
     ["combo", "최고 콤보"],
     ["dex", "도감"],
   ];
+  /* 랭킹 팝업 무대: 게임 배경과 같은 무드(하늘·바다·나무 선착장)를 그림으로. 캐릭터는 선착장 위에 선다 */
+  var STAGE_MOOD = {
+    jaeyong: { sky: ["#bfe8ff", "#e9f8ff"], sea: ["#4fc3d9", "#2b8fb8"], hill: "#7cc47a", sun: "#fff6c9" },
+    hayoung: { sky: ["#3a2d6e", "#7b5bb0"], sea: ["#3a4fa0", "#1f2c66"], hill: "#2c2658", sun: "#fff2c4" },
+    yeri: { sky: ["#ffd6e6", "#fff3f8"], sea: ["#7fd3e8", "#4aa9cf"], hill: "#f3a9c4", sun: "#ffffff" },
+  };
+  function PopupStage({ ch: t }) {
+    let m = STAGE_MOOD[t] ?? STAGE_MOOD.jaeyong,
+      night = t === "hayoung",
+      planks = [0, 1, 2, 3, 4];
+    return r.jsxs("svg", {
+      "aria-hidden": !0,
+      viewBox: "0 0 300 200",
+      preserveAspectRatio: "xMidYMax slice",
+      style: { position: "absolute", inset: 0, width: "100%", height: "100%" },
+      children: [
+        r.jsxs("defs", {
+          children: [
+            r.jsxs("linearGradient", { id: `ps-sky-${t}`, x1: "0", y1: "0", x2: "0", y2: "1", children: [r.jsx("stop", { offset: "0", stopColor: m.sky[0] }), r.jsx("stop", { offset: "1", stopColor: m.sky[1] })] }, "a"),
+            r.jsxs("linearGradient", { id: `ps-sea-${t}`, x1: "0", y1: "0", x2: "0", y2: "1", children: [r.jsx("stop", { offset: "0", stopColor: m.sea[0] }), r.jsx("stop", { offset: "1", stopColor: m.sea[1] })] }, "b"),
+            r.jsxs("linearGradient", { id: "ps-wood", x1: "0", y1: "0", x2: "0", y2: "1", children: [r.jsx("stop", { offset: "0", stopColor: "#c99a62" }), r.jsx("stop", { offset: "1", stopColor: "#9a6a3a" })] }, "c"),
+          ],
+        }),
+        r.jsx("rect", { width: 300, height: 200, fill: `url(#ps-sky-${t})` }),
+        /* 해·달 */
+        r.jsx("circle", { cx: 238, cy: 42, r: night ? 16 : 20, fill: m.sun, opacity: night ? 0.95 : 0.85 }),
+        night
+          ? r.jsx("g", { fill: "#fff", children: [[30, 30], [70, 18], [120, 40], [170, 22], [270, 80], [205, 70]].map(([x, y], k) => r.jsx("circle", { cx: x, cy: y, r: 1.3, opacity: 0.85 }, k)) })
+          : r.jsxs("g", {
+              fill: "#fff",
+              opacity: 0.9,
+              children: [
+                r.jsx("ellipse", { cx: 60, cy: 40, rx: 26, ry: 10 }),
+                r.jsx("ellipse", { cx: 80, cy: 34, rx: 18, ry: 11 }),
+                r.jsx("ellipse", { cx: 160, cy: 58, rx: 22, ry: 8 }),
+              ],
+            }),
+        /* 먼 언덕 */
+        r.jsx("path", { d: "M0 104 C40 82 80 86 120 100 C160 112 200 84 250 90 C275 93 290 98 300 102 L300 112 L0 112 Z", fill: m.hill, opacity: 0.9 }),
+        /* 바다 */
+        r.jsx("rect", { y: 108, width: 300, height: 92, fill: `url(#ps-sea-${t})` }),
+        r.jsx("g", {
+          stroke: "#fff",
+          strokeWidth: 1.4,
+          strokeLinecap: "round",
+          opacity: night ? 0.35 : 0.55,
+          children: [[30, 122, 26], [210, 118, 30], [90, 134, 20], [250, 140, 22], [20, 150, 18]].map(([x, y, w], k) => r.jsx("path", { d: `M${x} ${y} h${w}` }, k)),
+        }),
+        /* 나무 선착장 (원근감 있는 판자) */
+        r.jsx("path", { d: "M78 148 L222 148 L262 200 L38 200 Z", fill: "url(#ps-wood)", stroke: "#6b4422", strokeWidth: 2 }),
+        r.jsx("g", {
+          stroke: "#7a4f28",
+          strokeWidth: 1.2,
+          opacity: 0.7,
+          children: planks.map((k) => {
+            let y = 148 + (k + 1) * 10;
+            return r.jsx("path", { d: `M${78 - (y - 148) * 0.77} ${y} H${222 + (y - 148) * 0.77}` }, k);
+          }),
+        }),
+        r.jsx("path", { d: "M78 148 L222 148", stroke: "#e3bf8a", strokeWidth: 2 }),
+        /* 기둥 */
+        r.jsx("rect", { x: 72, y: 136, width: 9, height: 16, rx: 3, fill: "#8a5a2e", stroke: "#5a3618", strokeWidth: 1.5 }),
+        r.jsx("rect", { x: 219, y: 136, width: 9, height: 16, rx: 3, fill: "#8a5a2e", stroke: "#5a3618", strokeWidth: 1.5 }),
+      ],
+    });
+  }
   /* 랭킹에서 다른 플레이어를 누르면 뜨는 정보 팝업: 지금 코디한 모습 + 기본 기록 */
   function PlayerCard({ p, onClose }) {
     let ch = we[p.char] ? p.char : "hayoung",
@@ -25180,19 +25246,17 @@ Error generating stack: ` +
             children: "✕",
           }),
           r.jsxs("div", {
-            /* 배경: 그 캐릭터네 낚시터 그림 + 아래쪽 은은한 빛 + 발밑 원형 받침 */
+            /* 배경: 캐릭터별 무드의 그림 무대(하늘·바다·선착장) + 발밑 원형 그림자 */
             className: "relative mx-auto flex items-end justify-center overflow-hidden rounded-2xl",
             /* 발이 프레임 안에 들어오게 아래 여백 */
             style: {
               height: 200,
               paddingBottom: 16,
-              backgroundImage: `linear-gradient(180deg, rgba(255,255,255,0) 45%, rgba(255,248,230,.55) 100%), url(assets/bg-${ch}.webp)`,
-              backgroundSize: "cover",
-              backgroundPosition: "center 62%",
               border: "2px solid #fff",
               boxShadow: "inset 0 0 18px rgba(10,40,80,.25), 0 2px 0 #e8c88a",
             },
             children: [
+              r.jsx(PopupStage, { ch }),
               r.jsx("div", {
                 "aria-hidden": !0,
                 style: {
@@ -25203,7 +25267,7 @@ Error generating stack: ` +
                   height: 22,
                   transform: "translateX(-50%)",
                   borderRadius: "50%",
-                  background: "radial-gradient(ellipse at center, rgba(255,255,255,.85) 0%, rgba(255,236,180,.55) 45%, rgba(255,255,255,0) 72%)",
+                  background: "radial-gradient(ellipse at center, rgba(60,30,10,.4) 0%, rgba(60,30,10,.18) 45%, rgba(60,30,10,0) 72%)",
                 },
               }),
               r.jsx("div", {
