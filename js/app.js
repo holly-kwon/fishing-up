@@ -25138,68 +25138,7 @@ Error generating stack: ` +
     ["dex", "도감"],
   ];
   /* 랭킹에서 다른 플레이어를 누르면 뜨는 정보 팝업: 지금 코디한 모습 + 기본 기록 */
-  /* 그림에서 낚싯대 끝(오른쪽 위 첫 불투명 픽셀) 찾기 — 게임 화면과 같은 방법·같은 캐시.
-     코디·슈트 그림마다 낚싯대 모양이 달라 고정 비율로는 어긋남 */
-  function popFindTip(im) {
-    let cache = window.__rodTipCache || (window.__rodTipCache = {}),
-      src = im.currentSrc || im.src;
-    if (src in cache) return cache[src];
-    if (!im.complete || !im.naturalWidth) return null;
-    let res = null;
-    try {
-      let w = im.naturalWidth,
-        h = im.naturalHeight,
-        c = document.createElement("canvas");
-      ((c.width = w), (c.height = h));
-      let g = c.getContext("2d");
-      g.drawImage(im, 0, 0);
-      let x0 = Math.floor(w * 0.7),
-        cw = w - x0,
-        D = g.getImageData(x0, 0, cw, Math.floor(h * 0.5)).data;
-      for (let yy = 0; yy < Math.floor(h * 0.5) && !res; yy++)
-        for (let xx = 0; xx < cw; xx++)
-          if (D[(yy * cw + xx) * 4 + 3] > 180) {
-            res = [Math.max(0, x0 + xx - 2) / w, Math.min(h - 1, yy + 2) / h];
-            break;
-          }
-    } catch {}
-    return ((cache[src] = res), res);
-  }
   function PlayerCard({ p, onClose }) {
-    let stageRef = H.useRef(null),
-      charRef = H.useRef(null),
-      [realTip, setRealTip] = H.useState(null);
-    H.useEffect(() => {
-      /* 그림이 뜨면 실제 낚싯대 끝 위치(무대 아래 가운데 기준 px)를 잰다 */
-      let alive = !0,
-        tries = 0,
-        measure = () => {
-          let st = stageRef.current,
-            box = charRef.current;
-          if (!alive || !st || !box) return;
-          let S = st.getBoundingClientRect(),
-            zf = st.offsetWidth > 0 ? S.width / st.offsetWidth || 1 : 1,
-            best = null;
-          for (let im of box.querySelectorAll("img")) {
-            if (/\/(wing|fx|design)\//.test(im.getAttribute("src") || "")) continue;
-            let t = popFindTip(im);
-            if (!t || !im.offsetWidth) continue;
-            let R = im.getBoundingClientRect(),
-              px = (R.left - S.left + t[0] * R.width) / zf,
-              py = (R.top - S.top + t[1] * R.height) / zf;
-            if (!best || px - py > best[0] - best[1]) best = [px, py];
-          }
-          if (best) setRealTip({ x: best[0] - st.offsetWidth / 2, y: best[1] - st.offsetHeight });
-          else if (tries++ < 20) window.setTimeout(measure, 120);
-        };
-      measure();
-      /* 코디 그림이 늦게 뜰 수 있어 몇 번 더 잰다 */
-      let t2 = window.setTimeout(measure, 600),
-        t3 = window.setTimeout(measure, 1500);
-      return () => {
-        ((alive = !1), window.clearTimeout(t2), window.clearTimeout(t3));
-      };
-    }, [p]);
     let ch = we[p.char] ? p.char : "hayoung",
       lk = p.look ?? {},
       eq = lk.equip && typeof lk.equip === "object" ? lk.equip : {},
@@ -25214,14 +25153,9 @@ Error generating stack: ` +
       bobSrc = bobFx?.bobberImg ?? E3,
       bobW2 = bobFx?.bobberImg ? Math.round(26 * (bobFx.bobberAspect ?? 1)) : 20,
       bobH2 = bobFx?.bobberImg ? 26 : 20,
-      /* 무대 아래 가운데를 (0,0)으로 한 px 좌표. 캐릭터 상자: 높이 166, 아래 16px 띄움, 몸 중심(bodyCx)이 가운데 */
-      boxW = 166 * we[ch].aspect,
-      /* 실제 그림에서 잰 낚싯대 끝 (못 재면 캐릭터 기본 비율) */
-      tipX = realTip ? realTip.x : boxW * (we[ch].tipX - we[ch].bodyCx / 100),
-      tipY = realTip ? realTip.y : -(16 + 166 * (1 - we[ch].tipY)),
-      /* 찌 자리: 인게임 대기 자세처럼 낚싯대 끝 바로 아래에 짧게 매달림 (게임: 끝에서 +2, +16px) */
-      bobX = tipX + 2,
-      bobY = tipY + 20,
+      /* 찌 자리 (무대 아래 가운데를 (0,0)으로 한 px): 줄 없이 선착장 오른쪽 물 위에 둥실 */
+      bobX = 100,
+      bobY = -92,
       coordi = suitImg
         ? { img: suitImg, hat: !0 }
         : co && coImg
@@ -25260,7 +25194,6 @@ Error generating stack: ` +
           }),
           r.jsxs("div", {
             /* 배경: 그 캐릭터네 게임 배경(선착장 부분) + 발밑 그림자 */
-            ref: stageRef,
             className: "relative mx-auto flex items-end justify-center overflow-hidden rounded-2xl",
             /* 발이 프레임 안에 들어오게 아래 여백 */
             style: {
@@ -25301,35 +25234,16 @@ Error generating stack: ` +
                 },
               }),
               r.jsx("div", {
-                ref: charRef,
                 /* 캐릭터 몸 중심(bodyCx)이 상자 가운데 오게 옆으로 옮김 (낚싯대 때문에 그림이 오른쪽으로 넓음) */
                 style: { position: "relative", height: 166, aspectRatio: `${we[ch].aspect}`, transform: `translateX(${50 - we[ch].bodyCx}%)` },
                 children: r.jsx(sn, { char: ch, equip: eq, alt: `${p.nickname} 코디`, coordi }),
               }),
-              /* 낚싯줄: 낚싯대 끝에서 찌까지 짧은 줄 (무대 아래 가운데 기준 px) */
-              r.jsx("svg", {
-                "aria-hidden": !0,
-                width: 1,
-                height: 1,
-                style: { position: "absolute", left: "50%", bottom: 0, overflow: "visible", pointerEvents: "none" },
-                children: r.jsx("path", {
-                  d: `M${tipX} ${tipY} Q ${(tipX + bobX) / 2 + 2} ${(tipY + bobY) / 2} ${bobX} ${bobY}`,
-                  fill: "none",
-                  stroke: lineFx?.lineColor ?? "rgba(255,255,255,0.7)",
-                  /* 인게임처럼 가늘게 (게임 0.75) */
-                  strokeWidth: 0.8,
-                  strokeLinecap: "round",
-                  className: lineFx?.id === "fx_line_rainbow" ? "animate-[fxHue_3.2s_linear_infinite]" : void 0,
-                  style: lineFx ? { filter: `drop-shadow(0 0 1.5px ${lineFx.color})` } : void 0,
-                }),
-              }),
-              /* 줄·찌 효과 반짝이: 낀 효과의 입자 그림이 줄과 찌 둘레에서 번갈아 반짝임 */
+              /* 줄·찌 효과 반짝이: 낀 효과의 입자 그림이 찌 둘레에서 번갈아 반짝임 */
               (lineFx || bobFx) &&
                 [0, 1, 2, 3].map((k) => {
                   let fx = (k % 2 ? bobFx : lineFx) ?? lineFx ?? bobFx,
-                    t = [0.15, 0.9, 0.55, 1.1][k],
-                    px = tipX + (bobX - tipX) * Math.min(t, 1) + [-6, 8, 5, -9][k],
-                    py = tipY + (bobY + 10 - tipY) * Math.min(t, 1) + [-4, 2, -2, 6][k];
+                    px = bobX + [-14, 14, 8, -10][k],
+                    py = bobY + [-2, 4, 20, 18][k];
                   return r.jsx(
                     "img",
                     {
@@ -25353,7 +25267,7 @@ Error generating stack: ` +
                     `tw${k}`,
                   );
                 }),
-              /* 찌: 낚싯대 끝에 매달려 살짝 흔들림 */
+              /* 찌: 물 위에서 살짝 흔들림 */
               r.jsx("img", {
                 src: bobSrc,
                 alt: "",
@@ -25361,7 +25275,7 @@ Error generating stack: ` +
                 className: "select-none",
                 style: {
                   animation: "popBobSway 1.8s ease-in-out infinite",
-                  transformOrigin: "50% 0",
+                  transformOrigin: "50% 100%",
                   position: "absolute",
                   left: `calc(50% + ${bobX - bobW2 * (bobFx?.bobberTipX ?? 0.5)}px)`,
                   bottom: -bobY - bobH2 + 2,
