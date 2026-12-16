@@ -25143,7 +25143,7 @@ Error generating stack: ` +
       co = lk.coordi && lk.coordi.id ? lk.coordi : null,
       coImg = co ? Ta(co.id, ch, co.hat) : void 0,
       pet = lk.pet ? Li.find((v) => v.id === lk.pet) : void 0,
-      /* 펫이 있으면 캐릭터를 오른쪽으로 밀어 왼쪽에 펫 자리를 만듦 (배경은 그대로: 선착장이 넓어 발은 그대로 판자 위) */
+      /* 펫이 있으면 캐릭터·배경을 오른쪽으로 밀어 왼쪽에 펫 자리를 만듦 */
       dx = pet && td[pet.id] ? 30 : 0,
       coordi = suitImg
         ? { img: suitImg, hat: !0 }
@@ -25199,10 +25199,11 @@ Error generating stack: ` +
                 /* 그림 853px 중 발 자리 y = 665px(78%) → 아래로 853-665 = 188px 남음. 발이 아래 16px 에 오게 bottom = 16 - 188 */
                 style: {
                   position: "absolute",
-                  left: "calc(50% - 134px)",
-                  bottom: -172,
-                  width: 480,
-                  height: 853,
+                  /* 펫 자리만큼(dx) 배경도 같이 오른쪽으로. 왼쪽 빈틈이 안 생기게 그림을 660px 로 키움 (발 자리 x 27.9%, y 78%) */
+                  left: `calc(50% - 184px + ${dx}px)`,
+                  bottom: -242,
+                  width: 660,
+                  height: 1173,
                   backgroundImage: `url(assets/bg-${ch}.webp)`,
                   backgroundSize: "100% 100%",
                 },
