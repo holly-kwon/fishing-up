@@ -25202,7 +25202,8 @@ Error generating stack: ` +
                   bottom: -168,
                   width: 470,
                   height: 836,
-                  backgroundImage: `url(assets/bg-${ch}.webp)`,
+                  /* 그 사람이 지금 있는 낚시터 그림 (정보 없으면 캐릭터네 배경) */
+                  backgroundImage: `url(${od[lk.zone] ?? `assets/bg-${ch}.webp`})`,
                   backgroundSize: "100% 100%",
                 },
               }),
