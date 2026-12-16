@@ -25177,31 +25177,58 @@ Error generating stack: ` +
           className:
             "mb-2 flex items-stretch gap-2.5 rounded-2xl bg-white p-2.5 ds-card",
           children: [
-            /* 코디·슈트만 입었으면(날개·오라 없음) 상점 썸네일과 같은 방식으로 가운데 맞춤 */
-            (p || (d && C)) && !s?.wing && !s?.aura
-              ? r.jsx(ShopThumb, {
-                  src: p ?? C,
-                  w: 104,
-                  h: 142,
-                  label: `${o} 착용 미리보기`,
-                })
-              : r.jsx("div", {
-              className:
-                "relative flex w-[104px] shrink-0 items-end justify-center rounded-xl bg-[#bfe3f5] pt-6",
-              children: r.jsx("div", {
-                className: "h-[118px]",
-                style: { aspectRatio: `${we[t.char].aspect}` },
-                children: r.jsx(sn, {
-                  char: t.char,
-                  equip: s,
-                  alt: `${o} 착용 미리보기`,
-                  coordi: p
-                    ? { img: p, hat: !0 }
-                    : d && C
-                      ? { img: C, hat: d.hat, pad: Yn(d.id, t.char, d.hat) }
-                      : void 0,
+            /* 착용 미리보기: 캐릭터를 칸 가운데에 두고, 오른쪽 아래에 지금 쓰는 찌를 함께 보여 줌 */
+            r.jsxs("div", {
+              className: "relative shrink-0",
+              style: { width: 104, height: 142 },
+              children: [
+                /* 코디·슈트만 입었으면(날개·오라 없음) 상점 썸네일과 같은 방식으로 얼굴 가운데 맞춤 */
+                (p || (d && C)) && !s?.wing && !s?.aura
+                  ? r.jsx(ShopThumb, {
+                      src: p ?? C,
+                      w: 104,
+                      h: 142,
+                      label: `${o} 착용 미리보기`,
+                    })
+                  : r.jsx("div", {
+                      className:
+                        "relative h-full w-full overflow-hidden rounded-xl bg-[#bfe3f5]",
+                      /* 그림 가운데가 아니라 캐릭터 몸 가운데(bodyCx)를 칸 가운데에 맞춤 */
+                      children: r.jsx("div", {
+                        className: "absolute",
+                        style: {
+                          height: 124,
+                          aspectRatio: `${we[t.char].aspect}`,
+                          left: "50%",
+                          bottom: 4,
+                          transform: `translateX(-${we[t.char].bodyCx}%)`,
+                        },
+                        children: r.jsx(sn, {
+                          char: t.char,
+                          equip: s,
+                          alt: `${o} 착용 미리보기`,
+                          coordi: p
+                            ? { img: p, hat: !0 }
+                            : d && C
+                              ? { img: C, hat: d.hat, pad: Yn(d.id, t.char, d.hat) }
+                              : void 0,
+                        }),
+                      }),
+                    }),
+                r.jsx("img", {
+                  src: on(f.bobber)?.bobberImg ?? _r,
+                  alt: "착용 중인 찌",
+                  draggable: !1,
+                  className: "pointer-events-none absolute select-none object-contain",
+                  style: {
+                    right: 4,
+                    bottom: 6,
+                    width: 30,
+                    height: 30,
+                    filter: "drop-shadow(0 2px 2px rgba(0,40,80,0.35))",
+                  },
                 }),
-              }),
+              ],
             }),
             r.jsxs("div", {
               className: "min-w-0 flex-1",
