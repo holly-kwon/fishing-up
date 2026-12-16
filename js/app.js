@@ -21482,17 +21482,15 @@ Error generating stack: ` +
     }
     function cb(quiet) {
       if (!e.bag.length) return;
-      let v =
-          1 +
-          _s.sell +
-          titleBonus.sell +
-          houseSell(e.house) +
-          (e.zone === hotZone.zone && hotZone.type === "sell" ? 0.2 : 0),
-        M = Math.round(e.bag.reduce((X, B) => X + B.price, 0) * v),
+      /* 핫타임 판매 +20%는 핫타임 마을에서 팔 때, 그 마을 어종에만 붙음 (다른 마을에서 잡아 온 물고기는 제외) */
+      let base = 1 + _s.sell + titleBonus.sell + houseSell(e.house),
+        hotSell = e.zone === hotZone.zone && hotZone.type === "sell",
+        v = (B) => base + (hotSell && rs.find((f) => f.id === B.fishId)?.zone === hotZone.zone ? 0.2 : 0),
+        M = Math.round(e.bag.reduce((X, B) => X + B.price * v(B), 0)),
         O = e.bag.length;
       (Dt((X) => {
         ((X.coins += M), (X.quest.sold += M));
-        for (let B of X.bag) X.perChar[B.by].coins += Math.round(B.price * v);
+        for (let B of X.bag) X.perChar[B.by].coins += Math.round(B.price * v(B));
         return ((X.bag = []), X);
       }),
         Snd("coins"),
@@ -21968,7 +21966,7 @@ Error generating stack: ` +
                             children:
                               hotZone.type === "rare"
                                 ? `🔥 핫타임 · 대어2배 (${hotZone.leftMin}분)`
-                                : `💰 핫타임 · 판매+20% (${hotZone.leftMin}분)`,
+                                : `💰 핫타임 · 이 마을 어종 판매+20% (${hotZone.leftMin}분)`,
                           }),
                       ],
                     }),
@@ -24985,7 +24983,7 @@ Error generating stack: ` +
                           children:
                             h.type === "rare"
                               ? `🔥 핫타임 · 대어2배 (${h.leftMin}분)`
-                              : `💰 핫타임 · 판매+20% (${h.leftMin}분)`,
+                              : `💰 핫타임 · 이 마을 어종 판매+20% (${h.leftMin}분)`,
                         }),
                     ],
                   }),
