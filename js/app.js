@@ -17473,10 +17473,11 @@ Error generating stack: ` +
         id: "fx_trail_bubble",
         cat: "trail",
         name: "거품 궤적",
-        desc: "보글보글 거품 꼬리 · 입문용 가격",
+        desc: "보글보글 거품 꼬리 · 착수하면 거품 고리가 퍼져요",
         cost: 900,
         color: "#bae6fd",
         particle: "assets/wing/particle_bubble.webp",
+        splash: "assets/fx/splash_bubble.webp?v=104",
         ready: !0,
       },
       {
@@ -17487,7 +17488,7 @@ Error generating stack: ` +
         cost: 3000,
         color: "#ffd23e",
         particle: "assets/fx/sparkle_gold.webp",
-        splash: "assets/fx/splash_star.webp",
+        splash: "assets/fx/splash_star.webp?v=104",
         ready: !0,
       },
       {
@@ -17498,7 +17499,7 @@ Error generating stack: ` +
         cost: 3800,
         color: "#7dd3fc",
         particle: "assets/fx/droplet.webp",
-        splash: "assets/fx/splash_water.webp",
+        splash: "assets/fx/splash_water.webp?v=104",
         ready: !0,
       },
       {
@@ -17509,18 +17510,18 @@ Error generating stack: ` +
         cost: 4600,
         color: "#f9a8d4",
         particle: "assets/fx/petal.webp",
-        splash: "assets/fx/splash_petal.webp",
+        splash: "assets/fx/splash_petal.webp?v=104",
         ready: !0,
       },
       {
         id: "fx_trail_flame",
         cat: "trail",
         name: "불꽃 궤적",
-        desc: "불씨 꼬리 · 착수하면 김이 피어올라요",
+        desc: "불씨 꼬리 · 착수하면 불꽃 고리가 터져요",
         cost: 5500,
         color: "#fb923c",
         particle: "assets/wing/particle_ember.webp",
-        splash: "assets/fx/splash_steam.webp",
+        splash: "assets/fx/splash_flame.webp?v=104",
         ready: !0,
       },
       {
@@ -17531,7 +17532,7 @@ Error generating stack: ` +
         cost: 8000,
         color: "#c084fc",
         particle: "assets/fx/rainbow_ribbon.webp",
-        splash: "assets/fx/splash_rainbow.webp",
+        splash: "assets/fx/splash_rainbow.webp?v=104",
         ready: !0,
       },
       {
@@ -22520,13 +22521,10 @@ Error generating stack: ` +
                         draggable: !1,
                         className:
                           "absolute top-0 left-0 animate-[fxSplash_.95s_ease-out_forwards] select-none",
-                        /* 물보라 그림: 번진 빛을 줄이고 가장자리를 부드럽게 (네모·타원 덩어리로 안 보이게) */
+                        /* 착수 고리 그림(투명 배경, 384x240). 고리가 가장자리에 있어서 가장자리 흐림 마스크는 뺌 */
                         style: {
-                          width: 92,
+                          width: 104,
                           maxWidth: "none",
-                          mixBlendMode: "screen",
-                          WebkitMaskImage: "radial-gradient(ellipse 50% 50% at 50% 50%, #000 55%, transparent 100%)",
-                          maskImage: "radial-gradient(ellipse 50% 50% at 50% 50%, #000 55%, transparent 100%)",
                         },
                       }),
                     r.jsx("span", {
@@ -24337,16 +24335,16 @@ Error generating stack: ` +
   }
   /* 프레임 그림 10종 (512px 투명 webp). cx·cy = 그림 속 구멍 중심(%), scale = 얼굴 원 대비 그림 크기(구멍이 얼굴의 97%) */
   var FRAME_IMG = {
-    frame_basic: { src: "assets/frame/frame_basic.webp", cx: 49.9, cy: 49.9, scale: 1.625, glow: "drop-shadow(0 1px 2px rgba(0,0,0,.28))" },
-    frame_wave: { src: "assets/frame/frame_wave.webp", cx: 50.74, cy: 49.19, scale: 1.735, glow: "drop-shadow(0 1px 2px rgba(0,0,0,.28))" },
-    frame_silver: { src: "assets/frame/frame_silver.webp", cx: 49.9, cy: 50.16, scale: 1.488, glow: "drop-shadow(0 1px 2px rgba(0,0,0,.28))" },
-    frame_combo: { src: "assets/frame/frame_combo.webp", cx: 49.89, cy: 53.3, scale: 1.723, glow: "drop-shadow(0 1px 2px rgba(0,0,0,.28))" },
-    frame_boss: { src: "assets/frame/frame_boss.webp", cx: 49.89, cy: 49.9, scale: 1.525, glow: "drop-shadow(0 1px 2px rgba(0,0,0,.28))" },
-    frame_gold: { src: "assets/frame/frame_gold.webp", cx: 49.9, cy: 49.73, scale: 1.606, glow: "drop-shadow(0 1px 2px rgba(0,0,0,.28))" },
-    frame_rainbow: { src: "assets/frame/frame_rainbow.webp", cx: 49.9, cy: 50.04, scale: 1.69, glow: "drop-shadow(0 1px 2px rgba(0,0,0,.28))" },
-    frame_myth: { src: "assets/frame/frame_myth.webp", cx: 49.87, cy: 48.2, scale: 1.523, glow: "drop-shadow(0 1px 2px rgba(0,0,0,.28))" },
-    frame_crown: { src: "assets/frame/frame_crown.webp", cx: 49.89, cy: 52.95, scale: 1.658, glow: "drop-shadow(0 1px 2px rgba(0,0,0,.28))" },
-    frame_xmas: { src: "assets/frame/frame_xmas.webp", cx: 49.9, cy: 50.87, scale: 1.63, glow: "drop-shadow(0 1px 2px rgba(0,0,0,.28))" },
+    frame_basic: { src: "assets/frame/frame_basic.webp?v=104", cx: 49.9, cy: 49.9, scale: 1.625, glow: "drop-shadow(0 1px 2px rgba(0,0,0,.28))" },
+    frame_wave: { src: "assets/frame/frame_wave.webp?v=104", cx: 50.74, cy: 49.19, scale: 1.735, glow: "drop-shadow(0 1px 2px rgba(0,0,0,.28))" },
+    frame_silver: { src: "assets/frame/frame_silver.webp?v=104", cx: 49.9, cy: 50.16, scale: 1.488, glow: "drop-shadow(0 1px 2px rgba(0,0,0,.28))" },
+    frame_combo: { src: "assets/frame/frame_combo.webp?v=104", cx: 49.89, cy: 53.3, scale: 1.723, glow: "drop-shadow(0 1px 2px rgba(0,0,0,.28))" },
+    frame_boss: { src: "assets/frame/frame_boss.webp?v=104", cx: 49.89, cy: 49.9, scale: 1.525, glow: "drop-shadow(0 1px 2px rgba(0,0,0,.28))" },
+    frame_gold: { src: "assets/frame/frame_gold.webp?v=104", cx: 49.9, cy: 49.73, scale: 1.606, glow: "drop-shadow(0 1px 2px rgba(0,0,0,.28))" },
+    frame_rainbow: { src: "assets/frame/frame_rainbow.webp?v=104", cx: 49.9, cy: 50.04, scale: 1.69, glow: "drop-shadow(0 1px 2px rgba(0,0,0,.28))" },
+    frame_myth: { src: "assets/frame/frame_myth.webp?v=104", cx: 49.87, cy: 48.2, scale: 1.523, glow: "drop-shadow(0 1px 2px rgba(0,0,0,.28))" },
+    frame_crown: { src: "assets/frame/frame_crown.webp?v=104", cx: 49.89, cy: 52.95, scale: 1.658, glow: "drop-shadow(0 1px 2px rgba(0,0,0,.28))" },
+    frame_xmas: { src: "assets/frame/frame_xmas.webp?v=104", cx: 49.9, cy: 50.87, scale: 1.63, glow: "drop-shadow(0 1px 2px rgba(0,0,0,.28))" },
   };
   /* 프레임 씌운 동그란 얼굴. size = 바깥 지름(px) */
   function FrameAvatar({ frame, size, children }) {
@@ -24357,7 +24355,8 @@ Error generating stack: ` +
         left = size * 0.5 - imgSz * (fi.cx / 100),
         top = size * 0.5 - imgSz * (fi.cy / 100);
       return r.jsxs("div", {
-        style: { position: "relative", flexShrink: 0, width: size, height: size, borderRadius: 999, padding: Math.max(2, Math.round(size * 0.06)), background: "transparent" },
+        /* 얼굴은 상자 전체에 넉넉하게 깔고(padding 0), 프레임 그림이 가장자리를 덮음 → 얼굴 가장자리가 안 보임 */
+        style: { position: "relative", flexShrink: 0, width: size, height: size, borderRadius: 999, padding: 0, background: "transparent" },
         children: [
           r.jsx("div", {
             /* 얼굴 그림이 덜 덮는 곳은 흰색 대신 연한 하늘색으로 메꿈 */
@@ -24411,7 +24410,7 @@ Error generating stack: ` +
     });
   }
   /* 프로필 원 얼굴: 세 캐릭터 얼굴 크기를 눈 위치 기준으로 맞춰 정사각형으로 잘라 둔 그림 (assets/face) */
-  const FACE_CROP = { jaeyong: "assets/face/jaeyong.webp", hayoung: "assets/face/hayoung.webp", yeri: "assets/face/yeri.webp" };
+  const FACE_CROP = { jaeyong: "assets/face/jaeyong.webp?v=104", hayoung: "assets/face/hayoung.webp?v=104", yeri: "assets/face/yeri.webp?v=104" };
   function FaceImg({ char }) {
     return r.jsx("img", {
       src: FACE_CROP[char] ?? FACE_CROP.hayoung,
