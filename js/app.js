@@ -26137,12 +26137,14 @@ Error generating stack: ` +
     });
   }
   function Z3({ s: t }) {
-    let [sort, setSort] = H.useState("lv"),
+    let isGuest = !!window.FOnline?.isGuest,
+      [sort, setSort] = H.useState("lv"),
       [pick, setPick] = H.useState(null),
       [rankDelta, setRankDelta] = H.useState({}),
       q = Ys({
         queryKey: ["ranking", sort],
         queryFn: () => pr.getRanking({ sort }),
+        enabled: !isGuest,
         staleTime: 30000,
         retry: 1,
       }),
@@ -26233,6 +26235,27 @@ Error generating stack: ` +
           },
           (pinned ? "me-" : "") + p.rank,
         );
+    if (isGuest) {
+      return r.jsxs("div", {
+        className: "flex flex-col items-center gap-3 rounded-2xl bg-white px-5 py-8 text-center ds-card",
+        children: [
+          r.jsx("div", { className: "text-[34px]", children: "🏆" }),
+          r.jsx("p", {
+            className: "text-[16px] font-black text-slate-800",
+            children: "회원가입하고 랭킹을 확인하세요",
+          }),
+          r.jsx("p", {
+            className: "text-[12px] font-bold text-slate-500",
+            children: "게스트 모드에서는 랭킹을 불러올 수 없어요. 가입하면 지금 기록이 그대로 이어집니다!",
+          }),
+          r.jsx("button", {
+            onClick: () => window.FOnline?.promptAuth("signup"),
+            className: "mt-1 rounded-full bg-[#2f8fd0] px-5 py-2.5 text-[14px] font-black text-white shadow active:scale-95",
+            children: "💾 회원가입하고 랭킹 보기",
+          }),
+        ],
+      });
+    }
     return r.jsxs("div", {
       className: "flex flex-col gap-2",
       children: [
