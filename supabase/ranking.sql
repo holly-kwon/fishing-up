@@ -47,7 +47,7 @@ as $$
         'suit', s.data->'suitEquip'->p."char",
         'pet', s.data->>'activePet',
         'zone', s.data->'zone',
-        'fx', s.data->'fxEquip'->p."char"
+        'fx', s.data->'fxEquip'->p."char",'frame', s.data->>'frame'
       ) as look
     from profiles p
     left join saves s on s.user_id = p.id

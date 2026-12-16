@@ -21293,33 +21293,18 @@ Error generating stack: ` +
                   },
                   children: [
                     r.jsxs("div", {
-                      style: { position: "relative", flexShrink: 0 },
+                      /* 얼굴을 누르면 프로필 프레임 고르기 */
+                      role: "button",
+                      tabIndex: 0,
+                      "aria-label": "프로필 프레임 바꾸기",
+                      onClick: () => (Snd("tap"), s("frame")),
+                      onKeyDown: (ev) => (ev.key === "Enter" || ev.key === " ") && (Snd("tap"), s("frame")),
+                      style: { position: "relative", flexShrink: 0, cursor: "pointer" },
                       children: [
-                        r.jsx("div", {
-                          style: {
-                            position: "relative",
-                            width: 52,
-                            height: 52,
-                            borderRadius: 999,
-                            overflow: "hidden",
-                            border: "3px solid #9a6a3c",
-                            background: "#fff",
-                            boxShadow: "0 0 0 2px #f3dfc0",
-                          },
-                          /* 얼굴이 원 가운데 오게 캐릭터별로 확대·이동 */
-                          children: r.jsx("img", {
-                            src: Nr[e.char],
-                            alt: Ss.name,
-                            style: {
-                              position: "absolute",
-                              maxWidth: "none",
-                              ...({
-                                hayoung: { width: "144%", left: "-42%", top: "-60%" },
-                                jaeyong: { width: "115%", left: "-5%", top: "-15%" },
-                                yeri: { width: "125%", left: "-12%", top: "-8%" },
-                              }[e.char] ?? { width: "100%", left: 0, top: 0 }),
-                            },
-                          }),
+                        r.jsx(FrameAvatar, {
+                          frame: getFrames(e).find((f) => f.id === e.frame && f.ok && !f.soon)?.id ?? "frame_basic",
+                          size: 52,
+                          children: r.jsx(FaceImg, { char: e.char }),
                         }),
                         r.jsx("span", {
                           className: "font-sans",
@@ -23521,6 +23506,7 @@ Error generating stack: ` +
               l === "spot" &&
                 r.jsx(Q3, { s: e, hot: hotZone, update: Dt, say: Se, close: () => s(null) }),
               l === "titles" && r.jsx(TitleModal, { s: e, update: Dt, say: Se }),
+              l === "frame" && r.jsx(FrameModal, { s: e, update: Dt, say: Se }),
               l === "shop" &&
                 r.jsx(L3, { s: e, update: Dt, say: Se, tab: o, setTab: c }),
               l === "bag" && r.jsx(G3, { s: e, bagCap: ws, sellAll: () => cb(!0) }),
@@ -23602,6 +23588,7 @@ Error generating stack: ` +
       rank: "랭킹",
       settings: "설정",
       titles: "업적 칭호",
+      frame: "프로필 프레임",
       design: "디자인 시트",
       coordi: "착용 테스트",
     }[t ?? "dex"];
@@ -24072,6 +24059,170 @@ Error generating stack: ` +
   /* ============================================================
    * 업적 칭호 화면
    * ============================================================ */
+  /* ---- 프로필 프레임: 얼굴 사진 둘레 테두리. 조건 달성으로 얻고, 랭킹에도 보임 ----
+     soon: 그림(미드저니)을 준비 중인 프레임 — 목록에 "준비중"으로만 보이고 고를 수 없음 */
+  function getFrames(t) {
+    let adm = isAdmin(),
+      lv = t?.lv ?? 1,
+      dex = t?.dex?.length ?? 0,
+      combo = t?.bestCombo ?? 0,
+      boss = t?.bossKills ?? 0;
+    return [
+      { id: "frame_basic", name: "기본 나무", cond: "처음부터", ok: !0 },
+      { id: "frame_wave", name: "파도", cond: "레벨 5 달성", ok: adm || lv >= 5, prog: [Math.min(lv, 5), 5] },
+      { id: "frame_silver", name: "은빛 비늘", cond: "도감 25종 이상", ok: adm || dex >= 25, prog: [Math.min(dex, 25), 25] },
+      { id: "frame_combo", name: "불꽃 콤보", cond: "최고 콤보 15 이상", ok: adm || combo >= 15, prog: [Math.min(combo, 15), 15] },
+      { id: "frame_boss", name: "보스 헌터", cond: "보스 5번 처치", ok: adm || boss >= 5, prog: [Math.min(boss, 5), 5] },
+      { id: "frame_gold", name: "황금", cond: "레벨 15 달성", ok: adm || lv >= 15, prog: [Math.min(lv, 15), 15] },
+      { id: "frame_rainbow", name: "무지개", cond: "레벨 20 달성", ok: adm || lv >= 20, prog: [Math.min(lv, 20), 20] },
+      { id: "frame_myth", name: "신화의 산호", cond: "신화 물고기 2종 획득", soon: !0 },
+      { id: "frame_crown", name: "랭킹 왕관", cond: "주간 랭킹 1~3위", soon: !0 },
+      { id: "frame_xmas", name: "크리스마스", cond: "겨울 이벤트", soon: !0 },
+    ];
+  }
+  /* 프레임 색: ring = 테두리 배경(그라데이션), glow = 바깥 빛 */
+  function frameLook(id) {
+    return (
+      {
+        frame_wave: { ring: "linear-gradient(135deg,#d6f6ff 0%,#38bdf8 45%,#0369a1 100%)", glow: "0 0 0 1.5px #e0f7ff" },
+        frame_silver: {
+          ring: "linear-gradient(135deg,#ffffff 0%,#cbd5e1 30%,#8a99ad 55%,#f8fafc 75%,#64748b 100%)",
+          glow: "0 0 0 1.5px #fff, 0 0 6px rgba(203,213,225,.85)",
+        },
+        frame_combo: {
+          ring: "conic-gradient(from 200deg,#ff3d00,#ff9100,#ffd54f,#ff9100,#ff3d00)",
+          glow: "0 0 0 1.5px #fff1d6, 0 0 9px rgba(255,120,0,.75)",
+        },
+        frame_boss: {
+          ring: "linear-gradient(135deg,#f5d36b 0%,#7c3aed 40%,#3b0764 70%,#f5d36b 100%)",
+          glow: "0 0 0 1.5px #f5d36b, 0 0 8px rgba(124,58,237,.6)",
+        },
+        frame_gold: {
+          ring: "linear-gradient(135deg,#fff6c4 0%,#f5c542 30%,#b7791f 55%,#ffe58a 75%,#a16207 100%)",
+          glow: "0 0 0 1.5px #fff3c4, 0 0 10px rgba(245,197,66,.8)",
+        },
+        frame_rainbow: {
+          ring: "conic-gradient(#ff5f6d,#ffc371,#fff176,#7cf29a,#5ec8f5,#a78bfa,#ff5f6d)",
+          glow: "0 0 0 1.5px #fff, 0 0 9px rgba(255,255,255,.75)",
+        },
+      }[id] ?? { ring: "#9a6a3c", glow: "0 0 0 2px #f3dfc0" }
+    );
+  }
+  /* 프레임 씌운 동그란 얼굴. size = 바깥 지름(px) */
+  function FrameAvatar({ frame, size, children }) {
+    let f = frameLook(frame),
+      w = Math.max(2, Math.round(size * 0.075));
+    return r.jsx("div", {
+      style: { position: "relative", flexShrink: 0, width: size, height: size, borderRadius: 999, padding: w, background: f.ring, boxShadow: f.glow },
+      children: r.jsx("div", {
+        style: { position: "relative", width: "100%", height: "100%", borderRadius: 999, overflow: "hidden", background: "#fff" },
+        children,
+      }),
+    });
+  }
+  /* 캐릭터 얼굴이 원 가운데 오게 확대·이동 (상단 프로필과 같은 값) */
+  function FaceImg({ char }) {
+    return r.jsx("img", {
+      src: Nr[char] ?? Nr.hayoung,
+      alt: "",
+      draggable: !1,
+      style: {
+        position: "absolute",
+        maxWidth: "none",
+        ...({
+          hayoung: { width: "144%", left: "-42%", top: "-60%" },
+          jaeyong: { width: "115%", left: "-5%", top: "-15%" },
+          yeri: { width: "125%", left: "-12%", top: "-8%" },
+        }[char] ?? { width: "100%", left: 0, top: 0 }),
+      },
+    });
+  }
+  function FrameModal({ s: t, update: e, say: a }) {
+    let list = getFrames(t),
+      cur = list.find((f) => f.id === t.frame && f.ok && !f.soon)?.id ?? "frame_basic";
+    return r.jsxs("div", {
+      className: "flex flex-col gap-2",
+      children: [
+        r.jsx("div", {
+          className: "rounded-2xl bg-white p-3 text-[12px] font-bold text-slate-500 ds-card",
+          children: "고른 프레임은 상단 프로필과 랭킹에 보여요. 조건을 달성하면 새 프레임이 열려요.",
+        }),
+        r.jsx("div", {
+          className: "grid grid-cols-3 gap-2",
+          children: list.map((f) => {
+            let on = cur === f.id,
+              can = f.ok && !f.soon;
+            return r.jsxs(
+              "button",
+              {
+                "aria-label": `${f.name} 프레임${f.soon ? " (준비중)" : can ? "" : " (잠김)"}`,
+                "aria-pressed": on,
+                disabled: !can,
+                onClick: () => {
+                  if (!can || on) return;
+                  Snd("tap");
+                  e((o) => ({ ...o, frame: f.id }));
+                  a(`${f.name} 프레임으로 바꿨어요`);
+                },
+                className: "flex flex-col items-center rounded-2xl bg-white px-1 pb-2 pt-3 text-center ds-card",
+                style: { border: on ? "2.5px solid #f7c948" : "2.5px solid transparent", opacity: can ? 1 : 0.85 },
+                children: [
+                  f.soon
+                    ? r.jsx("div", {
+                        style: {
+                          width: 60,
+                          height: 60,
+                          borderRadius: 999,
+                          border: "3px dashed #cbd5e1",
+                          background: "#f1f5f9",
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          fontSize: 22,
+                        },
+                        children: "🎨",
+                      })
+                    : r.jsxs("div", {
+                        style: { position: "relative", filter: can ? "none" : "grayscale(1)", opacity: can ? 1 : 0.55 },
+                        children: [
+                          /* 잠긴 프레임은 얼굴 없이 회색 테두리 + 자물쇠만 */
+                          r.jsx(FrameAvatar, { frame: f.id, size: 60, children: can ? r.jsx(FaceImg, { char: t.char }) : r.jsx("div", { style: { position: "absolute", inset: 0, background: "#eef2f6" } }) }),
+                          !can &&
+                            r.jsx("span", {
+                              style: { position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 20 },
+                              children: "🔒",
+                            }),
+                        ],
+                      }),
+                  r.jsx("div", { className: "mt-1.5 text-[13px] font-black text-slate-800", children: f.name }),
+                  r.jsx("div", {
+                    className: "text-[10px] font-bold leading-tight",
+                    style: { color: f.soon ? "#94a3b8" : can ? (on ? "#b7791f" : "#0369a1") : "#94a3b8" },
+                    children: f.soon ? "준비중" : on ? "착용 중" : can ? "고르기" : f.cond,
+                  }),
+                  !can &&
+                    !f.soon &&
+                    f.prog &&
+                    r.jsx("div", {
+                      style: { width: 64, height: 5, marginTop: 4, borderRadius: 999, background: "#e2e8f0", overflow: "hidden" },
+                      children: r.jsx("div", {
+                        style: {
+                          width: `${Math.min(100, (f.prog[0] / f.prog[1]) * 100)}%`,
+                          height: "100%",
+                          background: "linear-gradient(90deg,#fbbf24,#f59e0b)",
+                        },
+                      }),
+                    }),
+                  f.soon && r.jsx("div", { className: "text-[9px] font-bold text-slate-400", children: f.cond }),
+                ],
+              },
+              f.id,
+            );
+          }),
+        }),
+      ],
+    });
+  }
   function TitleModal({ s: t, update: e, say: a }) {
     let list = getTitles(t),
       bonus = calcTitleBonus(t),
@@ -25517,7 +25668,13 @@ Error generating stack: ` +
           r.jsxs("div", {
             className: "mt-2 text-center",
             children: [
-              r.jsx("div", { className: "text-[17px] font-black text-slate-800", children: p.nickname }),
+              r.jsx("div", {
+                className: "flex items-center justify-center gap-2",
+                children: [
+                  r.jsx(FrameAvatar, { frame: p.look?.frame, size: 34, children: r.jsx(FaceImg, { char: p.char }) }),
+                  r.jsx("div", { className: "text-[17px] font-black text-slate-800", children: p.nickname }),
+                ],
+              }),
               r.jsx("div", {
                 className: "text-[12px] font-bold text-slate-500",
                 children: p.title && !isCostumeTitle(p.title) ? `${titleIcon(p.title)} ${p.title}` : "칭호 없음",
@@ -25578,11 +25735,10 @@ Error generating stack: ` +
                 className: `flex h-8 w-8 shrink-0 items-center justify-center rounded-full font-display text-[15px] ${p.rank <= 3 ? "text-white shadow " + ["bg-amber-400", "bg-slate-400", "bg-amber-700"][p.rank - 1] : "text-slate-500"}`,
                 children: p.rank,
               }),
-              r.jsx("img", {
-                src: Nr[p.char] ?? Nr.hayoung,
-                alt: "",
-                className:
-                  "h-10 w-10 shrink-0 rounded-full bg-sky-100 object-cover object-top",
+              r.jsx(FrameAvatar, {
+                frame: p.look?.frame,
+                size: 42,
+                children: r.jsx(FaceImg, { char: p.char }),
               }),
               r.jsxs("div", {
                 className: "min-w-0 flex-1",
