@@ -25375,8 +25375,8 @@ Error generating stack: ` +
           r.jsxs("div", {
             className: "flex flex-col gap-2",
             children: [
-              /* 마을별 미끼 4종: 지금 있는 마을 미끼를 맨 위에 강조, 레벨이 안 되는 마을 미끼는 잠금 */
-              ...[t.zone, ...[1, 2, 3, 4].filter((z) => z !== t.zone)].map((z) => {
+              /* 마을별 미끼 4종: 순서는 마을 순서 고정, 지금 있는 마을 미끼만 테두리로 강조, 레벨이 안 되는 마을 미끼는 잠금 */
+              ...[1, 2, 3, 4].map((z) => {
                 let b = BAIT[z],
                   zn = os.find((o) => o.id === z),
                   locked = t.lv < (zn?.minLv ?? 1),
