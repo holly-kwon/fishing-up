@@ -24410,7 +24410,7 @@ Error generating stack: ` +
       dex = t?.dex?.length ?? 0,
       combo = t?.bestCombo ?? 0,
       boss = t?.bossKills ?? 0,
-      myth = Qv.filter((f) => f.grade === "신화" && (t?.dex ?? []).includes(f.id)).length;
+      myth = rs.filter((f) => f.grade === "신화" && (t?.dex ?? []).includes(f.id)).length;
     return [
       { id: "frame_basic", name: "기본 나무", cond: "처음부터", ok: !0 },
       { id: "frame_wave", name: "파도", cond: "레벨 5 달성", ok: adm || lv >= 5, prog: [Math.min(lv, 5), 5] },
