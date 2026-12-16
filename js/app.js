@@ -20409,8 +20409,9 @@ Error generating stack: ` +
           }
         } catch {}
       if (v.quest.date !== ms()) v.quest = Ug();
-      /* 오늘의 목표 물고기 퀘스트: 열린 마을의 신화 아닌 어종 중 하나, 하루 동안 고정 */
-      if (!v.quest.target || !rs.some((f) => f.id === v.quest.target)) v.quest.target = pickQuestFish(v.lv);
+      /* 오늘의 목표 물고기 퀘스트: 열린 마을의 에픽 이하 어종 중 하나, 하루 동안 고정 (전설·신화가 뽑혀 있던 예전 목표는 다시 뽑음) */
+      if (!["일반", "고급", "레어", "에픽"].includes(rs.find((f) => f.id === v.quest.target)?.grade) && !v.quest.targetCaught)
+        v.quest.target = pickQuestFish(v.lv);
       if (!v.fishStats || !Object.keys(v.fishStats).length) {
         v.fishStats = {};
         for (let M of v.bag) {
@@ -25965,10 +25966,10 @@ Error generating stack: ` +
   /* ============================================================
    * 일일 퀘스트 데이터와 화면
    * ============================================================ */
-  /* 열린 마을(레벨 기준)의 전설 이하 어종 중 하나를 고름 */
+  /* 열린 마을(레벨 기준)의 에픽 이하 어종 중 하나를 고름 (전설·신화 제외) */
   function pickQuestFish(lv) {
     let top = topZone(lv),
-      l = rs.filter((f) => f.zone <= top && f.grade !== "신화");
+      l = rs.filter((f) => f.zone <= top && f.grade !== "신화" && f.grade !== "전설");
     return l[Math.floor(Math.random() * l.length)]?.id ?? null;
   }
   function isAllMaxUpg(s) {
@@ -26005,7 +26006,7 @@ Error generating stack: ` +
     },
     {
       id: "upgrade1",
-      /* 모두: 오늘의 목표 물고기(열린 마을의 전설 이하 랜덤 어종) 1마리. 예전 '장비 강화 1회'는 뺌 (id는 그날 받은 기록 때문에 그대로) */
+      /* 모두: 오늘의 목표 물고기(열린 마을의 에픽 이하 랜덤 어종) 1마리. 예전 '장비 강화 1회'는 뺌 (id는 그날 받은 기록 때문에 그대로) */
       name: (s) => {
         let f = rs.find((x) => x.id === s?.quest?.target);
         return f ? `${f.name} 1마리 낚기 (${os.find((z) => z.id === f.zone)?.name ?? ""})` : "에픽 물고기 1마리 낚기";
