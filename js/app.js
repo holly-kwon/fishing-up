@@ -20409,6 +20409,8 @@ Error generating stack: ` +
           }
         } catch {}
       if (v.quest.date !== ms()) v.quest = Ug();
+      /* 오늘의 목표 물고기(장비 강화를 다 끝낸 사람의 퀘스트): 열린 마을의 신화 아닌 어종 중 하나, 하루 동안 고정 */
+      if (!v.quest.target || !rs.some((f) => f.id === v.quest.target)) v.quest.target = pickQuestFish(v.lv);
       if (!v.fishStats || !Object.keys(v.fishStats).length) {
         v.fishStats = {};
         for (let M of v.bag) {
@@ -21266,6 +21268,7 @@ Error generating stack: ` +
           Z.quest.rare += 1;
         if (K) Z.quest.perfect += 1;
         if (v.grade === "에픽") Z.quest.epic = (Z.quest.epic ?? 0) + 1;
+        if (v.id === Z.quest.target) Z.quest.targetCaught = 1;
         /* 크리스마스 이벤트 기간: 물고기 수 세고, 25마리면 프레임 획득 */
         {
           let x = xmasInfo();
@@ -25960,6 +25963,12 @@ Error generating stack: ` +
   /* ============================================================
    * 일일 퀘스트 데이터와 화면
    * ============================================================ */
+  /* 열린 마을(레벨 기준)의 전설 이하 어종 중 하나를 고름 */
+  function pickQuestFish(lv) {
+    let top = topZone(lv),
+      l = rs.filter((f) => f.zone <= top && f.grade !== "신화");
+    return l[Math.floor(Math.random() * l.length)]?.id ?? null;
+  }
   function isAllMaxUpg(s) {
     return !!(s && s.rod >= UPG_MAX.rod && s.bobberLv >= UPG_MAX.bobberLv && s.bagLv >= UPG_MAX.bagLv && s.house >= UPG_MAX.house);
   }
@@ -25994,10 +26003,15 @@ Error generating stack: ` +
     },
     {
       id: "upgrade1",
-      name: (s) => (isAllMaxUpg(s) ? "에픽 물고기 1마리 낚기" : "장비 강화 1회"),
+      /* 강화를 다 끝냈으면: 오늘의 목표 물고기(열린 마을의 전설 이하 랜덤 어종) 1마리 */
+      name: (s) => {
+        if (!isAllMaxUpg(s)) return "장비 강화 1회";
+        let f = rs.find((x) => x.id === s?.quest?.target);
+        return f ? `${f.name} 1마리 낚기 (${os.find((z) => z.id === f.zone)?.name ?? ""})` : "에픽 물고기 1마리 낚기";
+      },
       goal: 1,
       reward: "미끼 +5",
-      get: (t, s) => (isAllMaxUpg(s) ? (t.epic ?? 0) : t.upgrade),
+      get: (t, s) => (isAllMaxUpg(s) ? (t.target ? (t.targetCaught ?? 0) : (t.epic ?? 0)) : t.upgrade),
     },
   ];
   function X3({ s: t, update: e, say: a }) {
@@ -26027,7 +26041,7 @@ Error generating stack: ` +
         r.jsxs("p", {
           className: "text-[12px] font-bold text-slate-500",
           children: [
-            "매일 05:00 초기화 · 5개 완료하면 의상 조각 +1 (",
+            "매일 00:00 초기화 · 5개 완료하면 의상 조각 +1 (",
             i,
             "/5)",
           ],
