@@ -572,10 +572,10 @@
    * 파일이 등록된 곡은 합성 곡을 쓰지 않는다(파일이 없으면 조용). 합성 곡은 보스전만. */
   var BGM_FILES = {
     title: "assets/bgm/title.mp3", // 시작 음악: 로그인·회원가입·캐릭터 만들기 (Suno: The Music Box Waltz)
-    1: "assets/bgm/magical-night-lagoon.m4a", // 초보마을 (Magical Night Lagoon)
+    1: "assets/bgm/village-chobo.mp3", // 초보마을
     2: "assets/bgm/village-jaeyong.mp3", // 재용이네
     3: "assets/bgm/village-hayoung.mp3", // 하영이네
-    4: "assets/bgm/abyssal-ascent.m4a", // 예리마을 (Abyssal Ascent)
+    4: "assets/bgm/village-yeri.mp3", // 예리마을
     boss: "assets/bgm/boss.mp3", // 보스전 (Suno "Golden Snail Showdown" 하이라이트 25초)
   };
   var BGM_FILE_VOLUME = 0.55;
