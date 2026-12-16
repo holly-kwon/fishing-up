@@ -20122,7 +20122,7 @@ Error generating stack: ` +
       [z, G] = H.useState(!1),
       [q, at] = H.useState(null),
       [jt, rd] = H.useState(null),
-      bs = (v, M, sub) => rd({ text: v, kind: M, sub, nonce: Date.now() });
+      bs = (v, M, sub, long) => rd({ text: v, kind: M, sub, long, nonce: Date.now() });
     /* 보스 시간제한: 끝나면 보스가 물속으로 도망 (게이지는 절반 남김) */
     H.useEffect(() => {
       if (n !== "boss") return;
@@ -20136,6 +20136,7 @@ Error generating stack: ` +
         setBossLeft(0);
         Dt((yt) => ((yt.bossGauge = 10), yt));
         Snd("escape");
+        bs("시간 초과!", "miss", `보스 체력 ${Math.max(1, Math.round(bossHpRef.current))}% 남기고 도망갔어요`, !0);
         m("시간 초과! 보스가 물속으로 도망갔어요");
         i("idle");
       }, 200);
@@ -20143,7 +20144,7 @@ Error generating stack: ` +
     }, [n]);
     H.useEffect(() => {
       if (!jt) return;
-      let v = window.setTimeout(() => rd(null), jt.sub ? 1950 : 980);
+      let v = window.setTimeout(() => rd(null), jt.long ? 3250 : jt.sub ? 1950 : 980);
       return () => window.clearTimeout(v);
     }, [jt]);
     let kr = H.useRef(0),
@@ -20159,6 +20160,8 @@ Error generating stack: ` +
       /* 보물상자 미니게임: 상자 3개 중 하나 고르기 { prizes:[...3], pick:null|0..2 } */
       [chestGame, setChestGame] = H.useState(null),
       bossEndRef = H.useRef(0),
+      /* 시간 초과 때 남은 보스 체력을 알려주려고 최신 체력을 기억 */
+      bossHpRef = H.useRef(0),
       Mr = H.useRef({ fish: null, junkId: null, special: !1 }),
       Er = H.useRef([]),
       [un, Tr] = H.useState(null),
@@ -20451,6 +20454,7 @@ Error generating stack: ` +
       Sd.current = { char: e.char, zone: e.zone };
     }, [e?.char, e?.zone]);
     /* 사운드: 낚시터별 배경음악, 보스전 음악 */
+    bossHpRef.current = cd;
     let isBoss = n === "boss";
     H.useEffect(() => {
       if (!e) return;
@@ -21123,6 +21127,7 @@ Error generating stack: ` +
         if (left <= 0) {
           Dt((yt) => ((yt.bossGauge = 10), yt));
           Snd("escape");
+          bs("기회를 다 썼어요!", "miss", `보스 체력 ${Math.max(1, Math.round(cd))}% 남기고 도망갔어요`, !0);
           m("기회를 다 썼어요! 보스가 물속으로 도망갔어요");
           i("idle");
           return;
@@ -22006,14 +22011,15 @@ Error generating stack: ` +
                       r.jsxs("div", {
                         className: bossLeft <= 5 ? "animate-pulse" : "",
                         style: {
-                          margin: "4px auto 0",
+                          margin: "5px auto 0",
                           width: "fit-content",
-                          padding: "2px 10px 0",
+                          padding: "3px 14px 1px",
                           borderRadius: 999,
-                          background: bossLeft <= 5 ? "#c62828" : "rgba(13,47,99,.85)",
+                          background: bossLeft <= 5 ? "#c62828" : bossLeft <= 10 ? "#e07a12" : "rgba(13,47,99,.85)",
                           color: "#fff",
-                          fontSize: 13,
+                          fontSize: bossLeft <= 5 ? 20 : 17,
                           fontWeight: 900,
+                          boxShadow: bossLeft <= 5 ? "0 0 12px rgba(255,80,80,.8)" : "0 2px 4px rgba(0,0,0,.25)",
                           border: "1.5px solid rgba(255,255,255,.8)",
                         },
                         children: ["⏱ ", bossLeft, "초"],
@@ -22612,7 +22618,7 @@ Error generating stack: ` +
                   style: {
                     top: n === "boss" ? "calc(24dvh + 160px)" : "calc(38% - 56px)",
                     zIndex: 13,
-                    animation: `reelPop ${jt.sub ? 1.9 : 0.95}s ease-out forwards`,
+                    animation: `reelPop ${jt.long ? 3.2 : jt.sub ? 1.9 : 0.95}s ease-out forwards`,
                     fontSize: jt.kind === "perfect" ? 42 : 36,
                     fontWeight: 900,
                     letterSpacing: 0.5,
@@ -25663,8 +25669,25 @@ Error generating stack: ` +
   /* 설정: 내 계정 — 닉네임, 캐릭터 외형 변경, 로그아웃 */
   function AccountBox({ char, update, say }) {
     let fo = window.FOnline,
-      [busy, setBusy] = H.useState(!1);
+      [busy, setBusy] = H.useState(!1),
+      /* 닉네임 바꾸기: null = 닫힘, 문자열 = 입력 중 */
+      [nickEdit, setNickEdit] = H.useState(null),
+      [nickErr, setNickErr] = H.useState("");
     if (!fo?.profile) return null;
+    let saveNick = async () => {
+      if (busy || nickEdit == null) return;
+      setBusy(!0);
+      setNickErr("");
+      try {
+        await fo.setNickname(nickEdit);
+        setNickEdit(null);
+        update((q) => q);
+        say("닉네임을 바꿨어요");
+      } catch (err) {
+        setNickErr(err?.message || "바꾸지 못했어요. 잠시 후 다시 해주세요");
+      }
+      setBusy(!1);
+    };
     let change = async (key) => {
       if (busy || key === char) return;
       setBusy(!0);
@@ -25687,6 +25710,15 @@ Error generating stack: ` +
               className: "font-black text-slate-800",
               children: [
                 fo.profile.nickname,
+                fo.setNickname &&
+                  nickEdit == null &&
+                  r.jsx("button", {
+                    "aria-label": "닉네임 바꾸기",
+                    onClick: () => (setNickErr(""), setNickEdit(fo.profile.nickname)),
+                    className:
+                      "ml-1.5 rounded-full bg-sky-100 px-2 py-0.5 align-middle font-sans text-[11px] font-black text-sky-700",
+                    children: "바꾸기",
+                  }),
                 fo.isAdmin &&
                   r.jsx("span", {
                     className:
@@ -25704,6 +25736,49 @@ Error generating stack: ` +
             }),
           ],
         }),
+        nickEdit != null &&
+          r.jsxs("form", {
+            className: "mt-2",
+            noValidate: !0,
+            onSubmit: (ev) => (ev.preventDefault(), saveNick()),
+            children: [
+              r.jsxs("div", {
+                className: "flex gap-1.5",
+                children: [
+                  r.jsx("input", {
+                    "aria-label": "새 닉네임",
+                    value: nickEdit,
+                    maxLength: 10,
+                    autoFocus: !0,
+                    autoComplete: "off",
+                    placeholder: "닉네임 (2~10자)",
+                    onChange: (ev) => setNickEdit(ev.target.value),
+                    className:
+                      "min-w-0 flex-1 rounded-xl border-2 border-sky-200 bg-sky-50 px-3 py-1.5 text-[14px] font-bold text-slate-800 outline-none",
+                  }),
+                  r.jsx("button", {
+                    type: "submit",
+                    disabled: busy,
+                    className: "rounded-xl px-3 text-[13px] font-black text-white",
+                    style: { background: "linear-gradient(180deg,#4fb3ff,#1f7fe0)", opacity: busy ? 0.6 : 1 },
+                    children: "저장",
+                  }),
+                  r.jsx("button", {
+                    type: "button",
+                    onClick: () => (setNickEdit(null), setNickErr("")),
+                    className: "rounded-xl bg-slate-200 px-3 text-[13px] font-black text-slate-600",
+                    children: "취소",
+                  }),
+                ],
+              }),
+              nickErr &&
+                r.jsx("p", {
+                  role: "alert",
+                  className: "mt-1 text-[12px] font-bold text-red-600",
+                  children: nickErr,
+                }),
+            ],
+          }),
         r.jsx("p", {
           className: "mt-2 text-[12px] font-bold text-slate-500",
           children: "캐릭터 외형 바꾸기 (레벨·코인·도감은 그대로)",

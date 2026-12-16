@@ -9,6 +9,7 @@
  *   FOnline.putSave(str) 저장
  *   FOnline.getRanking(sort) 온라인 랭킹 (lv | catches | combo | dex)
  *   FOnline.setChar(key) 캐릭터 외형 변경
+ *   FOnline.setNickname(nick) 닉네임 변경 (2~10자, 겹치면 실패)
  *   FOnline.signOut()    로그아웃 후 첫 화면으로
  *
  * 키는 공개용(publishable)이라 코드에 넣어도 된다. 데이터 보호는 DB 보안 규칙(supabase/schema.sql)이 맡는다.
@@ -75,6 +76,16 @@
     var res = await sb.from("profiles").update({ char: key }).eq("id", api.user.id);
     if (res.error) throw res.error;
     api.profile.char = key;
+  };
+
+  /* 닉네임 변경: profiles.nickname 만 바꾼다(본인 행만 — DB 규칙). 겹치는 이름은 DB 고유 인덱스가 막는다 */
+  api.setNickname = async function (nick) {
+    nick = String(nick || "").trim();
+    if (nick.length < 2 || nick.length > 10) throw new Error("닉네임은 2~10자로 정해 주세요.");
+    if (nick === api.profile.nickname) return;
+    var res = await sb.from("profiles").update({ nickname: nick }).eq("id", api.user.id);
+    if (res.error) throw new Error(res.error.code === "23505" ? "이미 쓰는 닉네임이에요." : "바꾸지 못했어요. 잠시 후 다시 해주세요");
+    api.profile.nickname = nick;
   };
 
   api.signOut = async function () {
