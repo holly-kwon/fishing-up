@@ -20865,7 +20865,8 @@ Error generating stack: ` +
         (Se("가방이 가득 찼어요! 전체 팔기를 눌러주세요."), s("bag"));
         return;
       }
-      if (e.bait <= 0) {
+      /* 특수 미끼를 켜고 있으면 일반 미끼가 0개여도 던질 수 있음 */
+      if (e.bait <= 0 && !(z && e.specialBait > 0)) {
         /* 코인이 있으면 그 자리에서 바로 사게 묻고, 없으면 상점 미끼 칸으로 */
         if (e.coins >= 200) setBaitAsk(!0);
         else (Se("미끼가 다 떨어졌어요! 코인이 부족해요."), c("bait"), s("shop"));
@@ -20873,7 +20874,9 @@ Error generating stack: ` +
       }
       let v = z && e.specialBait > 0;
       (Dt((M) => {
-        if (((M.bait -= 1), v)) M.specialBait -= 1;
+        /* 특수 미끼를 쓰면 특수 미끼만 1개 (일반 미끼는 그대로) */
+        if (v) M.specialBait -= 1;
+        else M.bait -= 1;
         return M;
       }),
         T(null),
