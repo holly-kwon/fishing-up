@@ -24299,16 +24299,16 @@ Error generating stack: ` +
   /* 프레임 그림 10종 (512px 투명 webp). cx·cy = 그림 속 구멍 중심(%), scale = 얼굴 원 대비 그림 크기(구멍이 얼굴의 97%) */
   /* scale: 링 바깥 지름(위로 튀어나온 장식 제외, 둘레 중앙값)이 모든 프레임에서 얼굴 칸의 1.2배로 같게 */
   var FRAME_IMG = {
-    frame_basic: { src: "assets/frame/frame_basic.webp?v=104", cx: 49.9, cy: 49.9, scale: 1.651, glow: "drop-shadow(0 1px 2px rgba(0,0,0,.28))" },
-    frame_wave: { src: "assets/frame/frame_wave.webp?v=104", cx: 50.74, cy: 49.19, scale: 1.667, glow: "drop-shadow(0 1px 2px rgba(0,0,0,.28))" },
-    frame_silver: { src: "assets/frame/frame_silver.webp?v=104", cx: 49.9, cy: 50.16, scale: 1.525, glow: "drop-shadow(0 1px 2px rgba(0,0,0,.28))" },
-    frame_combo: { src: "assets/frame/frame_combo.webp?v=104", cx: 49.89, cy: 53.3, scale: 1.627, glow: "drop-shadow(0 1px 2px rgba(0,0,0,.28))" },
-    frame_boss: { src: "assets/frame/frame_boss.webp?v=104", cx: 49.89, cy: 49.9, scale: 1.519, glow: "drop-shadow(0 1px 2px rgba(0,0,0,.28))" },
-    frame_gold: { src: "assets/frame/frame_gold.webp?v=104", cx: 49.9, cy: 49.73, scale: 1.627, glow: "drop-shadow(0 1px 2px rgba(0,0,0,.28))" },
-    frame_rainbow: { src: "assets/frame/frame_rainbow.webp?v=104", cx: 49.9, cy: 50.04, scale: 1.635, glow: "drop-shadow(0 1px 2px rgba(0,0,0,.28))" },
-    frame_myth: { src: "assets/frame/frame_myth.webp?v=104", cx: 49.87, cy: 48.2, scale: 1.522, glow: "drop-shadow(0 1px 2px rgba(0,0,0,.28))" },
-    frame_crown: { src: "assets/frame/frame_crown.webp?v=104", cx: 49.89, cy: 52.95, scale: 1.684, glow: "drop-shadow(0 1px 2px rgba(0,0,0,.28))" },
-    frame_xmas: { src: "assets/frame/frame_xmas.webp?v=104", cx: 49.9, cy: 50.87, scale: 1.519, glow: "drop-shadow(0 1px 2px rgba(0,0,0,.28))" },
+    frame_basic: { src: "assets/frame/frame_basic.webp?v=117", cx: 49.9, cy: 49.9, scale: 1.651, glow: "drop-shadow(0 1px 2px rgba(0,0,0,.28))" },
+    frame_wave: { src: "assets/frame/frame_wave.webp?v=117", cx: 50.74, cy: 49.19, scale: 1.667, glow: "drop-shadow(0 1px 2px rgba(0,0,0,.28))" },
+    frame_silver: { src: "assets/frame/frame_silver.webp?v=117", cx: 49.9, cy: 50.16, scale: 1.525, glow: "drop-shadow(0 1px 2px rgba(0,0,0,.28))" },
+    frame_combo: { src: "assets/frame/frame_combo.webp?v=117", cx: 49.89, cy: 53.3, scale: 1.627, glow: "drop-shadow(0 1px 2px rgba(0,0,0,.28))" },
+    frame_boss: { src: "assets/frame/frame_boss.webp?v=117", cx: 49.89, cy: 49.9, scale: 1.519, glow: "drop-shadow(0 1px 2px rgba(0,0,0,.28))" },
+    frame_gold: { src: "assets/frame/frame_gold.webp?v=117", cx: 49.9, cy: 49.73, scale: 1.627, glow: "drop-shadow(0 1px 2px rgba(0,0,0,.28))" },
+    frame_rainbow: { src: "assets/frame/frame_rainbow.webp?v=117", cx: 49.9, cy: 50.04, scale: 1.635, glow: "drop-shadow(0 1px 2px rgba(0,0,0,.28))" },
+    frame_myth: { src: "assets/frame/frame_myth.webp?v=117", cx: 49.87, cy: 48.2, scale: 1.522, glow: "drop-shadow(0 1px 2px rgba(0,0,0,.28))" },
+    frame_crown: { src: "assets/frame/frame_crown.webp?v=117", cx: 49.89, cy: 52.95, scale: 1.684, glow: "drop-shadow(0 1px 2px rgba(0,0,0,.28))" },
+    frame_xmas: { src: "assets/frame/frame_xmas.webp?v=117", cx: 49.9, cy: 50.87, scale: 1.519, glow: "drop-shadow(0 1px 2px rgba(0,0,0,.28))" },
   };
   /* 프레임 씌운 동그란 얼굴. size = 바깥 지름(px) */
   function FrameAvatar({ frame, size, children }) {
