@@ -21704,7 +21704,7 @@ Error generating stack: ` +
                             type: "button",
                             "aria-label": hotZone.on ? "핫타임 낚시터 보기" : "다음 핫타임 보기",
                             onClick: () => s("spot"),
-                            className: `font-sans${hotZone.on ? " animate-[hotPulse_1.6s_ease-in-out_infinite]" : ""}`,
+                            className: `font-sans${hotZone.on ? " animate-[hotPulse_1.1s_ease-in-out_infinite]" : ""}`,
                             style: {
                               alignSelf: "flex-start",
                               display: "inline-flex",
@@ -21733,7 +21733,7 @@ Error generating stack: ` +
                           }),
                         e.zone === hotZone.zone &&
                           r.jsx("div", {
-                            className: "font-sans animate-[hotPulse_1.6s_ease-in-out_infinite]",
+                            className: "font-sans animate-[hotPulse_1.1s_ease-in-out_infinite]",
                             style: {
                               alignSelf: "flex-start",
                               marginLeft: 0,
@@ -23698,7 +23698,7 @@ Error generating stack: ` +
         @keyframes fadeIn { from{opacity:0} to{opacity:1} }
         @keyframes bobDip { 0%,100%{transform:translateY(0)} 35%{transform:translateY(7px)} 60%{transform:translateY(1px)} 82%{transform:translateY(8px)} }
         @keyframes ripplePulse { 0%{transform:translateX(-50%) scale(.72);opacity:.9} 100%{transform:translateX(-50%) scale(1.25);opacity:0} }
-        @keyframes hotPulse { 0%,100%{opacity:1;filter:brightness(1)} 50%{opacity:.68;filter:brightness(1.18)} }
+        @keyframes hotPulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.22;transform:scale(.97)} }
         @keyframes reelPop { 0%{transform:translateY(8px) scale(.7);opacity:0} 25%{transform:translateY(0) scale(1.15);opacity:1} 45%{transform:translateY(-6px) scale(1);opacity:1} 100%{transform:translateY(-38px) scale(1);opacity:0} }
         @keyframes splashRing { 0%{transform:translate(-50%,-50%) scale(.25);opacity:.95} 100%{transform:translate(-50%,-50%) scale(1.9);opacity:0} }
         @keyframes splashDrop { 0%{transform:translateY(0);opacity:1} 55%{transform:translateY(-17px);opacity:1} 100%{transform:translateY(2px);opacity:0} }
