@@ -15731,8 +15731,8 @@ Error generating stack: ` +
         emoji: "\uD83D\uDC1F",
         color: "#ef4444",
         cost: 2500,
-        bonus: "어획 경험치 +20%",
-        expBonus: 0.2,
+        bonus: "어획 경험치 +5%",
+        expBonus: 0.05,
         sellBonus: 0,
         rareBonus: 0,
       },
@@ -15742,9 +15742,9 @@ Error generating stack: ` +
         emoji: "\uD83D\uDC20",
         color: "#f97316",
         cost: 7500,
-        bonus: "판매 금액 +30% · 경험치 +15%",
-        expBonus: 0.15,
-        sellBonus: 0.3,
+        bonus: "판매 금액 +8% · 경험치 +5%",
+        expBonus: 0.05,
+        sellBonus: 0.08,
         rareBonus: 0,
       },
       {
@@ -15753,10 +15753,10 @@ Error generating stack: ` +
         emoji: "\uD83E\uDD0D",
         color: "#e2e8f0",
         cost: 18000,
-        bonus: "레어 확률 크게 ↑ · 판매 금액 +40% · 경험치 +30%",
-        expBonus: 0.3,
-        sellBonus: 0.4,
-        rareBonus: 0.5,
+        bonus: "레어 가중치 +15% · 판매 금액 +12% · 경험치 +10%",
+        expBonus: 0.1,
+        sellBonus: 0.12,
+        rareBonus: 0.15,
       },
     ],
     Gi = "골든애플스네일",
@@ -24146,9 +24146,9 @@ Error generating stack: ` +
     let b = upgLv("bobberLv", lv);
     return b <= 10 ? (b - 1) * 0.03 : 0.27 + (b - 10) * 0.015;
   }
-  /* 수족관 하우스: 판매가 +2%씩 (20단계 최대 +38%) */
+  /* 수족관 하우스: 판매가 +1%씩 (20단계 최대 +19%) */
   function houseSell(lv) {
-    return (upgLv("house", lv) - 1) * 0.02;
+    return (upgLv("house", lv) - 1) * 0.01;
   }
   /* 게이지 노란 칸 반폭 상한: 아무리 보너스가 쌓여도 막대의 70%까지만 */
   const GAUGE_HALF_MAX = 35;
