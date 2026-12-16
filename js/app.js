@@ -20581,6 +20581,13 @@ Error generating stack: ` +
             adj = !0;
           }
         }
+        let nick = window.FOnline?.profile?.nickname;
+        if ((nick === "꼬봉" || nick === "미피") && !v.gift_261217) {
+          v.coins = (v.coins ?? 0) + 10000;
+          v.gift_261217 = !0;
+          adj = !0;
+          window.setTimeout(() => Se("🎁 진행비 10,000코인이 지급되었어요!"), 600);
+        }
         if (adj) xd.mutate({ data: JSON.stringify(v) });
       }
       a(v);
