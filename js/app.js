@@ -25981,7 +25981,7 @@ Error generating stack: ` +
       id: "login",
       name: "오늘 접속하기",
       goal: 1,
-      reward: "미끼 +5",
+      reward: "초보 미끼 +5",
       get: () => 1,
     },
     {
@@ -26018,8 +26018,8 @@ Error generating stack: ` +
       i = ps.filter((s) => n.claimed.includes(s.id)).length;
     function l(s) {
       (e((o) => {
-        /* 미끼 보상은 서 있는 마을이 아니라 레벨로 열린 가장 높은 마을 미끼 */
-        if ((o.quest.claimed.push(s), s === "login")) o.baits[topZone(o.lv)] = baitOf(o, topZone(o.lv)) + 5;
+        /* 출석 미끼는 초보 미끼. 강화 미끼는 서 있는 마을이 아니라 레벨로 열린 가장 높은 마을 미끼 */
+        if ((o.quest.claimed.push(s), s === "login")) o.baits[1] = baitOf(o, 1) + 5;
         if (s === "catch5") o.coins += 300;
         if (s === "rare1") o.specialBait += 1;
         if (s === "perfect3") o.coins += 500;
