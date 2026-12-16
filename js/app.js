@@ -15937,22 +15937,36 @@ Error generating stack: ` +
       ],
     });
   }
-  /* 마을별 미끼: 그 마을에서만 씀(마을에 들어가면 자동으로 그 마을 미끼). 값은 한 번 던질 때 평균 수입의 약 15% */
-  var BAIT = {
-      1: { name: "초보 미끼", price: 1000, c: { ol: "#5a1430", fill: "#ff7aa8", hi: "#ffc4d8", seg: "#c2386b" } },
-      2: { name: "재용 미끼", price: 1500, c: { ol: "#14451c", fill: "#6fd36a", hi: "#c9f5c1", seg: "#2f9a3a" } },
-      3: { name: "하영 미끼", price: 2500, c: { ol: "#2a0845", fill: "#c28cff", hi: "#ecdcff", seg: "#7d3fd0" } },
-      4: { name: "예리 미끼", price: 3500, c: { ol: "#5a3a00", fill: "#ffd23f", hi: "#fff1b0", seg: "#d19a00" } },
+  /* 마을별 미끼: 그 마을에서만 씀(마을에 들어가면 자동으로 그 마을 미끼).
+     값은 한 번 던질 때 평균 수입(판매 보너스 없이 초보 310 · 재용 500 · 하영 850 · 예리 1,230)과 거의 같게 잡아
+     평소 순수익은 0에 가깝고, 핫타임·강화·펫·칭호 보너스로 돈을 벌게 함.
+     0 = 새싹 미끼(스타터팩): Lv.4 이하 초보마을 전용, Lv.5부터는 못 씀(사재기 방지) */
+  var STARTER_MAX_LV = 4,
+    BAIT = {
+      0: { name: "새싹 미끼", price: 1000, c: { ol: "#6b5a46", fill: "#ffffff", hi: "#ffffff", seg: "#c9bba8" } },
+      1: { name: "초보 미끼", price: 6000, c: { ol: "#5a1430", fill: "#ff7aa8", hi: "#ffc4d8", seg: "#c2386b" } },
+      2: { name: "재용 미끼", price: 10000, c: { ol: "#14451c", fill: "#6fd36a", hi: "#c9f5c1", seg: "#2f9a3a" } },
+      3: { name: "하영 미끼", price: 17000, c: { ol: "#2a0845", fill: "#c28cff", hi: "#ecdcff", seg: "#7d3fd0" } },
+      4: { name: "예리 미끼", price: 24000, c: { ol: "#5a3a00", fill: "#ffd23f", hi: "#fff1b0", seg: "#d19a00" } },
     },
     /* 레벨로 열린 가장 높은 마을 (퀘스트 미끼 보상은 서 있는 곳이 아니라 이 마을 미끼로 줌) */
     topZone = (lv) => os.filter((z) => (lv ?? 1) >= z.minLv).reduce((a, z) => Math.max(a, z.id), 1),
-    baitOf = (s, z) => s?.baits?.[z] ?? 0;
+    baitOf = (s, z) => s?.baits?.[z] ?? 0,
+    /* 새싹 미끼를 지금 쓸 수 있나: Lv.4 이하 + 초보마을 */
+    starterOk = (s) => (s?.lv ?? 1) <= STARTER_MAX_LV && s?.zone === 1,
+    /* 지금 마을에서 던질 수 있는 미끼 수 (초보마을 Lv.4 이하는 새싹 미끼 포함) */
+    baitHere = (s) => baitOf(s, s?.zone) + (starterOk(s) ? (s?.starterBait ?? 0) : 0),
+    /* 미끼가 떨어졌을 때 바로 살 묶음: Lv.4 이하 초보마을은 스타터팩, 그 밖에는 그 마을 미끼 */
+    baitPack = (s) => (starterOk(s) ? { key: 0, ...BAIT[0] } : { key: s.zone, ...BAIT[s.zone] }),
+    buyPack = (y, k) => (k === 0 ? (y.starterBait = (y.starterBait ?? 0) + 20) : (y.baits[k] = baitOf(y, k) + 20));
   function rg({ size: t = 22, className: e, purple: pu, zone: zn = 1 }) {
     /* 미끼: 진한 외곽선이 있는 통통한 지렁이. 색 = 마을(zone). purple = 특수 미끼(무지개 + 금 왕관) */
     let body = "M12 46 C12 30 26 24 34 30 C40 35 46 32 48 24 C50 17 56 16 56 22",
       C = pu
         ? { ol: "#3a1450", fill: "url(#rgRainbow)", hi: "#ffffff", seg: "rgba(255,255,255,.75)" }
         : (BAIT[zn] ?? BAIT[1]).c;
+    /* 새싹 미끼(zone 0)는 머리에 작은 새싹 잎 */
+    let sprout = zn === 0 && !pu;
     return pt.jsxs("svg", {
       ...br(t, e),
       children: [
@@ -15982,6 +15996,7 @@ Error generating stack: ` +
           strokeWidth: 2.4,
           strokeLinecap: "round",
         }),
+        sprout && pt.jsx("path", { d: "M56 16 C55 11 51 9 47 10 C48 14 52 16 56 16 Z M56 16 C57 11 61 8 64 9 C63 13 60 16 56 16 Z", fill: "#7ed957", stroke: "#2f6b1f", strokeWidth: 1.4, strokeLinejoin: "round" }),
         pt.jsx("circle", { cx: 55, cy: 20, r: 2.4, fill: C.ol }),
         pt.jsx("circle", { cx: 55.7, cy: 19.3, r: 0.8, fill: "#fff" }),
         /* 특수 미끼는 머리에 금 왕관 */
@@ -20194,7 +20209,9 @@ Error generating stack: ` +
       coins: 300,
       /* bait = 예전 공용 미끼(안 씀, 불러올 때 baits로 옮김). baits = 마을별 미끼 */
       bait: 0,
-      baits: { 1: 20, 2: 0, 3: 0, 4: 0 },
+      baits: { 1: 0, 2: 0, 3: 0, 4: 0 },
+      /* 새싹 미끼(스타터): Lv.4 이하 초보마을에서만. 처음 시작할 때 20개 */
+      starterBait: 20,
       specialBait: 0,
       pieces: 0,
       zone: 1,
@@ -20385,6 +20402,7 @@ Error generating stack: ` +
           for (let O of Object.keys(v.equip)) delete v.equip[O].aura;
           if (!v.fxEquip) v.fxEquip = { jaeyong: {}, hayoung: {}, yeri: {} };
           /* 마을별 미끼 도입: 예전 공용 미끼는 레벨로 열린 가장 높은 마을 미끼로 옮김 */
+          if (M.starterBait === void 0) v.starterBait = 0;
           if (!M.baits) {
             v.baits = { 1: 0, 2: 0, 3: 0, 4: 0 };
             v.baits[topZone(v.lv)] = M.bait ?? 0;
@@ -20933,7 +20951,7 @@ Error generating stack: ` +
           : 0,
       $g = e && e.house < UPG_MAX.house && e.coins >= upgCost(e.house, "house") ? 1 : 0,
       Jg = e && e.bossGauge >= 20 ? 1 : 0,
-      Wg = e && baitOf(e, e.zone) <= 0 ? 1 : 0,
+      Wg = e && baitHere(e) <= 0 ? 1 : 0,
       Fg = e && e.bag.length >= ws ? 1 : 0,
       /* 빨간 배지는 꼭 봐야 할 때만: 도감 새로 등록(숫자, 도감을 열면 사라짐), 미끼가 떨어졌을 때 상점.
          (받을 퀘스트 보상은 위 아이콘, 보스는 링 버튼) */
@@ -21119,9 +21137,9 @@ Error generating stack: ` +
         return;
       }
       /* 특수 미끼를 켜고 있으면 일반 미끼가 0개여도 던질 수 있음 */
-      if (baitOf(e, e.zone) <= 0 && !(z && e.specialBait > 0)) {
+      if (baitHere(e) <= 0 && !(z && e.specialBait > 0)) {
         /* 이 마을 미끼가 없을 때: 코인이 있으면 그 자리에서 바로 사게 묻고, 없으면 상점 미끼 칸으로 */
-        if (e.coins >= BAIT[e.zone].price) setBaitAsk(!0);
+        if (e.coins >= baitPack(e).price) setBaitAsk(!0);
         else (Se("미끼가 다 떨어졌어요! 코인이 부족해요."), c("bait"), s("shop"));
         return;
       }
@@ -21129,6 +21147,8 @@ Error generating stack: ` +
       (Dt((M) => {
         /* 특수 미끼를 쓰면 특수 미끼만 1개 (일반 미끼는 그대로) */
         if (v) M.specialBait -= 1;
+        /* 초보마을 Lv.4 이하는 새싹 미끼부터 씀 */
+        else if (starterOk(M) && (M.starterBait ?? 0) > 0) M.starterBait -= 1;
         else M.baits[M.zone] = (M.baits[M.zone] ?? 0) - 1;
         return M;
       }),
@@ -21802,7 +21822,7 @@ Error generating stack: ` +
                               justifyContent: "center",
                               filter: "drop-shadow(0 1px 1px rgba(0,0,0,.35))",
                             },
-                            children: r.jsx(rg, { size: 30, zone: e.zone }),
+                            children: r.jsx(rg, { size: 30, zone: starterOk(e) && (e.starterBait ?? 0) > 0 ? 0 : e.zone }),
                           }),
                           r.jsx("span", {
                             "aria-hidden": !0,
@@ -21836,7 +21856,7 @@ Error generating stack: ` +
                               fontSize: 13,
                               fontWeight: 800,
                             },
-                            children: baitOf(e, e.zone) > 99 ? "99+" : baitOf(e, e.zone),
+                            children: baitHere(e) > 99 ? "99+" : baitHere(e),
                           }),
                         ],
                       }),
@@ -23536,23 +23556,23 @@ Error generating stack: ` +
                     boxShadow: "0 0 0 2px #6b4714, 0 8px 20px rgba(10,25,55,.35)",
                   },
                   children: [
-                    r.jsx("div", { className: "text-[18px] font-black", style: { color: "#1d3252" }, children: `${BAIT[e.zone].name}가 다 떨어졌어요` }),
+                    r.jsx("div", { className: "text-[18px] font-black", style: { color: "#1d3252" }, children: starterOk(e) ? "미끼가 다 떨어졌어요" : `${BAIT[e.zone].name}가 다 떨어졌어요` }),
                     r.jsx("div", {
                       className: "mt-1 font-sans text-[12px] font-bold text-slate-500",
                       children: `보유 코인 ${e.coins.toLocaleString()}`,
                     }),
                     r.jsx(Qt, {
-                      ariaLabel: `${BAIT[e.zone].name} 20개 사기`,
+                      ariaLabel: `${baitPack(e).name} 20개 사기`,
                       className: "mt-3 w-full py-2.5 text-[15px]",
-                      disabled: e.coins < BAIT[e.zone].price,
+                      disabled: e.coins < baitPack(e).price,
                       onClick: () => {
-                        let pr = BAIT[e.zone].price;
-                        Dt((y) => (y.coins < pr ? y : ((y.coins -= pr), (y.baits[y.zone] = baitOf(y, y.zone) + 20), y)));
+                        let pk = baitPack(e);
+                        Dt((y) => (y.coins < pk.price ? y : ((y.coins -= pk.price), buyPack(y, pk.key), y)));
                         Snd("coins");
                         setBaitAsk(!1);
-                        Se(`${BAIT[e.zone].name} 20개 구매! 바로 던져 보세요`);
+                        Se(`${pk.name} 20개 구매! 바로 던져 보세요`);
                       },
-                      children: `20개 사기 (${BAIT[e.zone].price.toLocaleString()}코인)`,
+                      children: `${baitPack(e).key === 0 ? "스타터팩 " : ""}20개 사기 (${baitPack(e).price.toLocaleString()}코인)`,
                     }),
                     r.jsx("button", {
                       type: "button",
@@ -23828,7 +23848,12 @@ Error generating stack: ` +
                         return r.jsx("div", {
                           className: "mt-3 font-sans text-[13px] font-bold",
                           style: { color: "#f3e6cc" },
-                          children: z ? `새 낚시터 열림: ${z.name}` : "더 큰 물고기가 기다려요!",
+                          children: [
+                            z ? `새 낚시터 열림: ${z.name}` : "더 큰 물고기가 기다려요!",
+                            /* Lv.5가 되는 순간 남은 새싹 미끼 안내 */
+                            lvPop.from <= STARTER_MAX_LV && lvPop.lv > STARTER_MAX_LV && (e.starterBait ?? 0) > 0 &&
+                              r.jsx("div", { className: "mt-1.5", style: { color: "#ffb4a2", fontSize: 12 }, children: `남은 새싹 미끼 ${e.starterBait}개는 Lv.5부터 쓸 수 없어요` }, "sb"),
+                          ],
                         });
                       })(),
                     ],
@@ -25381,12 +25406,53 @@ Error generating stack: ` +
           r.jsxs("div", {
             className: "flex flex-col gap-2",
             children: [
+              /* 스타터팩(새싹 미끼): Lv.4 이하만 살 수 있음. Lv.5 이상인데 남은 게 있으면 못 쓴다고 안내 */
+              (t.lv <= STARTER_MAX_LV || (t.starterBait ?? 0) > 0) &&
+                r.jsxs("div", {
+                  className: "flex items-center gap-2 rounded-2xl bg-white p-3 ds-card",
+                  style: {
+                    ...(starterOk(t) ? { boxShadow: "0 0 0 2.5px #9bd77a" } : {}),
+                    ...(t.lv > STARTER_MAX_LV ? { opacity: 0.6 } : {}),
+                  },
+                  children: [
+                    r.jsx(rg, { size: 34, zone: 0 }),
+                    r.jsxs("div", {
+                      className: "min-w-0 flex-1",
+                      children: [
+                        r.jsxs("div", {
+                          className: "font-black text-slate-800",
+                          style: { fontSize: 14 },
+                          children: ["새싹 미끼", r.jsx("span", { className: "ml-1 whitespace-nowrap text-[11px] font-bold", style: { color: "#3f8f2a" }, children: "스타터팩" })],
+                        }),
+                        r.jsx("div", {
+                          className: "text-[12px] font-bold leading-snug text-slate-500",
+                          style: { wordBreak: "keep-all" },
+                          children:
+                            t.lv > STARTER_MAX_LV
+                              ? `남은 ${t.starterBait}개는 Lv.5부터 쓸 수 없어요`
+                              : `Lv.4 이하만 구매 · 초보마을 전용 · Lv.5부터 사용 불가 · 보유 ${t.starterBait ?? 0}개`,
+                        }),
+                      ],
+                    }),
+                    r.jsx(Qt, {
+                      ariaLabel: "스타터팩 새싹 미끼 20개 사기",
+                      disabled: t.lv > STARTER_MAX_LV || t.coins < BAIT[0].price,
+                      className: "py-2 text-[13px]",
+                      onClick: () => {
+                        if (t.lv > STARTER_MAX_LV || t.coins < BAIT[0].price) return;
+                        (e((y) => ((y.coins -= BAIT[0].price), buyPack(y, 0), y)),
+                          a(`새싹 미끼 20개 구매! (보유 ${(t.starterBait ?? 0) + 20}개)`));
+                      },
+                      children: t.lv > STARTER_MAX_LV ? "판매 끝" : `20개 ${BAIT[0].price.toLocaleString()}`,
+                    }),
+                  ],
+                }),
               /* 마을별 미끼 4종: 순서는 마을 순서 고정, 지금 있는 마을 미끼만 테두리로 강조, 레벨이 안 되는 마을 미끼는 잠금 */
               ...[1, 2, 3, 4].map((z) => {
                 let b = BAIT[z],
                   zn = os.find((o) => o.id === z),
                   locked = t.lv < (zn?.minLv ?? 1),
-                  here = z === t.zone;
+                  here = z === t.zone && !(z === 1 && starterOk(t) && (t.starterBait ?? 0) > 0);
                 return r.jsxs(
                   "div",
                   {
