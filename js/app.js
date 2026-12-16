@@ -23527,16 +23527,23 @@ Error generating stack: ` +
                     }),
                     r.jsx("p", {
                       className: "mt-1.5 text-[12px] font-bold text-slate-500",
-                      children: "50,000코인으로 같은 물고기에 바로 재도전할 수 있어요!",
+                      children: retryFish.special
+                        ? "50,000코인 + 특수 미끼 1개로 같은 물고기에 재도전할 수 있어요!"
+                        : "50,000코인으로 같은 물고기에 바로 재도전할 수 있어요!",
                     }),
                     r.jsx(Qt, {
                       ariaLabel: "50,000코인으로 재도전",
-                      disabled: e.coins < 50000,
+                      disabled: e.coins < 50000 || (retryFish.special && e.specialBait < 1),
                       className: "mt-4 w-full py-2.5 text-[14px]",
                       onClick: () => {
-                        if (e.coins < 50000) return;
+                        if (e.coins < 50000 || (retryFish.special && e.specialBait < 1)) return;
                         Snd("buy");
-                        Dt((Z) => ((Z.coins -= 50000), (Z.combo = retryFish.combo), Z));
+                        Dt((Z) => {
+                          Z.coins -= 50000;
+                          if (retryFish.special) Z.specialBait -= 1;
+                          Z.combo = retryFish.combo;
+                          return Z;
+                        });
                         Mr.current = { fish: retryFish.fish, junkId: null, special: retryFish.special };
                         kr.current = performance.now();
                         setRetryFish(null);
@@ -23544,10 +23551,26 @@ Error generating stack: ` +
                         m("재도전! 초록 칸에서 터치!");
                       },
                       children:
-                        e.coins >= 50000
-                          ? "🔄 50,000코인으로 재도전!"
-                          : "코인 부족 (50,000코인 필요)",
+                        retryFish.special && e.specialBait < 1
+                          ? "특수 미끼 부족 (상점에서 구매)"
+                          : e.coins >= 50000
+                            ? retryFish.special
+                              ? "🔄 50,000코인 + 특미 1개 재도전!"
+                              : "🔄 50,000코인으로 재도전!"
+                            : "코인 부족 (50,000코인 필요)",
                     }),
+                    retryFish.special &&
+                      e.specialBait < 1 &&
+                      r.jsx("button", {
+                        type: "button",
+                        onClick: () => {
+                          setRetryFish(null);
+                          c("bait");
+                          s("shop");
+                        },
+                        className: "mt-2 text-[13px] font-black text-sky-600 underline",
+                        children: "상점에서 특수 미끼 사기",
+                      }),
                     r.jsx("button", {
                       type: "button",
                       onClick: () => setRetryFish(null),
