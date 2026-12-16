@@ -25154,9 +25154,9 @@ Error generating stack: ` +
       boxW = 166 * we[ch].aspect,
       tipX = boxW * (we[ch].tipX - we[ch].bodyCx / 100),
       tipY = -(16 + 166 * (1 - we[ch].tipY)),
-      /* 찌 자리: 선착장 오른쪽 기둥 너머 물 위 (무대 폭 262 안에 들어오게 가운데서 +100px) */
-      bobX = 100,
-      bobY = -92,
+      /* 찌 자리: 인게임 대기 자세처럼 낚싯대 끝 바로 아래에 짧게 매달림 (게임: 끝에서 +2, +16px) */
+      bobX = tipX + 2,
+      bobY = tipY + 20,
       coordi = suitImg
         ? { img: suitImg, hat: !0 }
         : co && coImg
@@ -25239,21 +25239,21 @@ Error generating stack: ` +
                 style: { position: "relative", height: 166, aspectRatio: `${we[ch].aspect}`, transform: `translateX(${50 - we[ch].bodyCx}%)` },
                 children: r.jsx(sn, { char: ch, equip: eq, alt: `${p.nickname} 코디`, coordi }),
               }),
-              /* 낚싯줄: 낚싯대 끝에서 찌까지 늘어진 곡선 (무대 아래 가운데 기준 px) */
+              /* 낚싯줄: 낚싯대 끝에서 찌까지 짧은 줄 (무대 아래 가운데 기준 px) */
               r.jsx("svg", {
                 "aria-hidden": !0,
                 width: 1,
                 height: 1,
                 style: { position: "absolute", left: "50%", bottom: 0, overflow: "visible", pointerEvents: "none" },
                 children: r.jsx("path", {
-                  d: `M${tipX} ${tipY} Q ${bobX} ${tipY + 10} ${bobX} ${bobY}`,
+                  d: `M${tipX} ${tipY} Q ${(tipX + bobX) / 2 + 2} ${(tipY + bobY) / 2} ${bobX} ${bobY}`,
                   fill: "none",
                   stroke: lineFx?.lineColor ?? "rgba(255,255,255,0.8)",
                   strokeWidth: 1.2,
                   className: lineFx?.id === "fx_line_rainbow" ? "animate-[fxHue_3.2s_linear_infinite]" : void 0,
                 }),
               }),
-              /* 찌: 물 위에서 살짝 둥실 */
+              /* 찌: 낚싯대 끝에 매달려 살짝 흔들림 */
               r.jsx("img", {
                 src: bobSrc,
                 alt: "",
