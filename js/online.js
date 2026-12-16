@@ -35,6 +35,7 @@
     user: null,
     profile: null,
     isAdmin: false,
+    isGuest: false,
     chars: CHARS,
   };
   window.FOnline = api;
@@ -73,6 +74,10 @@
   };
 
   api.setChar = async function (key) {
+    if (api.isGuest) {
+      if (api.profile) api.profile.char = key;
+      return;
+    }
     var res = await sb.from("profiles").update({ char: key }).eq("id", api.user.id);
     if (res.error) throw res.error;
     api.profile.char = key;
@@ -82,6 +87,10 @@
   api.setNickname = async function (nick) {
     nick = String(nick || "").trim();
     if (nick.length < 2 || nick.length > 10) throw new Error("닉네임은 2~10자로 정해 주세요.");
+    if (api.isGuest) {
+      if (api.profile) api.profile.nickname = nick;
+      return;
+    }
     if (nick === api.profile.nickname) return;
     var res = await sb.from("profiles").update({ nickname: nick }).eq("id", api.user.id);
     if (res.error) throw new Error(res.error.code === "23505" ? "이미 쓰는 닉네임이에요." : "바꾸지 못했어요. 잠시 후 다시 해주세요");
@@ -109,6 +118,8 @@
     ".fo-btn{display:block;width:100%;margin-top:14px;padding:13px;border:0;border-radius:999px;background:#2f8fd0;" +
     "color:#fff;font:inherit;font-size:17px;cursor:pointer}" +
     ".fo-btn:disabled{background:#c9d2dc;color:#64748b;cursor:default}" +
+    ".fo-btn-guest{display:block;width:100%;margin-top:10px;padding:12px;border:1.5px solid #f59e0b;border-radius:999px;" +
+    "background:linear-gradient(180deg,#fffbeb 0%,#fef3c7 100%);color:#b45309;font:inherit;font-size:15px;cursor:pointer}" +
     ".fo-link{margin-top:12px;border:0;background:none;color:#2f8fd0;font:inherit;font-size:14px;cursor:pointer}" +
     ".fo-err{min-height:18px;margin-top:8px;font-size:13px;color:#dc2626}" +
     ".fo-chars{display:flex;justify-content:center;gap:8px}" +
@@ -152,11 +163,18 @@
     return "문제가 생겼어요: " + m;
   }
 
-  function authScreen(mode, done) {
+  function authScreen(mode, done, opts) {
     var signup = mode === "signup";
+    var allowClose = !!(opts && opts.allowClose);
     show(
       '<h1 class="fo-title">피싱업체</h1>' +
-        '<p class="fo-sub">' + (signup ? "새 계정을 만들어요" : "로그인하고 낚시를 시작해요") + "</p>" +
+        '<p class="fo-sub">' +
+        (allowClose
+          ? "회원가입하면 지금까지 잡은 기록이 저장돼요"
+          : signup
+            ? "새 계정을 만들어요"
+            : "로그인하고 낚시를 시작해요") +
+        "</p>" +
         '<form novalidate>' +
         '<input class="fo-input" name="email" type="email" autocomplete="email" placeholder="이메일" aria-label="이메일">' +
         '<input class="fo-input" name="pw" type="password" autocomplete="' + (signup ? "new-password" : "current-password") +
@@ -165,10 +183,14 @@
         '<div class="fo-err" role="alert"></div>' +
         '<button class="fo-btn" type="submit">' + (signup ? "회원가입" : "로그인") + "</button>" +
         "</form>" +
+        '<button class="fo-btn-guest" type="button">' + (allowClose ? "나중에 하기 (계속 체험)" : "🎣 로그인 없이 바로 체험하기") + "</button>" +
         '<button class="fo-link" type="button">' + (signup ? "이미 계정이 있어요 · 로그인" : "처음이에요 · 회원가입") + "</button>"
     );
     $(".fo-link").onclick = function () {
-      authScreen(signup ? "login" : "signup", done);
+      authScreen(signup ? "login" : "signup", done, opts);
+    };
+    $(".fo-btn-guest").onclick = function () {
+      done(null);
     };
     $("form").onsubmit = async function (ev) {
       ev.preventDefault();
@@ -240,10 +262,56 @@
     return res.data;
   }
 
+  api.promptAuth = async function (mode) {
+    var user = await new Promise(function (res) {
+      authScreen(mode || "signup", res, { allowClose: true });
+    });
+    if (!user) {
+      hide();
+      return false;
+    }
+    api.user = user;
+    var profile = await fetchProfile();
+    var isNewProfile = !profile;
+    if (!profile) profile = await new Promise(profileScreen);
+    api.profile = profile;
+    api.isAdmin = !!profile.is_admin;
+    api.isGuest = false;
+    if (isNewProfile) {
+      try {
+        var guestRaw = window.localStorage.getItem("pisingeobce2-save-v1");
+        if (guestRaw) {
+          var guestData = JSON.parse(guestRaw);
+          guestData.char = profile.char;
+          guestData.onboarded = true;
+          await api.putSave(JSON.stringify(guestData));
+          window.localStorage.removeItem("pisingeobce2-save-v1");
+        }
+      } catch (e) {}
+    }
+    hide();
+    window.location.reload();
+    return true;
+  };
+
   api.ready = (async function () {
     var s = await sb.auth.getSession();
     var user = s.data.session ? s.data.session.user : null;
     if (!user) user = await new Promise(function (res) { authScreen("login", res); });
+    if (!user) {
+      var guestChar = "hayoung";
+      try {
+        var saved = JSON.parse(window.localStorage.getItem("pisingeobce2-save-v1") || "null");
+        if (saved && saved.char) guestChar = saved.char;
+      } catch (e) {}
+      api.isGuest = true;
+      api.user = null;
+      api.profile = { id: "guest", nickname: "체험 낚시꾼", char: guestChar, is_admin: false };
+      api.isAdmin = false;
+      hide();
+      return;
+    }
+    api.isGuest = false;
     api.user = user;
     var profile = await fetchProfile();
     if (!profile) profile = await new Promise(profileScreen);

@@ -20105,6 +20105,8 @@ Error generating stack: ` +
       [bossFlash, setBossFlash] = H.useState(null),
       [titlePop, setTitlePop] = H.useState(null),
       [baitAsk, setBaitAsk] = H.useState(!1),
+      [guestAsk, setGuestAsk] = H.useState(!1),
+      guestAskedRef = H.useRef(!1),
       unlockedTitlesRef = H.useRef(null),
       [, setHotTick] = H.useState(0),
       [b, p] = H.useState(""),
@@ -20176,6 +20178,13 @@ Error generating stack: ` +
       yd = H.useRef(0),
       vd = H.useRef(void 0),
       xd = rc({ mutationFn: (v) => pr.putSave(v), onError: () => {} });
+    H.useEffect(() => {
+      if (!window.FOnline?.isGuest || guestAskedRef.current || !e) return;
+      if (e.catches >= 2 && n === "idle") {
+        guestAskedRef.current = !0;
+        setGuestAsk(!0);
+      }
+    }, [e?.catches, n]);
     H.useEffect(() => {
       if (e || t.isPending) return;
       let v = sd();
@@ -21357,6 +21366,24 @@ Error generating stack: ` +
                               children:
                                 window.FOnline?.profile?.nickname ?? Ss.name,
                             }),
+                            window.FOnline?.isGuest &&
+                              r.jsx("button", {
+                                "aria-label": "기록 저장 및 회원가입",
+                                onClick: () => window.FOnline?.promptAuth("signup"),
+                                className: "font-sans",
+                                style: {
+                                  flexShrink: 0,
+                                  padding: "2px 7px",
+                                  borderRadius: 999,
+                                  background: "linear-gradient(180deg,#fde68a 0%,#f59e0b 100%)",
+                                  color: "#451a03",
+                                  fontSize: 10,
+                                  fontWeight: 900,
+                                  border: "1px solid rgba(255,255,255,.7)",
+                                  minHeight: 0,
+                                },
+                                children: "💾 저장",
+                              }),
                             isAdmin() &&
                               r.jsx("span", {
                                 className: "font-sans",
@@ -23243,6 +23270,46 @@ Error generating stack: ` +
                     r.jsxs("div", {
                       className: "mt-0.5 text-[15px] font-black",
                       children: [titleIcon(titlePop.id), " ", titlePop.id, " · ", titlePop.label],
+                    }),
+                  ],
+                }),
+              }),
+            guestAsk &&
+              r.jsx("div", {
+                className:
+                  "fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-5 font-sans",
+                children: r.jsxs("div", {
+                  className:
+                    "w-full max-w-[320px] rounded-3xl bg-[#eef6fc] p-5 text-center shadow-2xl border-2 border-white",
+                  children: [
+                    r.jsx("div", {
+                      className: "text-[34px] leading-none",
+                      children: "🎣",
+                    }),
+                    r.jsxs("div", {
+                      className: "mt-2 text-[18px] font-black text-slate-800",
+                      children: ["벌써 ", e?.catches ?? 2, "마리나 잡았어요!"],
+                    }),
+                    r.jsx("p", {
+                      className: "mt-1.5 text-[13px] font-bold text-slate-600 leading-snug",
+                      children:
+                        "지금 회원가입하면 모은 코인·물고기·도감 기록이 안전하게 저장되고 랭킹에도 올라가요.",
+                    }),
+                    r.jsx(Qt, {
+                      ariaLabel: "회원가입하고 기록 저장하기",
+                      className: "mt-4 w-full py-2.5 text-[14px]",
+                      onClick: () => {
+                        setGuestAsk(!1);
+                        window.FOnline?.promptAuth("signup");
+                      },
+                      children: "💾 회원가입하고 저장하기",
+                    }),
+                    r.jsx("button", {
+                      type: "button",
+                      onClick: () => setGuestAsk(!1),
+                      className:
+                        "mt-2.5 text-[13px] font-bold text-slate-500 underline",
+                      children: "조금 더 체험하기",
                     }),
                   ],
                 }),
@@ -25727,13 +25794,21 @@ Error generating stack: ` +
                   }),
               ],
             }),
-            r.jsx("button", {
-              "aria-label": "로그아웃",
-              onClick: () => fo.signOut(),
-              className:
-                "rounded-full bg-slate-200 px-3 py-1.5 text-[12px] font-black text-slate-600",
-              children: "로그아웃",
-            }),
+            fo.isGuest
+              ? r.jsx("button", {
+                  "aria-label": "회원가입하고 기록 저장",
+                  onClick: () => fo.promptAuth("signup"),
+                  className:
+                    "rounded-full bg-amber-400 px-3 py-1.5 text-[12px] font-black text-amber-950",
+                  children: "💾 기록 저장·가입",
+                })
+              : r.jsx("button", {
+                  "aria-label": "로그아웃",
+                  onClick: () => fo.signOut(),
+                  className:
+                    "rounded-full bg-slate-200 px-3 py-1.5 text-[12px] font-black text-slate-600",
+                  children: "로그아웃",
+                }),
           ],
         }),
         nickEdit != null &&
