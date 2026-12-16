@@ -573,7 +573,7 @@
   var BGM_FILES = {
     title: "assets/bgm/title.mp3", // 시작 음악: 로그인·회원가입·캐릭터 만들기 (Suno: The Music Box Waltz)
     1: "assets/bgm/Sunlit Harbor Morning.mp3", // 초보마을 (Sunlit Harbor Morning)
-    2: "assets/bgm/village-jaeyong.mp3", // 재용이네
+    2: "assets/bgm/Sunlit Valley Stream.mp3", // 재용이네 (Sunlit Valley Stream)
     3: "assets/bgm/village-hayoung.mp3", // 하영이네
     4: "assets/bgm/Sunlit Lagoon.mp3", // 예리마을 (Sunlit Lagoon)
     boss: "assets/bgm/boss.mp3", // 보스전 (Suno "Golden Snail Showdown" 하이라이트 25초)

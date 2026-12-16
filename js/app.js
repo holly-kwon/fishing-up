@@ -20697,8 +20697,27 @@ Error generating stack: ` +
           setRankChanged(!1);
         }
       } catch {}
-    }, [curLvRank, l]);
-      Kg = e ? Math.max(0, e.dex.length + e.junkDex.length - e.dexSeen) : 0,
+      if (e) {
+        let wk = currentRankWeek();
+        if (e.rankLastWeek !== wk || e.rankLastLvPos !== curLvRank) {
+          let settledWin = e.rankLastWeek != null && e.rankLastWeek < wk && e.rankLastLvPos >= 1 && e.rankLastLvPos <= 3,
+            settledLose = e.rankLastWeek != null && e.rankLastWeek < wk && !(e.rankLastLvPos >= 1 && e.rankLastLvPos <= 3);
+          Dt((Z) => {
+            if (settledWin) {
+              Z.rankCrown = !0;
+              Z.rankCrownWeek = wk;
+            } else if (settledLose) {
+              Z.rankCrown = !1;
+            }
+            Z.rankLastWeek = wk;
+            Z.rankLastLvPos = curLvRank;
+            return Z;
+          });
+          if (settledWin) Se(`🏆 주간 레벨 랭킹 ${e.rankLastLvPos}위 정산! 랭킹 왕관 프레임 획득!`);
+        }
+      }
+    }, [curLvRank, l, e?.lv]);
+    let Kg = e ? Math.max(0, e.dex.length + e.junkDex.length - e.dexSeen) : 0,
       Vg =
         e &&
         [
@@ -24260,6 +24279,10 @@ Error generating stack: ` +
    * ============================================================ */
   /* ---- 프로필 프레임: 얼굴 사진 둘레 테두리. 조건 달성으로 얻고, 랭킹에도 보임 ----
      soon: 그림(미드저니)을 준비 중인 프레임 — 목록에 "준비중"으로만 보이고 고를 수 없음 */
+  /* 주간 랭킹 정산 주차 (매주 월요일 오전 09:00 KST 기준) */
+  function currentRankWeek() {
+    return Math.floor((Date.now() + 3 * 86400000) / 604800000);
+  }
   /* 크리스마스 이벤트: 한국 시간 12/20~12/25. 기간 안에 물고기 25마리를 잡으면 크리스마스 프레임 영구 획득 */
   const XMAS_GOAL = 25;
   function xmasInfo() {
@@ -24288,7 +24311,7 @@ Error generating stack: ` +
       { id: "frame_gold", name: "황금", cond: "레벨 15 달성", ok: adm || lv >= 15, prog: [Math.min(lv, 15), 15] },
       { id: "frame_rainbow", name: "무지개", cond: "레벨 20 달성", ok: adm || lv >= 20, prog: [Math.min(lv, 20), 20] },
       { id: "frame_myth", name: "신화의 산호", cond: "신화 물고기 2종 획득", ok: adm || myth >= 2, prog: [Math.min(myth, 2), 2] },
-      { id: "frame_crown", name: "랭킹 왕관", cond: "주간 랭킹 1~3위", ok: adm || !!t?.rankCrown },
+      { id: "frame_crown", name: "랭킹 왕관", cond: "매주 월 9시 정산 · 레벨 1~3위", ok: adm || (!!t?.rankCrown && t?.rankCrownWeek === currentRankWeek()) },
       (() => {
         let x = xmasInfo(),
           n = xmasCount(t);
