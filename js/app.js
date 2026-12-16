@@ -26237,20 +26237,24 @@ Error generating stack: ` +
         );
     if (isGuest) {
       return r.jsxs("div", {
-        className: "flex flex-col items-center gap-3 rounded-2xl bg-white px-5 py-8 text-center ds-card",
+        className: "flex flex-col items-center rounded-2xl bg-white text-center ds-card",
+        style: { padding: "28px 20px", gap: 10 },
         children: [
-          r.jsx("div", { className: "text-[34px]", children: "🏆" }),
+          r.jsx("div", { style: { fontSize: 36, lineHeight: 1 }, children: "🏆" }),
           r.jsx("p", {
-            className: "text-[16px] font-black text-slate-800",
+            className: "font-black text-slate-800",
+            style: { fontSize: 16, marginTop: 4, wordBreak: "keep-all" },
             children: "회원가입하고 랭킹을 확인하세요",
           }),
           r.jsx("p", {
-            className: "text-[12px] font-bold text-slate-500",
-            children: "게스트 모드에서는 랭킹을 불러올 수 없어요. 가입하면 지금 기록이 그대로 이어집니다!",
+            className: "font-bold text-slate-500",
+            style: { fontSize: 12.5, lineHeight: 1.55, wordBreak: "keep-all", whiteSpace: "pre-line" },
+            children: "게스트 모드에서는 랭킹을 불러올 수 없어요.\n가입하면 지금 기록이 그대로 이어집니다!",
           }),
           r.jsx("button", {
             onClick: () => window.FOnline?.promptAuth("signup"),
-            className: "mt-1 rounded-full bg-[#2f8fd0] px-5 py-2.5 text-[14px] font-black text-white shadow active:scale-95",
+            className: "rounded-full bg-[#2f8fd0] font-black text-white shadow active:scale-95",
+            style: { marginTop: 8, padding: "11px 22px", fontSize: 14 },
             children: "💾 회원가입하고 랭킹 보기",
           }),
         ],
