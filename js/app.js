@@ -24155,15 +24155,20 @@ Error generating stack: ` +
   }
   /* 강화 가격: 10단계까지 단계 × 기본값, 그 뒤로는 단계마다 35%씩 더 비싸짐 */
   /* 강화 비용 (lv = 지금 단계, 다음 단계로 올리는 값)
-     낚싯대 1,000 + 단계당 800 (최대 10,000) · 황금 찌 800 + 단계당 600 · 가방 1,000 + 단계당 1,000
-     집 5,000에서 마지막 단계 10,000까지 */
+     초반: 낚싯대 1,000 + 단계당 800 · 황금 찌 800 + 단계당 600 · 가방 1,000 + 단계당 1,000 · 집 5,000부터
+     후반: 10단계가 넘으면 가파르게 오르는 값(단계 × 기본값 × (1 + 넘은 단계 × 0.35)) 중 더 비싼 쪽 */
+  const UPG_BASE = { rod: 350, bobberLv: 300, bagLv: 400, house: 1500 };
   function upgCost(lv, key) {
-    let n = Math.max(1, lv) - 1;
-    if (key === "rod") return Math.min(10000, 1000 + 800 * n);
-    if (key === "bobberLv") return 800 + 600 * n;
-    if (key === "bagLv") return 1000 + 1000 * n;
-    if (key === "house") return 5000 + Math.round((n * 5000) / 19 / 100) * 100;
-    return 0;
+    let n = Math.max(1, lv) - 1,
+      base = UPG_BASE[key] ?? 0,
+      steep = lv <= 10 ? lv * base : Math.round((lv * base * (1 + (lv - 10) * 0.35)) / 10) * 10,
+      flat =
+        key === "rod" ? 1000 + 800 * n
+        : key === "bobberLv" ? 800 + 600 * n
+        : key === "bagLv" ? 1000 + 1000 * n
+        : key === "house" ? 5000 + Math.round((n * 5000) / 19 / 100) * 100
+        : 0;
+    return Math.max(flat, steep);
   }
   /* 낚싯대: 게이지 반폭 보너스. 10단계까지 +0.3씩, 그 뒤 +0.15씩 (20단계 최대 +4.2)
      (예전 +1.2씩은 20강에서 칸이 막대 대부분을 덮어 너무 쉬웠음) */
