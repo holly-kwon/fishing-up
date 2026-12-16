@@ -24496,8 +24496,8 @@ Error generating stack: ` +
   function upgCost(lv, key) {
     let n = Math.max(1, lv) - 1,
       base = UPG_BASE[key] ?? 0,
-      /* 11강부터 오르는 기울기: 가방·집은 0.22(약 30% 인하), 낚싯대·찌는 0.35 */
-      steep = lv <= 10 ? lv * base : Math.round((lv * base * (1 + (lv - 10) * (key === "bagLv" || key === "house" ? 0.22 : 0.35))) / 10) * 10,
+      /* 11강부터 오르는 기울기: 가방 0.25 · 집 0.24 (11강 이후 약 20% 인하), 낚싯대·찌는 0.35 */
+      steep = lv <= 10 ? lv * base : Math.round((lv * base * (1 + (lv - 10) * (key === "bagLv" ? 0.25 : key === "house" ? 0.24 : 0.35))) / 10) * 10,
       flat =
         key === "rod" ? 1000 + 800 * n
         : key === "bobberLv" ? 800 + 600 * n
