@@ -15802,7 +15802,8 @@ Error generating stack: ` +
             : "🏅")),
     /* real: 마스터 계정도 실제 달성한 칭호만(능력치 계산용). 표시는 마스터면 전부 해금 */
     getTitles = (t, real) => {
-      let adm = !real && isAdmin(),
+      /* 마스터 계정도 실제로 달성한 칭호만 (예전엔 전부 해금) */
+      let adm = !1,
         myth = ["j16", "h16", "f19", "c16"].filter((id) => t.dex.includes(id)).length,
         pc = Object.values(t.perChar ?? {}),
         totalCatch = pc.reduce((a, c) => a + (c.catches ?? 0), 0),
@@ -20426,7 +20427,7 @@ Error generating stack: ` +
     let xs = H.useRef(""),
       wd = H.useRef(!0),
       hasPetRef = H.useRef(!1);
-    hasPetRef.current = !!(e?.activePet || isAdmin());
+    hasPetRef.current = !!e?.activePet;
     (H.useEffect(() => {
       if (n !== "idle" || l) return;
       let v = 0,
@@ -20698,7 +20699,7 @@ Error generating stack: ` +
           ? 1
           : 0,
       $g = e && e.house < UPG_MAX.house && e.coins >= upgCost(e.house, 1500) ? 1 : 0,
-      Jg = e && (isAdmin() || e.bossGauge >= 20) ? 1 : 0,
+      Jg = e && e.bossGauge >= 20 ? 1 : 0,
       Wg = e && e.bait <= 0 ? 1 : 0,
       Fg = e && e.bag.length >= ws ? 1 : 0,
       /* 빨간 배지는 꼭 봐야 할 때만: 도감 새로 등록(숫자, 도감을 열면 사라짐), 미끼가 떨어졌을 때 상점.
@@ -20706,7 +20707,7 @@ Error generating stack: ` +
       Ig = { dex: Kg, shop: Wg },
       _s = H.useMemo(() => {
         let v = Li.filter(
-          (M) => isAdmin() || e?.pets.includes(M.id),
+          (M) => e?.pets.includes(M.id),
         );
         return {
           exp: v.reduce((M, O) => M + O.expBonus, 0),
@@ -20807,8 +20808,7 @@ Error generating stack: ` +
       headH = (k) => (we[k] ? we[k].boxH * (1 - we[k].headTop / 100) : 23.6),
       petShift = +(headH("hayoung") - headH(e.char)).toFixed(2),
       Hr =
-        Li.find((v) => v.id === e.activePet) ??
-        (isAdmin() ? Li[2] : void 0),
+        Li.find((v) => v.id === e.activePet),
       titleBonus = calcTitleBonus(e);
     function Yr(v, M) {
       v.exp += Math.round(M * (1 + _s.exp + titleBonus.exp));
@@ -21165,7 +21165,7 @@ Error generating stack: ` +
         i("result"));
     }
     function ob() {
-      if (!isAdmin() && e.bossGauge < 20) {
+      if (e.bossGauge < 20) {
         Se("물고기 20마리를 낚으면 보스를 소환할 수 있어요!");
         return;
       }
@@ -22952,7 +22952,7 @@ Error generating stack: ` +
               },
               children: (() => {
                 let side = n === "idle" || n === "result" || n === "casting" || n === "waiting",
-                  full = isAdmin() || e.bossGauge >= 20,
+                  full = e.bossGauge >= 20,
                   pct = full ? 1 : Math.min(1, e.bossGauge / 20),
                   ring = (c, deg) =>
                     `conic-gradient(${c} ${deg}deg, rgba(255,255,255,.18) ${deg}deg 360deg)`,
@@ -23784,8 +23784,9 @@ Error generating stack: ` +
    * 도감 화면
    * ============================================================ */
   function Y3({ s: t, onClaimZone }) {
+    /* 마스터 계정도 실제로 잡은 것만 도감에 */
     let [e, a] = H.useState("fish"),
-      adm = isAdmin();
+      adm = !1;
     return r.jsxs("div", {
       children: [
         r.jsxs("div", {
@@ -24152,19 +24153,11 @@ Error generating stack: ` +
               className: "text-[12px] text-slate-400",
               children: "보유한 모든 펫 효과가 누적돼요",
             }),
-            isAdmin() &&
-              r.jsx("span", {
-                className:
-                  "ml-1 rounded-full bg-amber-400 px-2 py-0.5 text-[11px] font-black text-amber-900",
-                children: "마스터 계정 · 펫 3종 전부 보유",
-              }),
           ],
         }),
         Li.map((i) => {
-          let l = isAdmin() || t.pets.includes(i.id),
-            s =
-              (t.activePet ?? (isAdmin() ? Li[2].id : null)) ===
-              i.id;
+          let l = t.pets.includes(i.id),
+            s = t.activePet === i.id;
           return r.jsxs(
             "div",
             {
@@ -24241,7 +24234,8 @@ Error generating stack: ` +
     return t?.xmasYear === x.year ? (t.xmasCatches ?? 0) : 0;
   }
   function getFrames(t) {
-    let adm = isAdmin(),
+    /* 마스터 계정도 조건 달성한 프레임만 */
+    let adm = !1,
       lv = t?.lv ?? 1,
       dex = t?.dex?.length ?? 0,
       combo = t?.bestCombo ?? 0,
@@ -24688,7 +24682,8 @@ Error generating stack: ` +
       ],
       s = t.equip[t.char],
       o = zt.find((y) => y.key === t.char)?.name,
-      c = isAdmin(),
+      /* 마스터 계정도 실제로 산 것만 보유 (c 는 관리자 표시용으로만 남김) */
+      c = !1,
       u = (y) => c || t.owned.includes(y),
       d = t.coordiEquip[t.char],
       b = t.suitEquip?.[t.char] ?? null,
