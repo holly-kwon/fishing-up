@@ -18463,69 +18463,39 @@ Error generating stack: ` +
   /* ============================================================
    * 데이터 3 — 코디 16종 목록, 가격, 캐릭터별 이미지 경로
    * ============================================================ */
-  var rx = "assets/coordi/santa_jaeyong.webp",
-    cx = "assets/coordi/santa_hayoung.webp",
-    ux = "assets/coordi/santa_yeri.webp?v=2",
-    fx = "assets/coordi/santahat_jaeyong.webp?v=110",
+  var fx = "assets/coordi/santahat_jaeyong.webp?v=110",
     dx = "assets/coordi/santahat_hayoung.webp?v=110",
     hx = "assets/coordi/santahat_yeri.webp?v=110",
-    px = "assets/coordi/captain_jaeyong.webp",
-    mx = "assets/coordi/captain_hayoung.webp",
-    gx = "assets/coordi/captain_yeri.webp",
     bx = "assets/coordi/captainhat_jaeyong.webp",
     yx = "assets/coordi/captainhat_hayoung.webp",
     vx = "assets/coordi/captainhat_yeri.webp",
     xx = "assets/coordi/pro_jaeyong.webp",
     wx = "assets/coordi/pro_hayoung.webp",
     _x = "assets/coordi/pro_yeri.webp",
-    Mx = "assets/coordi/marine_jaeyong.webp",
-    Ex = "assets/coordi/marine_hayoung.webp",
-    Tx = "assets/coordi/marine_yeri.webp",
     Cx = "assets/coordi/marinehat_jaeyong.webp",
     zx = "assets/coordi/marinehat_hayoung.webp",
     Ox = "assets/coordi/marinehat_yeri.webp",
-    jx = "assets/coordi/rain_jaeyong.webp",
-    qx = "assets/coordi/rain_hayoung.webp",
-    Ax = "assets/coordi/rain_yeri.webp",
     Rx = "assets/coordi/rainhat_jaeyong.webp",
     Dx = "assets/coordi/rainhat_hayoung.webp",
     Hx = "assets/coordi/rainhat_yeri.webp",
-    Yx = "assets/coordi/resort_jaeyong.webp",
-    Ux = "assets/coordi/resort_hayoung.webp",
-    Bx = "assets/coordi/resort_yeri.webp",
     Qx = "assets/coordi/resorthat_jaeyong.webp",
     Lx = "assets/coordi/resorthat_hayoung.webp",
     Gx = "assets/coordi/resorthat_yeri.webp",
     Xx = "assets/coordi/street_jaeyong.webp",
     Zx = "assets/coordi/street_hayoung.webp",
     Kx = "assets/coordi/street_yeri.webp",
-    Wx = "assets/coordi/campus_jaeyong.webp",
-    Fx = "assets/coordi/campus_hayoung.webp",
-    Ix = "assets/coordi/campus_yeri.webp",
     Px = "assets/coordi/campushat_jaeyong.webp",
     t5 = "assets/coordi/campushat_hayoung.webp",
     e5 = "assets/coordi/campushat_yeri.webp",
-    a5 = "assets/coordi/sports_jaeyong.webp",
-    n5 = "assets/coordi/sports_hayoung.webp",
-    i5 = "assets/coordi/sports_yeri.webp",
     l5 = "assets/coordi/sportshat_jaeyong.webp",
     s5 = "assets/coordi/sportshat_hayoung.webp",
     o5 = "assets/coordi/sportshat_yeri.webp",
-    r5 = "assets/coordi/spring_jaeyong.webp",
-    c5 = "assets/coordi/spring_hayoung.webp",
-    u5 = "assets/coordi/spring_yeri.webp",
     f5 = "assets/coordi/springhat_jaeyong.webp",
     d5 = "assets/coordi/springhat_hayoung.webp",
     h5 = "assets/coordi/springhat_yeri.webp",
-    p5 = "assets/coordi/wizard_jaeyong.webp",
-    m5 = "assets/coordi/wizard_hayoung.webp",
-    g5 = "assets/coordi/wizard_yeri.webp",
-    b5 = "assets/coordi/wizardhat_jaeyong.webp",
-    y5 = "assets/coordi/wizardhat_hayoung.webp",
-    v5 = "assets/coordi/wizardhat_yeri.webp",
-    x5 = "assets/coordi/king_jaeyong.webp?v=109",
-    w5 = "assets/coordi/king_hayoung.webp?v=109",
-    _5 = "assets/coordi/king_yeri.webp?v=109",
+    b5 = "assets/coordi/wizardhat_jaeyong.webp?v=111",
+    y5 = "assets/coordi/wizardhat_hayoung.webp?v=111",
+    v5 = "assets/coordi/wizardhat_yeri.webp?v=111",
     S5 = "assets/coordi/kinghat_jaeyong.webp?v=109",
     N5 = "assets/coordi/kinghat_hayoung.webp?v=109",
     k5 = "assets/coordi/kinghat_yeri.webp?v=109",
@@ -18535,15 +18505,9 @@ Error generating stack: ` +
     C5 = "assets/coordi/vacation_jaeyong.webp",
     z5 = "assets/coordi/vacation_hayoung.webp",
     O5 = "assets/coordi/vacation_yeri.webp",
-    j5 = "assets/coordi/angel_jaeyong.webp?v=108",
-    q5 = "assets/coordi/angel_hayoung.webp?v=108",
-    A5 = "assets/coordi/angel_yeri.webp?v=108",
     R5 = "assets/coordi/angelhat_jaeyong.webp?v=108",
     D5 = "assets/coordi/angelhat_hayoung.webp?v=108",
     H5 = "assets/coordi/angelhat_yeri.webp?v=108",
-    Y5 = "assets/coordi/devil_jaeyong.webp?v=107",
-    U5 = "assets/coordi/devil_hayoung.webp?v=107",
-    B5 = "assets/coordi/devil_yeri.webp?v=107",
     Q5 = "assets/coordi/devilhat_jaeyong.webp?v=107",
     L5 = "assets/coordi/devilhat_hayoung.webp?v=107",
     G5 = "assets/coordi/devilhat_yeri.webp?v=107",
@@ -18641,7 +18605,7 @@ Error generating stack: ` +
         id: "wizard",
         name: "마법사",
         title: "마법사",
-        desc: "보라 마법사 로브 + 갈색 부츠",
+        desc: "남보라·금색 마법사 의상 (하영: 망토 + 치마, 재용: 망토 재킷 + 바지, 예리: 원피스) + 검정 부츠",
         hatName: "별빛 마법모자",
         items: ["h_wizard"],
         ready: !0,
@@ -18696,14 +18660,14 @@ Error generating stack: ` +
     nd = (t) => Math.min(7500, t.price ?? t.items.reduce((e, a) => e + (mr(a)?.cost ?? 0), 0)),
     X5 = {
       santa: {
-        jaeyong: { plain: rx, hat: fx },
-        hayoung: { plain: cx, hat: dx },
-        yeri: { plain: ux, hat: hx },
+        jaeyong: { hat: fx },
+        hayoung: { hat: dx },
+        yeri: { hat: hx },
       },
       captain: {
-        jaeyong: { plain: px, hat: bx },
-        hayoung: { plain: mx, hat: yx },
-        yeri: { plain: gx, hat: vx },
+        jaeyong: { hat: bx },
+        hayoung: { hat: yx },
+        yeri: { hat: vx },
       },
       pro: {
         jaeyong: { plain: xx },
@@ -18711,19 +18675,19 @@ Error generating stack: ` +
         yeri: { plain: _x },
       },
       marine: {
-        jaeyong: { plain: Mx, hat: Cx },
-        hayoung: { plain: Ex, hat: zx },
-        yeri: { plain: Tx, hat: Ox },
+        jaeyong: { hat: Cx },
+        hayoung: { hat: zx },
+        yeri: { hat: Ox },
       },
       rain: {
-        jaeyong: { plain: jx, hat: Rx },
-        hayoung: { plain: qx, hat: Dx },
-        yeri: { plain: Ax, hat: Hx },
+        jaeyong: { hat: Rx },
+        hayoung: { hat: Dx },
+        yeri: { hat: Hx },
       },
       resort: {
-        jaeyong: { plain: Yx, hat: Qx },
-        hayoung: { plain: Ux, hat: Lx },
-        yeri: { plain: Bx, hat: Gx },
+        jaeyong: { hat: Qx },
+        hayoung: { hat: Lx },
+        yeri: { hat: Gx },
       },
       street: {
         jaeyong: { plain: Xx },
@@ -18731,29 +18695,29 @@ Error generating stack: ` +
         yeri: { plain: Kx },
       },
       campus: {
-        jaeyong: { plain: Wx, hat: Px },
-        hayoung: { plain: Fx, hat: t5 },
-        yeri: { plain: Ix, hat: e5 },
+        jaeyong: { hat: Px },
+        hayoung: { hat: t5 },
+        yeri: { hat: e5 },
       },
       sports: {
-        jaeyong: { plain: a5, hat: l5 },
-        hayoung: { plain: n5, hat: s5 },
-        yeri: { plain: i5, hat: o5 },
+        jaeyong: { hat: l5 },
+        hayoung: { hat: s5 },
+        yeri: { hat: o5 },
       },
       spring: {
-        jaeyong: { plain: r5, hat: f5 },
-        hayoung: { plain: c5, hat: d5 },
-        yeri: { plain: u5, hat: h5 },
+        jaeyong: { hat: f5 },
+        hayoung: { hat: d5 },
+        yeri: { hat: h5 },
       },
       wizard: {
-        jaeyong: { plain: p5, hat: b5 },
-        hayoung: { plain: m5, hat: y5 },
-        yeri: { plain: g5, hat: v5 },
+        jaeyong: { hat: b5 },
+        hayoung: { hat: y5 },
+        yeri: { hat: v5 },
       },
       king: {
-        jaeyong: { plain: x5, hat: S5 },
-        hayoung: { plain: w5, hat: N5 },
-        yeri: { plain: _5, hat: k5 },
+        jaeyong: { hat: S5 },
+        hayoung: { hat: N5 },
+        yeri: { hat: k5 },
       },
       camping: {
         jaeyong: { plain: M5 },
@@ -18766,20 +18730,21 @@ Error generating stack: ` +
         yeri: { plain: O5 },
       },
       angel: {
-        jaeyong: { plain: j5, hat: R5 },
-        hayoung: { plain: q5, hat: D5 },
-        yeri: { plain: A5, hat: H5 },
+        jaeyong: { hat: R5 },
+        hayoung: { hat: D5 },
+        yeri: { hat: H5 },
       },
       devil: {
-        jaeyong: { plain: Y5, hat: Q5 },
-        hayoung: { plain: U5, hat: L5 },
-        yeri: { plain: B5, hat: G5 },
+        jaeyong: { hat: Q5 },
+        hayoung: { hat: L5 },
+        yeri: { hat: G5 },
       },
     };
   function Ta(t, e, a) {
     let n = X5[t]?.[e];
     if (!n) return;
-    return a && n.hat ? n.hat : n.plain;
+    /* 모자 있는 코디는 늘 모자까지 쓴 그림 하나뿐 */
+    return n.hat ?? n.plain;
   }
   var Z5 = {
     resort: {
@@ -19713,19 +19678,16 @@ Error generating stack: ` +
     });
   }
   var p3 = ds.filter((t) => t.ready),
-    m3 = p3.flatMap((t) => [
-      { label: `${t.name} 코디`, img: (e) => Ta(t.id, e, !1) ?? "" },
-      ...(t.hatName
-        ? [
-            {
-              label: `${t.name} 코디 + ${t.hatName}`,
-              img: (e) => Ta(t.id, e, !0) ?? "",
-              hat: !0,
-              pad: (e) => Yn(t.id, e, !0),
-            },
-          ]
-        : []),
-    ]),
+    m3 = p3.map((t) =>
+      t.hatName
+        ? {
+            label: `${t.name} 코디`,
+            img: (e) => Ta(t.id, e, !0) ?? "",
+            hat: !0,
+            pad: (e) => Yn(t.id, e, !0),
+          }
+        : { label: `${t.name} 코디`, img: (e) => Ta(t.id, e, !1) ?? "" },
+    ),
     jg = [
       {
         label: "기본 옷",
@@ -19735,11 +19697,11 @@ Error generating stack: ` +
       },
       {
         label: "천사 코디",
-        coordi: (t) => ({ img: Ta("angel", t, !1) ?? "", hat: !1 }),
+        coordi: (t) => ({ img: Ta("angel", t, !0) ?? "", hat: !0 }),
       },
       {
         label: "악마 코디",
-        coordi: (t) => ({ img: Ta("devil", t, !1) ?? "", hat: !1 }),
+        coordi: (t) => ({ img: Ta("devil", t, !0) ?? "", hat: !0 }),
       },
       {
         label: "상어 슈트",
@@ -25051,7 +25013,8 @@ Error generating stack: ` +
           r.jsxs("div", {
             className: "flex flex-col gap-2",
             children: [
-              ds.map((y) => {
+              /* 싼 것부터 (준비 중은 맨 뒤) */
+              [...ds].sort((a, b) => !a.ready - !b.ready || nd(a) - nd(b)).map((y) => {
                 let z = j(y),
                   G = d?.id === y.id,
                   /* 모자 있는 코디는 항상 모자까지 같이 착용 (모자 쓰기 토글 없음) */
@@ -25168,7 +25131,10 @@ Error generating stack: ` +
                           }),
                         ],
                       }),
-                      Pf.filter((q) => q.cat === y).map((q) => {
+                      Pf.filter((q) => q.cat === y)
+                        /* 싼 것부터 (준비 중은 맨 뒤) */
+                        .sort((a, b) => !a.ready - !b.ready || (a.cost ?? 0) - (b.cost ?? 0))
+                        .map((q) => {
                         let at = q.ready && u(q.id),
                           jt = f[q.cat] === q.id;
                         return r.jsxs(
@@ -25757,7 +25723,9 @@ Error generating stack: ` +
       eq = lk.equip && typeof lk.equip === "object" ? lk.equip : {},
       suitImg = lk.suit ? Hn[lk.suit]?.[ch] : void 0,
       co = lk.coordi && lk.coordi.id ? lk.coordi : null,
-      coImg = co ? Ta(co.id, ch, co.hat) : void 0,
+      /* 예전에 모자를 벗고 저장한 사람도 모자 있는 코디는 모자 쓴 그림(그 크기)으로 */
+      coHat = co ? !!(co.hat || Mg(co.id)?.hatName) : !1,
+      coImg = co ? Ta(co.id, ch, coHat) : void 0,
       pet = lk.pet ? Li.find((v) => v.id === lk.pet) : void 0,
       /* 낀 찌·줄 스킨 (없으면 기본 찌·흰 줄) */
       fxx = lk.fx && typeof lk.fx === "object" ? lk.fx : {},
@@ -25778,7 +25746,7 @@ Error generating stack: ` +
       coordi = suitImg
         ? { img: suitImg, hat: !0 }
         : co && coImg
-          ? { img: coImg, hat: co.hat, pad: Yn(co.id, ch, co.hat) }
+          ? { img: coImg, hat: coHat, pad: Yn(co.id, ch, coHat) }
           : void 0,
       stat = (k, v) =>
         r.jsxs("div", {
