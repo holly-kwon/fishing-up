@@ -20263,6 +20263,25 @@ Error generating stack: ` +
             (v.fishStats[M.fishId] = O));
         }
       }
+      /* 칭호·프레임 조건 상향 반영: 현재 조건을 못 채운 장착 칭호/프레임은 자동 조정 */
+      {
+        let adj = !1;
+        if (v.title && !isCostumeTitle(v.title)) {
+          let okTitles = getTitles(v).filter((it) => it.ok);
+          if (!okTitles.some((it) => it.id === v.title)) {
+            v.title = okTitles.length ? okTitles[okTitles.length - 1].id : null;
+            adj = !0;
+          }
+        }
+        if (v.frame && v.frame !== "frame_basic") {
+          let okFrames = getFrames(v).filter((it) => it.ok && !it.soon);
+          if (!okFrames.some((it) => it.id === v.frame)) {
+            v.frame = "frame_basic";
+            adj = !0;
+          }
+        }
+        if (adj) xd.mutate({ data: JSON.stringify(v) });
+      }
       a(v);
     }, [t.isPending, t.data, e]);
     H.useEffect(() => {
