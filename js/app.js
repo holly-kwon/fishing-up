@@ -24360,7 +24360,8 @@ Error generating stack: ` +
         style: { position: "relative", flexShrink: 0, width: size, height: size, borderRadius: 999, padding: Math.max(2, Math.round(size * 0.06)), background: "transparent" },
         children: [
           r.jsx("div", {
-            style: { position: "relative", width: "100%", height: "100%", borderRadius: 999, overflow: "hidden", background: "#fff" },
+            /* 얼굴 그림이 덜 덮는 곳은 흰색 대신 연한 하늘색으로 메꿈 */
+            style: { position: "relative", width: "100%", height: "100%", borderRadius: 999, overflow: "hidden", background: "#e6f4fb" },
             children,
           }),
           r.jsx("img", {
@@ -24409,21 +24410,14 @@ Error generating stack: ` +
       }),
     });
   }
-  /* 캐릭터 얼굴이 원 가운데 오게 확대·이동 (상단 프로필과 같은 값) */
+  /* 프로필 원 얼굴: 세 캐릭터 얼굴 크기를 눈 위치 기준으로 맞춰 정사각형으로 잘라 둔 그림 (assets/face) */
+  const FACE_CROP = { jaeyong: "assets/face/jaeyong.webp", hayoung: "assets/face/hayoung.webp", yeri: "assets/face/yeri.webp" };
   function FaceImg({ char }) {
     return r.jsx("img", {
-      src: Nr[char] ?? Nr.hayoung,
+      src: FACE_CROP[char] ?? FACE_CROP.hayoung,
       alt: "",
       draggable: !1,
-      style: {
-        position: "absolute",
-        maxWidth: "none",
-        ...({
-          hayoung: { width: "144%", left: "-42%", top: "-60%" },
-          jaeyong: { width: "115%", left: "-5%", top: "-15%" },
-          yeri: { width: "125%", left: "-12%", top: "-8%" },
-        }[char] ?? { width: "100%", left: 0, top: 0 }),
-      },
+      style: { position: "absolute", inset: 0, width: "100%", height: "100%", maxWidth: "none", objectFit: "cover" },
     });
   }
   function FrameModal({ s: t, update: e, say: a }) {
