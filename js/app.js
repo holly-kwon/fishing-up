@@ -23475,6 +23475,8 @@ Error generating stack: ` +
         @keyframes fxSplashPreview { 0%,55%{transform:scale(.5);opacity:0} 75%{transform:scale(1.05);opacity:1} 100%{transform:scale(1.2);opacity:0} }
         @keyframes popBobSway { 0%,100%{transform:rotate(-5deg)} 50%{transform:rotate(5deg)} }
         @keyframes popPetBob { 0%,100%{transform:scaleX(-1) translateY(0)} 50%{transform:scaleX(-1) translateY(-4px)} }
+        @keyframes popAmbRise { 0%{transform:translate(0,0) rotate(0deg);opacity:0} 12%{opacity:.9} 50%{transform:translate(var(--sway,12px),-110px) rotate(20deg);opacity:.85} 88%{opacity:.5} 100%{transform:translate(calc(var(--sway,12px) * -0.6),-224px) rotate(-16deg);opacity:0} }
+        @keyframes popAmbFall { 0%{transform:translate(0,0) rotate(0deg);opacity:0} 10%{opacity:.85} 50%{transform:translate(var(--sway,12px),110px) rotate(150deg);opacity:.75} 90%{opacity:.6} 100%{transform:translate(calc(var(--sway,12px) * -0.6),224px) rotate(320deg);opacity:0} }
         @keyframes fxTwinkle { 0%,100%{transform:translate(0,0) scale(.3);opacity:0} 40%{opacity:1} 50%{transform:translate(2px,-6px) scale(1);opacity:1} 90%{opacity:0} }
         @keyframes fxLinePreview { 0%{transform:translate(0,2px) scale(.7);opacity:0} 20%{opacity:1} 55%{transform:translate(30px,24px) scale(1);opacity:1} 100%{transform:translate(58px,50px) scale(.7);opacity:0} }
         @keyframes fxAmbFallPreview { 0%{transform:translate(0,-18px) rotate(0deg);opacity:0} 20%{opacity:.95} 100%{transform:translate(10px,78px) rotate(240deg);opacity:0} }
@@ -25226,6 +25228,10 @@ Error generating stack: ` +
       fxx = lk.fx && typeof lk.fx === "object" ? lk.fx : {},
       bobFx = on(fxx.bobber),
       lineFx = on(fxx.line),
+      /* 배경효과(반딧불이·눈송이·벚꽃 등). 밤 낚시터(하영이네·예리마을)는 게임처럼 더 밝게 */
+      ambFx = on(fxx.ambiance),
+      ambNight = lk.zone === 3 || lk.zone === 4 || (!lk.zone && (ch === "hayoung" || ch === "yeri")),
+      ambRise = ambFx && (ambFx.id === "fx_amb_bubble" || ambFx.id === "fx_amb_firefly"),
       bobSrc = bobFx?.bobberImg ?? E3,
       bobW2 = bobFx?.bobberImg ? Math.round(26 * (bobFx.bobberAspect ?? 1)) : 20,
       bobH2 = bobFx?.bobberImg ? 26 : 20,
@@ -25318,6 +25324,36 @@ Error generating stack: ` +
                 style: { position: "relative", height: 166, aspectRatio: `${we[ch].aspect}`, transform: `translateX(${50 - we[ch].bodyCx}%)` },
                 children: r.jsx(sn, { char: ch, equip: eq, alt: `${p.nickname} 코디`, coordi }),
               }),
+              /* 배경효과: 무대 안에서 게임처럼 떠오르거나(반딧불이·물방울) 내려옴(눈·꽃잎) */
+              ambFx &&
+                r.jsx("div", {
+                  "aria-hidden": !0,
+                  style: { position: "absolute", inset: 0, overflow: "hidden", pointerEvents: "none", zIndex: 1 },
+                  children: [8, 22, 38, 54, 70, 86, 14, 46, 62, 94].map((x, k) =>
+                    r.jsx(
+                      "img",
+                      {
+                        src: ambFx.particle,
+                        alt: "",
+                        draggable: !1,
+                        className: "select-none",
+                        style: {
+                          position: "absolute",
+                          left: `${x}%`,
+                          top: ambRise ? "100%" : -12,
+                          width: 10 + (k % 3) * 4,
+                          maxWidth: "none",
+                          opacity: 0,
+                          mixBlendMode: ambFx.id === "fx_amb_firefly" ? "screen" : void 0,
+                          filter: `drop-shadow(0 0 ${ambNight ? 8 : 5}px ${ambFx.color}) brightness(${ambNight ? 1.25 : 1})`,
+                          animation: `${ambRise ? "popAmbRise" : "popAmbFall"} ${5 + (k % 4) * 1.3}s linear ${-(k * 0.9)}s infinite`,
+                          ["--sway"]: `${10 + (k % 3) * 8}px`,
+                        },
+                      },
+                      `amb${k}`,
+                    ),
+                  ),
+                }),
               /* 줄·찌 효과 반짝이: 낀 효과의 입자 그림이 찌 둘레에서 번갈아 반짝임 */
               (lineFx || bobFx) &&
                 [0, 1, 2, 3].map((k) => {
