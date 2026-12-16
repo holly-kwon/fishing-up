@@ -25180,11 +25180,35 @@ Error generating stack: ` +
             children: "✕",
           }),
           r.jsxs("div", {
-            className: "relative mx-auto flex items-end justify-center rounded-2xl pt-4",
-            style: { height: 190, background: "radial-gradient(circle at 50% 40%, #e6f6ff 0%, #bfe3f5 70%)" },
+            /* 배경: 그 캐릭터네 낚시터 그림 + 아래쪽 은은한 빛 + 발밑 원형 받침 */
+            className: "relative mx-auto flex items-end justify-center overflow-hidden rounded-2xl",
+            /* 발이 프레임 안에 들어오게 아래 여백 */
+            style: {
+              height: 200,
+              paddingBottom: 16,
+              backgroundImage: `linear-gradient(180deg, rgba(255,255,255,0) 45%, rgba(255,248,230,.55) 100%), url(assets/bg-${ch}.webp)`,
+              backgroundSize: "cover",
+              backgroundPosition: "center 62%",
+              border: "2px solid #fff",
+              boxShadow: "inset 0 0 18px rgba(10,40,80,.25), 0 2px 0 #e8c88a",
+            },
             children: [
               r.jsx("div", {
-                style: { height: 170, aspectRatio: `${we[ch].aspect}` },
+                "aria-hidden": !0,
+                style: {
+                  position: "absolute",
+                  left: "50%",
+                  bottom: 8,
+                  width: 120,
+                  height: 22,
+                  transform: "translateX(-50%)",
+                  borderRadius: "50%",
+                  background: "radial-gradient(ellipse at center, rgba(255,255,255,.85) 0%, rgba(255,236,180,.55) 45%, rgba(255,255,255,0) 72%)",
+                },
+              }),
+              r.jsx("div", {
+                /* 캐릭터 몸 중심(bodyCx)이 상자 가운데 오게 옆으로 옮김 (낚싯대 때문에 그림이 오른쪽으로 넓음) */
+                style: { position: "relative", height: 166, aspectRatio: `${we[ch].aspect}`, transform: `translateX(${50 - we[ch].bodyCx}%)` },
                 children: r.jsx(sn, { char: ch, equip: eq, alt: `${p.nickname} 코디`, coordi }),
               }),
               /* 데려온 펫: 캐릭터 왼쪽 위 */
