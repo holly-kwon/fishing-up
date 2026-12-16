@@ -20409,7 +20409,7 @@ Error generating stack: ` +
           }
         } catch {}
       if (v.quest.date !== ms()) v.quest = Ug();
-      /* 오늘의 목표 물고기(장비 강화를 다 끝낸 사람의 퀘스트): 열린 마을의 신화 아닌 어종 중 하나, 하루 동안 고정 */
+      /* 오늘의 목표 물고기 퀘스트: 열린 마을의 신화 아닌 어종 중 하나, 하루 동안 고정 */
       if (!v.quest.target || !rs.some((f) => f.id === v.quest.target)) v.quest.target = pickQuestFish(v.lv);
       if (!v.fishStats || !Object.keys(v.fishStats).length) {
         v.fishStats = {};
@@ -21289,7 +21289,7 @@ Error generating stack: ` +
             style: { width: 212, height: 212, maxWidth: "none", flexShrink: 0 },
           }),
           grade: v.grade,
-          title: `${K ? "Perfect! " : ""}${isBig ? "월척! " : ""}${v.name} 잡았어요!`,
+          title: `${isBig ? "월척! " : ""}${v.name} 잡았어요!`,
           /* 신기록 카드는 조금 더 오래 보여줌 */
           record: isRecord,
           lines: [
@@ -21559,12 +21559,9 @@ Error generating stack: ` +
         r.jsxs("div", {
           ref: N,
           className: "relative min-h-0 flex-1 overflow-hidden",
-          /* 보스 빗나감은 크게, 입질 "!"는 살짝 흔들림 */
           style: bossFlash
             ? { animation: "bossShake 0.22s ease-in-out" }
-            : n === "bite"
-              ? { animation: "biteShake 0.3s ease-in-out" }
-              : void 0,
+            : void 0,
           children: [
             r.jsx("img", {
               src: od[e.zone],
@@ -22809,7 +22806,11 @@ Error generating stack: ` +
                 className:
                   "pointer-events-none absolute top-0 left-0 h-[18px] w-[18px] will-change-transform",
                 style: { transform: "translate(-100px, -100px)", zIndex: 6 },
-                children: [
+                children: r.jsx("div", {
+                  /* 입질 "!" 때는 화면 전체 대신 찌와 "!"만 살짝 흔듦 (바깥 상자는 위치 이동에 transform을 써서 안쪽 상자를 흔듦) */
+                  className: "absolute inset-0",
+                  style: n === "bite" ? { animation: "biteShake 0.3s ease-in-out 2" } : void 0,
+                  children: [
                   n === "bite" &&
                     r.jsx("div", {
                       className:
@@ -22950,6 +22951,7 @@ Error generating stack: ` +
                         },
                       }),
                 ],
+                }),
               }),
             !1 /* 콤보 배지는 화면에서 뺌 — 물고기 카드에만 표시 */ &&
               r.jsx("div", {
@@ -24021,7 +24023,7 @@ Error generating stack: ` +
         /* 펫 선물상자: 잠깐 쉬었다가 좌우로 덜덜 흔들림 */
         @keyframes petGiftShake { 0%,55%,100%{transform:translateX(0) rotate(0)} 61%{transform:translateX(-3px) rotate(-14deg)} 68%{transform:translateX(3px) rotate(12deg)} 75%{transform:translateX(-3px) rotate(-10deg)} 82%{transform:translateX(2px) rotate(8deg)} 89%{transform:translateX(-1px) rotate(-4deg)} }
         @keyframes heartLose { 0%{transform:scale(1.35)} 40%{transform:scale(.8) rotate(-12deg)} 100%{transform:scale(1)} }
-        @keyframes biteShake { 0%,100%{transform:translate(0,0)} 25%{transform:translate(-2.5px,1.5px)} 50%{transform:translate(2.5px,-1px)} 75%{transform:translate(-1.5px,-1px)} }
+        @keyframes biteShake { 0%,100%{transform:translate(0,0) rotate(0)} 25%{transform:translate(-3px,1px) rotate(-6deg)} 50%{transform:translate(3px,-1px) rotate(6deg)} 75%{transform:translate(-2px,0) rotate(-3deg)} }
         @keyframes bossShake { 0%,100%{transform:translate(0,0)} 20%{transform:translate(-5px,3px)} 45%{transform:translate(5px,-3px)} 70%{transform:translate(-3px,-2px)} }
         @keyframes petFloat { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-4px)} }
         @keyframes petTilt { 0%,100%{transform:rotate(-4deg)} 50%{transform:rotate(4deg)} }
@@ -26003,15 +26005,14 @@ Error generating stack: ` +
     },
     {
       id: "upgrade1",
-      /* 강화를 다 끝냈으면: 오늘의 목표 물고기(열린 마을의 전설 이하 랜덤 어종) 1마리 */
+      /* 모두: 오늘의 목표 물고기(열린 마을의 전설 이하 랜덤 어종) 1마리. 예전 '장비 강화 1회'는 뺌 (id는 그날 받은 기록 때문에 그대로) */
       name: (s) => {
-        if (!isAllMaxUpg(s)) return "장비 강화 1회";
         let f = rs.find((x) => x.id === s?.quest?.target);
         return f ? `${f.name} 1마리 낚기 (${os.find((z) => z.id === f.zone)?.name ?? ""})` : "에픽 물고기 1마리 낚기";
       },
       goal: 1,
       reward: "미끼 +5",
-      get: (t, s) => (isAllMaxUpg(s) ? (t.target ? (t.targetCaught ?? 0) : (t.epic ?? 0)) : t.upgrade),
+      get: (t) => (t.target ? (t.targetCaught ?? 0) : (t.epic ?? 0)),
     },
   ];
   function X3({ s: t, update: e, say: a }) {
