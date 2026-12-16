@@ -25143,6 +25143,8 @@ Error generating stack: ` +
       co = lk.coordi && lk.coordi.id ? lk.coordi : null,
       coImg = co ? Ta(co.id, ch, co.hat) : void 0,
       pet = lk.pet ? Li.find((v) => v.id === lk.pet) : void 0,
+      /* 펫이 있으면 캐릭터를 오른쪽으로 밀어 왼쪽에 펫 자리를 만듦 (배경은 그대로: 선착장이 넓어 발은 그대로 판자 위) */
+      dx = pet && td[pet.id] ? 30 : 0,
       coordi = suitImg
         ? { img: suitImg, hat: !0 }
         : co && coImg
@@ -25209,7 +25211,7 @@ Error generating stack: ` +
                 "aria-hidden": !0,
                 style: {
                   position: "absolute",
-                  left: "50%",
+                  left: `calc(50% + ${dx}px)`,
                   bottom: 8,
                   width: 120,
                   height: 22,
@@ -25220,7 +25222,7 @@ Error generating stack: ` +
               }),
               r.jsx("div", {
                 /* 캐릭터 몸 중심(bodyCx)이 상자 가운데 오게 옆으로 옮김 (낚싯대 때문에 그림이 오른쪽으로 넓음) */
-                style: { position: "relative", height: 166, aspectRatio: `${we[ch].aspect}`, transform: `translateX(${50 - we[ch].bodyCx}%)` },
+                style: { position: "relative", height: 166, aspectRatio: `${we[ch].aspect}`, transform: `translateX(calc(${50 - we[ch].bodyCx}% + ${dx}px))` },
                 children: r.jsx(sn, { char: ch, equip: eq, alt: `${p.nickname} 코디`, coordi }),
               }),
               /* 데려온 펫: 캐릭터 다리 옆(왼쪽 아래) */
@@ -25230,7 +25232,7 @@ Error generating stack: ` +
                   src: td[pet.id],
                   alt: pet.name.split(" (")[0],
                   className: "animate-[petGiftBob_1.6s_ease-in-out_infinite]",
-                  style: { position: "absolute", left: "calc(50% - 104px)", bottom: 14, width: 58, zIndex: 1, transform: "scaleX(-1)", filter: "drop-shadow(0 3px 3px rgba(0,40,80,.3))" },
+                  style: { position: "absolute", left: "calc(50% - 78px)", bottom: 14, width: 58, zIndex: 1, transform: "scaleX(-1)", filter: "drop-shadow(0 3px 3px rgba(0,40,80,.3))" },
                 }),
             ],
           }),
