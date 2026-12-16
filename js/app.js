@@ -20186,6 +20186,16 @@ Error generating stack: ` +
             if (v.suitEquip[O] === "suit_platy") v.suitEquip[O] = "suit_cat";
           for (let O of Object.keys(v.equip)) delete v.equip[O].aura;
           if (!v.fxEquip) v.fxEquip = { jaeyong: {}, hayoung: {}, yeri: {} };
+          /* 분위기 효과는 세 캐릭터 공용: 예전에 한 캐릭터에만 낀 것이 있으면 (지금 캐릭터 것 우선) 나머지에도 끼운다 */
+          {
+            let ks = ["jaeyong", "hayoung", "yeri"],
+              amb = v.fxEquip[v.char]?.ambiance ?? ks.map((k) => v.fxEquip[k]?.ambiance).find(Boolean);
+            if (amb)
+              for (let k of ks) {
+                if (!v.fxEquip[k]) v.fxEquip[k] = {};
+                if (!v.fxEquip[k].ambiance) v.fxEquip[k].ambiance = amb;
+              }
+          }
           /* 모자 있는 코디는 항상 모자 착용 */
           for (let O of Object.keys(v.coordiEquip ?? {})) {
             let X = v.coordiEquip[O];
@@ -24204,8 +24214,13 @@ Error generating stack: ` +
           if (((q.coins -= y.cost), !q.owned.includes(y.id)))
             q.owned.push(y.id);
         }
-        if (G) delete q.fxEquip[q.char][y.cat];
-        else q.fxEquip[q.char][y.cat] = y.id;
+        /* 분위기 효과(반딧불이·눈송이 등)는 낚시터 전체 효과라 세 캐릭터가 같이 쓴다. 찌·줄·궤적은 캐릭터마다 따로 */
+        let who = y.cat === "ambiance" ? ["jaeyong", "hayoung", "yeri"] : [q.char];
+        for (let k of who) {
+          if (!q.fxEquip[k]) q.fxEquip[k] = {};
+          if (G) delete q.fxEquip[k][y.cat];
+          else q.fxEquip[k][y.cat] = y.id;
+        }
         return q;
       }),
         a(
