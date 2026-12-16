@@ -14992,7 +14992,7 @@ Error generating stack: ` +
         return { ok: !0 };
       },
       async getRanking(t) {
-        if (window.FOnline?.user)
+        if (window.FOnline?.getRanking)
           return { players: await window.FOnline.getRanking(t?.sort) };
         return { players: [] };
       },
@@ -20692,6 +20692,29 @@ Error generating stack: ` +
             (v) => v.get(e.quest) >= v.goal && !e.quest.claimed.includes(v.id),
           ).length
         : 0,
+      rankQ = Ys({
+        queryKey: ["ranking", "lv"],
+        queryFn: () => pr.getRanking({ sort: "lv" }),
+        enabled: !!window.FOnline?.user,
+        staleTime: 45000,
+      }),
+      curLvRank = rankQ.data?.players?.find((p) => p.is_me)?.rank ?? null,
+      [rankChanged, setRankChanged] = H.useState(!1);
+    H.useEffect(() => {
+      if (!curLvRank) return;
+      try {
+        let seen = JSON.parse(window.localStorage.getItem("pisingeobce2-rank-seen-v1") || "{}"),
+          prev = seen.lv;
+        if (!prev) {
+          seen.lv = curLvRank;
+          window.localStorage.setItem("pisingeobce2-rank-seen-v1", JSON.stringify(seen));
+        } else if (prev !== curLvRank) {
+          setRankChanged(l !== "rank");
+        } else {
+          setRankChanged(!1);
+        }
+      } catch {}
+    }, [curLvRank, l]);
       Kg = e ? Math.max(0, e.dex.length + e.junkDex.length - e.dexSeen) : 0,
       Vg =
         e && e.coins >= Math.min(e.rod * 350, e.bobberLv * 300, e.bagLv * 400)
@@ -21775,13 +21798,16 @@ Error generating stack: ` +
                             r.jsx(ld, { count: Zg }),
                           ],
                         }),
-                        r.jsx("button", {
+                        r.jsxs("button", {
                           "aria-label": "랭킹",
-                          onClick: () => s("rank"),
+                          onClick: () => (setRankChanged(!1), s("rank")),
                           className:
-                            "flex h-10 w-10 min-h-0 items-center justify-center rounded-full",
+                            "relative flex h-10 w-10 min-h-0 items-center justify-center rounded-full",
                           style: ln,
-                          children: r.jsx(Vf, { size: 20 }),
+                          children: [
+                            r.jsx(Vf, { size: 20 }),
+                            r.jsx(ld, { count: rankChanged ? 1 : 0 }),
+                          ],
                         }),
                         r.jsx("button", {
                           "aria-label": "설정",
@@ -25844,6 +25870,7 @@ Error generating stack: ` +
   function Z3({ s: t }) {
     let [sort, setSort] = H.useState("lv"),
       [pick, setPick] = H.useState(null),
+      [rankDelta, setRankDelta] = H.useState({}),
       q = Ys({
         queryKey: ["ranking", sort],
         queryFn: () => pr.getRanking({ sort }),
@@ -25852,7 +25879,20 @@ Error generating stack: ` +
       }),
       list = q.data?.players ?? [],
       top = list.filter((p) => p.rank <= 50),
-      me = list.find((p) => p.is_me),
+      me = list.find((p) => p.is_me);
+    H.useEffect(() => {
+      if (!me?.rank) return;
+      try {
+        let seen = JSON.parse(window.localStorage.getItem("pisingeobce2-rank-seen-v1") || "{}"),
+          prev = seen[sort];
+        if (prev && prev !== me.rank) {
+          setRankDelta((d) => ({ ...d, [sort]: prev - me.rank }));
+        }
+        seen[sort] = me.rank;
+        window.localStorage.setItem("pisingeobce2-rank-seen-v1", JSON.stringify(seen));
+      } catch {}
+    }, [me?.rank, sort]);
+    let delta = rankDelta[sort] ?? 0,
       value = (p) =>
         sort === "catches"
           ? `${Rt(p.catches)}마리`
@@ -25899,6 +25939,12 @@ Error generating stack: ` +
                           className:
                             "ml-1 rounded-full bg-sky-100 px-1.5 py-px align-middle font-sans text-[9px] font-black text-sky-700",
                           children: "나",
+                        }),
+                      p.is_me &&
+                        delta !== 0 &&
+                        r.jsx("span", {
+                          className: `ml-1 rounded-full px-1.5 py-px align-middle font-sans text-[9px] font-black ${delta > 0 ? "bg-emerald-100 text-emerald-700" : "bg-rose-100 text-rose-700"}`,
+                          children: delta > 0 ? `▲${delta}` : `▼${-delta}`,
                         }),
                     ],
                   }),
