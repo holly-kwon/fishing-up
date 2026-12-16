@@ -25143,6 +25143,20 @@ Error generating stack: ` +
       co = lk.coordi && lk.coordi.id ? lk.coordi : null,
       coImg = co ? Ta(co.id, ch, co.hat) : void 0,
       pet = lk.pet ? Li.find((v) => v.id === lk.pet) : void 0,
+      /* 낀 찌·줄 스킨 (없으면 기본 찌·흰 줄) */
+      fxx = lk.fx && typeof lk.fx === "object" ? lk.fx : {},
+      bobFx = on(fxx.bobber),
+      lineFx = on(fxx.line),
+      bobSrc = bobFx?.bobberImg ?? E3,
+      bobW2 = bobFx?.bobberImg ? Math.round(26 * (bobFx.bobberAspect ?? 1)) : 20,
+      bobH2 = bobFx?.bobberImg ? 26 : 20,
+      /* 무대 아래 가운데를 (0,0)으로 한 px 좌표. 캐릭터 상자: 높이 166, 아래 16px 띄움, 몸 중심(bodyCx)이 가운데 */
+      boxW = 166 * we[ch].aspect,
+      tipX = boxW * (we[ch].tipX - we[ch].bodyCx / 100),
+      tipY = -(16 + 166 * (1 - we[ch].tipY)),
+      /* 찌 자리: 선착장 오른쪽 기둥 너머 물 위 (무대 폭 262 안에 들어오게 가운데서 +100px) */
+      bobX = 100,
+      bobY = -92,
       coordi = suitImg
         ? { img: suitImg, hat: !0 }
         : co && coImg
@@ -25224,6 +25238,37 @@ Error generating stack: ` +
                 /* 캐릭터 몸 중심(bodyCx)이 상자 가운데 오게 옆으로 옮김 (낚싯대 때문에 그림이 오른쪽으로 넓음) */
                 style: { position: "relative", height: 166, aspectRatio: `${we[ch].aspect}`, transform: `translateX(${50 - we[ch].bodyCx}%)` },
                 children: r.jsx(sn, { char: ch, equip: eq, alt: `${p.nickname} 코디`, coordi }),
+              }),
+              /* 낚싯줄: 낚싯대 끝에서 찌까지 늘어진 곡선 (무대 아래 가운데 기준 px) */
+              r.jsx("svg", {
+                "aria-hidden": !0,
+                width: 1,
+                height: 1,
+                style: { position: "absolute", left: "50%", bottom: 0, overflow: "visible", pointerEvents: "none" },
+                children: r.jsx("path", {
+                  d: `M${tipX} ${tipY} Q ${bobX} ${tipY + 10} ${bobX} ${bobY}`,
+                  fill: "none",
+                  stroke: lineFx?.lineColor ?? "rgba(255,255,255,0.8)",
+                  strokeWidth: 1.2,
+                  className: lineFx?.id === "fx_line_rainbow" ? "animate-[fxHue_3.2s_linear_infinite]" : void 0,
+                }),
+              }),
+              /* 찌: 물 위에서 살짝 둥실 */
+              r.jsx("img", {
+                src: bobSrc,
+                alt: "",
+                draggable: !1,
+                className: "animate-[petGiftBob_1.6s_ease-in-out_infinite] select-none",
+                style: {
+                  position: "absolute",
+                  left: `calc(50% + ${bobX - bobW2 * (bobFx?.bobberTipX ?? 0.5)}px)`,
+                  bottom: -bobY - bobH2 + 2,
+                  width: bobW2,
+                  height: bobH2,
+                  maxWidth: "none",
+                  objectFit: "contain",
+                  filter: "drop-shadow(0 2px 2px rgba(0,30,60,.35))",
+                },
               }),
               /* 데려온 펫: 캐릭터 앞 왼쪽 아래, 다리에 일부 포개지게 */
               pet &&
