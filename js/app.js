@@ -24335,10 +24335,18 @@ Error generating stack: ` +
       }[id] ?? { ring: "#9a6a3c", glow: "0 0 0 2px #f3dfc0" }
     );
   }
+  /* 프레임 그림 10종 (512px 투명 webp). cx·cy = 그림 속 구멍 중심(%), scale = 얼굴 원 대비 그림 크기(구멍이 얼굴의 97%) */
   var FRAME_IMG = {
-    frame_myth: { src: "assets/frame/frame_myth.webp", cx: 49.94, cy: 49.82, scale: 1.369, glow: "drop-shadow(0 2px 5px rgba(251,113,133,.5))" },
-    frame_crown: { src: "assets/frame/frame_crown.webp", cx: 49.94, cy: 53.58, scale: 1.711, glow: "drop-shadow(0 2px 6px rgba(245,197,66,.65))" },
-    frame_xmas: { src: "assets/frame/frame_xmas.webp", cx: 49.94, cy: 49.64, scale: 1.42, glow: "drop-shadow(0 2px 5px rgba(22,163,74,.45))" },
+    frame_basic: { src: "assets/frame/frame_basic.webp", cx: 49.9, cy: 49.9, scale: 1.625, glow: "drop-shadow(0 1px 2px rgba(0,0,0,.28))" },
+    frame_wave: { src: "assets/frame/frame_wave.webp", cx: 50.74, cy: 49.19, scale: 1.735, glow: "drop-shadow(0 1px 2px rgba(0,0,0,.28))" },
+    frame_silver: { src: "assets/frame/frame_silver.webp", cx: 49.9, cy: 50.16, scale: 1.488, glow: "drop-shadow(0 1px 2px rgba(0,0,0,.28))" },
+    frame_combo: { src: "assets/frame/frame_combo.webp", cx: 49.89, cy: 53.3, scale: 1.723, glow: "drop-shadow(0 1px 2px rgba(0,0,0,.28))" },
+    frame_boss: { src: "assets/frame/frame_boss.webp", cx: 49.89, cy: 49.9, scale: 1.525, glow: "drop-shadow(0 1px 2px rgba(0,0,0,.28))" },
+    frame_gold: { src: "assets/frame/frame_gold.webp", cx: 49.9, cy: 49.73, scale: 1.606, glow: "drop-shadow(0 1px 2px rgba(0,0,0,.28))" },
+    frame_rainbow: { src: "assets/frame/frame_rainbow.webp", cx: 49.9, cy: 50.04, scale: 1.69, glow: "drop-shadow(0 1px 2px rgba(0,0,0,.28))" },
+    frame_myth: { src: "assets/frame/frame_myth.webp", cx: 49.87, cy: 48.2, scale: 1.523, glow: "drop-shadow(0 1px 2px rgba(0,0,0,.28))" },
+    frame_crown: { src: "assets/frame/frame_crown.webp", cx: 49.89, cy: 52.95, scale: 1.658, glow: "drop-shadow(0 1px 2px rgba(0,0,0,.28))" },
+    frame_xmas: { src: "assets/frame/frame_xmas.webp", cx: 49.9, cy: 50.87, scale: 1.63, glow: "drop-shadow(0 1px 2px rgba(0,0,0,.28))" },
   };
   /* 프레임 씌운 동그란 얼굴. size = 바깥 지름(px) */
   function FrameAvatar({ frame, size, children }) {
