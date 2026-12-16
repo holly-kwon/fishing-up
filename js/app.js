@@ -25134,8 +25134,84 @@ Error generating stack: ` +
     ["combo", "최고 콤보"],
     ["dex", "도감"],
   ];
+  /* 랭킹에서 다른 플레이어를 누르면 뜨는 정보 팝업: 지금 코디한 모습 + 기본 기록 */
+  function PlayerCard({ p, onClose }) {
+    let ch = we[p.char] ? p.char : "hayoung",
+      lk = p.look ?? {},
+      eq = lk.equip && typeof lk.equip === "object" ? lk.equip : {},
+      suitImg = lk.suit ? Hn[lk.suit]?.[ch] : void 0,
+      co = lk.coordi && lk.coordi.id ? lk.coordi : null,
+      coImg = co ? Ta(co.id, ch, co.hat) : void 0,
+      coordi = suitImg
+        ? { img: suitImg, hat: !0 }
+        : co && coImg
+          ? { img: coImg, hat: co.hat, pad: Yn(co.id, ch, co.hat) }
+          : void 0,
+      stat = (k, v) =>
+        r.jsxs("div", {
+          className: "flex flex-col items-center rounded-xl bg-white py-1.5 ds-card",
+          children: [
+            r.jsx("span", { className: "text-[10px] font-bold text-slate-400", children: k }),
+            r.jsx("span", { className: "text-[14px] font-black", style: { color: "#1f74b8" }, children: v }),
+          ],
+        });
+    return r.jsx("div", {
+      className: "fixed inset-0 z-30 flex items-center justify-center bg-black/45 px-6",
+      onClick: (n) => (n.stopPropagation(), onClose()),
+      children: r.jsxs("div", {
+        role: "dialog",
+        "aria-label": `${p.nickname} 정보`,
+        className: "relative w-full animate-[pop_.35s_ease-out] p-4 font-sans",
+        style: {
+          maxWidth: 300,
+          borderRadius: 24,
+          background: "linear-gradient(180deg,#fffdf8 0%,#f5ebd4 100%)",
+          border: "3px solid #f0cb78",
+          boxShadow: "0 0 0 2px #6b4714, 0 8px 20px rgba(10,25,55,.35)",
+        },
+        onClick: (n) => n.stopPropagation(),
+        children: [
+          r.jsx("button", {
+            "aria-label": "닫기",
+            onClick: onClose,
+            className: "absolute flex h-8 w-8 items-center justify-center rounded-full font-bold",
+            style: { top: 8, right: 8, zIndex: 2, background: "linear-gradient(180deg,#fffaf0,#f3e6cc)", border: "1.5px solid #e8c88a", color: "#2a3c5e" },
+            children: "✕",
+          }),
+          r.jsx("div", {
+            className: "relative mx-auto flex items-end justify-center rounded-2xl pt-4",
+            style: { height: 190, background: "radial-gradient(circle at 50% 40%, #e6f6ff 0%, #bfe3f5 70%)" },
+            children: r.jsx("div", {
+              style: { height: 170, aspectRatio: `${we[ch].aspect}` },
+              children: r.jsx(sn, { char: ch, equip: eq, alt: `${p.nickname} 코디`, coordi }),
+            }),
+          }),
+          r.jsxs("div", {
+            className: "mt-2 text-center",
+            children: [
+              r.jsx("div", { className: "text-[17px] font-black text-slate-800", children: p.nickname }),
+              r.jsx("div", {
+                className: "text-[12px] font-bold text-slate-500",
+                children: p.title && !isCostumeTitle(p.title) ? `${titleIcon(p.title)} ${p.title}` : "칭호 없음",
+              }),
+            ],
+          }),
+          r.jsxs("div", {
+            className: "mt-2 grid grid-cols-4 gap-1.5",
+            children: [
+              stat("레벨", `Lv.${p.lv}`),
+              stat("물고기", Rt(p.catches)),
+              stat("콤보", p.best_combo),
+              stat("도감", p.dex),
+            ],
+          }),
+        ],
+      }),
+    });
+  }
   function Z3({ s: t }) {
     let [sort, setSort] = H.useState("lv"),
+      [pick, setPick] = H.useState(null),
       q = Ys({
         queryKey: ["ranking", sort],
         queryFn: () => pr.getRanking({ sort }),
@@ -25157,8 +25233,13 @@ Error generating stack: ` +
         r.jsxs(
           "div",
           {
+            role: "button",
+            tabIndex: 0,
+            "aria-label": `${p.nickname} 정보 보기`,
+            onClick: () => setPick(p),
+            onKeyDown: (n) => (n.key === "Enter" || n.key === " ") && setPick(p),
             className:
-              "flex items-center gap-3 rounded-2xl bg-white px-3 py-2.5 ds-card",
+              "flex cursor-pointer items-center gap-3 rounded-2xl bg-white px-3 py-2.5 ds-card",
             style: {
               border: p.is_me
                 ? "2.5px solid #f7c948"
@@ -25209,6 +25290,7 @@ Error generating stack: ` +
     return r.jsxs("div", {
       className: "flex flex-col gap-2",
       children: [
+        pick && r.jsx(PlayerCard, { p: pick, onClose: () => setPick(null) }),
         r.jsx("div", {
           className: "flex gap-1.5",
           role: "group",

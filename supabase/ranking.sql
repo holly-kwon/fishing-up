@@ -17,7 +17,8 @@ returns table (
   best_combo int,
   dex int,
   is_admin boolean,
-  is_me boolean
+  is_me boolean,
+  look jsonb
 )
 language sql
 stable
@@ -38,7 +39,13 @@ as $$
         from jsonb_each(case when jsonb_typeof(s.data->'perChar') = 'object' then s.data->'perChar' else '{}'::jsonb end) e
       ), 0)::int as catches,
       coalesce((s.data->>'bestCombo')::int, 0) as best_combo,
-      coalesce(case when jsonb_typeof(s.data->'dex') = 'array' then jsonb_array_length(s.data->'dex') end, 0) as dex
+      coalesce(case when jsonb_typeof(s.data->'dex') = 'array' then jsonb_array_length(s.data->'dex') end, 0) as dex,
+      -- 랭킹 팝업용: 그 캐릭터가 지금 입은 것만 (아이템·코디·슈트 id). 돈·가방 등 다른 저장 정보는 넘기지 않는다
+      jsonb_build_object(
+        'equip', s.data->'equip'->p."char",
+        'coordi', s.data->'coordiEquip'->p."char",
+        'suit', s.data->'suitEquip'->p."char"
+      ) as look
     from profiles p
     left join saves s on s.user_id = p.id
   ),
@@ -72,7 +79,7 @@ as $$
       ) as rank
     from r2 r
   )
-  select rank, nickname, "char", title, lv, catches, best_combo, dex, is_admin, id = auth.uid()
+  select rank, nickname, "char", title, lv, catches, best_combo, dex, is_admin, id = auth.uid(), look
   from ranked
   where rank <= 50 or id = auth.uid()
   order by rank;
