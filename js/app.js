@@ -20566,15 +20566,17 @@ Error generating stack: ` +
         Snd("reward");
       else if (cur.coins < p.coins) Snd("buy");
     }, [e?.lv, e?.coins, e?.quest?.claimed?.length, e?.quest?.allClaimed]);
-    let Nd = H.useRef(null);
+    let Nd = H.useRef(null),
+      viTimerRef = H.useRef(null);
     Nd.current = un;
     let Vi = () => {
         let v = Nd.current;
         if (!v) return;
+        window.clearTimeout(viTimerRef.current);
         (vs({ from: v, start: performance.now() }),
-          window.setTimeout(() => {
-            (vs(null), Tr(null), ys(0));
-          }, 580));
+          (viTimerRef.current = window.setTimeout(() => {
+            if (kd.current.phase === "idle") (vs(null), Tr(null), ys(0));
+          }, 580)));
       },
       kd = H.useRef({ phase: n, castTarget: un, returning: Cr, line: A });
     kd.current = { phase: n, castTarget: un, returning: Cr, line: A };
@@ -20971,6 +20973,7 @@ Error generating stack: ` +
         else M.bait -= 1;
         return M;
       }),
+        window.clearTimeout(viTimerRef.current),
         T(null),
         vs(null),
         ys(0),
@@ -23524,6 +23527,7 @@ Error generating stack: ` +
               r.jsx("div", {
                 className:
                   "fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-5 font-sans",
+                style: { zIndex: 9999 },
                 children: r.jsxs("div", {
                   className:
                     "w-full max-w-[320px] rounded-3xl bg-[#eef6fc] p-5 text-center shadow-2xl border-2 border-white",
@@ -23532,14 +23536,9 @@ Error generating stack: ` +
                       className: "text-[34px] leading-none",
                       children: "😱",
                     }),
-                    r.jsxs("div", {
+                    r.jsx("div", {
                       className: "mt-2 text-[18px] font-black text-slate-800",
-                      children: [retryFish.fish.grade, " 물고기를 놓쳤어요!"],
-                    }),
-                    r.jsxs("div", {
-                      className: "mt-1 text-[14px] font-black",
-                      style: { color: retryFish.fish.grade === "신화" ? "#db2777" : "#d97706" },
-                      children: [retryFish.fish.name, " (", retryFish.fish.grade, ")"],
+                      children: "전설 이상 물고기를 놓쳤어요!",
                     }),
                     r.jsx("p", {
                       className: "mt-1.5 text-[12px] font-bold text-slate-500",
