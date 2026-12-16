@@ -25972,6 +25972,10 @@ Error generating stack: ` +
       l = rs.filter((f) => f.zone <= top && f.grade !== "신화" && f.grade !== "전설");
     return l[Math.floor(Math.random() * l.length)]?.id ?? null;
   }
+  /* 목표 물고기 퀘스트의 마을 (목표가 없으면 열린 가장 높은 마을) */
+  function questZone(s) {
+    return rs.find((f) => f.id === s?.quest?.target)?.zone ?? topZone(s?.lv);
+  }
   function isAllMaxUpg(s) {
     return !!(s && s.rod >= UPG_MAX.rod && s.bobberLv >= UPG_MAX.bobberLv && s.bagLv >= UPG_MAX.bagLv && s.house >= UPG_MAX.house);
   }
@@ -26012,7 +26016,8 @@ Error generating stack: ` +
         return f ? `${f.name} 1마리 낚기 (${os.find((z) => z.id === f.zone)?.name ?? ""})` : "에픽 물고기 1마리 낚기";
       },
       goal: 1,
-      reward: "미끼 +5",
+      /* 보상은 목표 물고기가 사는 마을의 미끼 +5 */
+      reward: (s) => `${BAIT[questZone(s)].name} +5`,
       get: (t) => (t.target ? (t.targetCaught ?? 0) : (t.epic ?? 0)),
     },
   ];
@@ -26021,12 +26026,12 @@ Error generating stack: ` +
       i = ps.filter((s) => n.claimed.includes(s.id)).length;
     function l(s) {
       (e((o) => {
-        /* 출석 미끼는 초보 미끼. 강화 미끼는 서 있는 마을이 아니라 레벨로 열린 가장 높은 마을 미끼 */
+        /* 출석 미끼는 초보 미끼. 목표 물고기 퀘스트 미끼는 그 물고기가 사는 마을 미끼 */
         if ((o.quest.claimed.push(s), s === "login")) o.baits[1] = baitOf(o, 1) + 5;
         if (s === "catch5") o.coins += 300;
         if (s === "rare1") o.specialBait += 1;
         if (s === "perfect3") o.coins += 500;
-        if (s === "upgrade1") o.baits[topZone(o.lv)] = baitOf(o, topZone(o.lv)) + 5;
+        if (s === "upgrade1") o.baits[questZone(o)] = baitOf(o, questZone(o)) + 5;
         if (o.quest.claimed.length >= ps.length && !o.quest.allClaimed)
           ((o.quest.allClaimed = !0), (o.pieces += 1));
         return o;
@@ -26068,7 +26073,7 @@ Error generating stack: ` +
                     }),
                     r.jsxs("div", {
                       className: "text-[12px] font-bold text-slate-500",
-                      children: [o, "/", s.goal, " · 보상 ", s.reward],
+                      children: [o, "/", s.goal, " · 보상 ", typeof s.reward === "function" ? s.reward(t) : s.reward],
                     }),
                   ],
                 }),
