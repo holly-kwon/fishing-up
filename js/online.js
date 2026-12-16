@@ -154,13 +154,19 @@
 
   function authMessage(err) {
     var m = (err && err.message) || "";
-    if (/Invalid login credentials/i.test(m)) return "이메일 또는 비밀번호가 맞지 않아요.";
-    if (/already registered|already exists/i.test(m)) return "이미 가입된 이메일이에요. 로그인해 주세요.";
+    if (/Invalid login credentials/i.test(m)) return "아이디 또는 비밀번호가 맞지 않아요.";
+    if (/already registered|already exists/i.test(m)) return "이미 사용 중인 아이디예요. 다른 아이디를 입력해 주세요.";
     if (/Password should be at least/i.test(m)) return "비밀번호는 6자 이상이어야 해요.";
-    if (/valid email|invalid format|Unable to validate email/i.test(m)) return "이메일 형식을 확인해 주세요.";
+    if (/valid email|invalid format|Unable to validate email/i.test(m)) return "아이디 형식을 확인해 주세요. (영문·숫자 3~20자)";
     if (/Email not confirmed/i.test(m)) return "이메일 인증이 필요해요. 메일함을 확인해 주세요.";
     if (/rate limit/i.test(m)) return "잠시 후 다시 시도해 주세요.";
     return "문제가 생겼어요: " + m;
+  }
+
+  function toAuthEmail(raw) {
+    var id = String(raw || "").trim();
+    if (id.indexOf("@") !== -1) return id.toLowerCase();
+    return id.toLowerCase() + "@pising.app";
   }
 
   function authScreen(mode, done, opts) {
@@ -176,7 +182,9 @@
             : "로그인하고 낚시를 시작해요") +
         "</p>" +
         '<form novalidate>' +
-        '<input class="fo-input" name="email" type="email" autocomplete="email" placeholder="이메일" aria-label="이메일">' +
+        '<input class="fo-input" name="email" type="text" inputmode="email" autocapitalize="none" autocorrect="off" autocomplete="username" placeholder="' +
+        (signup ? "아이디 (영문·숫자 3~20자)" : "아이디 (기존 이메일도 가능)") +
+        '" aria-label="아이디">' +
         '<input class="fo-input" name="pw" type="password" autocomplete="' + (signup ? "new-password" : "current-password") +
         '" placeholder="비밀번호' + (signup ? " (6자 이상)" : "") + '" aria-label="비밀번호">' +
         (signup ? '<input class="fo-input" name="pw2" type="password" autocomplete="new-password" placeholder="비밀번호 확인" aria-label="비밀번호 확인">' : "") +
@@ -194,12 +202,16 @@
     };
     $("form").onsubmit = async function (ev) {
       ev.preventDefault();
-      var email = $("[name=email]").value.trim();
+      var rawId = $("[name=email]").value.trim();
       var pw = $("[name=pw]").value;
       var err = $(".fo-err");
-      if (!email || !pw) return (err.textContent = "이메일과 비밀번호를 입력해 주세요.");
+      if (!rawId || !pw) return (err.textContent = "아이디와 비밀번호를 입력해 주세요.");
+      if (rawId.indexOf("@") === -1 && !/^[a-zA-Z0-9._-]{3,20}$/.test(rawId)) {
+        return (err.textContent = "아이디는 영문·숫자·밑줄(_) 3~20자로 입력해 주세요.");
+      }
       if (signup && pw.length < 6) return (err.textContent = "비밀번호는 6자 이상이어야 해요.");
       if (signup && pw !== $("[name=pw2]").value) return (err.textContent = "비밀번호가 서로 달라요.");
+      var email = toAuthEmail(rawId);
       var btn = $(".fo-btn");
       btn.disabled = true;
       err.textContent = "";
@@ -208,7 +220,7 @@
         : await sb.auth.signInWithPassword({ email: email, password: pw });
       btn.disabled = false;
       if (res.error) return (err.textContent = authMessage(res.error));
-      if (!res.data.session) return (err.textContent = "가입 확인 메일을 보냈어요. 인증 후 로그인해 주세요.");
+      if (!res.data.session) return (err.textContent = "가입 확인이 필요해요. 잠시 후 다시 시도해 주세요.");
       done(res.data.session.user);
     };
   }
