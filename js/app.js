@@ -25232,7 +25232,7 @@ Error generating stack: ` +
                   src: td[pet.id],
                   alt: pet.name.split(" (")[0],
                   className: "animate-[petGiftBob_1.6s_ease-in-out_infinite]",
-                  style: { position: "absolute", left: "calc(50% - 78px)", bottom: 14, width: 58, zIndex: 1, transform: "scaleX(-1)", filter: "drop-shadow(0 3px 3px rgba(0,40,80,.3))" },
+                  style: { position: "absolute", left: "calc(50% - 50px)", bottom: 14, width: 58, zIndex: 1, transform: "scaleX(-1)", filter: "drop-shadow(0 3px 3px rgba(0,40,80,.3))" },
                 }),
             ],
           }),
