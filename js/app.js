@@ -15902,8 +15902,7 @@ Error generating stack: ` +
     let d = "M32 6 A26 26 0 1 1 31.99 6 Z";
     return pt.jsxs("svg", {
       ...br(e),
-      className: a ? "animate-[heartLose_.5s_ease-out]" : void 0,
-      style: { overflow: "visible", display: "block" },
+      style: { overflow: "visible", display: "block", animation: a ? "heartLose .5s ease-out" : void 0 },
       children: [
         pt.jsx("defs", {
           children: pt.jsxs("linearGradient", {
@@ -22367,8 +22366,8 @@ Error generating stack: ` +
                 /* 펫 선물 상자: 펫 오른쪽에서 통통 튐. 누르면 받기 */
                 "aria-label": "펫이 물어온 선물 받기",
                 onClick: takePetGift,
-                className: "absolute z-[6] animate-[pop_.4s_ease-out]",
-                style: {
+                className: "absolute z-[6]",
+                style: { animation: "pop .4s ease-out",
                   left: 84,
                   /* 하양이(펫)와 세로 가운데 맞춤 */
                   top: `calc(69% + ${petShift}% + ${18 - Dr - 56}px)`,
@@ -22739,10 +22738,10 @@ Error generating stack: ` +
                 {
                   "aria-hidden": !0,
                   className:
-                    "pointer-events-none absolute inset-x-4 z-[13] text-center leading-none font-display",
+                    "pointer-events-none absolute inset-x-4 text-center leading-none font-display",
                   /* 판정 글씨: 보스전은 게이지 바로 아래, 낚시는 물고기 카드 바로 위.
                      굵은 Jua + 등급색 채움 + 진한 외곽선(글자 뒤) + 아래 두께 그림자 */
-                  style: {
+                  style: { zIndex: 13,
                     top: n === "boss" ? "calc(24dvh + 160px)" : "calc(38% - 56px)",
                     zIndex: 13,
                     animation: `reelPop ${jt.long ? 3.2 : jt.sub ? 1.9 : 0.95}s ease-out forwards`,
@@ -22797,8 +22796,8 @@ Error generating stack: ` +
                     (T(null), i("idle"));
                   },
                   className:
-                    "relative w-full max-w-[264px] animate-[pop_.35s_ease-out] rounded-[26px] text-center",
-                  style: {
+                    "relative w-full animate-[pop_.35s_ease-out] rounded-[26px] text-center",
+                  style: { maxWidth: 264,
                     padding: "16px 14px 12px",
                     background: "linear-gradient(180deg, #fffdf8 0%, #f5ebd4 100%)",
                     /* 테두리 색 = 도감 카드와 같은 등급색(ss). 잡동사니는 회색, 그 밖의 보상은 기본 금색. 에픽 이상은 같은 색 바깥 빛 */
@@ -22862,8 +22861,8 @@ Error generating stack: ` +
                                 /* 신기록 뱃지: 금색. 콤보 뱃지와 겹치지 않게 위아래 여백 */
                                 className: "my-1.5 flex justify-center",
                                 children: r.jsx("span", {
-                                  className: "font-sans font-bold animate-[pop_.45s_ease-out]",
-                                  style: {
+                                  className: "font-sans font-bold",
+                                  style: { animation: "pop .45s ease-out",
                                     fontSize: 13,
                                     padding: "3px 12px",
                                     borderRadius: 999,
@@ -23219,8 +23218,8 @@ Error generating stack: ` +
                                     src: N3,
                                     alt: "",
                                     draggable: !1,
-                                    className: done ? "" : "animate-[petGiftBob_1.2s_ease-in-out_infinite]",
                                     style: {
+                                      animation: done ? void 0 : "petGiftBob 1.2s ease-in-out infinite",
                                       width: 76,
                                       height: 76,
                                       objectFit: "contain",
@@ -23231,7 +23230,6 @@ Error generating stack: ` +
                                   }),
                                   done &&
                                     r.jsx("span", {
-                                      className: mine ? "animate-[pop_.45s_ease-out]" : "",
                                       style: {
                                         position: "absolute",
                                         left: "50%",
@@ -23344,8 +23342,8 @@ Error generating stack: ` +
                   role: "dialog",
                   "aria-label": "새 칭호 획득",
                   onClick: (ev) => ev.stopPropagation(),
-                  className: "relative w-full max-w-[290px] animate-[pop_.35s_ease-out] rounded-[26px] text-center",
-                  style: {
+                  className: "relative w-full animate-[pop_.35s_ease-out] rounded-[26px] text-center",
+                  style: { maxWidth: 290,
                     padding: "26px 16px 16px",
                     background: "linear-gradient(180deg, #fffdf4 0%, #fcebb8 100%)",
                     border: "3px solid #e6a825",
@@ -23379,7 +23377,7 @@ Error generating stack: ` +
                           children: r.jsx(FrameAvatar, { frame: titlePop.id, size: 76, children: r.jsx(FaceImg, { char: e.char }) }),
                         })
                       : r.jsx("div", { style: { fontSize: 46, lineHeight: 1.1 }, children: titleIcon(titlePop.id) }),
-                    r.jsx("div", { className: "mt-1 text-[20px] font-black", style: { color: "#1d3252" }, children: titlePop.name ?? titlePop.id }),
+                    r.jsx("div", { className: "mt-1 font-black", style: { fontSize: 20, color: "#1d3252" }, children: titlePop.name ?? titlePop.id }),
                     r.jsx("div", { className: "mt-0.5 text-[12px] font-bold text-slate-500", children: titlePop.cond }),
                     titlePop.label &&
                       r.jsx("div", {
@@ -23422,7 +23420,8 @@ Error generating stack: ` +
                     "w-full max-w-[320px] rounded-3xl bg-[#eef6fc] p-5 text-center shadow-2xl border-2 border-white",
                   children: [
                     r.jsx("div", {
-                      className: "text-[34px] leading-none",
+                      className: "leading-none",
+                      style: { fontSize: 34 },
                       children: "🎣",
                     }),
                     r.jsxs("div", {
