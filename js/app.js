@@ -20122,7 +20122,7 @@ Error generating stack: ` +
       [z, G] = H.useState(!1),
       [q, at] = H.useState(null),
       [jt, rd] = H.useState(null),
-      bs = (v, M) => rd({ text: v, kind: M, nonce: Date.now() });
+      bs = (v, M, sub) => rd({ text: v, kind: M, sub, nonce: Date.now() });
     /* 보스 시간제한: 끝나면 보스가 물속으로 도망 (게이지는 절반 남김) */
     H.useEffect(() => {
       if (n !== "boss") return;
@@ -20143,7 +20143,7 @@ Error generating stack: ` +
     }, [n]);
     H.useEffect(() => {
       if (!jt) return;
-      let v = window.setTimeout(() => rd(null), 980);
+      let v = window.setTimeout(() => rd(null), jt.sub ? 1950 : 980);
       return () => window.clearTimeout(v);
     }, [jt]);
     let kr = H.useRef(0),
@@ -20432,13 +20432,8 @@ Error generating stack: ` +
         }
       );
     }, [n, l]),
-      H.useEffect(() => {
-        if (n !== "result" || R?.boss) return;
-        let v = window.setTimeout(() => {
-          (T(null), i("idle"));
-        }, R?.record ? 2600 : 1400);
-        return () => window.clearTimeout(v);
-      }, [n, R]));
+      /* 결과 카드는 자동으로 닫지 않음: 카드를 터치하거나 다시 던지면 닫힘 */
+      0);
     let Or = (v, M) => {
         Er.current.push(window.setTimeout(M, v));
       },
@@ -20858,6 +20853,8 @@ Error generating stack: ` +
                 m("입질! 당기세요!"),
                 Or(5000, () => {
                   (Snd("escape"),
+                    vib([25, 30, 25]),
+                    bs("놓쳤어요!", "miss", `너무 늦었어요 · ${Mr.current?.special ? "특수 미끼" : "미끼"} -1`),
                     Vi(),
                     i("idle"),
                     m("5초가 지나 물고기가 도망갔어요"),
@@ -20888,7 +20885,7 @@ Error generating stack: ` +
         X = gaugeHalf(O),
         B = Math.abs(Md(O) - gaugeCenter(O));
       if (B > X) {
-        (bs("Miss", "miss"),
+        (bs("Miss", "miss", `물고기가 도망갔어요 · ${Mr.current?.special ? "특수 미끼" : "미끼"} -1`),
           Snd("miss"),
           vib([25, 30, 25]),
           window.setTimeout(() => Snd("escape"), 250),
@@ -20907,6 +20904,7 @@ Error generating stack: ` +
       if (!v) return;
       if (v.id === "h16" && !K) {
         (Snd("escape"),
+          bs("놓쳤어요!", "miss", "하용이는 Perfect로만 잡혀요"),
           Vi(),
           i("idle"),
           m("하용이는 Perfect로만 잡을 수 있어요 — 놓쳤어요"),
@@ -20956,14 +20954,17 @@ Error generating stack: ` +
           icon: r.jsx("img", {
             src: xr[v.id],
             alt: v.name,
-            className: "h-[84px] w-[84px] object-contain",
+            className: "object-contain",
+            /* 물고기 그림은 위아래 투명 여백이 커서(물고기 높이 ≈ 그림의 43%) 상자보다 크게 그리고 상자가 잘라냄 */
+            style: { width: 212, height: 212, maxWidth: "none", flexShrink: 0 },
           }),
           grade: v.grade,
           title: `${K ? "Perfect! " : ""}${isBig ? "월척! " : ""}${v.name} 잡았어요!`,
           /* 신기록 카드는 조금 더 오래 보여줌 */
           record: isRecord,
           lines: [
-            `${v.grade} · ${yt}cm · 판매가 ${Rt(ce)}코인`,
+            `${v.grade} · ${yt}cm`,
+            `🎒 가방에 담았어요 · 팔면 ${Rt(ce)}코인`,
             ue && "도감에 새로 등록!",
             isRecord && `🏆 신기록! 이전 최고 ${prevCm}cm`,
             K &&
@@ -22605,12 +22606,13 @@ Error generating stack: ` +
                 {
                   "aria-hidden": !0,
                   className:
-                    "pointer-events-none absolute inset-x-4 z-[13] animate-[reelPop_.95s_ease-out_forwards] text-center leading-none font-display",
+                    "pointer-events-none absolute inset-x-4 z-[13] text-center leading-none font-display",
                   /* 판정 글씨: 보스전은 게이지 바로 아래, 낚시는 물고기 카드 바로 위.
                      굵은 Jua + 등급색 채움 + 진한 외곽선(글자 뒤) + 아래 두께 그림자 */
                   style: {
                     top: n === "boss" ? "calc(24dvh + 160px)" : "calc(38% - 56px)",
                     zIndex: 13,
+                    animation: `reelPop ${jt.sub ? 1.9 : 0.95}s ease-out forwards`,
                     fontSize: jt.kind === "perfect" ? 42 : 36,
                     fontWeight: 900,
                     letterSpacing: 0.5,
@@ -22625,7 +22627,28 @@ Error generating stack: ` +
                           ? "0 4px 0 #6b3204, 0 0 14px rgba(255,214,90,.55)"
                           : "0 4px 0 #551212",
                   },
-                  children: jt.text,
+                  children: jt.sub
+                    ? [
+                        jt.text,
+                        /* 놓친 이유 한 줄: 흰 알약 */
+                        r.jsx("div", {
+                          className: "mx-auto mt-2 w-max font-sans",
+                          style: {
+                            fontSize: 14,
+                            fontWeight: 800,
+                            padding: "5px 12px",
+                            borderRadius: 999,
+                            color: "#7a1c1c",
+                            background: "rgba(255,255,255,.92)",
+                            WebkitTextStroke: 0,
+                            textShadow: "none",
+                            letterSpacing: 0,
+                            boxShadow: "0 2px 6px rgba(20,30,50,.25)",
+                          },
+                          children: jt.sub,
+                        }, "sub"),
+                      ]
+                    : jt.text,
                 },
                 jt.nonce,
               ),
@@ -22678,10 +22701,10 @@ Error generating stack: ` +
                     }),
                     /* 물고기/보상 아이콘 + 수면 광채 배경 */
                     r.jsxs("div", {
-                      className: "relative mx-auto flex items-center justify-center rounded-2xl",
+                      className: "relative mx-auto flex items-center justify-center overflow-hidden rounded-2xl",
                       style: {
-                        width: 124,
-                        height: 92,
+                        width: "100%",
+                        height: 132,
                         background:
                           "radial-gradient(circle, rgba(255,255,255,.95) 0%, rgba(190,230,250,.75) 65%, rgba(155,212,245,.55) 100%)",
                         border: "1.5px solid #c5e1f2",
@@ -22715,6 +22738,23 @@ Error generating stack: ` +
                                     background: "linear-gradient(180deg,#fff2a8,#f5c542)",
                                     border: "1.5px solid #c8901a",
                                     boxShadow: "0 2px 0 #b07a10",
+                                  },
+                                  children: v,
+                                }),
+                              }
+                            : /^🎒 /.test(v)
+                            ? {
+                                /* 판매 안내: 코인은 가방에서 팔아야 들어옴 */
+                                className: "my-1 flex justify-center",
+                                children: r.jsx("span", {
+                                  className: "font-sans font-bold",
+                                  style: {
+                                    fontSize: 12.5,
+                                    padding: "3px 11px",
+                                    borderRadius: 999,
+                                    color: "#6b4714",
+                                    background: "#fff4d6",
+                                    border: "1.5px solid #f0cb78",
                                   },
                                   children: v,
                                 }),
