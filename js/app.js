@@ -20124,7 +20124,8 @@ Error generating stack: ` +
       [z, G] = H.useState(!1),
       [q, at] = H.useState(null),
       [jt, rd] = H.useState(null),
-      bs = (v, M, sub, long) => rd({ text: v, kind: M, sub, long, nonce: Date.now() });
+      /* 놓침 안내(sub 있음)가 뜨면 남아 있던 말풍선("입질! 당기세요!" 등)도 끔 */
+      bs = (v, M, sub, long) => (sub && S(!1), rd({ text: v, kind: M, sub, long, nonce: Date.now() }));
     /* 보스 시간제한: 끝나면 보스가 물속으로 도망 (게이지는 절반 남김) */
     H.useEffect(() => {
       if (n !== "boss") return;
@@ -20139,7 +20140,6 @@ Error generating stack: ` +
         Dt((yt) => ((yt.bossGauge = 10), yt));
         Snd("escape");
         bs("시간 초과!", "miss", `보스 체력 ${Math.max(1, Math.round(bossHpRef.current))}% 남기고 도망갔어요`, !0);
-        m("시간 초과! 보스가 물속으로 도망갔어요");
         i("idle");
       }, 200);
       return () => window.clearInterval(id);
@@ -20870,7 +20870,6 @@ Error generating stack: ` +
                     bs("놓쳤어요!", "miss", `너무 늦었어요 · ${Mr.current?.special ? "특수 미끼" : "미끼"} -1`),
                     Vi(),
                     i("idle"),
-                    m("5초가 지나 물고기가 도망갔어요"),
                     Dt((O) => ((O.combo = 0), O)));
                 }));
             }));
@@ -20904,7 +20903,6 @@ Error generating stack: ` +
           window.setTimeout(() => Snd("escape"), 250),
           Vi(),
           i("idle"),
-          m("초록 칸을 놓쳤어요! 물고기가 도망갔어요"),
           Dt((Z) => ((Z.combo = 0), Z)));
         return;
       }
@@ -20920,7 +20918,6 @@ Error generating stack: ` +
           bs("놓쳤어요!", "miss", "하용이는 Perfect로만 잡혀요"),
           Vi(),
           i("idle"),
-          m("하용이는 Perfect로만 잡을 수 있어요 — 놓쳤어요"),
           Dt((Z) => ((Z.combo = 0), Z)));
         return;
       }
@@ -21137,7 +21134,6 @@ Error generating stack: ` +
           Dt((yt) => ((yt.bossGauge = 10), yt));
           Snd("escape");
           bs("기회를 다 썼어요!", "miss", `보스 체력 ${Math.max(1, Math.round(cd))}% 남기고 도망갔어요`, !0);
-          m("기회를 다 썼어요! 보스가 물속으로 도망갔어요");
           i("idle");
           return;
         }
@@ -22818,6 +22814,7 @@ Error generating stack: ` +
             g &&
               n !== "reel" &&
               n !== "boss" &&
+              !jt?.sub &&
               r.jsx(
                 "div",
                 {
