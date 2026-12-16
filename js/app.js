@@ -22794,20 +22794,10 @@ Error generating stack: ` +
                               }
                             : /^콤보 /.test(v)
                             ? {
-                                /* 콤보 뱃지: 파란색(금색 신기록 뱃지와 구분) */
-                                className: "my-1.5 flex justify-center",
-                                children: r.jsx("span", {
-                                  className: "font-sans font-bold text-white",
-                                  style: {
-                                    fontSize: 13,
-                                    padding: "3px 12px",
-                                    borderRadius: 999,
-                                    background: "linear-gradient(180deg,#5fb8ff,#1f74d8)",
-                                    border: "1.5px solid #9fd6ff",
-                                    boxShadow: "0 2px 0 #14529c",
-                                  },
-                                  children: v,
-                                }),
+                                /* 콤보: 안내 글씨(버튼처럼 보이지 않게 배경·테두리 없이 파란 굵은 글씨) */
+                                className: "font-sans font-black",
+                                style: { fontSize: 13, color: "#1f74d8" },
+                                children: `🔥 ${v}`,
                               }
                             : {
                                 className:
@@ -25777,15 +25767,6 @@ Error generating stack: ` +
               className: "font-black text-slate-800",
               children: [
                 fo.profile.nickname,
-                fo.setNickname &&
-                  nickEdit == null &&
-                  r.jsx("button", {
-                    "aria-label": "닉네임 바꾸기",
-                    onClick: () => (setNickErr(""), setNickEdit(fo.profile.nickname)),
-                    className:
-                      "ml-1.5 rounded-full bg-sky-100 px-2 py-0.5 align-middle font-sans text-[11px] font-black text-sky-700",
-                    children: "바꾸기",
-                  }),
                 fo.isAdmin &&
                   r.jsx("span", {
                     className:
@@ -25802,12 +25783,31 @@ Error generating stack: ` +
                     "rounded-full bg-amber-400 px-3 py-1.5 text-[12px] font-black text-amber-950",
                   children: "💾 기록 저장·가입",
                 })
-              : r.jsx("button", {
-                  "aria-label": "로그아웃",
-                  onClick: () => fo.signOut(),
-                  className:
-                    "rounded-full bg-slate-200 px-3 py-1.5 text-[12px] font-black text-slate-600",
-                  children: "로그아웃",
+              : r.jsxs("div", {
+                  className: "flex shrink-0 gap-1.5",
+                  children: [
+                    /* 닉네임 변경: 로그아웃과 같은 크기의 버튼. 누르면 입력칸 열림/닫힘 */
+                    fo.setNickname &&
+                      r.jsx("button", {
+                        "aria-label": "닉네임 변경",
+                        "aria-pressed": nickEdit != null,
+                        onClick: () =>
+                          nickEdit == null
+                            ? (setNickErr(""), setNickEdit(fo.profile.nickname))
+                            : (setNickEdit(null), setNickErr("")),
+                        className: "rounded-full px-3 py-1.5 text-[12px] font-black text-white",
+                        style: { background: "linear-gradient(180deg,#4fb3ff,#1f7fe0)", boxShadow: "0 2px 0 #1660b0" },
+                        children: "닉네임 변경",
+                      }),
+                    r.jsx("button", {
+                      "aria-label": "로그아웃",
+                      onClick: () => fo.signOut(),
+                      className:
+                        "rounded-full bg-slate-200 px-3 py-1.5 text-[12px] font-black text-slate-600",
+                      style: { boxShadow: "0 2px 0 #b8c2cf" },
+                      children: "로그아웃",
+                    }),
+                  ],
                 }),
           ],
         }),
