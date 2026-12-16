@@ -15097,7 +15097,7 @@ Error generating stack: ` +
         5200,
         700,
         1,
-        "특수 미끼가 필요해요",
+        "특수 미끼를 쓰면 잘 나와요",
       ],
       ["f6", 2, "갈겨니", "일반", 10, 22, 140, 26, 21],
       ["j02", 2, "버들치", "일반", 8, 18, 130, 24, 21],
@@ -15124,7 +15124,7 @@ Error generating stack: ` +
         9000,
         1150,
         1,
-        "10콤보 이상일 때 나타나요",
+        "10콤보 이상이면 잘 나와요",
       ],
       ["f10", 3, "빙어", "일반", 9, 17, 220, 42, 21],
       ["h02", 3, "반딧불 송사리", "일반", 5, 11, 205, 38, 21],
@@ -15151,7 +15151,7 @@ Error generating stack: ` +
         14000,
         1600,
         1,
-        "Perfect로만 잡을 수 있어요",
+        "5콤보 이상이면 잘 나와요 · Perfect로만 잡혀요",
       ],
       ["y01", 4, "고등어", "일반", 25, 50, 210, 40, 21],
       ["y02", 4, "전갱이", "일반", 20, 40, 205, 38, 21],
@@ -15178,7 +15178,7 @@ Error generating stack: ` +
         18000,
         1500,
         1,
-        "특수 미끼 + 5콤보",
+        "특수 미끼 + 5콤보면 잘 나와요",
       ],
     ],
     rs = Qv.map(([t, e, a, n, i, l, s, o, c, u]) => ({
@@ -20833,31 +20833,49 @@ Error generating stack: ` +
       };
     }
     let hotZone = getHotZone();
+    /* 물고기 고르기: 먼저 등급을 뽑고(아래 표, %), 그 등급 안에서 물고기 w 비율로 고름.
+       신화는 늘 조금씩 나오고, 낚시터마다 정해진 조건을 맞추면 훨씬 잘 나옴:
+       햇살 거북(c16) 특수 미끼 · 최재용(j16) 10콤보 · 하용이(h16) 5콤보 · 최예리(f19) 특수 미끼 + 5콤보 */
+    const GRADE_ODDS = {
+      base: [45, 22, 13, 6, 3, 1],
+      combo: [40, 21, 16, 8, 4, 1],
+      special: [30, 22, 26, 12, 6, 4],
+      condSpecial: [20, 20, 25, 13, 7, 15],
+    };
+    function mythCond(id, v, M) {
+      if (id === "c16") return M;
+      if (id === "j16") return v.combo >= 10;
+      if (id === "h16") return v.combo >= 5;
+      if (id === "f19") return M && v.combo >= 5;
+      return !1;
+    }
     function ab(v, M) {
-      let O = rs.filter((K) => K.zone === v.zone);
-      O = O.filter((K) => {
-        if (K.id === "c16") return M;
-        if (K.id === "j16") return v.combo >= 10;
-        if (K.id === "f19") return M && v.combo >= 5;
-        return !0;
-      });
-      let X = O.map((K) => {
-          let yt = K.w;
-          if (Xf.indexOf(K.grade) >= 2)
-            yt *=
-              1 +
-              _s.rare +
-              titleBonus.rare +
-              /* 특수 미끼: 레어 이상 확률 크게 업(+150%) */
-              (M ? 1.5 : 0) +
-              bobberRare(v.bobberLv) +
-              (v.combo >= 5 ? 0.5 : 0) +
-              (v.zone === hotZone.zone && hotZone.type === "rare" ? 1.0 : 0);
-          return { f: K, w: yt };
-        }),
-        B = Math.random() * X.reduce((K, yt) => K + yt.w, 0);
-      for (let K of X) if (((B -= K.w), B <= 0)) return K.f;
-      return X[0].f;
+      let O = rs.filter((K) => K.zone === v.zone),
+        myth = O.find((K) => K.grade === "신화"),
+        cond = myth ? mythCond(myth.id, v, M) : !1,
+        odds = (cond && M ? GRADE_ODDS.condSpecial : M ? GRADE_ODDS.special : v.combo >= 5 ? GRADE_ODDS.combo : GRADE_ODDS.base).slice();
+      /* 조건만 맞추고 특수 미끼는 없을 때: 신화 6%, 나머지는 비율대로 줄임 */
+      if (cond && !M) {
+        let rest = odds.slice(0, 5).reduce((a, b) => a + b, 0),
+          total = rest + odds[5];
+        odds = odds.slice(0, 5).map((x) => (x * (total - 6)) / rest).concat(6);
+      }
+      /* 펫·칭호·찌 강화·핫타임 보너스는 레어 이상 등급을 더 키움 */
+      let bonus =
+        _s.rare +
+        titleBonus.rare +
+        bobberRare(v.bobberLv) +
+        (v.zone === hotZone.zone && hotZone.type === "rare" ? 1.0 : 0);
+      odds = odds.map((x, gi) => (gi >= 2 ? x * (1 + bonus) : x));
+      /* 이 낚시터에 없는 등급은 빼고 다시 나눔 */
+      let G = Xf.map((g, gi) => ({ list: O.filter((K) => K.grade === g), w: odds[gi] })).filter((x) => x.list.length),
+        B = Math.random() * G.reduce((a, x) => a + x.w, 0),
+        pick = G[G.length - 1];
+      for (let x of G) if (((B -= x.w), B <= 0)) { pick = x; break; }
+      let L = pick.list,
+        C = Math.random() * L.reduce((a, K) => a + K.w, 0);
+      for (let K of L) if (((C -= K.w), C <= 0)) return K;
+      return L[0];
     }
     function nb() {
       if (n !== "idle" && n !== "result") return;
@@ -20906,7 +20924,7 @@ Error generating stack: ` +
             })() &&
             Or(waitPlan.current.biteAt - performance.now(), () => {
               /* 특수 미끼를 쓰면 잡동사니가 안 걸림 */
-              let M = !v && Math.random() < 0.12;
+              let M = !v && Math.random() < 0.1;
               ((Mr.current = {
                 fish: M ? null : ab(e, v),
                 junkId: M ? ib() : null,
