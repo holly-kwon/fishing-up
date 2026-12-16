@@ -18520,6 +18520,7 @@ Error generating stack: ` +
         desc: "산타 코트 + 산타 벨벳바지 + 산타 부츠",
         hatName: "산타 모자",
         items: ["h_santa", "t_santa", "b_santa"],
+        price: 9500,
         ready: !0,
       },
       {
@@ -18608,6 +18609,7 @@ Error generating stack: ` +
         desc: "남보라·금색 마법사 의상 (하영: 망토 + 치마, 재용: 망토 재킷 + 바지, 예리: 원피스) + 검정 부츠",
         hatName: "별빛 마법모자",
         items: ["h_wizard"],
+        price: 9000,
         ready: !0,
       },
       {
@@ -18617,6 +18619,7 @@ Error generating stack: ` +
         desc: "남색·금색 왕실 제복 (하영·예리: 원피스·치마, 재용: 재킷 + 바지) + 망토 + 남색 부츠",
         hatName: "황금 왕관",
         items: ["h_crown", "t_gold", "b_gold"],
+        price: 9000,
         ready: !0,
       },
       {
@@ -18657,7 +18660,9 @@ Error generating stack: ` +
       },
     ],
     Mg = (t) => ds.find((e) => e.id === t),
-    nd = (t) => Math.min(7500, t.price ?? t.items.reduce((e, a) => e + (mr(a)?.cost ?? 0), 0)),
+    /* 따로 정한 값(price)이 있으면 그대로 — 낚시왕·마법사 9,000 → 산타 9,500 → 천사·악마 10,000 순으로 맨 뒤 특별 코디.
+       나머지는 아이템 값 합(최대 7,500) */
+    nd = (t) => t.price ?? Math.min(7500, t.items.reduce((e, a) => e + (mr(a)?.cost ?? 0), 0)),
     X5 = {
       santa: {
         jaeyong: { hat: fx },
