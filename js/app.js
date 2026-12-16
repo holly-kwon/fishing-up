@@ -14944,7 +14944,7 @@ Error generating stack: ` +
   };
   /* 보스전 시간제한(초) */
   var BOSS_TIME = 20,
-    BOSS_HEARTS = 10;
+    BOSS_HEARTS = 5;
   function vib(p) {
     try {
       if (window.localStorage.getItem("pisingeobce2-vibe-v1") === "off") return;
@@ -15937,15 +15937,41 @@ Error generating stack: ` +
       ],
     });
   }
-  function rg({ size: t = 22, className: e, purple: pu }) {
-    /* 미끼: 진한 외곽선이 있는 통통한 분홍 지렁이. purple = 특수 미끼(보라) */
+  /* 마을별 미끼: 그 마을에서만 씀(마을에 들어가면 자동으로 그 마을 미끼). 값은 한 번 던질 때 평균 수입의 약 15% */
+  var BAIT = {
+      1: { name: "초보 미끼", price: 1000, c: { ol: "#5a1430", fill: "#ff7aa8", hi: "#ffc4d8", seg: "#c2386b" } },
+      2: { name: "재용 미끼", price: 1500, c: { ol: "#14451c", fill: "#6fd36a", hi: "#c9f5c1", seg: "#2f9a3a" } },
+      3: { name: "하영 미끼", price: 2500, c: { ol: "#2a0845", fill: "#c28cff", hi: "#ecdcff", seg: "#7d3fd0" } },
+      4: { name: "예리 미끼", price: 3500, c: { ol: "#5a3a00", fill: "#ffd23f", hi: "#fff1b0", seg: "#d19a00" } },
+    },
+    /* 레벨로 열린 가장 높은 마을 (퀘스트 미끼 보상은 서 있는 곳이 아니라 이 마을 미끼로 줌) */
+    topZone = (lv) => os.filter((z) => (lv ?? 1) >= z.minLv).reduce((a, z) => Math.max(a, z.id), 1),
+    baitOf = (s, z) => s?.baits?.[z] ?? 0;
+  function rg({ size: t = 22, className: e, purple: pu, zone: zn = 1 }) {
+    /* 미끼: 진한 외곽선이 있는 통통한 지렁이. 색 = 마을(zone). purple = 특수 미끼(무지개 + 금 왕관) */
     let body = "M12 46 C12 30 26 24 34 30 C40 35 46 32 48 24 C50 17 56 16 56 22",
       C = pu
-        ? { ol: "#2a0845", fill: "#d9a8ff", hi: "#f6e9ff", seg: "#8b3fd6" }
-        : { ol: "#5a1430", fill: "#ff7aa8", hi: "#ffc4d8", seg: "#c2386b" };
+        ? { ol: "#3a1450", fill: "url(#rgRainbow)", hi: "#ffffff", seg: "rgba(255,255,255,.75)" }
+        : (BAIT[zn] ?? BAIT[1]).c;
     return pt.jsxs("svg", {
       ...br(t, e),
       children: [
+        pu &&
+          pt.jsx("defs", {
+            children: pt.jsxs("linearGradient", {
+              id: "rgRainbow",
+              x1: "0", y1: "0", x2: "1", y2: "0",
+              gradientUnits: "objectBoundingBox",
+              children: [
+                pt.jsx("stop", { offset: "0", stopColor: "#ff5a5a" }, "a"),
+                pt.jsx("stop", { offset: ".2", stopColor: "#ffa53a" }, "b"),
+                pt.jsx("stop", { offset: ".4", stopColor: "#ffe14a" }, "c"),
+                pt.jsx("stop", { offset: ".6", stopColor: "#5fd46a" }, "d"),
+                pt.jsx("stop", { offset: ".8", stopColor: "#4aa8ff" }, "e"),
+                pt.jsx("stop", { offset: "1", stopColor: "#a066ff" }, "f"),
+              ],
+            }),
+          }),
         pt.jsx("path", { d: body, fill: "none", stroke: C.ol, strokeWidth: 17, strokeLinecap: "round", strokeLinejoin: "round" }),
         pt.jsx("path", { d: body, fill: "none", stroke: C.fill, strokeWidth: 12, strokeLinecap: "round", strokeLinejoin: "round" }),
         pt.jsx("path", { d: "M11 43 C12 32 24 27 32 31", fill: "none", stroke: C.hi, strokeWidth: 3.2, strokeLinecap: "round" }),
@@ -20166,7 +20192,9 @@ Error generating stack: ` +
       lv: 1,
       exp: 0,
       coins: 300,
-      bait: 20,
+      /* bait = 예전 공용 미끼(안 씀, 불러올 때 baits로 옮김). baits = 마을별 미끼 */
+      bait: 0,
+      baits: { 1: 20, 2: 0, 3: 0, 4: 0 },
       specialBait: 0,
       pieces: 0,
       zone: 1,
@@ -20356,6 +20384,12 @@ Error generating stack: ` +
             if (v.suitEquip[O] === "suit_platy") v.suitEquip[O] = "suit_cat";
           for (let O of Object.keys(v.equip)) delete v.equip[O].aura;
           if (!v.fxEquip) v.fxEquip = { jaeyong: {}, hayoung: {}, yeri: {} };
+          /* 마을별 미끼 도입: 예전 공용 미끼는 레벨로 열린 가장 높은 마을 미끼로 옮김 */
+          if (!M.baits) {
+            v.baits = { 1: 0, 2: 0, 3: 0, 4: 0 };
+            v.baits[topZone(v.lv)] = M.bait ?? 0;
+            v.bait = 0;
+          }
           /* 강화 한도: 예전에 최대치를 넘겨 올린 단계는 최대 단계로 맞춤 */
           for (let k of Object.keys(UPG_MAX)) if ((v[k] ?? 1) > UPG_MAX[k]) v[k] = UPG_MAX[k];
           /* 분위기 효과는 세 캐릭터 공용: 예전에 한 캐릭터에만 낀 것이 있으면 (지금 캐릭터 것 우선) 나머지에도 끼운다 */
@@ -20896,7 +20930,7 @@ Error generating stack: ` +
           : 0,
       $g = e && e.house < UPG_MAX.house && e.coins >= upgCost(e.house, "house") ? 1 : 0,
       Jg = e && e.bossGauge >= 20 ? 1 : 0,
-      Wg = e && e.bait <= 0 ? 1 : 0,
+      Wg = e && baitOf(e, e.zone) <= 0 ? 1 : 0,
       Fg = e && e.bag.length >= ws ? 1 : 0,
       /* 빨간 배지는 꼭 봐야 할 때만: 도감 새로 등록(숫자, 도감을 열면 사라짐), 미끼가 떨어졌을 때 상점.
          (받을 퀘스트 보상은 위 아이콘, 보스는 링 버튼) */
@@ -21033,10 +21067,11 @@ Error generating stack: ` +
        신화는 늘 조금씩 나오고, 낚시터마다 정해진 조건을 맞추면 훨씬 잘 나옴:
        햇살 거북(c16) 특수 미끼 · 최재용(j16) 10콤보 · 하용이(h16) 5콤보 · 최예리(f19) 특수 미끼 + 5콤보 */
     const GRADE_ODDS = {
-      base: [45, 22, 13, 6, 3, 1],
-      combo: [40, 21, 16, 8, 4, 1],
-      special: [30, 22, 26, 12, 6, 4],
-      condSpecial: [20, 20, 25, 13, 7, 15],
+      /* 신화 하향: 기본 0.3 · 콤보 0.5 · 특수 2 · 조건+특수 6 (조건만은 아래에서 2) */
+      base: [45, 22, 13, 6, 3, 0.3],
+      combo: [40, 21, 16, 8, 4, 0.5],
+      special: [30, 22, 26, 12, 6, 2],
+      condSpecial: [20, 20, 25, 13, 7, 6],
     };
     function mythCond(id, v, M) {
       if (id === "c16") return M;
@@ -21050,11 +21085,11 @@ Error generating stack: ` +
         myth = O.find((K) => K.grade === "신화"),
         cond = myth ? mythCond(myth.id, v, M) : !1,
         odds = (cond && M ? GRADE_ODDS.condSpecial : M ? GRADE_ODDS.special : v.combo >= 5 ? GRADE_ODDS.combo : GRADE_ODDS.base).slice();
-      /* 조건만 맞추고 특수 미끼는 없을 때: 신화 6%, 나머지는 비율대로 줄임 */
+      /* 조건만 맞추고 특수 미끼는 없을 때: 신화 2%, 나머지는 비율대로 줄임 */
       if (cond && !M) {
         let rest = odds.slice(0, 5).reduce((a, b) => a + b, 0),
           total = rest + odds[5];
-        odds = odds.slice(0, 5).map((x) => (x * (total - 6)) / rest).concat(6);
+        odds = odds.slice(0, 5).map((x) => (x * (total - 2)) / rest).concat(2);
       }
       /* 펫·칭호·찌 강화·핫타임 보너스는 레어 이상 등급을 더 키움 */
       let bonus =
@@ -21062,7 +21097,8 @@ Error generating stack: ` +
         titleBonus.rare +
         bobberRare(v.bobberLv) +
         (v.zone === hotZone.zone && hotZone.type === "rare" ? 1.0 : 0);
-      odds = odds.map((x, gi) => (gi >= 2 ? x * (1 + bonus) : x));
+      /* 신화(gi 5)에는 보너스를 곱하지 않음 */
+      odds = odds.map((x, gi) => (gi >= 2 && gi < 5 ? x * (1 + bonus) : x));
       /* 이 낚시터에 없는 등급은 빼고 다시 나눔 */
       let G = Xf.map((g, gi) => ({ list: O.filter((K) => K.grade === g), w: odds[gi] })).filter((x) => x.list.length),
         B = Math.random() * G.reduce((a, x) => a + x.w, 0),
@@ -21080,9 +21116,9 @@ Error generating stack: ` +
         return;
       }
       /* 특수 미끼를 켜고 있으면 일반 미끼가 0개여도 던질 수 있음 */
-      if (e.bait <= 0 && !(z && e.specialBait > 0)) {
-        /* 코인이 있으면 그 자리에서 바로 사게 묻고, 없으면 상점 미끼 칸으로 */
-        if (e.coins >= 1000) setBaitAsk(!0);
+      if (baitOf(e, e.zone) <= 0 && !(z && e.specialBait > 0)) {
+        /* 이 마을 미끼가 없을 때: 코인이 있으면 그 자리에서 바로 사게 묻고, 없으면 상점 미끼 칸으로 */
+        if (e.coins >= BAIT[e.zone].price) setBaitAsk(!0);
         else (Se("미끼가 다 떨어졌어요! 코인이 부족해요."), c("bait"), s("shop"));
         return;
       }
@@ -21090,7 +21126,7 @@ Error generating stack: ` +
       (Dt((M) => {
         /* 특수 미끼를 쓰면 특수 미끼만 1개 (일반 미끼는 그대로) */
         if (v) M.specialBait -= 1;
-        else M.bait -= 1;
+        else M.baits[M.zone] = (M.baits[M.zone] ?? 0) - 1;
         return M;
       }),
         window.clearTimeout(viTimerRef.current),
@@ -21293,7 +21329,7 @@ Error generating stack: ` +
               : x < 0.4
                 ? { kind: "bait", n: 3 + Math.floor(Math.random() * 3) }
                 : { kind: "coins", n: Math.round((40 + e.zone * 40) * (1 + Math.random() * 1.5)) };
-      if (g.kind === "bait") g.label = `미끼 +${g.n}`;
+      if (g.kind === "bait") g.label = `${BAIT[e.zone].name} +${g.n}`;
       if (g.kind === "coins") g.label = `코인 +${Rt(g.n)}`;
       window.setTimeout(() => setPetGift({ ...g, nonce: Date.now() }), 900);
     }
@@ -21302,7 +21338,7 @@ Error generating stack: ` +
       if (!g) return;
       setPetGift(null);
       petGiftAt.current = Date.now();
-      Dt((y) => ((y[g.kind] = (y[g.kind] ?? 0) + g.n), y));
+      Dt((y) => (g.kind === "bait" ? (y.baits[y.zone] = baitOf(y, y.zone) + g.n) : (y[g.kind] = (y[g.kind] ?? 0) + g.n), y));
       Snd("coins");
       vib(30);
       Se(`${(Hr?.name ?? "펫").split(" (")[0]}가 물어온 선물! ${g.label}`);
@@ -21312,7 +21348,7 @@ Error generating stack: ` +
       let x = Math.random();
       if (x < 0.06) return { kind: "pieces", n: 1, icon: "🧵", label: "의상 조각 +1", good: 3 };
       if (x < 0.16) return { kind: "specialBait", n: 1, icon: "✨", label: "특수 미끼 +1", good: 2 };
-      if (x < 0.4) return { kind: "bait", n: 5, icon: "🪱", label: "미끼 +5", good: 1 };
+      if (x < 0.4) return { kind: "bait", n: 5, icon: "🪱", label: `${BAIT[e.zone].name} +5`, good: 1 };
       if (x < 0.78) {
         let n = Math.round((120 + e.zone * 80) * (1 + Math.random()));
         return { kind: "coins", n, icon: "🪙", label: `코인 +${Rt(n)}`, good: 1 };
@@ -21326,7 +21362,7 @@ Error generating stack: ` +
       if (!chestGame || chestGame.pick !== null) return;
       let g = chestGame.prizes[k];
       setChestGame({ ...chestGame, pick: k });
-      Dt((y) => ((y[g.kind] = (y[g.kind] ?? 0) + g.n), y));
+      Dt((y) => (g.kind === "bait" ? (y.baits[y.zone] = baitOf(y, y.zone) + g.n) : (y[g.kind] = (y[g.kind] ?? 0) + g.n), y));
       Snd(g.good >= 2 ? "catchRare" : g.good ? "coins" : "junk");
       vib(g.good ? [40, 30, 60] : 30);
     }
@@ -21520,9 +21556,12 @@ Error generating stack: ` +
         r.jsxs("div", {
           ref: N,
           className: "relative min-h-0 flex-1 overflow-hidden",
+          /* 보스 빗나감은 크게, 입질 "!"는 살짝 흔들림 */
           style: bossFlash
             ? { animation: "bossShake 0.22s ease-in-out" }
-            : void 0,
+            : n === "bite"
+              ? { animation: "biteShake 0.3s ease-in-out" }
+              : void 0,
           children: [
             r.jsx("img", {
               src: od[e.zone],
@@ -21762,7 +21801,7 @@ Error generating stack: ` +
                               justifyContent: "center",
                               filter: "drop-shadow(0 1px 1px rgba(0,0,0,.35))",
                             },
-                            children: r.jsx(rg, { size: 30 }),
+                            children: r.jsx(rg, { size: 30, zone: e.zone }),
                           }),
                           r.jsx("span", {
                             "aria-hidden": !0,
@@ -21796,7 +21835,7 @@ Error generating stack: ` +
                               fontSize: 13,
                               fontWeight: 800,
                             },
-                            children: e.bait > 99 ? "99+" : e.bait,
+                            children: baitOf(e, e.zone) > 99 ? "99+" : baitOf(e, e.zone),
                           }),
                         ],
                       }),
@@ -23491,22 +23530,23 @@ Error generating stack: ` +
                     boxShadow: "0 0 0 2px #6b4714, 0 8px 20px rgba(10,25,55,.35)",
                   },
                   children: [
-                    r.jsx("div", { className: "text-[18px] font-black", style: { color: "#1d3252" }, children: "미끼가 다 떨어졌어요" }),
+                    r.jsx("div", { className: "text-[18px] font-black", style: { color: "#1d3252" }, children: `${BAIT[e.zone].name}가 다 떨어졌어요` }),
                     r.jsx("div", {
                       className: "mt-1 font-sans text-[12px] font-bold text-slate-500",
                       children: `보유 코인 ${e.coins.toLocaleString()}`,
                     }),
                     r.jsx(Qt, {
-                      ariaLabel: "미끼 20개 사기",
+                      ariaLabel: `${BAIT[e.zone].name} 20개 사기`,
                       className: "mt-3 w-full py-2.5 text-[15px]",
-                      disabled: e.coins < 1000,
+                      disabled: e.coins < BAIT[e.zone].price,
                       onClick: () => {
-                        Dt((y) => (y.coins < 1000 ? y : ((y.coins -= 1000), (y.bait += 20), y)));
+                        let pr = BAIT[e.zone].price;
+                        Dt((y) => (y.coins < pr ? y : ((y.coins -= pr), (y.baits[y.zone] = baitOf(y, y.zone) + 20), y)));
                         Snd("coins");
                         setBaitAsk(!1);
-                        Se("미끼 20개 구매! 바로 던져 보세요");
+                        Se(`${BAIT[e.zone].name} 20개 구매! 바로 던져 보세요`);
                       },
-                      children: "미끼 20개 사기 (1,000코인)",
+                      children: `20개 사기 (${BAIT[e.zone].price.toLocaleString()}코인)`,
                     }),
                     r.jsx("button", {
                       type: "button",
@@ -23978,6 +24018,7 @@ Error generating stack: ` +
         /* 펫 선물상자: 잠깐 쉬었다가 좌우로 덜덜 흔들림 */
         @keyframes petGiftShake { 0%,55%,100%{transform:translateX(0) rotate(0)} 61%{transform:translateX(-3px) rotate(-14deg)} 68%{transform:translateX(3px) rotate(12deg)} 75%{transform:translateX(-3px) rotate(-10deg)} 82%{transform:translateX(2px) rotate(8deg)} 89%{transform:translateX(-1px) rotate(-4deg)} }
         @keyframes heartLose { 0%{transform:scale(1.35)} 40%{transform:scale(.8) rotate(-12deg)} 100%{transform:scale(1)} }
+        @keyframes biteShake { 0%,100%{transform:translate(0,0)} 25%{transform:translate(-2.5px,1.5px)} 50%{transform:translate(2.5px,-1px)} 75%{transform:translate(-1.5px,-1px)} }
         @keyframes bossShake { 0%,100%{transform:translate(0,0)} 20%{transform:translate(-5px,3px)} 45%{transform:translate(5px,-3px)} 70%{transform:translate(-3px,-2px)} }
         @keyframes petFloat { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-4px)} }
         @keyframes petTilt { 0%,100%{transform:rotate(-4deg)} 50%{transform:rotate(4deg)} }
@@ -25334,39 +25375,62 @@ Error generating stack: ` +
           r.jsxs("div", {
             className: "flex flex-col gap-2",
             children: [
-              r.jsxs("div", {
-                className: "rounded-2xl bg-white p-3 ds-card",
-                children: [
-                  r.jsxs("div", {
-                    className:
-                      "flex items-center gap-2 font-black text-slate-800",
-                    children: [r.jsx(rg, { size: 30 }), " 미끼 20개 = 1,000코인"],
-                  }),
-                  r.jsx(Qt, {
-                    ariaLabel: "미끼 20개 사기",
-                    disabled: t.coins < 1000,
-                    className: "mt-2 w-full py-2.5 text-[14px]",
-                    onClick: () => {
-                      (e((y) => ((y.coins -= 1000), (y.bait += 20), y)),
-                        a(`미끼 20개 구매! (보유 ${t.bait + 20}개)`));
-                    },
-                    children: "미끼 20개 사기 (1,000코인)",
-                  }),
-                  r.jsx(Qt, {
-                    ariaLabel: "오늘의 무료 미끼 받기",
-                    disabled: t.freeBaitDate === ms(),
-                    tone: "light",
-                    className: "mt-2 w-full py-2.5 text-[14px]",
-                    onClick: () => {
-                      (e((y) => ((y.bait += 5), (y.freeBaitDate = ms()), y)),
-                        a("오늘의 무료 미끼 5개!"));
-                    },
-                    children:
-                      t.freeBaitDate === ms()
-                        ? "오늘의 무료 미끼는 이미 받았어요"
-                        : "오늘의 무료 미끼 5개 받기",
-                  }),
-                ],
+              /* 마을별 미끼 4종: 지금 있는 마을 미끼를 맨 위에 강조, 레벨이 안 되는 마을 미끼는 잠금 */
+              ...[t.zone, ...[1, 2, 3, 4].filter((z) => z !== t.zone)].map((z) => {
+                let b = BAIT[z],
+                  zn = os.find((o) => o.id === z),
+                  locked = t.lv < (zn?.minLv ?? 1),
+                  here = z === t.zone;
+                return r.jsxs(
+                  "div",
+                  {
+                    className: "flex items-center gap-2 rounded-2xl bg-white p-3 ds-card",
+                    style: { ...(here ? { boxShadow: `0 0 0 2.5px ${b.c.fill}` } : {}), ...(locked ? { opacity: 0.55 } : {}) },
+                    children: [
+                      r.jsx(rg, { size: 34, zone: z }),
+                      r.jsxs("div", {
+                        className: "min-w-0 flex-1",
+                        children: [
+                          r.jsxs("div", {
+                            className: "font-black text-slate-800",
+                            style: { fontSize: 14 },
+                            children: [b.name, here && r.jsx("span", { className: "ml-1 text-[11px] font-bold", style: { color: b.c.seg }, children: "지금 마을" })],
+                          }),
+                          r.jsx("div", {
+                            className: "text-[12px] font-bold text-slate-500",
+                            children: locked ? `🔒 Lv.${zn?.minLv} ${zn?.name} 열리면 살 수 있어요` : `${zn?.name} 전용 · 보유 ${baitOf(t, z)}개`,
+                          }),
+                        ],
+                      }),
+                      r.jsx(Qt, {
+                        ariaLabel: `${b.name} 20개 사기`,
+                        disabled: locked || t.coins < b.price,
+                        className: "py-2 text-[13px]",
+                        onClick: () => {
+                          if (locked || t.coins < b.price) return;
+                          (e((y) => ((y.coins -= b.price), (y.baits[z] = baitOf(y, z) + 20), y)),
+                            a(`${b.name} 20개 구매! (보유 ${baitOf(t, z) + 20}개)`));
+                        },
+                        children: locked ? "잠김" : `20개 ${b.price.toLocaleString()}`,
+                      }),
+                    ],
+                  },
+                  "bait" + z,
+                );
+              }),
+              r.jsx(Qt, {
+                ariaLabel: "오늘의 무료 초보 미끼 받기",
+                disabled: t.freeBaitDate === ms(),
+                tone: "light",
+                className: "w-full py-2.5 text-[14px]",
+                onClick: () => {
+                  (e((y) => ((y.baits[1] = baitOf(y, 1) + 5), (y.freeBaitDate = ms()), y)),
+                    a("오늘의 무료 초보 미끼 5개!"));
+                },
+                children:
+                  t.freeBaitDate === ms()
+                    ? "오늘의 무료 미끼는 이미 받았어요"
+                    : "오늘의 무료 초보 미끼 5개 받기",
               }),
               /* 특수 미끼 판매: 2개 = 10,000코인. 보너스를 다 쌓고 4번 낚시터에서 조건까지 맞춰도 한 번에 더 버는 코인이 약 4,900이라,
                  사서 쓰면 코인은 늘 손해(신화 확률을 사는 아이템) */
@@ -25945,7 +26009,7 @@ Error generating stack: ` +
       id: "upgrade1",
       name: (s) => (isAllMaxUpg(s) ? "에픽 물고기 1마리 낚기" : "장비 강화 1회"),
       goal: 1,
-      reward: "미끼 +10",
+      reward: "미끼 +5",
       get: (t, s) => (isAllMaxUpg(s) ? (t.epic ?? 0) : t.upgrade),
     },
   ];
@@ -25954,11 +26018,12 @@ Error generating stack: ` +
       i = ps.filter((s) => n.claimed.includes(s.id)).length;
     function l(s) {
       (e((o) => {
-        if ((o.quest.claimed.push(s), s === "login")) o.bait += 5;
+        /* 미끼 보상은 서 있는 마을이 아니라 레벨로 열린 가장 높은 마을 미끼 */
+        if ((o.quest.claimed.push(s), s === "login")) o.baits[topZone(o.lv)] = baitOf(o, topZone(o.lv)) + 5;
         if (s === "catch5") o.coins += 300;
         if (s === "rare1") o.specialBait += 1;
         if (s === "perfect3") o.coins += 500;
-        if (s === "upgrade1") o.bait += 10;
+        if (s === "upgrade1") o.baits[topZone(o.lv)] = baitOf(o, topZone(o.lv)) + 5;
         if (o.quest.claimed.length >= ps.length && !o.quest.allClaimed)
           ((o.quest.allClaimed = !0), (o.pieces += 1));
         return o;
