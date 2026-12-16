@@ -18431,10 +18431,10 @@ Error generating stack: ` +
    * ============================================================ */
   var rx = "assets/coordi/santa_jaeyong.webp",
     cx = "assets/coordi/santa_hayoung.webp",
-    ux = "assets/coordi/santa_yeri.webp",
+    ux = "assets/coordi/santa_yeri.webp?v=2",
     fx = "assets/coordi/santahat_jaeyong.webp",
     dx = "assets/coordi/santahat_hayoung.webp",
-    hx = "assets/coordi/santahat_yeri.webp",
+    hx = "assets/coordi/santahat_yeri.webp?v=2",
     px = "assets/coordi/captain_jaeyong.webp",
     mx = "assets/coordi/captain_hayoung.webp",
     gx = "assets/coordi/captain_yeri.webp",
