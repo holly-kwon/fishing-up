@@ -16304,7 +16304,7 @@ Error generating stack: ` +
       {
         id: "suit_shark",
         name: "상어 슈트",
-        desc: "회색 후드에 상어 이빨, 등지느러미와 꼬리",
+        desc: "파란 후드에 상어 이빨, 지느러미와 꼬리, 상어 슬리퍼",
         pieces: 15,
         legacyId: "body_shark",
       },
@@ -16337,42 +16337,53 @@ Error generating stack: ` +
       {
         id: "suit_cat",
         name: "고양이 슈트",
-        desc: "크림 몸에 주황 줄무늬, 고양이 귀와 줄무늬 꼬리",
+        desc: "크림 몸에 주황·회색 얼룩, 고양이 귀와 꼬리",
         pieces: 15,
         legacyId: "body_cat",
+      },
+      {
+        id: "suit_frog",
+        name: "개구리 슈트",
+        desc: "초록 몸에 동그란 눈 후드, 노란 배, 물갈퀴 발",
+        pieces: 15,
       },
     ],
     Jf = (t) => us.find((e) => e.id === t),
     Hn = {
       suit_shark: {
-        jaeyong: "assets/suit/shark_jaeyong.webp",
-        hayoung: "assets/suit/shark_hayoung.webp",
-        yeri: "assets/suit/shark_yeri.webp",
+        jaeyong: "assets/suit/shark_jaeyong.webp?v=153",
+        hayoung: "assets/suit/shark_hayoung.webp?v=153",
+        yeri: "assets/suit/shark_yeri.webp?v=153",
       },
       suit_pig: {
-        jaeyong: "assets/suit/pig_jaeyong.webp",
-        hayoung: "assets/suit/pig_hayoung.webp",
-        yeri: "assets/suit/pig_yeri.webp",
+        jaeyong: "assets/suit/pig_jaeyong.webp?v=153",
+        hayoung: "assets/suit/pig_hayoung.webp?v=153",
+        yeri: "assets/suit/pig_yeri.webp?v=153",
       },
       suit_dino: {
-        jaeyong: "assets/suit/dino_jaeyong.webp",
-        hayoung: "assets/suit/dino_hayoung.webp",
-        yeri: "assets/suit/dino_yeri.webp",
+        jaeyong: "assets/suit/dino_jaeyong.webp?v=153",
+        hayoung: "assets/suit/dino_hayoung.webp?v=153",
+        yeri: "assets/suit/dino_yeri.webp?v=153",
       },
       suit_penguin: {
-        jaeyong: "assets/suit/penguin_jaeyong.webp",
-        hayoung: "assets/suit/penguin_hayoung.webp",
-        yeri: "assets/suit/penguin_yeri.webp",
+        jaeyong: "assets/suit/penguin_jaeyong.webp?v=153",
+        hayoung: "assets/suit/penguin_hayoung.webp?v=153",
+        yeri: "assets/suit/penguin_yeri.webp?v=153",
       },
       suit_bear: {
-        jaeyong: "assets/suit/bear_jaeyong.webp",
-        hayoung: "assets/suit/bear_hayoung.webp",
-        yeri: "assets/suit/bear_yeri.webp",
+        jaeyong: "assets/suit/bear_jaeyong.webp?v=153",
+        hayoung: "assets/suit/bear_hayoung.webp?v=153",
+        yeri: "assets/suit/bear_yeri.webp?v=153",
       },
       suit_cat: {
-        jaeyong: "assets/suit/cat_jaeyong.webp",
-        hayoung: "assets/suit/cat_hayoung.webp",
-        yeri: "assets/suit/cat_yeri.webp?v=2" /* 배경에 흐린 분홍 박스가 남아 있던 그림을 정리함 */,
+        jaeyong: "assets/suit/cat_jaeyong.webp?v=153",
+        hayoung: "assets/suit/cat_hayoung.webp?v=153",
+        yeri: "assets/suit/cat_yeri.webp?v=153" /* 새 그림으로 교체 (v153) */,
+      },
+      suit_frog: {
+        jaeyong: "assets/suit/frog_jaeyong.webp?v=153",
+        hayoung: "assets/suit/frog_hayoung.webp?v=153",
+        yeri: "assets/suit/frog_yeri.webp?v=153",
       },
     },
     fs = [
@@ -20010,6 +20021,106 @@ Error generating stack: ` +
       3: { x: 28, bottomPct: 21 },
       4: { x: 28, bottomPct: 21 },
     };
+  /* 상점 썸네일용 측정값 — [얼굴 가운데 x, 발끝 y, 그림 너비, 그림 높이], 모두 "눈~발끝 거리"를 1로 잡은 값.
+   * 그림이 바뀌면 다시 재서 넣어야 함 (눈 두 개 가운데·발끝을 기준으로 맞춤) */
+  var SHOP_THUMB = {
+    "assets/coordi/angelhat_hayoung.webp": [0.444, 1.949, 1.167, 1.987],
+    "assets/coordi/angelhat_jaeyong.webp": [0.373, 1.784, 1.275, 1.818],
+    "assets/coordi/angelhat_yeri.webp": [0.527, 1.914, 1.347, 1.949],
+    "assets/coordi/camping_hayoung.webp": [0.448, 1.658, 1.174, 1.693],
+    "assets/coordi/camping_jaeyong.webp": [0.368, 1.501, 1.274, 1.539],
+    "assets/coordi/camping_yeri.webp": [0.531, 1.617, 1.347, 1.652],
+    "assets/coordi/campushat_hayoung.webp": [0.446, 1.954, 1.164, 1.980],
+    "assets/coordi/campushat_jaeyong.webp": [0.369, 1.780, 1.271, 1.812],
+    "assets/coordi/campushat_yeri.webp": [0.529, 1.912, 1.342, 1.941],
+    "assets/coordi/captainhat_hayoung.webp": [0.448, 1.963, 1.175, 1.999],
+    "assets/coordi/captainhat_jaeyong.webp": [0.372, 1.782, 1.274, 1.816],
+    "assets/coordi/captainhat_yeri.webp": [0.533, 1.917, 1.348, 1.951],
+    "assets/coordi/devilhat_hayoung.webp": [0.448, 1.956, 1.171, 1.993],
+    "assets/coordi/devilhat_jaeyong.webp": [0.373, 1.785, 1.276, 1.820],
+    "assets/coordi/devilhat_yeri.webp": [0.536, 1.916, 1.348, 1.951],
+    "assets/coordi/kinghat_hayoung.webp": [0.448, 1.964, 1.175, 2.000],
+    "assets/coordi/kinghat_jaeyong.webp": [0.372, 1.783, 1.275, 1.818],
+    "assets/coordi/kinghat_yeri.webp": [0.534, 1.918, 1.349, 1.951],
+    "assets/coordi/marinehat_hayoung.webp": [0.447, 1.956, 1.167, 1.986],
+    "assets/coordi/marinehat_jaeyong.webp": [0.368, 1.779, 1.269, 1.809],
+    "assets/coordi/marinehat_yeri.webp": [0.530, 1.913, 1.344, 1.944],
+    "assets/coordi/pro_hayoung.webp": [0.446, 1.652, 1.164, 1.680],
+    "assets/coordi/pro_jaeyong.webp": [0.368, 1.503, 1.271, 1.536],
+    "assets/coordi/pro_yeri.webp": [0.530, 1.617, 1.345, 1.650],
+    "assets/coordi/rainhat_hayoung.webp": [0.438, 1.950, 1.159, 1.972],
+    "assets/coordi/rainhat_jaeyong.webp": [0.363, 1.778, 1.267, 1.806],
+    "assets/coordi/rainhat_yeri.webp": [0.529, 1.921, 1.348, 1.951],
+    "assets/coordi/resorthat_hayoung.webp": [0.666, 1.949, 1.604, 1.971],
+    "assets/coordi/resorthat_jaeyong.webp": [0.572, 1.784, 1.678, 1.810],
+    "assets/coordi/resorthat_yeri.webp": [0.746, 1.916, 1.784, 1.945],
+    "assets/coordi/santahat_hayoung.webp": [0.449, 1.964, 1.176, 2.001],
+    "assets/coordi/santahat_jaeyong.webp": [0.371, 1.781, 1.274, 1.816],
+    "assets/coordi/santahat_yeri.webp": [0.529, 1.917, 1.348, 1.950],
+    "assets/coordi/sportshat_hayoung.webp": [0.441, 1.961, 1.174, 1.999],
+    "assets/coordi/sportshat_jaeyong.webp": [0.367, 1.777, 1.272, 1.813],
+    "assets/coordi/sportshat_yeri.webp": [0.532, 1.914, 1.346, 1.947],
+    "assets/coordi/springhat_hayoung.webp": [0.448, 1.952, 1.168, 1.988],
+    "assets/coordi/springhat_jaeyong.webp": [0.371, 1.781, 1.273, 1.815],
+    "assets/coordi/springhat_yeri.webp": [0.532, 1.914, 1.346, 1.947],
+    "assets/coordi/street_hayoung.webp": [0.446, 1.652, 1.165, 1.680],
+    "assets/coordi/street_jaeyong.webp": [0.367, 1.503, 1.270, 1.534],
+    "assets/coordi/street_yeri.webp": [0.529, 1.615, 1.343, 1.647],
+    "assets/coordi/vacation_hayoung.webp": [0.447, 1.654, 1.171, 1.690],
+    "assets/coordi/vacation_jaeyong.webp": [0.369, 1.506, 1.277, 1.542],
+    "assets/coordi/vacation_yeri.webp": [0.531, 1.618, 1.346, 1.651],
+    "assets/coordi/wizardhat_hayoung.webp": [0.449, 1.963, 1.176, 2.001],
+    "assets/coordi/wizardhat_jaeyong.webp": [0.372, 1.781, 1.272, 1.813],
+    "assets/coordi/wizardhat_yeri.webp": [0.532, 1.917, 1.348, 1.950],
+    "assets/suit/bear_hayoung.webp": [0.448, 1.962, 1.175, 2.000],
+    "assets/suit/bear_jaeyong.webp": [0.376, 1.781, 1.275, 1.817],
+    "assets/suit/bear_yeri.webp": [0.543, 1.916, 1.347, 1.949],
+    "assets/suit/cat_hayoung.webp": [0.449, 1.964, 1.175, 2.000],
+    "assets/suit/cat_jaeyong.webp": [0.380, 1.784, 1.275, 1.818],
+    "assets/suit/cat_yeri.webp": [0.492, 1.914, 1.347, 1.949],
+    "assets/suit/dino_hayoung.webp": [0.449, 1.956, 1.170, 1.992],
+    "assets/suit/dino_jaeyong.webp": [0.378, 1.782, 1.275, 1.818],
+    "assets/suit/dino_yeri.webp": [0.538, 1.912, 1.343, 1.943],
+    "assets/suit/frog_hayoung.webp": [0.449, 1.957, 1.171, 1.993],
+    "assets/suit/frog_jaeyong.webp": [0.380, 1.782, 1.275, 1.818],
+    "assets/suit/frog_yeri.webp": [0.538, 1.912, 1.343, 1.943],
+    "assets/suit/penguin_hayoung.webp": [0.450, 1.961, 1.173, 1.997],
+    "assets/suit/penguin_jaeyong.webp": [0.382, 1.782, 1.274, 1.816],
+    "assets/suit/penguin_yeri.webp": [0.547, 1.911, 1.345, 1.946],
+    "assets/suit/pig_hayoung.webp": [0.449, 1.964, 1.175, 2.000],
+    "assets/suit/pig_jaeyong.webp": [0.377, 1.783, 1.275, 1.817],
+    "assets/suit/pig_yeri.webp": [0.535, 1.913, 1.346, 1.948],
+    "assets/suit/shark_hayoung.webp": [0.451, 1.962, 1.175, 1.999],
+    "assets/suit/shark_jaeyong.webp": [0.373, 1.781, 1.272, 1.814],
+    "assets/suit/shark_yeri.webp": [0.537, 1.916, 1.347, 1.949]
+  };
+  /* 상점 썸네일 — 캐릭터 얼굴을 가운데에 두고, 모든 코디·슈트를 같은 크기로 꽉 차게 보여 줌 (낚싯대 끝은 잘림) */
+  function ShopThumb({ src: t, w: e, h: a, label: l }) {
+    let n = SHOP_THUMB[(t ?? "").split("?")[0]],
+      k = (a * 0.965) / 1.64;
+    return r.jsx("div", {
+      className: "relative shrink-0 overflow-hidden rounded-xl bg-[#bfe3f5]",
+      style: { width: e, height: a },
+      "aria-label": l,
+      children: r.jsx("img", {
+        src: t,
+        alt: "",
+        draggable: !1,
+        className: "pointer-events-none absolute max-w-none select-none",
+        style: n
+          ? {
+              left: e / 2 - n[0] * k,
+              top: a * 0.975 - n[1] * k,
+              width: n[2] * k,
+              height: n[3] * k,
+              maxWidth: "none",
+              maxHeight: "none",
+              filter: "drop-shadow(0 4px 4px rgba(0,40,80,0.3))",
+            }
+          : { inset: 0, width: "100%", height: "100%", objectFit: "contain" },
+      }),
+    });
+  }
   function id({
     char: t,
     w: e,
@@ -25066,7 +25177,15 @@ Error generating stack: ` +
           className:
             "mb-2 flex items-stretch gap-2.5 rounded-2xl bg-white p-2.5 ds-card",
           children: [
-            r.jsx("div", {
+            /* 코디·슈트만 입었으면(날개·오라 없음) 상점 썸네일과 같은 방식으로 가운데 맞춤 */
+            (p || (d && C)) && !s?.wing && !s?.aura
+              ? r.jsx(ShopThumb, {
+                  src: p ?? C,
+                  w: 104,
+                  h: 142,
+                  label: `${o} 착용 미리보기`,
+                })
+              : r.jsx("div", {
               className:
                 "relative flex w-[104px] shrink-0 items-end justify-center rounded-xl bg-[#bfe3f5] pt-6",
               children: r.jsx("div", {
@@ -25257,23 +25376,11 @@ Error generating stack: ` +
                       "flex items-center gap-3 rounded-2xl bg-white p-3 ds-card",
                     children: [
                       at
-                        ? r.jsx(id, {
-                            char: t.char,
+                        ? r.jsx(ShopThumb, {
+                            src: at,
                             w: 76,
                             h: 104,
-                            clip: !0,
-                            tall: q,
                             label: `${y.name} 코디 착용 미리보기`,
-                            children: r.jsx(sn, {
-                              char: t.char,
-                              equip: {},
-                              alt: `${o} ${y.name} 코디 미리보기`,
-                              coordi: {
-                                img: at,
-                                hat: q,
-                                pad: Yn(y.id, t.char, q),
-                              },
-                            }),
                           })
                         : r.jsx("div", {
                             className:
@@ -25566,19 +25673,11 @@ Error generating stack: ` +
                       "flex items-center gap-3 rounded-2xl bg-white p-3 ds-card",
                     children: [
                       q &&
-                        r.jsx(id, {
-                          char: t.char,
+                        r.jsx(ShopThumb, {
+                          src: q,
                           w: 76,
                           h: 104,
-                          clip: !0,
-                          tall: !0,
                           label: `${y.name} 착용 미리보기`,
-                          children: r.jsx(sn, {
-                            char: t.char,
-                            equip: {},
-                            alt: `${o} ${y.name} 미리보기`,
-                            coordi: { img: q, hat: !0 },
-                          }),
                         }),
                       r.jsxs("div", {
                         className: "relative min-w-0 flex-1",
