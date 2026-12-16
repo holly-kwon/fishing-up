@@ -20281,6 +20281,16 @@ Error generating stack: ` +
         setTitlePop(info);
       }
     }, [okTitlesKey]);
+    /* 크리스마스 프레임을 얻는 순간 축하 카드 */
+    let xmasPrev = H.useRef(null);
+    H.useEffect(() => {
+      if (!e) return;
+      if (xmasPrev.current === !1 && e.xmasFrame) {
+        Snd("reward");
+        setTitlePop({ kind: "frame", id: "frame_xmas", name: "크리스마스 프레임", cond: `이벤트 기간에 물고기 ${XMAS_GOAL}마리 달성` });
+      }
+      xmasPrev.current = !!e.xmasFrame;
+    }, [!!e, e?.xmasFrame]);
     let Dt = H.useCallback(
       (v) => {
         a((M) => {
@@ -20993,6 +21003,15 @@ Error generating stack: ` +
         )
           Z.quest.rare += 1;
         if (K) Z.quest.perfect += 1;
+        /* 크리스마스 이벤트 기간: 물고기 수 세고, 25마리면 프레임 획득 */
+        {
+          let x = xmasInfo();
+          if (x.on) {
+            if (Z.xmasYear !== x.year) ((Z.xmasYear = x.year), (Z.xmasCatches = 0));
+            Z.xmasCatches = (Z.xmasCatches ?? 0) + 1;
+            if (Z.xmasCatches >= XMAS_GOAL) Z.xmasFrame = !0;
+          }
+        }
         return (Yr(Z, v.exp), Z);
       }),
         T({
@@ -21016,6 +21035,9 @@ Error generating stack: ` +
               e.combo + 1 >= 2 &&
               `콤보 ${e.combo + 1}연속!${(e.combo + 1) % 5 === 0 ? ` 보너스 +${Math.min(300, (e.combo + 1) * 10)}코인` : ""}`,
             Mr.current.special && "✨ 특수 미끼 효과 (희귀 확률 UP)",
+            xmasInfo().on &&
+              !e.xmasFrame &&
+              `🎄 크리스마스 이벤트 ${Math.min(xmasCount(e) + 1, XMAS_GOAL)}/${XMAS_GOAL}마리`,
             `경험치 +${Math.round(v.exp * (1 + _s.exp))}`,
           ].filter(Boolean),
         }),
@@ -21659,7 +21681,7 @@ Error generating stack: ` +
                             type: "button",
                             "aria-label": hotZone.on ? "핫타임 낚시터 보기" : "다음 핫타임 보기",
                             onClick: () => s("spot"),
-                            className: "font-sans",
+                            className: `font-sans${hotZone.on ? " animate-[hotPulse_1.6s_ease-in-out_infinite]" : ""}`,
                             style: {
                               alignSelf: "flex-start",
                               display: "inline-flex",
@@ -21672,6 +21694,11 @@ Error generating stack: ` +
                               borderRadius: 999,
                               background: "rgba(13,42,80,.82)",
                               border: `1px solid ${!hotZone.on ? "rgba(203,213,225,.5)" : hotZone.type === "rare" ? "rgba(253,186,116,.75)" : "rgba(110,231,183,.75)"}`,
+                              boxShadow: hotZone.on
+                                ? hotZone.type === "rare"
+                                  ? "0 0 10px rgba(251,146,60,.55)"
+                                  : "0 0 10px rgba(52,211,153,.55)"
+                                : void 0,
                               color: !hotZone.on ? "#cbd5e1" : hotZone.type === "rare" ? "#fed7aa" : "#a7f3d0",
                               fontSize: 11,
                               fontWeight: 900,
@@ -21683,7 +21710,7 @@ Error generating stack: ` +
                           }),
                         e.zone === hotZone.zone &&
                           r.jsx("div", {
-                            className: "font-sans",
+                            className: "font-sans animate-[hotPulse_1.6s_ease-in-out_infinite]",
                             style: {
                               alignSelf: "flex-start",
                               marginLeft: 0,
@@ -23299,10 +23326,15 @@ Error generating stack: ` +
                         WebkitTextStroke: "2px rgba(110,60,5,.75)",
                         paintOrder: "stroke fill",
                       },
-                      children: "✨ 새 칭호 획득!",
+                      children: titlePop.kind === "frame" ? "🎄 새 프레임 획득!" : "✨ 새 칭호 획득!",
                     }),
-                    r.jsx("div", { style: { fontSize: 46, lineHeight: 1.1 }, children: titleIcon(titlePop.id) }),
-                    r.jsx("div", { className: "mt-1 text-[20px] font-black", style: { color: "#1d3252" }, children: titlePop.id }),
+                    titlePop.kind === "frame"
+                      ? r.jsx("div", {
+                          className: "flex justify-center",
+                          children: r.jsx(FrameAvatar, { frame: titlePop.id, size: 76, children: r.jsx(FaceImg, { char: e.char }) }),
+                        })
+                      : r.jsx("div", { style: { fontSize: 46, lineHeight: 1.1 }, children: titleIcon(titlePop.id) }),
+                    r.jsx("div", { className: "mt-1 text-[20px] font-black", style: { color: "#1d3252" }, children: titlePop.name ?? titlePop.id }),
                     r.jsx("div", { className: "mt-0.5 text-[12px] font-bold text-slate-500", children: titlePop.cond }),
                     titlePop.label &&
                       r.jsx("div", {
@@ -23316,8 +23348,9 @@ Error generating stack: ` +
                         r.jsx("button", {
                           onClick: () => {
                             Snd("tap");
-                            Dt((o) => ({ ...o, titleOverride: titlePop.id }));
-                            Se(`칭호 [${titlePop.id}] 장착!`);
+                            titlePop.kind === "frame"
+                              ? (Dt((o) => ({ ...o, frame: titlePop.id })), Se(`${titlePop.name} 착용!`))
+                              : (Dt((o) => ({ ...o, titleOverride: titlePop.id })), Se(`칭호 [${titlePop.id}] 장착!`));
                             setTitlePop(null);
                           },
                           className: "flex-1 rounded-2xl py-2.5 text-[15px] font-black text-white",
@@ -23639,6 +23672,7 @@ Error generating stack: ` +
         @keyframes fadeIn { from{opacity:0} to{opacity:1} }
         @keyframes bobDip { 0%,100%{transform:translateY(0)} 35%{transform:translateY(7px)} 60%{transform:translateY(1px)} 82%{transform:translateY(8px)} }
         @keyframes ripplePulse { 0%{transform:translateX(-50%) scale(.72);opacity:.9} 100%{transform:translateX(-50%) scale(1.25);opacity:0} }
+        @keyframes hotPulse { 0%,100%{opacity:1;filter:brightness(1)} 50%{opacity:.68;filter:brightness(1.18)} }
         @keyframes reelPop { 0%{transform:translateY(8px) scale(.7);opacity:0} 25%{transform:translateY(0) scale(1.15);opacity:1} 45%{transform:translateY(-6px) scale(1);opacity:1} 100%{transform:translateY(-38px) scale(1);opacity:0} }
         @keyframes splashRing { 0%{transform:translate(-50%,-50%) scale(.25);opacity:.95} 100%{transform:translate(-50%,-50%) scale(1.9);opacity:0} }
         @keyframes splashDrop { 0%{transform:translateY(0);opacity:1} 55%{transform:translateY(-17px);opacity:1} 100%{transform:translateY(2px);opacity:0} }
@@ -24149,6 +24183,17 @@ Error generating stack: ` +
    * ============================================================ */
   /* ---- 프로필 프레임: 얼굴 사진 둘레 테두리. 조건 달성으로 얻고, 랭킹에도 보임 ----
      soon: 그림(미드저니)을 준비 중인 프레임 — 목록에 "준비중"으로만 보이고 고를 수 없음 */
+  /* 크리스마스 이벤트: 한국 시간 12/20~12/25. 기간 안에 물고기 25마리를 잡으면 크리스마스 프레임 영구 획득 */
+  const XMAS_GOAL = 25;
+  function xmasInfo() {
+    let d = new Date(Date.now() + 32400000).toISOString(),
+      md = d.slice(5, 10);
+    return { year: d.slice(0, 4), on: md >= "12-20" && md <= "12-25", before: md < "12-20" };
+  }
+  function xmasCount(t) {
+    let x = xmasInfo();
+    return t?.xmasYear === x.year ? (t.xmasCatches ?? 0) : 0;
+  }
   function getFrames(t) {
     let adm = isAdmin(),
       lv = t?.lv ?? 1,
@@ -24165,7 +24210,17 @@ Error generating stack: ` +
       { id: "frame_rainbow", name: "무지개", cond: "레벨 20 달성", ok: adm || lv >= 20, prog: [Math.min(lv, 20), 20] },
       { id: "frame_myth", name: "신화의 산호", cond: "신화 물고기 2종 획득", soon: !0 },
       { id: "frame_crown", name: "랭킹 왕관", cond: "주간 랭킹 1~3위", soon: !0 },
-      { id: "frame_xmas", name: "크리스마스", cond: "겨울 이벤트", soon: !0 },
+      (() => {
+        let x = xmasInfo(),
+          n = xmasCount(t);
+        return {
+          id: "frame_xmas",
+          name: "크리스마스",
+          cond: x.on ? `🎄 이벤트 중 · 물고기 ${XMAS_GOAL}마리` : x.before ? "🎄 12/20~12/25 이벤트" : "이벤트 종료",
+          ok: adm || !!t?.xmasFrame,
+          prog: x.on ? [Math.min(n, XMAS_GOAL), XMAS_GOAL] : void 0,
+        };
+      })(),
     ];
   }
   /* 프레임 색: ring = 테두리 배경(그라데이션), glow = 바깥 빛 */
@@ -24188,6 +24243,10 @@ Error generating stack: ` +
         frame_gold: {
           ring: "linear-gradient(135deg,#fff6c4 0%,#f5c542 30%,#b7791f 55%,#ffe58a 75%,#a16207 100%)",
           glow: "0 0 0 1.5px #fff3c4, 0 0 10px rgba(245,197,66,.8)",
+        },
+        frame_xmas: {
+          ring: "repeating-linear-gradient(45deg,#e53935 0 5px,#fff8f0 5px 10px,#2e9e57 10px 15px,#fff8f0 15px 20px)",
+          glow: "0 0 0 1.5px #ffe7a3, 0 0 9px rgba(46,158,87,.65)",
         },
         frame_rainbow: {
           ring: "conic-gradient(#ff5f6d,#ffc371,#fff176,#7cf29a,#5ec8f5,#a78bfa,#ff5f6d)",
