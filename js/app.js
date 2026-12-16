@@ -23645,55 +23645,101 @@ Error generating stack: ` +
               }),
             retryFish &&
               n === "idle" &&
+              /* 재도전 창 — 새 칭호 팝업과 같은 모양, 테두리·리본만 빨강 */
               r.jsx("div", {
-                className:
-                  "fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-5 font-sans",
-                style: { zIndex: 9999 },
+                className: "fixed inset-0 flex items-center justify-center p-6 font-sans",
+                style: { zIndex: 9999, background: "rgba(5,15,35,.5)" },
                 children: r.jsxs("div", {
-                  className:
-                    "w-full max-w-[320px] rounded-3xl bg-[#eef6fc] p-5 text-center shadow-2xl border-2 border-white",
+                  role: "dialog",
+                  "aria-label": "전설 이상 물고기 재도전",
+                  className: "relative w-full animate-[pop_.35s_ease-out] rounded-[26px] text-center",
+                  style: {
+                    maxWidth: 290,
+                    padding: "28px 16px 16px",
+                    background: "linear-gradient(180deg, #fffdf4 0%, #fde3d8 100%)",
+                    border: "3px solid #e2453c",
+                    boxShadow: "inset 0 2px 0 rgba(255,255,255,.9), 0 0 0 2px #7a1a14, 0 10px 26px rgba(10,20,50,.45), 0 0 22px rgba(240,80,60,.5)",
+                    color: "#4a1206",
+                  },
                   children: [
-                    r.jsx("div", {
-                      className: "text-[34px] leading-none",
-                      children: "😱",
-                    }),
-                    r.jsx("div", {
-                      className: "mt-2 text-[18px] font-black text-slate-800",
-                      children: "전설 이상 물고기를 놓쳤어요!",
-                    }),
-                    r.jsx("p", {
-                      className: "mt-1.5 text-[12px] font-bold text-slate-500",
-                      /* 재도전은 코인만 냄 — 특수 미끼로 낚던 물고기여도 특미는 안 씀 */
-                      children: "50,000코인으로 같은 물고기에 바로 재도전할 수 있어요!",
-                    }),
-                    r.jsx(Qt, {
-                      ariaLabel: "50,000코인으로 재도전",
-                      disabled: e.coins < 50000,
-                      className: "mt-4 w-full py-2.5 text-[14px]",
-                      onClick: () => {
-                        if (e.coins < 50000) return;
-                        Snd("buy");
-                        Dt((Z) => {
-                          Z.coins -= 50000;
-                          Z.combo = retryFish.combo;
-                          return Z;
-                        });
-                        Mr.current = { fish: retryFish.fish, junkId: null, special: retryFish.special };
-                        kr.current = performance.now();
-                        setRetryFish(null);
-                        i("reel");
-                        m("재도전! 초록 칸에서 터치!");
+                    r.jsx("span", {
+                      className: "leading-none whitespace-nowrap",
+                      style: {
+                        position: "absolute",
+                        top: -14,
+                        left: "50%",
+                        transform: "translateX(-50%)",
+                        padding: "6px 16px 5px",
+                        borderRadius: 999,
+                        background: "linear-gradient(180deg,#ff8a7a 0%,#e2453c 100%)",
+                        border: "2px solid #ffe1d9",
+                        boxShadow: "0 2px 0 rgba(0,0,0,.25)",
+                        fontSize: 13,
+                        fontWeight: 900,
+                        color: "#fff",
+                        WebkitTextStroke: "2px rgba(110,15,5,.75)",
+                        paintOrder: "stroke fill",
                       },
-                      children:
-                        e.coins >= 50000
-                          ? "🔄 50,000코인으로 재도전!"
-                          : "코인 부족 (50,000코인 필요)",
+                      children: "😱 놓쳤어요!",
                     }),
-                    r.jsx("button", {
-                      type: "button",
-                      onClick: () => setRetryFish(null),
-                      className: "mt-2.5 text-[13px] font-bold text-slate-500 underline",
-                      children: "포기하기",
+                    r.jsx("img", {
+                      src: xr[retryFish.fish.id],
+                      alt: "",
+                      draggable: !1,
+                      className: "mx-auto object-contain",
+                      style: { height: 64, maxWidth: 150 },
+                    }),
+                    r.jsx("div", {
+                      className: "mt-1 font-black",
+                      style: { fontSize: 20, color: "#1d3252" },
+                      children: retryFish.fish.name,
+                    }),
+                    r.jsx("div", {
+                      className: "mx-auto mt-1 w-max rounded-full px-3 py-1 text-[12px] font-black",
+                      style: { background: "#fee2e2", color: "#b91c1c" },
+                      children: `${retryFish.fish.grade} 등급 · 바로 재도전 가능`,
+                    }),
+                    r.jsx("div", {
+                      className: "mt-2 text-[12px] font-bold text-slate-500",
+                      /* 재도전은 코인만 냄 — 특수 미끼로 낚던 물고기여도 특미는 안 씀, 횟수 제한 없음 */
+                      children: "50,000코인으로 같은 물고기에 다시 도전해요",
+                    }),
+                    r.jsxs("div", {
+                      className: "mt-4 flex gap-2",
+                      children: [
+                        r.jsx("button", {
+                          type: "button",
+                          "aria-label": "50,000코인으로 재도전",
+                          disabled: e.coins < 50000,
+                          onClick: () => {
+                            if (e.coins < 50000) return;
+                            Snd("buy");
+                            Dt((Z) => {
+                              Z.coins -= 50000;
+                              Z.combo = retryFish.combo;
+                              return Z;
+                            });
+                            Mr.current = { fish: retryFish.fish, junkId: null, special: retryFish.special };
+                            kr.current = performance.now();
+                            setRetryFish(null);
+                            i("reel");
+                            m("재도전! 초록 칸에서 터치!");
+                          },
+                          className: "flex-[1.5] whitespace-nowrap rounded-2xl py-2.5 text-[13px] font-black text-white",
+                          style:
+                            e.coins >= 50000
+                              ? { background: "linear-gradient(180deg,#4fb3ff,#1f7fe0)", boxShadow: "0 3px 0 #1660b0" }
+                              : { background: "#94a3b8", boxShadow: "0 3px 0 #64748b" },
+                          children: e.coins >= 50000 ? "🔄 50,000코인 재도전" : "코인 부족",
+                        }),
+                        r.jsx("button", {
+                          type: "button",
+                          onClick: () => setRetryFish(null),
+                          className: "flex-1 rounded-2xl bg-slate-200 py-2.5 text-[14px] font-black text-slate-600",
+                          style: { boxShadow: "0 3px 0 #b8c2cf" },
+                          children: "포기하기",
+                        }),
+                      ],
                     }),
                   ],
                 }),
