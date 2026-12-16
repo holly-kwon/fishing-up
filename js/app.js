@@ -15965,6 +15965,17 @@ Error generating stack: ` +
         }),
         pt.jsx("circle", { cx: 55, cy: 20, r: 2.4, fill: C.ol }),
         pt.jsx("circle", { cx: 55.7, cy: 19.3, r: 0.8, fill: "#fff" }),
+        /* 특수 미끼는 머리에 금 왕관 */
+        pu &&
+          pt.jsx("path", {
+            d: "M49 15.5 L48 6.5 L52.3 10.2 L55.8 3.6 L59.3 10.2 L63.4 6.5 L62.6 15.5 Z",
+            fill: "#ffd23f",
+            stroke: "#6b4300",
+            strokeWidth: 1.8,
+            strokeLinejoin: "round",
+          }),
+        pu && pt.jsx("path", { d: "M49.6 13 H62", stroke: "#e0a400", strokeWidth: 1.4 }),
+        pu && pt.jsx("circle", { cx: 55.8, cy: 11.6, r: 1.3, fill: "#e0483e" }),
       ],
     });
   }
