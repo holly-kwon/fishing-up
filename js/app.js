@@ -25143,8 +25143,6 @@ Error generating stack: ` +
       co = lk.coordi && lk.coordi.id ? lk.coordi : null,
       coImg = co ? Ta(co.id, ch, co.hat) : void 0,
       pet = lk.pet ? Li.find((v) => v.id === lk.pet) : void 0,
-      /* 펫이 있으면 캐릭터·배경을 오른쪽으로 밀어 왼쪽에 펫 자리를 만듦 */
-      dx = pet && td[pet.id] ? 30 : 0,
       coordi = suitImg
         ? { img: suitImg, hat: !0 }
         : co && coImg
@@ -25194,16 +25192,16 @@ Error generating stack: ` +
             children: [
               /* 게임 배경 그림을 잘라 씀: 게임에서 캐릭터가 서는 자리(가로 28%, 세로 78%)가
                  팝업의 발 위치(가운데, 아래 16px)에 오도록 크게 키워 맞춤 → 선착장 위에 서 있게 */
+              /* 배경: 게임 배경 그림을 470px 로 줄여(줌아웃) 선착장 위 발 자리(x 27.9%, y 78%)가 캐릭터 발(가운데, 아래 16px)에 오게 놓음.
+                 470px 이 왼쪽 빈틈 없이 줄일 수 있는 최소 크기 */
               r.jsx("div", {
                 "aria-hidden": !0,
-                /* 그림 853px 중 발 자리 y = 665px(78%) → 아래로 853-665 = 188px 남음. 발이 아래 16px 에 오게 bottom = 16 - 188 */
                 style: {
                   position: "absolute",
-                  /* 펫 자리만큼(dx) 배경도 같이 오른쪽으로. 왼쪽 빈틈이 안 생기게 그림을 660px 로 키움 (발 자리 x 27.9%, y 78%) */
-                  left: `calc(50% - 184px + ${dx}px)`,
-                  bottom: -242,
-                  width: 660,
-                  height: 1173,
+                  left: "calc(50% - 131px)",
+                  bottom: -168,
+                  width: 470,
+                  height: 836,
                   backgroundImage: `url(assets/bg-${ch}.webp)`,
                   backgroundSize: "100% 100%",
                 },
@@ -25212,7 +25210,7 @@ Error generating stack: ` +
                 "aria-hidden": !0,
                 style: {
                   position: "absolute",
-                  left: `calc(50% + ${dx}px)`,
+                  left: "50%",
                   bottom: 8,
                   width: 120,
                   height: 22,
@@ -25223,17 +25221,17 @@ Error generating stack: ` +
               }),
               r.jsx("div", {
                 /* 캐릭터 몸 중심(bodyCx)이 상자 가운데 오게 옆으로 옮김 (낚싯대 때문에 그림이 오른쪽으로 넓음) */
-                style: { position: "relative", height: 166, aspectRatio: `${we[ch].aspect}`, transform: `translateX(calc(${50 - we[ch].bodyCx}% + ${dx}px))` },
+                style: { position: "relative", height: 166, aspectRatio: `${we[ch].aspect}`, transform: `translateX(${50 - we[ch].bodyCx}%)` },
                 children: r.jsx(sn, { char: ch, equip: eq, alt: `${p.nickname} 코디`, coordi }),
               }),
-              /* 데려온 펫: 캐릭터 다리 옆(왼쪽 아래) */
+              /* 데려온 펫: 캐릭터 앞 왼쪽 아래, 다리에 일부 포개지게 */
               pet &&
                 td[pet.id] &&
                 r.jsx("img", {
                   src: td[pet.id],
                   alt: pet.name.split(" (")[0],
                   className: "animate-[petGiftBob_1.6s_ease-in-out_infinite]",
-                  style: { position: "absolute", left: "calc(50% - 50px)", bottom: 14, width: 58, zIndex: 1, transform: "scaleX(-1)", filter: "drop-shadow(0 3px 3px rgba(0,40,80,.3))" },
+                  style: { position: "absolute", left: "calc(50% - 62px)", bottom: 10, width: 58, zIndex: 2, transform: "scaleX(-1)", filter: "drop-shadow(0 3px 3px rgba(0,40,80,.3))" },
                 }),
             ],
           }),
