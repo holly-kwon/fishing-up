@@ -25418,20 +25418,7 @@ Error generating stack: ` +
                   "bait" + z,
                 );
               }),
-              r.jsx(Qt, {
-                ariaLabel: "오늘의 무료 초보 미끼 받기",
-                disabled: t.freeBaitDate === ms(),
-                tone: "light",
-                className: "w-full py-2.5 text-[14px]",
-                onClick: () => {
-                  (e((y) => ((y.baits[1] = baitOf(y, 1) + 5), (y.freeBaitDate = ms()), y)),
-                    a("오늘의 무료 초보 미끼 5개!"));
-                },
-                children:
-                  t.freeBaitDate === ms()
-                    ? "오늘의 무료 미끼는 이미 받았어요"
-                    : "오늘의 무료 초보 미끼 5개 받기",
-              }),
+              /* 상점 무료 미끼는 뺌: 출석 퀘스트(초보 미끼 +5)와 겹침 */
               /* 특수 미끼 판매: 2개 = 10,000코인. 보너스를 다 쌓고 4번 낚시터에서 조건까지 맞춰도 한 번에 더 버는 코인이 약 4,900이라,
                  사서 쓰면 코인은 늘 손해(신화 확률을 사는 아이템) */
               r.jsxs("div", {
