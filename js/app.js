@@ -20331,6 +20331,7 @@ Error generating stack: ` +
       baits: { 1: 0, 2: 0, 3: 0, 4: 0 },
       /* 새싹 미끼(스타터): Lv.4 이하 초보마을에서만. 처음 시작할 때 20개 */
       starterBait: 20,
+      starterGift: 1,
       specialBait: 0,
       pieces: 0,
       zone: 1,
@@ -20522,6 +20523,11 @@ Error generating stack: ` +
           if (!v.fxEquip) v.fxEquip = { jaeyong: {}, hayoung: {}, yeri: {} };
           /* 마을별 미끼 도입: 예전 공용 미끼는 레벨로 열린 가장 높은 마을 미끼로 옮김 */
           if (M.starterBait === void 0) v.starterBait = 0;
+          /* 새싹 미끼 자동 지급: Lv.4 이하 기존 유저(게스트 포함)는 한 번 20개를 받아 바로 새싹 미끼로 낚시 */
+          if (!M.starterGift) {
+            v.starterGift = 1;
+            if (v.lv <= STARTER_MAX_LV) v.starterBait = Math.max(v.starterBait ?? 0, 20);
+          }
           if (!M.baits) {
             v.baits = { 1: 0, 2: 0, 3: 0, 4: 0 };
             v.baits[topZone(v.lv)] = M.bait ?? 0;
