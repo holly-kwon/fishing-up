@@ -24291,6 +24291,8 @@ Error generating stack: ` +
   function Y3({ s: t, onClaimZone }) {
     /* 마스터 계정도 실제로 잡은 것만 도감에 */
     let [e, a] = H.useState("fish"),
+      /* 마을별 도감 접기/펼치기: 처음엔 지금 있는 마을만 펼침 */
+      [openZ, setOpenZ] = H.useState(() => ({ [t.zone ?? 1]: !0 })),
       adm = !1;
     return r.jsxs("div", {
       children: [
@@ -24326,7 +24328,10 @@ Error generating stack: ` +
                       className: "mb-3",
                       children: [
                         r.jsxs("div", {
-                          className: "mb-1 flex items-center gap-2 font-black",
+                          role: "button",
+                          "aria-expanded": !!openZ[n.id],
+                          onClick: () => setOpenZ((z) => ({ ...z, [n.id]: !z[n.id] })),
+                          className: "mb-1 flex cursor-pointer select-none items-center gap-2 rounded-xl bg-white/70 px-1.5 py-1 font-black",
                           style: { color: Le },
                           children: [
                             r.jsx("img", {
@@ -24349,14 +24354,24 @@ Error generating stack: ` +
                                     children: "완성 보상 완료",
                                   })
                                 : r.jsx("button", {
-                                    onClick: () => onClaimZone?.(n.id),
+                                    onClick: (ev) => (ev.stopPropagation(), onClaimZone?.(n.id)),
                                     className:
                                       "ml-auto rounded-full bg-amber-400 px-2.5 py-0.5 text-[11px] font-black text-amber-950 shadow-sm",
                                     children: "보상 받기 (+500코인 · 조각+2)",
                                   })),
+                            r.jsx("span", {
+                              "aria-hidden": !0,
+                              className: "shrink-0 text-[14px] text-slate-500",
+                              style: {
+                                marginLeft: l >= i.length ? 4 : "auto",
+                                transform: openZ[n.id] ? "rotate(180deg)" : "none",
+                                transition: "transform .2s",
+                              },
+                              children: "▼",
+                            }),
                           ],
                         }),
-                        r.jsx("div", {
+                        openZ[n.id] && r.jsx("div", {
                           className: "grid grid-cols-4 gap-1.5",
                           children: i.map((s) => {
                             let o = adm || t.dex.includes(s.id);
