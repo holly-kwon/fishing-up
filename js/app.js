@@ -25138,7 +25138,68 @@ Error generating stack: ` +
     ["dex", "도감"],
   ];
   /* 랭킹에서 다른 플레이어를 누르면 뜨는 정보 팝업: 지금 코디한 모습 + 기본 기록 */
+  /* 그림에서 낚싯대 끝(오른쪽 위 첫 불투명 픽셀) 찾기 — 게임 화면과 같은 방법·같은 캐시.
+     코디·슈트 그림마다 낚싯대 모양이 달라 고정 비율로는 어긋남 */
+  function popFindTip(im) {
+    let cache = window.__rodTipCache || (window.__rodTipCache = {}),
+      src = im.currentSrc || im.src;
+    if (src in cache) return cache[src];
+    if (!im.complete || !im.naturalWidth) return null;
+    let res = null;
+    try {
+      let w = im.naturalWidth,
+        h = im.naturalHeight,
+        c = document.createElement("canvas");
+      ((c.width = w), (c.height = h));
+      let g = c.getContext("2d");
+      g.drawImage(im, 0, 0);
+      let x0 = Math.floor(w * 0.7),
+        cw = w - x0,
+        D = g.getImageData(x0, 0, cw, Math.floor(h * 0.5)).data;
+      for (let yy = 0; yy < Math.floor(h * 0.5) && !res; yy++)
+        for (let xx = 0; xx < cw; xx++)
+          if (D[(yy * cw + xx) * 4 + 3] > 180) {
+            res = [Math.max(0, x0 + xx - 2) / w, Math.min(h - 1, yy + 2) / h];
+            break;
+          }
+    } catch {}
+    return ((cache[src] = res), res);
+  }
   function PlayerCard({ p, onClose }) {
+    let stageRef = H.useRef(null),
+      charRef = H.useRef(null),
+      [realTip, setRealTip] = H.useState(null);
+    H.useEffect(() => {
+      /* 그림이 뜨면 실제 낚싯대 끝 위치(무대 아래 가운데 기준 px)를 잰다 */
+      let alive = !0,
+        tries = 0,
+        measure = () => {
+          let st = stageRef.current,
+            box = charRef.current;
+          if (!alive || !st || !box) return;
+          let S = st.getBoundingClientRect(),
+            zf = st.offsetWidth > 0 ? S.width / st.offsetWidth || 1 : 1,
+            best = null;
+          for (let im of box.querySelectorAll("img")) {
+            if (/\/(wing|fx|design)\//.test(im.getAttribute("src") || "")) continue;
+            let t = popFindTip(im);
+            if (!t || !im.offsetWidth) continue;
+            let R = im.getBoundingClientRect(),
+              px = (R.left - S.left + t[0] * R.width) / zf,
+              py = (R.top - S.top + t[1] * R.height) / zf;
+            if (!best || px - py > best[0] - best[1]) best = [px, py];
+          }
+          if (best) setRealTip({ x: best[0] - st.offsetWidth / 2, y: best[1] - st.offsetHeight });
+          else if (tries++ < 20) window.setTimeout(measure, 120);
+        };
+      measure();
+      /* 코디 그림이 늦게 뜰 수 있어 몇 번 더 잰다 */
+      let t2 = window.setTimeout(measure, 600),
+        t3 = window.setTimeout(measure, 1500);
+      return () => {
+        ((alive = !1), window.clearTimeout(t2), window.clearTimeout(t3));
+      };
+    }, [p]);
     let ch = we[p.char] ? p.char : "hayoung",
       lk = p.look ?? {},
       eq = lk.equip && typeof lk.equip === "object" ? lk.equip : {},
@@ -25155,8 +25216,9 @@ Error generating stack: ` +
       bobH2 = bobFx?.bobberImg ? 26 : 20,
       /* 무대 아래 가운데를 (0,0)으로 한 px 좌표. 캐릭터 상자: 높이 166, 아래 16px 띄움, 몸 중심(bodyCx)이 가운데 */
       boxW = 166 * we[ch].aspect,
-      tipX = boxW * (we[ch].tipX - we[ch].bodyCx / 100),
-      tipY = -(16 + 166 * (1 - we[ch].tipY)),
+      /* 실제 그림에서 잰 낚싯대 끝 (못 재면 캐릭터 기본 비율) */
+      tipX = realTip ? realTip.x : boxW * (we[ch].tipX - we[ch].bodyCx / 100),
+      tipY = realTip ? realTip.y : -(16 + 166 * (1 - we[ch].tipY)),
       /* 찌 자리: 인게임 대기 자세처럼 낚싯대 끝 바로 아래에 짧게 매달림 (게임: 끝에서 +2, +16px) */
       bobX = tipX + 2,
       bobY = tipY + 20,
@@ -25198,6 +25260,7 @@ Error generating stack: ` +
           }),
           r.jsxs("div", {
             /* 배경: 그 캐릭터네 게임 배경(선착장 부분) + 발밑 그림자 */
+            ref: stageRef,
             className: "relative mx-auto flex items-end justify-center overflow-hidden rounded-2xl",
             /* 발이 프레임 안에 들어오게 아래 여백 */
             style: {
@@ -25238,6 +25301,7 @@ Error generating stack: ` +
                 },
               }),
               r.jsx("div", {
+                ref: charRef,
                 /* 캐릭터 몸 중심(bodyCx)이 상자 가운데 오게 옆으로 옮김 (낚싯대 때문에 그림이 오른쪽으로 넓음) */
                 style: { position: "relative", height: 166, aspectRatio: `${we[ch].aspect}`, transform: `translateX(${50 - we[ch].bodyCx}%)` },
                 children: r.jsx(sn, { char: ch, equip: eq, alt: `${p.nickname} 코디`, coordi }),
