@@ -21404,6 +21404,7 @@ Error generating stack: ` +
                             position: "absolute",
                             right: -6,
                             bottom: -4,
+                            zIndex: 10,
                             minWidth: 22,
                             height: 22,
                             padding: "0 4px",
@@ -24339,80 +24340,6 @@ Error generating stack: ` +
     frame_crown: { src: "assets/frame/frame_crown.webp", cx: 49.94, cy: 53.58, scale: 1.711, glow: "drop-shadow(0 2px 6px rgba(245,197,66,.65))" },
     frame_xmas: { src: "assets/frame/frame_xmas.webp", cx: 49.94, cy: 49.64, scale: 1.42, glow: "drop-shadow(0 2px 5px rgba(22,163,74,.45))" },
   };
-  /* 기존 프레임 7종 SVG 장식 오버레이 */
-  function FrameDeco({ id }) {
-    if (id === "frame_wave")
-      return r.jsxs("svg", {
-        viewBox: "0 0 100 100",
-        className: "pointer-events-none absolute inset-0 h-full w-full overflow-visible",
-        children: [
-          r.jsx("circle", { cx: 50, cy: 50, r: 46.5, fill: "none", stroke: "#bae6fd", strokeWidth: 1.5, strokeDasharray: "10 6", opacity: 0.85 }),
-          r.jsx("path", { d: "M12 72 Q22 86 38 88 Q24 94 12 80 Z", fill: "#e0f2fe", stroke: "#0284c7", strokeWidth: 1.4 }),
-          r.jsx("circle", { cx: 84, cy: 20, r: 4.5, fill: "#e0f2fe", stroke: "#0284c7", strokeWidth: 1.4 }),
-          r.jsx("circle", { cx: 89, cy: 30, r: 2.6, fill: "#ffffff", stroke: "#0284c7", strokeWidth: 1.1 }),
-        ],
-      });
-    if (id === "frame_silver")
-      return r.jsxs("svg", {
-        viewBox: "0 0 100 100",
-        className: "pointer-events-none absolute inset-0 h-full w-full overflow-visible",
-        children: [
-          r.jsx("circle", { cx: 50, cy: 50, r: 46.5, fill: "none", stroke: "#ffffff", strokeWidth: 1.8, strokeDasharray: "4 5", opacity: 0.9 }),
-          r.jsx("path", { d: "M44 4 L50 -2 L56 4 L50 10 Z", fill: "#e0f2fe", stroke: "#475569", strokeWidth: 1.4 }),
-          r.jsx("path", { d: "M16 20 L19 15 L22 20 L19 25 Z", fill: "#ffffff", opacity: 0.95 }),
-        ],
-      });
-    if (id === "frame_combo")
-      return r.jsxs("svg", {
-        viewBox: "0 0 100 100",
-        className: "pointer-events-none absolute inset-0 h-full w-full overflow-visible",
-        children: [
-          r.jsx("path", { d: "M42 6 C46 -6 54 -6 56 4 C60 -2 64 4 58 10 Z", fill: "#ff8a00", stroke: "#b91c1c", strokeWidth: 1.4 }),
-          r.jsx("path", { d: "M84 30 C94 26 96 36 88 40 Z", fill: "#ffd54f", stroke: "#d97706", strokeWidth: 1.2 }),
-          r.jsx("path", { d: "M12 66 C4 64 4 74 14 74 Z", fill: "#ffd54f", stroke: "#d97706", strokeWidth: 1.2 }),
-          r.jsx("circle", { cx: 22, cy: 16, r: 2.5, fill: "#fde047" }),
-        ],
-      });
-    if (id === "frame_boss")
-      return r.jsxs("svg", {
-        viewBox: "0 0 100 100",
-        className: "pointer-events-none absolute inset-0 h-full w-full overflow-visible",
-        children: [
-          r.jsx("path", { d: "M22 14 C12 2 18 -4 30 8 Z", fill: "#fbbf24", stroke: "#581c87", strokeWidth: 1.6 }),
-          r.jsx("path", { d: "M78 14 C88 2 82 -4 70 8 Z", fill: "#fbbf24", stroke: "#581c87", strokeWidth: 1.6 }),
-          r.jsx("path", { d: "M45 93 L50 87 L55 93 L50 99 Z", fill: "#c084fc", stroke: "#fef08a", strokeWidth: 1.4 }),
-        ],
-      });
-    if (id === "frame_gold")
-      return r.jsxs("svg", {
-        viewBox: "0 0 100 100",
-        className: "pointer-events-none absolute inset-0 h-full w-full overflow-visible",
-        children: [
-          r.jsx("circle", { cx: 50, cy: 50, r: 46.5, fill: "none", stroke: "#fef9c3", strokeWidth: 1.4, strokeDasharray: "2 6" }),
-          r.jsx("path", { d: "M18 14 L20 9 L22 14 L27 16 L22 18 L20 23 L18 18 L13 16 Z", fill: "#ffffff", stroke: "#d97706", strokeWidth: 0.9 }),
-          r.jsx("path", { d: "M82 78 L84 74 L86 78 L90 80 L86 82 L84 86 L82 82 L78 80 Z", fill: "#ffffff", stroke: "#d97706", strokeWidth: 0.9 }),
-          r.jsx("circle", { cx: 50, cy: 95, r: 3.5, fill: "#ef4444", stroke: "#fef08a", strokeWidth: 1.4 }),
-        ],
-      });
-    if (id === "frame_rainbow")
-      return r.jsxs("svg", {
-        viewBox: "0 0 100 100",
-        className: "pointer-events-none absolute inset-0 h-full w-full overflow-visible",
-        children: [
-          r.jsx("circle", { cx: 50, cy: 50, r: 46.5, fill: "none", stroke: "#ffffff", strokeWidth: 1.5, strokeDasharray: "6 5", opacity: 0.85 }),
-          r.jsx("path", { d: "M50 0 L52 5 L57 7 L52 9 L50 14 L48 9 L43 7 L48 5 Z", fill: "#fff", stroke: "#a78bfa", strokeWidth: 0.9 }),
-          r.jsx("path", { d: "M84 18 L86 22 L90 24 L86 26 L84 30 L82 26 L78 24 L82 22 Z", fill: "#fef08a" }),
-        ],
-      });
-    return r.jsxs("svg", {
-      viewBox: "0 0 100 100",
-      className: "pointer-events-none absolute inset-0 h-full w-full overflow-visible",
-      children: [
-        r.jsx("path", { d: "M74 10 C82 2 92 6 86 16 C80 18 75 15 74 10 Z", fill: "#4ade80", stroke: "#166534", strokeWidth: 1.4 }),
-        r.jsx("circle", { cx: 50, cy: 50, r: 46.5, fill: "none", stroke: "#fde68a", strokeWidth: 1.1, opacity: 0.6 }),
-      ],
-    });
-  }
   /* 프레임 씌운 동그란 얼굴. size = 바깥 지름(px) */
   function FrameAvatar({ frame, size, children }) {
     let fi = FRAME_IMG[frame];
@@ -24448,16 +24375,30 @@ Error generating stack: ` +
       });
     }
     let f = frameLook(frame),
-      w = Math.max(2, Math.round(size * 0.085));
-    return r.jsxs("div", {
-      style: { position: "relative", flexShrink: 0, width: size, height: size, borderRadius: 999, padding: w, background: f.ring, boxShadow: f.glow },
-      children: [
-        r.jsx("div", {
-          style: { position: "relative", width: "100%", height: "100%", borderRadius: 999, overflow: "hidden", background: "#fff", boxShadow: "inset 0 1px 3px rgba(0,0,0,.22)" },
-          children,
-        }),
-        r.jsx(FrameDeco, { id: frame }),
-      ],
+      w = Math.max(3, Math.round(size * 0.09));
+    return r.jsx("div", {
+      style: {
+        position: "relative",
+        flexShrink: 0,
+        width: size,
+        height: size,
+        borderRadius: 999,
+        padding: w,
+        background: f.ring,
+        boxShadow: `${f.glow}, inset 0 1.5px 2px rgba(255,255,255,.75), inset 0 -1.5px 2px rgba(0,0,0,.28)`,
+      },
+      children: r.jsx("div", {
+        style: {
+          position: "relative",
+          width: "100%",
+          height: "100%",
+          borderRadius: 999,
+          overflow: "hidden",
+          background: "#fff",
+          boxShadow: "0 0 0 1px rgba(255,255,255,.65), inset 0 1px 3px rgba(0,0,0,.2)",
+        },
+        children,
+      }),
     });
   }
   /* 캐릭터 얼굴이 원 가운데 오게 확대·이동 (상단 프로필과 같은 값) */
