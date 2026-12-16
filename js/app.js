@@ -15808,7 +15808,8 @@ Error generating stack: ` +
         pc = Object.values(t.perChar ?? {}),
         totalCatch = pc.reduce((a, c) => a + (c.catches ?? 0), 0),
         totalSold = pc.reduce((a, c) => a + (c.coins ?? 0), 0),
-        famMin = ["jaeyong", "hayoung", "yeri"].reduce((a, k) => Math.min(a, t.perChar?.[k]?.catches ?? 0), 1e9);
+        famMin = ["jaeyong", "hayoung", "yeri"].reduce((a, k) => Math.min(a, t.perChar?.[k]?.catches ?? 0), 1e9),
+        famSum = ["jaeyong", "hayoung", "yeri"].reduce((a, k) => a + Math.min(t.perChar?.[k]?.catches ?? 0, 100), 0);
       return [
         /* 쉬운 순 → 어려운 순 정렬, 보유 효과도 난이도에 비례해 점진 상승 (프레임과 조건 분리) */
         { id: "초보 낚시꾼", cond: "레벨 5 달성", ok: adm || t.lv >= 5, prog: [Math.min(t.lv, 5), 5], exp: 0.03, label: "경험치 +3%" },
@@ -15817,7 +15818,7 @@ Error generating stack: ` +
         { id: "장비 장인", cond: "낚싯대 Lv.15 이상 강화", ok: adm || t.rod >= 15, prog: [Math.min(t.rod, 15), 15], gauge: 0.8, label: "초록 칸 +0.8" },
         { id: "잡동사니 수집가", cond: "잡동사니 도감 전부 모으기", ok: adm || (t.junkDex?.length ?? 0) >= Dn.length, prog: [t.junkDex?.length ?? 0, Dn.length], exp: 0.06, label: "경험치 +6%" },
         { id: "베테랑 낚시꾼", cond: "레벨 18 달성", ok: adm || t.lv >= 18, prog: [Math.min(t.lv, 18), 18], sell: 0.05, label: "판매가 +5%" },
-        { id: "가족 낚시단", cond: "재용·하영·예리 모두 100마리 이상", ok: adm || famMin >= 100, prog: [Math.min(famMin, 100), 100], exp: 0.07, label: "경험치 +7%" },
+        { id: "가족 낚시단", cond: "재용·하영·예리 모두 100마리 이상", ok: adm || famMin >= 100, prog: [famSum, 300], exp: 0.07, label: "경험치 +7%" },
         { id: "피버 마스터", cond: "30콤보 이상 달성", ok: adm || t.bestCombo >= 30, prog: [Math.min(t.bestCombo ?? 0, 30), 30], rare: 0.06, label: "대어 확률 +6%" },
         { id: "펫 애호가", cond: "펫 3마리 모두 데려오기", ok: adm || (t.pets?.length ?? 0) >= 3, prog: [Math.min(t.pets?.length ?? 0, 3), 3], rare: 0.07, label: "대어 확률 +7%" },
         { id: "물고기 박사", cond: "도감 40종 이상 달성", ok: adm || t.dex.length >= 40, prog: [Math.min(t.dex.length, 40), 40], rare: 0.08, label: "대어 확률 +8%" },
