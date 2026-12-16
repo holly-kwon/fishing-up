@@ -18467,9 +18467,9 @@ Error generating stack: ` +
   var fx = "assets/coordi/santahat_jaeyong.webp?v=110",
     dx = "assets/coordi/santahat_hayoung.webp?v=110",
     hx = "assets/coordi/santahat_yeri.webp?v=110",
-    bx = "assets/coordi/captainhat_jaeyong.webp",
-    yx = "assets/coordi/captainhat_hayoung.webp",
-    vx = "assets/coordi/captainhat_yeri.webp",
+    bx = "assets/coordi/captainhat_jaeyong.webp?v=114",
+    yx = "assets/coordi/captainhat_hayoung.webp?v=114",
+    vx = "assets/coordi/captainhat_yeri.webp?v=114",
     xx = "assets/coordi/pro_jaeyong.webp",
     wx = "assets/coordi/pro_hayoung.webp",
     _x = "assets/coordi/pro_yeri.webp",
@@ -18528,9 +18528,10 @@ Error generating stack: ` +
         id: "captain",
         name: "캡틴",
         title: "선장",
-        desc: "선장 제복 + 베이지 면바지 + 갈색 구두",
+        desc: "흰 선장 제복 + 금장 견장 (하영·예리: 흰 주름치마, 재용: 베이지 바지) + 검정 구두",
         hatName: "선장 모자",
         items: ["h_captain", "t_captain", "b_cotton"],
+        price: 8000,
         ready: !0,
       },
       {
@@ -18661,7 +18662,7 @@ Error generating stack: ` +
       },
     ],
     Mg = (t) => ds.find((e) => e.id === t),
-    /* 따로 정한 값(price)이 있으면 그대로 — 낚시왕·마법사 9,000 → 산타 10,000 → 천사·악마 12,000 순으로 맨 뒤 특별 코디.
+    /* 따로 정한 값(price)이 있으면 그대로 — 캡틴 8,000 → 낚시왕·마법사 9,000 → 산타 10,000 → 천사·악마 12,000 순으로 맨 뒤 특별 코디.
        나머지는 아이템 값 합(최대 7,500) */
     nd = (t) => t.price ?? Math.min(7500, t.items.reduce((e, a) => e + (mr(a)?.cost ?? 0), 0)),
     X5 = {
