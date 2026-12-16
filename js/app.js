@@ -25142,6 +25142,7 @@ Error generating stack: ` +
       suitImg = lk.suit ? Hn[lk.suit]?.[ch] : void 0,
       co = lk.coordi && lk.coordi.id ? lk.coordi : null,
       coImg = co ? Ta(co.id, ch, co.hat) : void 0,
+      pet = lk.pet ? Li.find((v) => v.id === lk.pet) : void 0,
       coordi = suitImg
         ? { img: suitImg, hat: !0 }
         : co && coImg
@@ -25178,13 +25179,24 @@ Error generating stack: ` +
             style: { top: 8, right: 8, zIndex: 2, background: "linear-gradient(180deg,#fffaf0,#f3e6cc)", border: "1.5px solid #e8c88a", color: "#2a3c5e" },
             children: "✕",
           }),
-          r.jsx("div", {
+          r.jsxs("div", {
             className: "relative mx-auto flex items-end justify-center rounded-2xl pt-4",
             style: { height: 190, background: "radial-gradient(circle at 50% 40%, #e6f6ff 0%, #bfe3f5 70%)" },
-            children: r.jsx("div", {
-              style: { height: 170, aspectRatio: `${we[ch].aspect}` },
-              children: r.jsx(sn, { char: ch, equip: eq, alt: `${p.nickname} 코디`, coordi }),
-            }),
+            children: [
+              r.jsx("div", {
+                style: { height: 170, aspectRatio: `${we[ch].aspect}` },
+                children: r.jsx(sn, { char: ch, equip: eq, alt: `${p.nickname} 코디`, coordi }),
+              }),
+              /* 데려온 펫: 캐릭터 왼쪽 위 */
+              pet &&
+                td[pet.id] &&
+                r.jsx("img", {
+                  src: td[pet.id],
+                  alt: pet.name.split(" (")[0],
+                  className: "animate-[petGiftBob_1.6s_ease-in-out_infinite]",
+                  style: { position: "absolute", left: 8, top: 14, width: 70, transform: "scaleX(-1)", filter: "drop-shadow(0 3px 3px rgba(0,40,80,.3))" },
+                }),
+            ],
           }),
           r.jsxs("div", {
             className: "mt-2 text-center",

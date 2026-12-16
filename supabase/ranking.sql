@@ -44,7 +44,8 @@ as $$
       jsonb_build_object(
         'equip', s.data->'equip'->p."char",
         'coordi', s.data->'coordiEquip'->p."char",
-        'suit', s.data->'suitEquip'->p."char"
+        'suit', s.data->'suitEquip'->p."char",
+        'pet', s.data->>'activePet'
       ) as look
     from profiles p
     left join saves s on s.user_id = p.id
