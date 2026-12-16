@@ -16498,10 +16498,11 @@ Error generating stack: ` +
       },
     ],
     Wf = (t) => fs.find((e) => e.id === t),
+    /* 날개 뿌리: 목이 아니라 등 위쪽(목~허리 사이 1/3 지점)에 붙게. 목 높이에 두니 머리에 달린 것처럼 보였음 */
     Ff = {
-      jaeyong: { x: 28.5, y: 47, scale: 1 },
-      hayoung: { x: 36.6, y: 51.5, scale: 1 },
-      yeri: { x: 38.5, y: 51, scale: 0.94 },
+      jaeyong: { x: 28.5, y: 55, scale: 1 },
+      hayoung: { x: 36.6, y: 58.5, scale: 1 },
+      yeri: { x: 38.5, y: 58.5, scale: 0.94 },
     };
   var fg = {
       jaeyong: "assets/arms/jaeyong_front.webp",

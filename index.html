@@ -2,7 +2,7 @@
 <html lang="ko">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no" />
     <!-- 화면 크기 대응. 화면은 폭 375px 이상 기준이라, 그보다 작아지면 통째로 축소한다(부분만 줄이면 낚싯줄 좌표가 어긋남).
          - 폭 500px 이상(PC·태블릿): 가운데 폰 틀(430x932, css 참고)을 창에 들어가게 --frame-zoom 으로 축소
          - 폭 500px 미만(폰·좁은 창): 375px 보다 좁거나 600px 보다 낮으면 html 전체에 zoom
@@ -44,7 +44,9 @@
     <link rel="apple-touch-icon" sizes="180x180" href="assets/icon-180.png" />
     <title>피싱업체</title>
     <link rel="stylesheet" href="css/style.css?v=4" />
-    <style>html,body{height:100%;width:100%;margin:0;padding:0;background:#0a2a52;overflow:hidden;overscroll-behavior:none;}img,svg,a,button{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none;}[data-generated-space-root]{position:fixed;inset:0;width:100%;height:100%;overflow:hidden;}.pt-safe{padding-top:env(safe-area-inset-top);}.pb-safe{padding-bottom:env(safe-area-inset-bottom);}</style>
+    <style>html,body{touch-action:manipulation;height:100%;width:100%;margin:0;padding:0;background:#0a2a52;overflow:hidden;overscroll-behavior:none;}img,svg,a,button{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none;}[data-generated-space-root]{position:fixed;inset:0;width:100%;height:100%;overflow:hidden;}.pt-safe{padding-top:env(safe-area-inset-top);}.pb-safe{padding-bottom:env(safe-area-inset-bottom);}</style>
+    <!-- 아이폰 사파리는 user-scalable=no 를 무시해서, 두 손가락 확대를 직접 막는다 (두 번 톡 확대는 touch-action 으로) -->
+    <script>["gesturestart","gesturechange","gestureend"].forEach(function(t){document.addEventListener(t,function(e){e.preventDefault();},{passive:false});});document.addEventListener("touchmove",function(e){if(e.touches&&e.touches.length>1)e.preventDefault();},{passive:false});</script>
     <script>document.addEventListener("contextmenu",function(e){e.preventDefault();});document.addEventListener("keydown",function(e){var k=e.keyCode||e.which;if(k===123||((e.ctrlKey||e.metaKey)&&e.shiftKey&&(k===73||k===74||k===67))||((e.ctrlKey||e.metaKey)&&e.altKey&&(k===73||k===74||k===67||k===85))||((e.ctrlKey||e.metaKey)&&k===85)){e.preventDefault();}});</script>
   </head>
   <body>
@@ -52,7 +54,7 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="js/sound.js?v=11"></script>
     <script src="js/online.js?v=85"></script>
-    <script src="js/app.js?v=112"></script>
+    <script src="js/app.js?v=113"></script>
     <!-- 새 버전 자동 반영: 사파리가 예전 index.html을 최대 10분 들고 있어도, 열 때 version.json(캐시 안 씀)을 보고
          버전이 바뀌었으면 주소를 바꿔 새로 받는다. 배포할 때 version.json 의 v 를 app.js?v= 와 같은 숫자로 올릴 것 -->
     <script>
