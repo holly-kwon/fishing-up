@@ -23461,6 +23461,9 @@ Error generating stack: ` +
         @keyframes fxAmbRise { 0%{transform:translate(0,104vh) rotate(0deg);opacity:0} 12%{opacity:.9} 50%{transform:translate(var(--sway,16px),52vh) rotate(24deg);opacity:.8} 88%{opacity:.55} 100%{transform:translate(calc(var(--sway,16px) * -0.6),-6vh) rotate(-18deg);opacity:0} }
         @keyframes fxTrailPreview { 0%{transform:translate(2px,44px) scale(.6) rotate(0deg);opacity:0} 25%{opacity:1} 70%{transform:translate(38px,12px) scale(1) rotate(50deg);opacity:1} 100%{transform:translate(56px,34px) scale(.5) rotate(90deg);opacity:0} }
         @keyframes fxSplashPreview { 0%,55%{transform:scale(.5);opacity:0} 75%{transform:scale(1.05);opacity:1} 100%{transform:scale(1.2);opacity:0} }
+        @keyframes popBobSway { 0%,100%{transform:rotate(-5deg)} 50%{transform:rotate(5deg)} }
+        @keyframes popPetBob { 0%,100%{transform:scaleX(-1) translateY(0)} 50%{transform:scaleX(-1) translateY(-4px)} }
+        @keyframes fxTwinkle { 0%,100%{transform:translate(0,0) scale(.3);opacity:0} 40%{opacity:1} 50%{transform:translate(2px,-6px) scale(1);opacity:1} 90%{opacity:0} }
         @keyframes fxLinePreview { 0%{transform:translate(0,2px) scale(.7);opacity:0} 20%{opacity:1} 55%{transform:translate(30px,24px) scale(1);opacity:1} 100%{transform:translate(58px,50px) scale(.7);opacity:0} }
         @keyframes fxAmbFallPreview { 0%{transform:translate(0,-18px) rotate(0deg);opacity:0} 20%{opacity:.95} 100%{transform:translate(10px,78px) rotate(240deg);opacity:0} }
         @keyframes fxAmbRisePreview { 0%{transform:translate(0,78px) rotate(0deg);opacity:0} 20%{opacity:.95} 100%{transform:translate(-8px,-18px) rotate(-30deg);opacity:0} }
@@ -25248,18 +25251,53 @@ Error generating stack: ` +
                 children: r.jsx("path", {
                   d: `M${tipX} ${tipY} Q ${(tipX + bobX) / 2 + 2} ${(tipY + bobY) / 2} ${bobX} ${bobY}`,
                   fill: "none",
-                  stroke: lineFx?.lineColor ?? "rgba(255,255,255,0.8)",
-                  strokeWidth: 1.2,
+                  stroke: lineFx?.lineColor ?? "rgba(255,255,255,0.7)",
+                  /* 인게임처럼 가늘게 (게임 0.75) */
+                  strokeWidth: 0.8,
+                  strokeLinecap: "round",
                   className: lineFx?.id === "fx_line_rainbow" ? "animate-[fxHue_3.2s_linear_infinite]" : void 0,
+                  style: lineFx ? { filter: `drop-shadow(0 0 1.5px ${lineFx.color})` } : void 0,
                 }),
               }),
+              /* 줄·찌 효과 반짝이: 낀 효과의 입자 그림이 줄과 찌 둘레에서 번갈아 반짝임 */
+              (lineFx || bobFx) &&
+                [0, 1, 2, 3].map((k) => {
+                  let fx = (k % 2 ? bobFx : lineFx) ?? lineFx ?? bobFx,
+                    t = [0.15, 0.9, 0.55, 1.1][k],
+                    px = tipX + (bobX - tipX) * Math.min(t, 1) + [-6, 8, 5, -9][k],
+                    py = tipY + (bobY + 10 - tipY) * Math.min(t, 1) + [-4, 2, -2, 6][k];
+                  return r.jsx(
+                    "img",
+                    {
+                      src: fx.particle,
+                      alt: "",
+                      "aria-hidden": !0,
+                      draggable: !1,
+                      className: "pointer-events-none select-none",
+                      style: {
+                        position: "absolute",
+                        left: `calc(50% + ${px - 6}px)`,
+                        bottom: -py - 6,
+                        width: 12,
+                        maxWidth: "none",
+                        opacity: 0,
+                        /* 미리 컴파일된 CSS 에 없는 클래스라 인라인으로 */
+                        animation: `fxTwinkle 1.8s ease-in-out ${k * 0.45}s infinite`,
+                        filter: `drop-shadow(0 0 4px ${fx.color})`,
+                      },
+                    },
+                    `tw${k}`,
+                  );
+                }),
               /* 찌: 낚싯대 끝에 매달려 살짝 흔들림 */
               r.jsx("img", {
                 src: bobSrc,
                 alt: "",
                 draggable: !1,
-                className: "animate-[petGiftBob_1.6s_ease-in-out_infinite] select-none",
+                className: "select-none",
                 style: {
+                  animation: "popBobSway 1.8s ease-in-out infinite",
+                  transformOrigin: "50% 0",
                   position: "absolute",
                   left: `calc(50% + ${bobX - bobW2 * (bobFx?.bobberTipX ?? 0.5)}px)`,
                   bottom: -bobY - bobH2 + 2,
@@ -25267,7 +25305,8 @@ Error generating stack: ` +
                   height: bobH2,
                   maxWidth: "none",
                   objectFit: "contain",
-                  filter: "drop-shadow(0 2px 2px rgba(0,30,60,.35))",
+                  /* 효과 찌는 인게임처럼 자기 색으로 빛남 */
+                  filter: bobFx ? `drop-shadow(0 0 5px ${bobFx.color})` : "drop-shadow(0 2px 2px rgba(0,30,60,.35))",
                 },
               }),
               /* 데려온 펫: 캐릭터 앞 왼쪽 아래, 다리에 일부 포개지게 */
@@ -25276,8 +25315,7 @@ Error generating stack: ` +
                 r.jsx("img", {
                   src: td[pet.id],
                   alt: pet.name.split(" (")[0],
-                  className: "animate-[petGiftBob_1.6s_ease-in-out_infinite]",
-                  style: { position: "absolute", left: "calc(50% - 62px)", bottom: 10, width: 58, zIndex: 2, transform: "scaleX(-1)", filter: "drop-shadow(0 3px 3px rgba(0,40,80,.3))" },
+                  style: { animation: "popPetBob 1.6s ease-in-out infinite", position: "absolute", left: "calc(50% - 62px)", bottom: 10, width: 58, zIndex: 2, transform: "scaleX(-1)", filter: "drop-shadow(0 3px 3px rgba(0,40,80,.3))" },
                 }),
             ],
           }),
