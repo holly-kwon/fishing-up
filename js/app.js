@@ -25895,6 +25895,36 @@ Error generating stack: ` +
     } catch {}
     return ((cache[src] = res), res);
   }
+  function rankTitleOk(p) {
+    let t = p?.title;
+    if (!t || isCostumeTitle(t)) return null;
+    let lv = p.lv ?? 1, cb = p.best_combo ?? 0, dx = p.dex ?? 0, ct = p.catches ?? 0;
+    let rules = {
+      "초보 낚시꾼": lv >= 5,
+      "타점의 달인": cb >= 25,
+      "숙련 낚시꾼": lv >= 12,
+      "베테랑 낚시꾼": lv >= 18,
+      "피버 마스터": cb >= 30,
+      "물고기 박사": dx >= 40,
+      "전설의 강태공": lv >= 25,
+      "천 마리 낚시꾼": ct >= 1000,
+      "신화의 어신": lv >= 30,
+    };
+    if (t in rules && !rules[t]) return null;
+    return t;
+  }
+  function rankFrameOk(p) {
+    let f = p?.look?.frame;
+    if (!f || f === "frame_basic") return "frame_basic";
+    let dx = p.dex ?? 0, cb = p.best_combo ?? 0, ct = p.catches ?? 0;
+    let rules = {
+      frame_wave: ct >= 250,
+      frame_silver: dx >= 50,
+      frame_combo: cb >= 40,
+    };
+    if (f in rules && !rules[f]) return "frame_basic";
+    return f;
+  }
   function PlayerCard({ p, onClose }) {
     let stageRef = H.useRef(null),
       charRef = H.useRef(null),
@@ -26133,13 +26163,16 @@ Error generating stack: ` +
               r.jsx("div", {
                 className: "flex items-center justify-center gap-2",
                 children: [
-                  r.jsx(FrameAvatar, { frame: p.look?.frame, size: 34, children: r.jsx(FaceImg, { char: p.char }) }),
+                  r.jsx(FrameAvatar, { frame: rankFrameOk(p), size: 34, children: r.jsx(FaceImg, { char: p.char }) }),
                   r.jsx("div", { className: "text-[17px] font-black text-slate-800", children: p.nickname }),
                 ],
               }),
               r.jsx("div", {
                 className: "text-[12px] font-bold text-slate-500",
-                children: p.title && !isCostumeTitle(p.title) ? `${titleIcon(p.title)} ${p.title}` : "칭호 없음",
+                children: (() => {
+                  let tt = rankTitleOk(p);
+                  return tt ? `${titleIcon(tt)} ${tt}` : "칭호 없음";
+                })(),
               }),
             ],
           }),
@@ -26214,7 +26247,7 @@ Error generating stack: ` +
                 children: p.rank,
               }),
               r.jsx(FrameAvatar, {
-                frame: p.look?.frame,
+                frame: rankFrameOk(p),
                 size: 42,
                 children: r.jsx(FaceImg, { char: p.char }),
               }),
@@ -26242,7 +26275,10 @@ Error generating stack: ` +
                   r.jsxs("div", {
                     className: "truncate text-[11px] font-bold text-slate-400",
                     /* 아랫줄은 칭호만(탭의 숫자는 오른쪽에 크게 나옴). 칭호가 없으면 "칭호 없음" (레벨 기본 칭호는 없앰) */
-                    children: p.title && !isCostumeTitle(p.title) ? `${titleIcon(p.title)} ${p.title}` : "칭호 없음",
+                    children: (() => {
+                      let tt = rankTitleOk(p);
+                      return tt ? `${titleIcon(tt)} ${tt}` : "칭호 없음";
+                    })(),
                   }),
                 ],
               }),
