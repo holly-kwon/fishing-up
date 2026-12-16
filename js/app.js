@@ -21704,7 +21704,7 @@ Error generating stack: ` +
                             type: "button",
                             "aria-label": hotZone.on ? "핫타임 낚시터 보기" : "다음 핫타임 보기",
                             onClick: () => s("spot"),
-                            className: `font-sans${hotZone.on ? " animate-[hotPulse_1.1s_ease-in-out_infinite]" : ""}`,
+                            className: "font-sans",
                             style: {
                               alignSelf: "flex-start",
                               display: "inline-flex",
@@ -21722,6 +21722,7 @@ Error generating stack: ` +
                                   ? "0 0 10px rgba(251,146,60,.55)"
                                   : "0 0 10px rgba(52,211,153,.55)"
                                 : void 0,
+                              animation: hotZone.on ? "hotPulse 1.1s ease-in-out infinite" : void 0,
                               color: !hotZone.on ? "#cbd5e1" : hotZone.type === "rare" ? "#fed7aa" : "#a7f3d0",
                               fontSize: 11,
                               fontWeight: 900,
@@ -21733,8 +21734,9 @@ Error generating stack: ` +
                           }),
                         e.zone === hotZone.zone &&
                           r.jsx("div", {
-                            className: "font-sans animate-[hotPulse_1.1s_ease-in-out_infinite]",
+                            className: "font-sans",
                             style: {
+                              animation: "hotPulse 1.1s ease-in-out infinite",
                               alignSelf: "flex-start",
                               marginLeft: 0,
                               display: "inline-flex",
