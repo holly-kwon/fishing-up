@@ -25039,13 +25039,14 @@ Error generating stack: ` +
                   }),
                 ],
               }),
-              /* 특수 미끼 판매: 2개 = 2,000코인 */
+              /* 특수 미끼 판매: 2개 = 10,000코인. 보너스를 다 쌓고 4번 낚시터에서 조건까지 맞춰도 한 번에 더 버는 코인이 약 4,900이라,
+                 사서 쓰면 코인은 늘 손해(신화 확률을 사는 아이템) */
               r.jsxs("div", {
                 className: "rounded-2xl bg-white p-3 ds-card",
                 children: [
                   r.jsxs("div", {
                     className: "flex items-center gap-2 font-black text-slate-800",
-                    children: [r.jsx(rg, { size: 30, purple: !0 }), " 특수 미끼 2개 = 2,000코인"],
+                    children: [r.jsx(rg, { size: 30, purple: !0 }), " 특수 미끼 2개 = 10,000코인"],
                   }),
                   r.jsx("div", {
                     className: "text-[12px] font-bold text-slate-500",
@@ -25056,17 +25057,17 @@ Error generating stack: ` +
                       full = today >= 10;
                     return r.jsx(Qt, {
                       ariaLabel: "특수 미끼 2개 사기",
-                      disabled: full || t.coins < 2000,
+                      disabled: full || t.coins < 10000,
                       className: "mt-2 w-full py-2.5 text-[14px]",
                       onClick: () => {
-                        if (full || t.coins < 2000) return;
+                        if (full || t.coins < 10000) return;
                         (e((y) => {
                           let n = y.spBuyDate === ms() ? (y.spBuyN ?? 0) : 0;
-                          return ((y.coins -= 2000), (y.specialBait = (y.specialBait ?? 0) + 2), (y.spBuyDate = ms()), (y.spBuyN = n + 2), y);
+                          return ((y.coins -= 10000), (y.specialBait = (y.specialBait ?? 0) + 2), (y.spBuyDate = ms()), (y.spBuyN = n + 2), y);
                         }),
                           a(`특수 미끼 2개 구매! (오늘 ${today + 2}/10개)`));
                       },
-                      children: full ? "오늘은 다 샀어요 (하루 10개)" : `특수 미끼 2개 사기 (2,000코인) · 오늘 ${today}/10`,
+                      children: full ? "오늘은 다 샀어요 (하루 10개)" : `특수 미끼 2개 사기 (10,000코인) · 오늘 ${today}/10`,
                     });
                   })(),
                 ],
