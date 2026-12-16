@@ -21665,12 +21665,15 @@ Error generating stack: ` +
         S(!1),
         i("result"));
     }
+    /* 판매 배율: 펫·칭호·집 + 핫타임 판매 +20%(핫타임 마을에서 팔 때, 그 마을 어종에만 붙음 — 다른 마을에서 잡아 온 물고기는 제외) */
+    function sellMult() {
+      let base = 1 + _s.sell + titleBonus.sell + houseSell(e.house),
+        hotSell = e.zone === hotZone.zone && hotZone.type === "sell";
+      return (B) => base + (hotSell && rs.find((f) => f.id === B.fishId)?.zone === hotZone.zone ? 0.2 : 0);
+    }
     function cb(quiet) {
       if (!e.bag.length) return;
-      /* 핫타임 판매 +20%는 핫타임 마을에서 팔 때, 그 마을 어종에만 붙음 (다른 마을에서 잡아 온 물고기는 제외) */
-      let base = 1 + _s.sell + titleBonus.sell + houseSell(e.house),
-        hotSell = e.zone === hotZone.zone && hotZone.type === "sell",
-        v = (B) => base + (hotSell && rs.find((f) => f.id === B.fishId)?.zone === hotZone.zone ? 0.2 : 0),
+      let v = sellMult(),
         M = Math.round(e.bag.reduce((X, B) => X + B.price * v(B), 0)),
         O = e.bag.length;
       (Dt((X) => {
@@ -24146,7 +24149,7 @@ Error generating stack: ` +
               l === "frame" && r.jsx(FrameModal, { s: e, update: Dt, say: Se }),
               l === "shop" &&
                 r.jsx(L3, { s: e, update: Dt, say: Se, tab: o, setTab: c }),
-              l === "bag" && r.jsx(G3, { s: e, bagCap: ws, sellAll: () => cb(!0) }),
+              l === "bag" && r.jsx(G3, { s: e, bagCap: ws, sellAll: () => cb(!0), quote: (() => { let v = sellMult(); return Math.round(e.bag.reduce((X, B) => X + B.price * v(B), 0)); })() }),
               l === "quest" && r.jsx(X3, { s: e, update: Dt, say: Se }),
               l === "rank" && r.jsx(Z3, { s: e }),
               l === "settings" &&
@@ -26032,8 +26035,10 @@ Error generating stack: ` +
   /* ============================================================
    * 가방 화면
    * ============================================================ */
-  function G3({ s: t, bagCap: e, sellAll: a }) {
+  function G3({ s: t, bagCap: e, sellAll: a, quote }) {
     let n = t.bag.reduce((i, l) => i + l.price, 0),
+      /* 실제로 받는 금액(버프 포함)과 그중 버프로 더 받는 금액 */
+      q = quote ?? n,
       [sellMsg, setSellMsg] = H.useState("");
     H.useEffect(() => {
       if (!sellMsg) return;
@@ -26069,7 +26074,15 @@ Error generating stack: ` +
                 let m = a();
                 m && setSellMsg(m);
               },
-              children: ["전체 팔기 ", Rt(n), "코인+"],
+              children: [
+                "전체 팔기 ",
+                Rt(q),
+                q > n &&
+                  r.jsxs("span", {
+                    style: { fontSize: "0.8em", opacity: 0.85 },
+                    children: [" (버프 +", Rt(q - n), ")"],
+                  }),
+              ],
             }),
             /* 판매 결과 — 전체 팔기 버튼 바로 아래 말풍선 */
             sellMsg &&
