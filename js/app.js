@@ -18687,7 +18687,7 @@ Error generating stack: ` +
         desc: "흰색 로브형 원피스 + 금색 테두리 장식 (재용: 흰 튜닉 + 흰 바지) + 흰 샌들",
         hatName: "금빛 천사 링",
         items: ["h_halo"],
-        price: 12000,
+        price: 18000,
         ready: !0,
       },
       {
@@ -18697,14 +18697,14 @@ Error generating stack: ` +
         desc: "검정·와인레드 의상 (하영·예리: 원피스, 재용: 재킷 + 바지) + 검정 부츠 + 작은 악마 꼬리",
         hatName: "작은 뿔 머리띠",
         items: ["h_horns"],
-        price: 12000,
+        price: 18000,
         ready: !0,
       },
     ],
     Mg = (t) => ds.find((e) => e.id === t),
-    /* 따로 정한 값(price)이 있으면 그대로 — 캡틴 8,000 → 낚시왕·마법사 9,000 → 산타 10,000 → 천사·악마 12,000 순으로 맨 뒤 특별 코디.
-       나머지는 아이템 값 합(최대 7,500) */
-    nd = (t) => t.price ?? Math.min(7500, t.items.reduce((e, a) => e + (mr(a)?.cost ?? 0), 0)),
+    /* 따로 정한 값(price)이 있으면 그대로 — 캡틴 8,000 → 낚시왕·마법사 9,000 → 산타 10,000 → 천사·악마 18,000 순으로 맨 뒤 특별 코디.
+       나머지는 아이템 값 합(최대 10,000) */
+    nd = (t) => t.price ?? Math.min(10000, t.items.reduce((e, a) => e + (mr(a)?.cost ?? 0), 0)),
     X5 = {
       santa: {
         jaeyong: { hat: fx },
@@ -20702,7 +20702,7 @@ Error generating stack: ` +
     let ws = e ? 14 + (upgLv("bagLv", e.bagLv) - 1) : 14,
       Zg = e
         ? ps.filter(
-            (v) => v.get(e.quest) >= v.goal && !e.quest.claimed.includes(v.id),
+            (v) => v.get(e.quest, e) >= v.goal && !e.quest.claimed.includes(v.id),
           ).length
         : 0,
       rankQ = Ys({
@@ -20738,12 +20738,14 @@ Error generating stack: ` +
               Z.rankCrownWeek = wk;
             } else if (settledLose) {
               Z.rankCrown = !1;
+              if (Z.frame === "frame_crown") Z.frame = "frame_basic";
             }
             Z.rankLastWeek = wk;
             Z.rankLastLvPos = curLvRank;
             return Z;
           });
           if (settledWin) Se(`🏆 주간 레벨 랭킹 ${e.rankLastLvPos}위 정산! 랭킹 왕관 프레임 획득!`);
+          if (settledLose && e.rankCrown) Se("👑 레벨 랭킹 4위 이하로 밀려 랭킹 왕관 프레임이 잠겼어요");
         }
       }
     }, [curLvRank, l, e?.lv]);
@@ -21090,6 +21092,7 @@ Error generating stack: ` +
         )
           Z.quest.rare += 1;
         if (K) Z.quest.perfect += 1;
+        if (v.grade === "에픽") Z.quest.epic = (Z.quest.epic ?? 0) + 1;
         /* 크리스마스 이벤트 기간: 물고기 수 세고, 25마리면 프레임 획득 */
         {
           let x = xmasInfo();
@@ -25729,6 +25732,9 @@ Error generating stack: ` +
   /* ============================================================
    * 일일 퀘스트 데이터와 화면
    * ============================================================ */
+  function isAllMaxUpg(s) {
+    return !!(s && s.rod >= UPG_MAX.rod && s.bobberLv >= UPG_MAX.bobberLv && s.bagLv >= UPG_MAX.bagLv && s.house >= UPG_MAX.house);
+  }
   var ps = [
     {
       id: "login",
@@ -25760,10 +25766,10 @@ Error generating stack: ` +
     },
     {
       id: "upgrade1",
-      name: "장비 강화 1회",
+      name: (s) => (isAllMaxUpg(s) ? "에픽 물고기 1마리 낚기" : "장비 강화 1회"),
       goal: 1,
       reward: "미끼 +10",
-      get: (t) => t.upgrade,
+      get: (t, s) => (isAllMaxUpg(s) ? (t.epic ?? 0) : t.upgrade),
     },
   ];
   function X3({ s: t, update: e, say: a }) {
@@ -25798,9 +25804,10 @@ Error generating stack: ` +
           ],
         }),
         ps.map((s) => {
-          let o = Math.min(s.get(n), s.goal),
+          let o = Math.min(s.get(n, t), s.goal),
             c = n.claimed.includes(s.id),
-            u = o >= s.goal;
+            u = o >= s.goal,
+            nm = typeof s.name === "function" ? s.name(t) : s.name;
           return r.jsxs(
             "div",
             {
@@ -25812,7 +25819,7 @@ Error generating stack: ` +
                   children: [
                     r.jsx("div", {
                       className: "font-black text-slate-800",
-                      children: s.name,
+                      children: nm,
                     }),
                     r.jsxs("div", {
                       className: "text-[12px] font-bold text-slate-500",
