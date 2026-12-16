@@ -20758,7 +20758,8 @@ Error generating stack: ` +
           : fishHalf(g) * YELLOW_K,
       /* 물고기 게이지: 노란 칸(Good)은 예전의 80%로 좁힘, 초록 칸(Perfect) 너비는 그대로.
          판정과 화면이 같은 값을 쓰도록 칭호·콤보 보너스도 여기서 함께 계산 */
-      YELLOW_K = 0.8,
+      /* 0.8 → 0.72: 기본 노란 칸을 10% 더 좁힘(초록 칸은 greenK 로 그대로) */
+      YELLOW_K = FISH_YELLOW_K,
       fishHalf = (g) =>
         Math.min(
           GAUGE_HALF_MAX / YELLOW_K,
@@ -23993,10 +23994,17 @@ Error generating stack: ` +
   function upgCost(lv, base) {
     return lv <= 10 ? lv * base : Math.round((lv * base * (1 + (lv - 10) * 0.35)) / 10) * 10;
   }
-  /* 낚싯대: 게이지 반폭 보너스. 10단계까지 +1.2씩, 그 뒤 +0.5씩 (20단계 최대 +15.8) */
+  /* 낚싯대: 게이지 반폭 보너스. 10단계까지 +0.3씩, 그 뒤 +0.15씩 (20단계 최대 +4.2)
+     (예전 +1.2씩은 20강에서 칸이 막대 대부분을 덮어 너무 쉬웠음) */
   function rodGauge(rod) {
     let r = upgLv("rod", rod);
-    return r <= 10 ? (r - 1) * 1.2 : 10.8 + (r - 10) * 0.5;
+    return r <= 10 ? (r - 1) * 0.3 : 2.7 + (r - 10) * 0.15;
+  }
+  /* 물고기 게이지 노란 칸 비율(게임 화면의 YELLOW_K 와 같은 값) */
+  const FISH_YELLOW_K = 0.72;
+  /* 강화 설명용: 낚싯대 보너스로 노란 칸이 막대에서 얼마나 넓어졌나(%) */
+  function rodGaugePct(rod) {
+    return Math.round(rodGauge(rod) * FISH_YELLOW_K * 2);
   }
   /* 황금 찌: 레어 이상 확률. 10단계까지 +6%씩, 그 뒤 +3%씩 (20단계 최대 +84%) */
   function bobberRare(lv) {
@@ -24021,7 +24029,7 @@ Error generating stack: ` +
         icon: r.jsx(ug, { size: 44 }),
         lv: t.rod,
         cost: upgCost(t.rod, 350),
-        desc: `초록 칸이 넓어져요 · 던지기 ${t.rod >= 7 ? "원거리" : t.rod >= 4 ? "중거리" : "근거리"}`,
+        desc: `게이지 칸 +${rodGaugePct(t.rod)}%${t.rod < UPG_MAX.rod ? ` → +${rodGaugePct(t.rod + 1)}%` : ""} · 던지기 ${t.rod >= 7 ? "원거리" : t.rod >= 4 ? "중거리" : "근거리"}`,
       },
       {
         key: "bobberLv",
@@ -24033,7 +24041,7 @@ Error generating stack: ` +
         }),
         lv: t.bobberLv,
         cost: upgCost(t.bobberLv, 300),
-        desc: "레어 이상 물고기가 더 잘 와요",
+        desc: `레어 이상 확률 +${Math.round(bobberRare(t.bobberLv) * 100)}%${t.bobberLv < UPG_MAX.bobberLv ? ` → +${Math.round(bobberRare(t.bobberLv + 1) * 100)}%` : ""}`,
       },
       {
         key: "bagLv",
@@ -24269,7 +24277,8 @@ Error generating stack: ` +
       lv = t?.lv ?? 1,
       dex = t?.dex?.length ?? 0,
       combo = t?.bestCombo ?? 0,
-      boss = t?.bossKills ?? 0;
+      boss = t?.bossKills ?? 0,
+      myth = Qv.filter((f) => f.grade === "신화" && (t?.dex ?? []).includes(f.id)).length;
     return [
       { id: "frame_basic", name: "기본 나무", cond: "처음부터", ok: !0 },
       { id: "frame_wave", name: "파도", cond: "레벨 5 달성", ok: adm || lv >= 5, prog: [Math.min(lv, 5), 5] },
@@ -24278,8 +24287,8 @@ Error generating stack: ` +
       { id: "frame_boss", name: "보스 헌터", cond: "보스 5번 처치", ok: adm || boss >= 5, prog: [Math.min(boss, 5), 5] },
       { id: "frame_gold", name: "황금", cond: "레벨 15 달성", ok: adm || lv >= 15, prog: [Math.min(lv, 15), 15] },
       { id: "frame_rainbow", name: "무지개", cond: "레벨 20 달성", ok: adm || lv >= 20, prog: [Math.min(lv, 20), 20] },
-      { id: "frame_myth", name: "신화의 산호", cond: "신화 물고기 2종 획득", soon: !0 },
-      { id: "frame_crown", name: "랭킹 왕관", cond: "주간 랭킹 1~3위", soon: !0 },
+      { id: "frame_myth", name: "신화의 산호", cond: "신화 물고기 2종 획득", ok: adm || myth >= 2, prog: [Math.min(myth, 2), 2] },
+      { id: "frame_crown", name: "랭킹 왕관", cond: "주간 랭킹 1~3위", ok: adm || !!t?.rankCrown },
       (() => {
         let x = xmasInfo(),
           n = xmasCount(t);
@@ -24325,16 +24334,130 @@ Error generating stack: ` +
       }[id] ?? { ring: "#9a6a3c", glow: "0 0 0 2px #f3dfc0" }
     );
   }
+  var FRAME_IMG = {
+    frame_myth: { src: "assets/frame/frame_myth.webp", cx: 49.94, cy: 49.82, scale: 1.369, glow: "drop-shadow(0 2px 5px rgba(251,113,133,.5))" },
+    frame_crown: { src: "assets/frame/frame_crown.webp", cx: 49.94, cy: 53.58, scale: 1.711, glow: "drop-shadow(0 2px 6px rgba(245,197,66,.65))" },
+    frame_xmas: { src: "assets/frame/frame_xmas.webp", cx: 49.94, cy: 49.64, scale: 1.42, glow: "drop-shadow(0 2px 5px rgba(22,163,74,.45))" },
+  };
+  /* 기존 프레임 7종 SVG 장식 오버레이 */
+  function FrameDeco({ id }) {
+    if (id === "frame_wave")
+      return r.jsxs("svg", {
+        viewBox: "0 0 100 100",
+        className: "pointer-events-none absolute inset-0 h-full w-full overflow-visible",
+        children: [
+          r.jsx("circle", { cx: 50, cy: 50, r: 46.5, fill: "none", stroke: "#bae6fd", strokeWidth: 1.5, strokeDasharray: "10 6", opacity: 0.85 }),
+          r.jsx("path", { d: "M12 72 Q22 86 38 88 Q24 94 12 80 Z", fill: "#e0f2fe", stroke: "#0284c7", strokeWidth: 1.4 }),
+          r.jsx("circle", { cx: 84, cy: 20, r: 4.5, fill: "#e0f2fe", stroke: "#0284c7", strokeWidth: 1.4 }),
+          r.jsx("circle", { cx: 89, cy: 30, r: 2.6, fill: "#ffffff", stroke: "#0284c7", strokeWidth: 1.1 }),
+        ],
+      });
+    if (id === "frame_silver")
+      return r.jsxs("svg", {
+        viewBox: "0 0 100 100",
+        className: "pointer-events-none absolute inset-0 h-full w-full overflow-visible",
+        children: [
+          r.jsx("circle", { cx: 50, cy: 50, r: 46.5, fill: "none", stroke: "#ffffff", strokeWidth: 1.8, strokeDasharray: "4 5", opacity: 0.9 }),
+          r.jsx("path", { d: "M44 4 L50 -2 L56 4 L50 10 Z", fill: "#e0f2fe", stroke: "#475569", strokeWidth: 1.4 }),
+          r.jsx("path", { d: "M16 20 L19 15 L22 20 L19 25 Z", fill: "#ffffff", opacity: 0.95 }),
+        ],
+      });
+    if (id === "frame_combo")
+      return r.jsxs("svg", {
+        viewBox: "0 0 100 100",
+        className: "pointer-events-none absolute inset-0 h-full w-full overflow-visible",
+        children: [
+          r.jsx("path", { d: "M42 6 C46 -6 54 -6 56 4 C60 -2 64 4 58 10 Z", fill: "#ff8a00", stroke: "#b91c1c", strokeWidth: 1.4 }),
+          r.jsx("path", { d: "M84 30 C94 26 96 36 88 40 Z", fill: "#ffd54f", stroke: "#d97706", strokeWidth: 1.2 }),
+          r.jsx("path", { d: "M12 66 C4 64 4 74 14 74 Z", fill: "#ffd54f", stroke: "#d97706", strokeWidth: 1.2 }),
+          r.jsx("circle", { cx: 22, cy: 16, r: 2.5, fill: "#fde047" }),
+        ],
+      });
+    if (id === "frame_boss")
+      return r.jsxs("svg", {
+        viewBox: "0 0 100 100",
+        className: "pointer-events-none absolute inset-0 h-full w-full overflow-visible",
+        children: [
+          r.jsx("path", { d: "M22 14 C12 2 18 -4 30 8 Z", fill: "#fbbf24", stroke: "#581c87", strokeWidth: 1.6 }),
+          r.jsx("path", { d: "M78 14 C88 2 82 -4 70 8 Z", fill: "#fbbf24", stroke: "#581c87", strokeWidth: 1.6 }),
+          r.jsx("path", { d: "M45 93 L50 87 L55 93 L50 99 Z", fill: "#c084fc", stroke: "#fef08a", strokeWidth: 1.4 }),
+        ],
+      });
+    if (id === "frame_gold")
+      return r.jsxs("svg", {
+        viewBox: "0 0 100 100",
+        className: "pointer-events-none absolute inset-0 h-full w-full overflow-visible",
+        children: [
+          r.jsx("circle", { cx: 50, cy: 50, r: 46.5, fill: "none", stroke: "#fef9c3", strokeWidth: 1.4, strokeDasharray: "2 6" }),
+          r.jsx("path", { d: "M18 14 L20 9 L22 14 L27 16 L22 18 L20 23 L18 18 L13 16 Z", fill: "#ffffff", stroke: "#d97706", strokeWidth: 0.9 }),
+          r.jsx("path", { d: "M82 78 L84 74 L86 78 L90 80 L86 82 L84 86 L82 82 L78 80 Z", fill: "#ffffff", stroke: "#d97706", strokeWidth: 0.9 }),
+          r.jsx("circle", { cx: 50, cy: 95, r: 3.5, fill: "#ef4444", stroke: "#fef08a", strokeWidth: 1.4 }),
+        ],
+      });
+    if (id === "frame_rainbow")
+      return r.jsxs("svg", {
+        viewBox: "0 0 100 100",
+        className: "pointer-events-none absolute inset-0 h-full w-full overflow-visible",
+        children: [
+          r.jsx("circle", { cx: 50, cy: 50, r: 46.5, fill: "none", stroke: "#ffffff", strokeWidth: 1.5, strokeDasharray: "6 5", opacity: 0.85 }),
+          r.jsx("path", { d: "M50 0 L52 5 L57 7 L52 9 L50 14 L48 9 L43 7 L48 5 Z", fill: "#fff", stroke: "#a78bfa", strokeWidth: 0.9 }),
+          r.jsx("path", { d: "M84 18 L86 22 L90 24 L86 26 L84 30 L82 26 L78 24 L82 22 Z", fill: "#fef08a" }),
+        ],
+      });
+    return r.jsxs("svg", {
+      viewBox: "0 0 100 100",
+      className: "pointer-events-none absolute inset-0 h-full w-full overflow-visible",
+      children: [
+        r.jsx("path", { d: "M74 10 C82 2 92 6 86 16 C80 18 75 15 74 10 Z", fill: "#4ade80", stroke: "#166534", strokeWidth: 1.4 }),
+        r.jsx("circle", { cx: 50, cy: 50, r: 46.5, fill: "none", stroke: "#fde68a", strokeWidth: 1.1, opacity: 0.6 }),
+      ],
+    });
+  }
   /* 프레임 씌운 동그란 얼굴. size = 바깥 지름(px) */
   function FrameAvatar({ frame, size, children }) {
+    let fi = FRAME_IMG[frame];
+    if (fi) {
+      let innerD = size * 0.88,
+        imgSz = innerD * fi.scale,
+        left = size * 0.5 - imgSz * (fi.cx / 100),
+        top = size * 0.5 - imgSz * (fi.cy / 100);
+      return r.jsxs("div", {
+        style: { position: "relative", flexShrink: 0, width: size, height: size, borderRadius: 999, padding: Math.max(2, Math.round(size * 0.06)), background: "transparent" },
+        children: [
+          r.jsx("div", {
+            style: { position: "relative", width: "100%", height: "100%", borderRadius: 999, overflow: "hidden", background: "#fff" },
+            children,
+          }),
+          r.jsx("img", {
+            src: fi.src,
+            alt: "",
+            draggable: !1,
+            className: "pointer-events-none select-none",
+            style: {
+              position: "absolute",
+              left,
+              top,
+              width: imgSz,
+              height: imgSz,
+              maxWidth: "none",
+              zIndex: 4,
+              filter: fi.glow,
+            },
+          }),
+        ],
+      });
+    }
     let f = frameLook(frame),
-      w = Math.max(2, Math.round(size * 0.075));
-    return r.jsx("div", {
+      w = Math.max(2, Math.round(size * 0.085));
+    return r.jsxs("div", {
       style: { position: "relative", flexShrink: 0, width: size, height: size, borderRadius: 999, padding: w, background: f.ring, boxShadow: f.glow },
-      children: r.jsx("div", {
-        style: { position: "relative", width: "100%", height: "100%", borderRadius: 999, overflow: "hidden", background: "#fff" },
-        children,
-      }),
+      children: [
+        r.jsx("div", {
+          style: { position: "relative", width: "100%", height: "100%", borderRadius: 999, overflow: "hidden", background: "#fff", boxShadow: "inset 0 1px 3px rgba(0,0,0,.22)" },
+          children,
+        }),
+        r.jsx(FrameDeco, { id: frame }),
+      ],
     });
   }
   /* 캐릭터 얼굴이 원 가운데 오게 확대·이동 (상단 프로필과 같은 값) */
