@@ -15897,8 +15897,8 @@ Error generating stack: ` +
     });
   }
   function BossHeart({ on: t, size: e = 18, lose: a }) {
-    /* 보스전 기회 하트: 진한 외곽선 + 위가 밝은 그라데이션 + 반짝 하이라이트(다른 아이콘처럼 통통하게). 잃은 하트는 회색 */
-    let d = "M32 57 C15 46 5 36 5 23 C5 13 12 6 21 6 C26 6 30 9 32 13 C34 9 38 6 43 6 C52 6 59 13 59 23 C59 36 49 46 32 57 Z";
+    /* 보스전 남은 기회: 파란 구슬(하트는 체력처럼 보여서 바꿈). 진한 외곽선 + 위가 밝은 그라데이션 + 반짝 하이라이트. 쓴 기회는 회색 */
+    let d = "M32 6 A26 26 0 1 1 31.99 6 Z";
     return pt.jsxs("svg", {
       ...br(e),
       className: a ? "animate-[heartLose_.5s_ease-out]" : void 0,
@@ -15913,9 +15913,9 @@ Error generating stack: ` +
             y2: "1",
             children: t
               ? [
-                  pt.jsx("stop", { offset: "0", stopColor: "#ff8a9a" }, 0),
-                  pt.jsx("stop", { offset: ".55", stopColor: "#ff3b55" }, 1),
-                  pt.jsx("stop", { offset: "1", stopColor: "#d81a3a" }, 2),
+                  pt.jsx("stop", { offset: "0", stopColor: "#a5ecff" }, 0),
+                  pt.jsx("stop", { offset: ".55", stopColor: "#38b6f5" }, 1),
+                  pt.jsx("stop", { offset: "1", stopColor: "#1670c9" }, 2),
                 ]
               : [
                   pt.jsx("stop", { offset: "0", stopColor: "#e9edf3" }, 0),
@@ -15926,20 +15926,20 @@ Error generating stack: ` +
         pt.jsx("path", {
           d,
           fill: `url(#${t ? "bh-on" : "bh-off"})`,
-          stroke: t ? "#6e0f24" : "#5b6577",
+          stroke: t ? "#0b3f78" : "#5b6577",
           strokeWidth: 5,
           strokeLinejoin: "round",
         }),
         t &&
           pt.jsx("path", {
-            d: "M14 20 C14 15 18 12 22 12",
+            d: "M16 24 C17 18 21 14 27 13",
             fill: "none",
             stroke: "#fff",
             strokeWidth: 5,
             strokeLinecap: "round",
             opacity: 0.85,
           }),
-        t && pt.jsx("circle", { cx: 13.5, cy: 27, r: 2.6, fill: "#fff", opacity: 0.8 }),
+        t && pt.jsx("circle", { cx: 15, cy: 31, r: 2.6, fill: "#fff", opacity: 0.8 }),
       ],
     });
   }
@@ -17468,6 +17468,17 @@ Error generating stack: ` +
       },
     ],
     Pf = [
+      /* 입문용(1,000코인 이하): 초반에 금방 첫 구매를 할 수 있게 */
+      {
+        id: "fx_trail_bubble",
+        cat: "trail",
+        name: "거품 궤적",
+        desc: "보글보글 거품 꼬리 · 입문용 가격",
+        cost: 900,
+        color: "#bae6fd",
+        particle: "assets/wing/particle_bubble.webp",
+        ready: !0,
+      },
       {
         id: "fx_trail_star",
         cat: "trail",
@@ -17601,6 +17612,28 @@ Error generating stack: ` +
         bobberImg: "assets/fx/bobber_drumstick.webp",
         bobberAspect: 0.457,
         bobberTipX: 0.5,
+        ready: !0,
+      },
+      {
+        id: "fx_line_mint",
+        cat: "line",
+        name: "민트 줄",
+        desc: "민트색 줄 · 물방울이 가끔 흘러요 · 입문용 가격",
+        cost: 600,
+        color: "#5eead4",
+        particle: "assets/fx/droplet.webp",
+        lineColor: "#5eead4",
+        ready: !0,
+      },
+      {
+        id: "fx_line_sunset",
+        cat: "line",
+        name: "노을 줄",
+        desc: "주황빛 줄 · 작은 불씨가 흘러요 · 입문용 가격",
+        cost: 800,
+        color: "#fb923c",
+        particle: "assets/wing/particle_ember.webp",
+        lineColor: "#fb923c",
         ready: !0,
       },
       {
@@ -20230,6 +20263,8 @@ Error generating stack: ` +
       let id = window.setInterval(() => setHotTick((v) => v + 1), 60000);
       return () => window.clearInterval(id);
     }, []);
+    /* 칭호 해금 감지: 조건(레벨·보스·누적 마리 등)이 무엇이든 해금 목록이 바뀌면 다시 검사 */
+    let okTitlesKey = e ? getTitles(e).filter((it) => it.ok).map((it) => it.id).join("|") : "";
     H.useEffect(() => {
       if (!e) return;
       let cur = getTitles(e).filter((it) => it.ok).map((it) => it.id);
@@ -20242,10 +20277,10 @@ Error generating stack: ` +
       if (added) {
         let info = getTitles(e).find((it) => it.id === added);
         Snd("reward");
+        /* 새 칭호 카드: 저절로 닫히지 않음(터치해서 닫기·착용) */
         setTitlePop(info);
-        window.setTimeout(() => setTitlePop(null), 3800);
       }
-    }, [e?.dex?.length, e?.bestCombo, e?.dexRewards?.length, e?.rod]);
+    }, [okTitlesKey]);
     let Dt = H.useCallback(
       (v) => {
         a((M) => {
@@ -21833,6 +21868,8 @@ Error generating stack: ` +
                                 bottom: "calc(100% + 22px)",
                                 transform: "translateX(-50%)",
                                 display: "flex",
+                                alignItems: "center",
+                                whiteSpace: "nowrap",
                                 gap: 2,
                                 padding: "4px 9px",
                                 borderRadius: 999,
@@ -21841,13 +21878,17 @@ Error generating stack: ` +
                                 boxShadow: "0 2px 6px rgba(0,0,0,.3)",
                                 pointerEvents: "none",
                               },
-                              children: Array.from({ length: BOSS_HEARTS }, (_, k) =>
-                                r.jsx(
-                                  BossHeart,
-                                  { on: k < bossHearts, size: 19, lose: k === bossHearts && bossFlash === "miss" },
-                                  k,
+                              children: [
+                                r.jsx("span", { className: "font-sans", style: { marginRight: 4, color: "#fff", fontSize: 12, fontWeight: 900 }, children: "기회" }, "l"),
+                                ...Array.from({ length: BOSS_HEARTS }, (_, k) =>
+                                  r.jsx(
+                                    BossHeart,
+                                    { on: k < bossHearts, size: 15, lose: k === bossHearts && bossFlash === "miss" },
+                                    k,
+                                  ),
                                 ),
-                              ),
+                                r.jsx("span", { className: "font-sans", style: { marginLeft: 4, color: bossHearts <= 3 ? "#ffb4a8" : "#fff", fontSize: 12, fontWeight: 900 }, children: `${bossHearts}/${BOSS_HEARTS}` }, "n"),
+                              ],
                             }),
                           r.jsxs("div", {
                             style: { position: "relative", height: 36 },
@@ -22014,6 +22055,12 @@ Error generating stack: ` +
                           className: "h-full bg-[#e0483e] transition-all",
                           style: { width: `${cd}%` },
                         }),
+                      }),
+                      /* 보스 체력 숫자: 막대만으로는 얼마 남았는지 헷갈려서 */
+                      r.jsx("div", {
+                        className: "font-sans",
+                        style: { marginTop: 2, color: "#fff", fontSize: 12, fontWeight: 900, textShadow: "0 1px 2px rgba(0,0,0,.6)" },
+                        children: `체력 ${Math.max(0, Math.round(cd))}%`,
                       }),
                       /* 남은 시간 */
                       r.jsxs("div", {
@@ -23216,33 +23263,74 @@ Error generating stack: ` +
                 }),
               }),
             titlePop &&
-              r.jsx("button", {
-                onClick: () => {
-                  setTitlePop(null);
-                  s("titles");
-                },
-                className: "absolute left-1/2 -translate-x-1/2 animate-[pop_.3s_ease-out] rounded-2xl px-4 py-2.5 text-center font-sans",
-                style: {
-                  top: "17dvh",
-                  zIndex: 19,
-                  minHeight: 0,
-                  width: "max-content",
-                  maxWidth: "88%",
-                  background: "linear-gradient(180deg, #fffdf4 0%, #fcebb8 100%)",
-                  border: "2.5px solid #e6a825",
-                  boxShadow: "0 6px 18px rgba(10,20,50,.35)",
-                  color: "#4a2a04",
-                },
+              (n === "idle" || n === "result") &&
+              r.jsx("div", {
+                className: "fixed inset-0 flex items-center justify-center p-6 font-sans",
+                style: { zIndex: 40, background: "rgba(5,15,35,.5)" },
+                onClick: () => setTitlePop(null),
                 children: r.jsxs("div", {
+                  role: "dialog",
+                  "aria-label": "새 칭호 획득",
+                  onClick: (ev) => ev.stopPropagation(),
+                  className: "relative w-full max-w-[290px] animate-[pop_.35s_ease-out] rounded-[26px] text-center",
+                  style: {
+                    padding: "26px 16px 16px",
+                    background: "linear-gradient(180deg, #fffdf4 0%, #fcebb8 100%)",
+                    border: "3px solid #e6a825",
+                    boxShadow: "inset 0 2px 0 rgba(255,255,255,.9), 0 0 0 2px #6b4714, 0 10px 26px rgba(10,20,50,.45), 0 0 22px rgba(245,197,66,.55)",
+                    color: "#4a2a04",
+                  },
                   children: [
-                    r.jsxs("div", {
-                      className: "text-[12px] font-black",
-                      style: { color: "#b45309" },
-                      children: ["✨ 새 칭호 해금! (터치해서 보기)"],
+                    r.jsx("span", {
+                      className: "leading-none whitespace-nowrap",
+                      style: {
+                        position: "absolute",
+                        top: -14,
+                        left: "50%",
+                        transform: "translateX(-50%)",
+                        padding: "6px 16px 5px",
+                        borderRadius: 999,
+                        background: "linear-gradient(180deg,#ffd76a 0%,#f0a81c 100%)",
+                        border: "2px solid #fff3d6",
+                        boxShadow: "0 2px 0 rgba(0,0,0,.25)",
+                        fontSize: 13,
+                        fontWeight: 900,
+                        color: "#fff",
+                        WebkitTextStroke: "2px rgba(110,60,5,.75)",
+                        paintOrder: "stroke fill",
+                      },
+                      children: "✨ 새 칭호 획득!",
                     }),
+                    r.jsx("div", { style: { fontSize: 46, lineHeight: 1.1 }, children: titleIcon(titlePop.id) }),
+                    r.jsx("div", { className: "mt-1 text-[20px] font-black", style: { color: "#1d3252" }, children: titlePop.id }),
+                    r.jsx("div", { className: "mt-0.5 text-[12px] font-bold text-slate-500", children: titlePop.cond }),
+                    titlePop.label &&
+                      r.jsx("div", {
+                        className: "mx-auto mt-2 w-max rounded-full px-3 py-1 text-[13px] font-black",
+                        style: { background: "#e0f2fe", color: "#0369a1" },
+                        children: `보유 효과 · ${titlePop.label}`,
+                      }),
                     r.jsxs("div", {
-                      className: "mt-0.5 text-[15px] font-black",
-                      children: [titleIcon(titlePop.id), " ", titlePop.id, " · ", titlePop.label],
+                      className: "mt-4 flex gap-2",
+                      children: [
+                        r.jsx("button", {
+                          onClick: () => {
+                            Snd("tap");
+                            Dt((o) => ({ ...o, titleOverride: titlePop.id }));
+                            Se(`칭호 [${titlePop.id}] 장착!`);
+                            setTitlePop(null);
+                          },
+                          className: "flex-1 rounded-2xl py-2.5 text-[15px] font-black text-white",
+                          style: { background: "linear-gradient(180deg,#4fb3ff,#1f7fe0)", boxShadow: "0 3px 0 #1660b0" },
+                          children: "착용하기",
+                        }),
+                        r.jsx("button", {
+                          onClick: () => setTitlePop(null),
+                          className: "flex-1 rounded-2xl bg-slate-200 py-2.5 text-[15px] font-black text-slate-600",
+                          style: { boxShadow: "0 3px 0 #b8c2cf" },
+                          children: "닫기",
+                        }),
+                      ],
                     }),
                   ],
                 }),
