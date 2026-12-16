@@ -24419,10 +24419,10 @@ Error generating stack: ` +
       { id: "frame_wave", name: "파도", cond: "레벨 5 달성", ok: adm || lv >= 5, prog: [Math.min(lv, 5), 5] },
       { id: "frame_silver", name: "은빛 비늘", cond: "도감 25종 이상", ok: adm || dex >= 25, prog: [Math.min(dex, 25), 25] },
       { id: "frame_combo", name: "불꽃 콤보", cond: "최고 콤보 15 이상", ok: adm || combo >= 15, prog: [Math.min(combo, 15), 15] },
-      { id: "frame_boss", name: "보스 헌터", cond: "보스 15번 처치", ok: adm || boss >= 15, prog: [Math.min(boss, 15), 15] },
+      { id: "frame_boss", name: "보스 헌터", cond: "보스 30번 처치", ok: adm || boss >= 30, prog: [Math.min(boss, 30), 30] },
       { id: "frame_gold", name: "황금", cond: "레벨 15 달성", ok: adm || lv >= 15, prog: [Math.min(lv, 15), 15] },
       { id: "frame_rainbow", name: "무지개", cond: "레벨 20 달성", ok: adm || lv >= 20, prog: [Math.min(lv, 20), 20] },
-      { id: "frame_myth", name: "신화의 산호", cond: "신화 물고기 2종 획득", ok: adm || myth >= 2, prog: [Math.min(myth, 2), 2] },
+      { id: "frame_myth", name: "신화의 산호", cond: "신화 물고기 4종 전부 획득", ok: adm || myth >= 4, prog: [Math.min(myth, 4), 4] },
       { id: "frame_crown", name: "랭킹 왕관", cond: "매주 월 9시 정산 · 레벨 1~3위", ok: adm || (!!t?.rankCrown && t?.rankCrownWeek === currentRankWeek()) },
       (() => {
         let x = xmasInfo(),
