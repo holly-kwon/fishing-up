@@ -24348,7 +24348,8 @@ Error generating stack: ` +
   };
   /* 프레임 씌운 동그란 얼굴. size = 바깥 지름(px) */
   function FrameAvatar({ frame, size, children }) {
-    let fi = FRAME_IMG[frame];
+    /* 프레임을 한 번도 안 고른 사람(값 없음)도 기본 나무 그림으로 */
+    let fi = FRAME_IMG[frame] ?? FRAME_IMG.frame_basic;
     if (fi) {
       let innerD = size * 0.88,
         imgSz = innerD * fi.scale,
