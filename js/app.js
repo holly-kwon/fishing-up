@@ -23715,7 +23715,7 @@ Error generating stack: ` +
         @keyframes reelPop { 0%{transform:translateY(8px) scale(.7);opacity:0} 25%{transform:translateY(0) scale(1.15);opacity:1} 45%{transform:translateY(-6px) scale(1);opacity:1} 100%{transform:translateY(-38px) scale(1);opacity:0} }
         @keyframes splashRing { 0%{transform:translate(-50%,-50%) scale(.25);opacity:.95} 100%{transform:translate(-50%,-50%) scale(1.9);opacity:0} }
         @keyframes splashDrop { 0%{transform:translateY(0);opacity:1} 55%{transform:translateY(-17px);opacity:1} 100%{transform:translateY(2px);opacity:0} }
-        @keyframes fxSplash { 0%{transform:translate(-50%,-72%) scale(.35);opacity:0} 22%{opacity:1} 100%{transform:translate(-50%,-58%) scale(1.25);opacity:0} }
+        @keyframes fxSplash { 0%{transform:translate(-50%,-46%) scale(.35);opacity:0} 22%{opacity:1} 100%{transform:translate(-50%,-46%) scale(1.25);opacity:0} }
         @keyframes fxHue { from{filter:hue-rotate(0deg)} to{filter:hue-rotate(360deg)} }
         @keyframes fxAmbFall { 0%{transform:translate(0,-6vh) rotate(0deg);opacity:0} 10%{opacity:.85} 50%{transform:translate(var(--sway,16px),48vh) rotate(150deg);opacity:.75} 90%{opacity:.6} 100%{transform:translate(calc(var(--sway,16px) * -0.6),104vh) rotate(320deg);opacity:0} }
         @keyframes fxAmbRise { 0%{transform:translate(0,104vh) rotate(0deg);opacity:0} 12%{opacity:.9} 50%{transform:translate(var(--sway,16px),52vh) rotate(24deg);opacity:.8} 88%{opacity:.55} 100%{transform:translate(calc(var(--sway,16px) * -0.6),-6vh) rotate(-18deg);opacity:0} }
