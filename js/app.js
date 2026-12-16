@@ -20231,6 +20231,8 @@ Error generating stack: ` +
             if (v.suitEquip[O] === "suit_platy") v.suitEquip[O] = "suit_cat";
           for (let O of Object.keys(v.equip)) delete v.equip[O].aura;
           if (!v.fxEquip) v.fxEquip = { jaeyong: {}, hayoung: {}, yeri: {} };
+          /* 강화 한도: 예전에 최대치를 넘겨 올린 단계는 최대 단계로 맞춤 */
+          for (let k of Object.keys(UPG_MAX)) if ((v[k] ?? 1) > UPG_MAX[k]) v[k] = UPG_MAX[k];
           /* 분위기 효과는 세 캐릭터 공용: 예전에 한 캐릭터에만 낀 것이 있으면 (지금 캐릭터 것 우선) 나머지에도 끼운다 */
           {
             let ks = ["jaeyong", "hayoung", "yeri"],
@@ -20686,7 +20688,7 @@ Error generating stack: ` +
           };
         return ((v = requestAnimationFrame(M)), () => cancelAnimationFrame(v));
       }, []));
-    let ws = e ? 14 + (e.bagLv - 1) : 14,
+    let ws = e ? 14 + (upgLv("bagLv", e.bagLv) - 1) : 14,
       Zg = e
         ? ps.filter(
             (v) => v.get(e.quest) >= v.goal && !e.quest.claimed.includes(v.id),
@@ -20717,10 +20719,15 @@ Error generating stack: ` +
     }, [curLvRank, l]);
       Kg = e ? Math.max(0, e.dex.length + e.junkDex.length - e.dexSeen) : 0,
       Vg =
-        e && e.coins >= Math.min(e.rod * 350, e.bobberLv * 300, e.bagLv * 400)
+        e &&
+        [
+          ["rod", 350],
+          ["bobberLv", 300],
+          ["bagLv", 400],
+        ].some(([k, b]) => e[k] < UPG_MAX[k] && e.coins >= upgCost(e[k], b))
           ? 1
           : 0,
-      $g = e && e.coins >= e.house * 1500 ? 1 : 0,
+      $g = e && e.house < UPG_MAX.house && e.coins >= upgCost(e.house, 1500) ? 1 : 0,
       Jg = e && (isAdmin() || e.bossGauge >= 20) ? 1 : 0,
       Wg = e && e.bait <= 0 ? 1 : 0,
       Fg = e && e.bag.length >= ws ? 1 : 0,
@@ -20747,12 +20754,16 @@ Error generating stack: ` +
       bossStage = (hp) => (hp > 66 ? 0 : hp > 33 ? 1 : 2),
       gaugeHalf = (g) =>
         g === "boss"
-          ? (cn["에픽"].half + ((e?.rod ?? 1) - 1) * 1.2) * [1, 0.9, 0.78][bossStage(cd)]
+          ? Math.min(GAUGE_HALF_MAX, cn["에픽"].half + rodGauge(e?.rod)) * [1, 0.9, 0.78][bossStage(cd)]
           : fishHalf(g) * YELLOW_K,
       /* 물고기 게이지: 노란 칸(Good)은 예전의 80%로 좁힘, 초록 칸(Perfect) 너비는 그대로.
          판정과 화면이 같은 값을 쓰도록 칭호·콤보 보너스도 여기서 함께 계산 */
       YELLOW_K = 0.8,
-      fishHalf = (g) => (cn[g] ?? cn["일반"]).half + ((e?.rod ?? 1) - 1) * 1.2 + (titleBonus?.gauge ?? 0) + ((e?.combo ?? 0) >= 5 ? 3 : 0),
+      fishHalf = (g) =>
+        Math.min(
+          GAUGE_HALF_MAX / YELLOW_K,
+          (cn[g] ?? cn["일반"]).half + rodGauge(e?.rod) + (titleBonus?.gauge ?? 0) + ((e?.combo ?? 0) >= 5 ? 3 : 0),
+        ),
       greenK = (g) => (g === "boss" ? 0.28 : 0.28 / YELLOW_K),
       gaugeCenter = (g) => {
         let A =
@@ -20868,7 +20879,7 @@ Error generating stack: ` +
               titleBonus.rare +
               /* 특수 미끼: 레어 이상 확률 크게 업(+150%) */
               (M ? 1.5 : 0) +
-              (v.bobberLv - 1) * 0.06 +
+              bobberRare(v.bobberLv) +
               (v.combo >= 5 ? 0.5 : 0) +
               (v.zone === hotZone.zone && hotZone.type === "rare" ? 1.0 : 0);
           return { f: K, w: yt };
@@ -21282,7 +21293,7 @@ Error generating stack: ` +
           1 +
           _s.sell +
           titleBonus.sell +
-          (e.house - 1) * 0.02 +
+          houseSell(e.house) +
           (e.zone === hotZone.zone && hotZone.type === "sell" ? 0.2 : 0),
         M = Math.round(e.bag.reduce((X, B) => X + B.price, 0) * v),
         O = e.bag.length;
@@ -22007,8 +22018,8 @@ Error generating stack: ` +
                                       borderRadius: 999,
                                       background:
                                         "linear-gradient(180deg,#a6ffad 0%,#44d168 52%,#239945 100%)",
-                                      border: "2px solid #d4ffdc",
-                                      boxShadow: "0 0 14px rgba(90,255,140,.95), inset 0 2px 0 rgba(255,255,255,.55)",
+                                      /* 테두리 없음(흰 테두리가 튀어서 뺌), 바깥 빛도 약하게 */
+                                      boxShadow: "0 0 8px rgba(60,200,110,.55), inset 0 2px 0 rgba(255,255,255,.45)",
                                     },
                                   }),
                                   r.jsx("div", {
@@ -23972,6 +23983,33 @@ Error generating stack: ` +
     });
   }
 
+  /* ---- 강화 한도·효과 곡선 (끝없는 강화로 밸런스가 무너지지 않게) ----
+     10단계까지는 예전과 같은 효과·가격, 그 뒤로는 효과는 조금씩만 늘고 가격은 크게 오르며 최대 단계에서 멈춤 */
+  const UPG_MAX = { rod: 20, bobberLv: 20, bagLv: 30, house: 20 };
+  function upgLv(key, lv) {
+    return Math.max(1, Math.min(UPG_MAX[key] ?? 99, lv ?? 1));
+  }
+  /* 강화 가격: 10단계까지 단계 × 기본값, 그 뒤로는 단계마다 35%씩 더 비싸짐 */
+  function upgCost(lv, base) {
+    return lv <= 10 ? lv * base : Math.round((lv * base * (1 + (lv - 10) * 0.35)) / 10) * 10;
+  }
+  /* 낚싯대: 게이지 반폭 보너스. 10단계까지 +1.2씩, 그 뒤 +0.5씩 (20단계 최대 +15.8) */
+  function rodGauge(rod) {
+    let r = upgLv("rod", rod);
+    return r <= 10 ? (r - 1) * 1.2 : 10.8 + (r - 10) * 0.5;
+  }
+  /* 황금 찌: 레어 이상 확률. 10단계까지 +6%씩, 그 뒤 +3%씩 (20단계 최대 +84%) */
+  function bobberRare(lv) {
+    let b = upgLv("bobberLv", lv);
+    return b <= 10 ? (b - 1) * 0.06 : 0.54 + (b - 10) * 0.03;
+  }
+  /* 수족관 하우스: 판매가 +2%씩 (20단계 최대 +38%) */
+  function houseSell(lv) {
+    return (upgLv("house", lv) - 1) * 0.02;
+  }
+  /* 게이지 노란 칸 반폭 상한: 아무리 보너스가 쌓여도 막대의 70%까지만 */
+  const GAUGE_HALF_MAX = 35;
+
   /* ============================================================
    * 강화 화면
    * ============================================================ */
@@ -23982,7 +24020,7 @@ Error generating stack: ` +
         name: "낚싯대 강화",
         icon: r.jsx(ug, { size: 44 }),
         lv: t.rod,
-        cost: t.rod * 350,
+        cost: upgCost(t.rod, 350),
         desc: `초록 칸이 넓어져요 · 던지기 ${t.rod >= 7 ? "원거리" : t.rod >= 4 ? "중거리" : "근거리"}`,
       },
       {
@@ -23994,7 +24032,7 @@ Error generating stack: ` +
           className: "h-11 w-11 object-contain",
         }),
         lv: t.bobberLv,
-        cost: t.bobberLv * 300,
+        cost: upgCost(t.bobberLv, 300),
         desc: "레어 이상 물고기가 더 잘 와요",
       },
       {
@@ -24006,8 +24044,8 @@ Error generating stack: ` +
           className: "h-11 w-11 object-contain",
         }),
         lv: t.bagLv,
-        cost: t.bagLv * 400,
-        desc: `가방 칸 ${14 + t.bagLv - 1} → ${14 + t.bagLv}`,
+        cost: upgCost(t.bagLv, 400),
+        desc: t.bagLv >= UPG_MAX.bagLv ? `가방 칸 ${14 + t.bagLv - 1}` : `가방 칸 ${14 + t.bagLv - 1} → ${14 + t.bagLv}`,
       },
     ];
     return r.jsxs("div", {
@@ -24055,19 +24093,20 @@ Error generating stack: ` +
                 }),
                 r.jsxs(Qt, {
                   ariaLabel: `${i.name} 하기`,
-                  disabled: t.coins < i.cost,
+                  disabled: i.lv >= UPG_MAX[i.key] || t.coins < i.cost,
                   onClick: () => {
+                    if (i.lv >= UPG_MAX[i.key]) return;
                     (e(
                       (l) => (
                         (l.coins -= i.cost),
-                        (l[i.key] += 1),
+                        (l[i.key] = Math.min(UPG_MAX[i.key], l[i.key] + 1)),
                         (l.quest.upgrade += 1),
                         l
                       ),
                     ),
                       a(`강화 성공! ${i.name} +1`));
                   },
-                  children: ["강화하기 ", Rt(i.cost), "코인"],
+                  children: i.lv >= UPG_MAX[i.key] ? ["최대 강화 (Lv.", UPG_MAX[i.key], ")"] : ["강화하기 ", Rt(i.cost), "코인"],
                 }),
               ],
             },
@@ -24082,7 +24121,8 @@ Error generating stack: ` +
    * 펫·홈 화면
    * ============================================================ */
   function B3({ s: t, update: e, say: a }) {
-    let n = t.house * 1500;
+    let n = upgCost(t.house, 1500),
+      houseMax = t.house >= UPG_MAX.house;
     return r.jsxs("div", {
       className: "flex flex-col gap-2",
       children: [
@@ -24108,8 +24148,9 @@ Error generating stack: ` +
                 r.jsxs("div", {
                   className: "text-[12px] font-bold text-slate-500",
                   children: [
+                    /* 표시를 실제 효과(단계당 +2%)와 맞춤 */
                     "물고기 판매가 보너스 +",
-                    ((t.house - 1) * 0.8).toFixed(1),
+                    Math.round(houseSell(t.house) * 100),
                     "%",
                   ],
                 }),
@@ -24117,12 +24158,13 @@ Error generating stack: ` +
             }),
             r.jsxs(Qt, {
               ariaLabel: "수족관 하우스 증축",
-              disabled: t.coins < n,
+              disabled: houseMax || t.coins < n,
               onClick: () => {
-                (e((i) => ((i.coins -= n), (i.house += 1), i)),
+                if (houseMax) return;
+                (e((i) => ((i.coins -= n), (i.house = Math.min(UPG_MAX.house, i.house + 1)), i)),
                   a(`마이홈 ${t.house + 1}단계 완성!`));
               },
-              children: ["증축 ", Rt(n), "코인"],
+              children: houseMax ? ["최대 증축 (", UPG_MAX.house, "단계)"] : ["증축 ", Rt(n), "코인"],
             }),
           ],
         }),
