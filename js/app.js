@@ -21060,7 +21060,7 @@ Error generating stack: ` +
             K &&
               e.combo + 1 >= 2 &&
               `콤보 ${e.combo + 1}연속!${(e.combo + 1) % 5 === 0 ? ` 보너스 +${Math.min(300, (e.combo + 1) * 10)}코인` : ""}`,
-            Mr.current.special && "✨ 특수 미끼 효과 (희귀 확률 UP)",
+            Mr.current.special && "✨ 특수 미끼 효과 (레어 확률↑ · 신화 등장↑)",
             xmasInfo().on &&
               !e.xmasFrame &&
               `🎄 크리스마스 이벤트 ${Math.min(xmasCount(e) + 1, XMAS_GOAL)}/${XMAS_GOAL}마리`,
@@ -24876,6 +24876,8 @@ Error generating stack: ` +
             ),
           ),
         }),
+        /* 내 캐릭터·착용 아이템 미리보기: 미끼 탭에선 안 보임 */
+        n !== "bait" &&
         r.jsxs("div", {
           className:
             "mb-2 flex items-stretch gap-2.5 rounded-2xl bg-white p-2.5 ds-card",
@@ -24998,16 +25000,6 @@ Error generating stack: ` +
                       "flex items-center gap-2 font-black text-slate-800",
                     children: [r.jsx(rg, { size: 30 }), " 미끼 20개 = 200코인"],
                   }),
-                  r.jsxs("div", {
-                    className: "text-[12px] font-bold text-slate-500",
-                    children: [
-                      "보유 미끼 ",
-                      t.bait,
-                      "개 · 특수 미끼 ",
-                      t.specialBait,
-                      "개",
-                    ],
-                  }),
                   r.jsx(Qt, {
                     ariaLabel: "미끼 20개 사기",
                     disabled: t.coins < 200,
@@ -25034,10 +25026,29 @@ Error generating stack: ` +
                   }),
                 ],
               }),
-              r.jsx("p", {
-                className: "text-[12px] font-bold text-slate-500",
-                children:
-                  "특수 미끼: 레어 확률↑ · 신화 물고기 등장",
+              /* 특수 미끼 판매: 2개 = 2,000코인 */
+              r.jsxs("div", {
+                className: "rounded-2xl bg-white p-3 ds-card",
+                children: [
+                  r.jsxs("div", {
+                    className: "flex items-center gap-2 font-black text-slate-800",
+                    children: [r.jsx(rg, { size: 30, purple: !0 }), " 특수 미끼 2개 = 2,000코인"],
+                  }),
+                  r.jsx("div", {
+                    className: "text-[12px] font-bold text-slate-500",
+                    children: "레어 확률↑ · 신화 물고기 등장↑",
+                  }),
+                  r.jsx(Qt, {
+                    ariaLabel: "특수 미끼 2개 사기",
+                    disabled: t.coins < 2000,
+                    className: "mt-2 w-full py-2.5 text-[14px]",
+                    onClick: () => {
+                      (e((y) => ((y.coins -= 2000), (y.specialBait = (y.specialBait ?? 0) + 2), y)),
+                        a(`특수 미끼 2개 구매! (보유 ${(t.specialBait ?? 0) + 2}개)`));
+                    },
+                    children: "특수 미끼 2개 사기 (2,000코인)",
+                  }),
+                ],
               }),
             ],
           }),
