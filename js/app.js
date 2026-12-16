@@ -20989,7 +20989,7 @@ Error generating stack: ` +
           let gi = Xf.indexOf(v.grade);
           Snd(gi >= 4 ? "catchLegend" : gi >= 2 ? "catchRare" : "catch");
         }, 220),
-        m(`${v.name} 잡았다!`),
+        S(!1),
         rollPetGift(),
         at({ kind: K ? "perfect" : "catch", nonce: Date.now() }),
         i("result"));
@@ -21099,7 +21099,7 @@ Error generating stack: ` +
             Snd(M.id === "junk_chest" || M.id === "junk_gold" ? "chest" : "junk"),
           220,
         ),
-        m("잡동사니가 걸렸네!"),
+        S(!1),
         i("result"));
     }
     function ob() {
@@ -21193,7 +21193,7 @@ Error generating stack: ` +
           ],
         }),
         Snd("bossDefeat"),
-        m("보스 처치! 대단해! \uD83C\uDF89"),
+        S(!1),
         i("result"));
     }
     function cb(quiet) {
@@ -22814,7 +22814,8 @@ Error generating stack: ` +
             g &&
               n !== "reel" &&
               n !== "boss" &&
-              !jt?.sub &&
+              n !== "result" &&
+              !jt &&
               r.jsx(
                 "div",
                 {
