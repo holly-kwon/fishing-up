@@ -24141,10 +24141,10 @@ Error generating stack: ` +
   function rodGaugePct(rod) {
     return Math.round(rodGauge(rod) * FISH_YELLOW_K * 2);
   }
-  /* 황금 찌: 레어 이상 확률. 10단계까지 +6%씩, 그 뒤 +3%씩 (20단계 최대 +84%) */
+  /* 황금 찌: 레어 이상 가중치 보너스. 10단계까지 +3%씩, 그 뒤 +1.5%씩 (20단계 최대 +42%) */
   function bobberRare(lv) {
     let b = upgLv("bobberLv", lv);
-    return b <= 10 ? (b - 1) * 0.06 : 0.54 + (b - 10) * 0.03;
+    return b <= 10 ? (b - 1) * 0.03 : 0.27 + (b - 10) * 0.015;
   }
   /* 수족관 하우스: 판매가 +2%씩 (20단계 최대 +38%) */
   function houseSell(lv) {
@@ -24164,7 +24164,7 @@ Error generating stack: ` +
         icon: r.jsx(ug, { size: 44 }),
         lv: t.rod,
         cost: upgCost(t.rod, 350),
-        desc: `게이지 칸 +${rodGaugePct(t.rod)}%${t.rod < UPG_MAX.rod ? ` → +${rodGaugePct(t.rod + 1)}%` : ""} · 던지기 ${t.rod >= 7 ? "원거리" : t.rod >= 4 ? "중거리" : "근거리"}`,
+        desc: `성공(초록·노랑) 칸 +${rodGaugePct(t.rod)}%${t.rod < UPG_MAX.rod ? ` → +${rodGaugePct(t.rod + 1)}%` : ""} · 던지기 ${t.rod >= 7 ? "원거리" : t.rod >= 4 ? "중거리" : "근거리"}`,
       },
       {
         key: "bobberLv",
@@ -24176,7 +24176,7 @@ Error generating stack: ` +
         }),
         lv: t.bobberLv,
         cost: upgCost(t.bobberLv, 300),
-        desc: `레어 이상 확률 +${Math.round(bobberRare(t.bobberLv) * 100)}%${t.bobberLv < UPG_MAX.bobberLv ? ` → +${Math.round(bobberRare(t.bobberLv + 1) * 100)}%` : ""}`,
+        desc: `레어 이상 등장 가중치 +${Math.round(bobberRare(t.bobberLv) * 100)}%${t.bobberLv < UPG_MAX.bobberLv ? ` → +${Math.round(bobberRare(t.bobberLv + 1) * 100)}%` : ""}`,
       },
       {
         key: "bagLv",
