@@ -21369,6 +21369,8 @@ Error generating stack: ` +
                         r.jsx(FrameAvatar, {
                           frame: getFrames(e).find((f) => f.id === e.frame && f.ok && !f.soon)?.id ?? "frame_basic",
                           size: 52,
+                          /* 링 바깥 66px > 상단 바 높이 62px → 바의 남색 둥근 끝이 링 밖으로 안 비침 */
+                          grow: 1.06,
                           children: r.jsx(FaceImg, { char: e.char }),
                         }),
                         r.jsx("span", {
@@ -22348,10 +22350,13 @@ Error generating stack: ` +
                   padding: 0,
                 },
                 children: r.jsxs("span", {
-                  className: "animate-[petGiftBob_1.1s_ease-in-out_infinite]",
-                  style: { position: "relative", display: "block", filter: "drop-shadow(0 2px 3px rgba(0,0,0,.35))" },
+                  style: { position: "relative", display: "block", filter: "drop-shadow(0 2px 3px rgba(0,0,0,.35))", animation: "petGiftBob 1.1s ease-in-out infinite" },
                   children: [
-                    r.jsx(PetGiftBox, { size: 44 }),
+                    r.jsx("span", {
+                      /* Tailwind는 미리 컴파일돼 새 animate-[] 클래스가 무시됨 → 인라인 animation */
+                      style: { display: "block", transformOrigin: "50% 85%", animation: "petGiftShake 1.4s ease-in-out infinite" },
+                      children: r.jsx(PetGiftBox, { size: 44 }),
+                    }),
                     r.jsx("span", {
                       style: {
                         position: "absolute",
@@ -23665,7 +23670,9 @@ Error generating stack: ` +
         @keyframes cast { 0%{transform:rotate(-5deg) translateY(2px)} 55%{transform:rotate(3deg) translateY(-1px)} 100%{transform:rotate(0)} }
         @keyframes needle { from{left:0%} to{left:100%} }
         @keyframes pop { 0%{transform:scale(.7);opacity:0} 100%{transform:scale(1);opacity:1} }
-        @keyframes petGiftBob { 0%,100%{transform:translateY(0) rotate(-6deg)} 50%{transform:translateY(-6px) rotate(6deg)} }
+        @keyframes petGiftBob { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-6px)} }
+        /* 펫 선물상자: 잠깐 쉬었다가 좌우로 덜덜 흔들림 */
+        @keyframes petGiftShake { 0%,55%,100%{transform:translateX(0) rotate(0)} 61%{transform:translateX(-3px) rotate(-14deg)} 68%{transform:translateX(3px) rotate(12deg)} 75%{transform:translateX(-3px) rotate(-10deg)} 82%{transform:translateX(2px) rotate(8deg)} 89%{transform:translateX(-1px) rotate(-4deg)} }
         @keyframes heartLose { 0%{transform:scale(1.35)} 40%{transform:scale(.8) rotate(-12deg)} 100%{transform:scale(1)} }
         @keyframes bossShake { 0%,100%{transform:translate(0,0)} 20%{transform:translate(-5px,3px)} 45%{transform:translate(5px,-3px)} 70%{transform:translate(-3px,-2px)} }
         @keyframes petFloat { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-4px)} }
@@ -24314,12 +24321,13 @@ Error generating stack: ` +
     frame_xmas: { src: "assets/frame/frame_xmas.webp?v=117", cx: 49.9, cy: 50.87, scale: 1.519, glow: "drop-shadow(0 1px 2px rgba(0,0,0,.28))" },
   };
   /* 프레임 씌운 동그란 얼굴. size = 바깥 지름(px) */
-  function FrameAvatar({ frame, size, children }) {
+  /* grow: 얼굴은 그대로 두고 프레임 그림만 더 크게 (상단 바 남색 테두리 덮기용) */
+  function FrameAvatar({ frame, size, grow = 1, children }) {
     /* 프레임을 한 번도 안 고른 사람(값 없음)도 기본 나무 그림으로 */
     let fi = FRAME_IMG[frame] ?? FRAME_IMG.frame_basic;
     if (fi) {
       let innerD = size * 0.88,
-        imgSz = innerD * fi.scale,
+        imgSz = innerD * fi.scale * grow,
         left = size * 0.5 - imgSz * (fi.cx / 100),
         top = size * 0.5 - imgSz * (fi.cy / 100);
       return r.jsxs("div", {
