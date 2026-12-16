@@ -15821,7 +15821,7 @@ Error generating stack: ` +
         { id: "가족 낚시단", cond: "재용·하영·예리 모두 100마리 이상", ok: adm || famMin >= 100, prog: [famSum, 300], exp: 0.07, label: "경험치 +7%" },
         { id: "피버 마스터", cond: "30콤보 이상 달성", ok: adm || t.bestCombo >= 30, prog: [Math.min(t.bestCombo ?? 0, 30), 30], rare: 0.06, label: "대어 확률 +6%" },
         { id: "펫 애호가", cond: "펫 3마리 모두 데려오기", ok: adm || (t.pets?.length ?? 0) >= 3, prog: [Math.min(t.pets?.length ?? 0, 3), 3], rare: 0.07, label: "대어 확률 +7%" },
-        { id: "물고기 박사", cond: "도감 40종 이상 달성", ok: adm || t.dex.length >= 40, prog: [Math.min(t.dex.length, 40), 40], rare: 0.08, label: "대어 확률 +8%" },
+        { id: "물고기 박사", cond: "도감 70종 이상 달성", ok: adm || t.dex.length >= 70, prog: [Math.min(t.dex.length, 70), 70], rare: 0.08, label: "대어 확률 +8%" },
         { id: "부자 낚시꾼", cond: "물고기 판매로 누적 30만 코인", ok: adm || totalSold >= 300000, prog: [Math.min(totalSold, 300000), 300000], sell: 0.08, label: "판매가 +8%" },
         { id: "전설의 강태공", cond: "레벨 25 달성", ok: adm || t.lv >= 25, prog: [Math.min(t.lv, 25), 25], rare: 0.09, label: "대어 확률 +9%" },
         { id: "구역 정복자", cond: "낚시터 도감 100% 완성 2곳 이상", ok: adm || (t.dexRewards?.length ?? 0) >= 2, prog: [Math.min(t.dexRewards?.length ?? 0, 2), 2], sell: 0.1, label: "판매가 +10%" },
@@ -24593,7 +24593,7 @@ Error generating stack: ` +
     return [
       { id: "frame_basic", name: "기본 나무", cond: "처음부터", ok: !0 },
       { id: "frame_wave", name: "파도", cond: "물고기 누적 250마리", ok: adm || totalCatch >= 250, prog: [Math.min(totalCatch, 250), 250] },
-      { id: "frame_silver", name: "은빛 비늘", cond: "도감 50종 이상", ok: adm || dex >= 50, prog: [Math.min(dex, 50), 50] },
+      { id: "frame_silver", name: "은빛 비늘", cond: "도감 90종 이상", ok: adm || dex >= 90, prog: [Math.min(dex, 90), 90] },
       { id: "frame_combo", name: "불꽃 콤보", cond: "최고 콤보 40 이상", ok: adm || combo >= 40, prog: [Math.min(combo, 40), 40] },
       { id: "frame_boss", name: "보스 헌터", cond: "보스 60번 처치", ok: adm || boss >= 60, prog: [Math.min(boss, 60), 60] },
       { id: "frame_gold", name: "황금", cond: "누적 판매 50만 코인", ok: adm || totalSold >= 500000, prog: [Math.min(totalSold, 500000), 500000] },
@@ -26079,7 +26079,7 @@ Error generating stack: ` +
       "숙련 낚시꾼": lv >= 12,
       "베테랑 낚시꾼": lv >= 18,
       "피버 마스터": cb >= 30,
-      "물고기 박사": dx >= 40,
+      "물고기 박사": dx >= 70,
       "전설의 강태공": lv >= 25,
       "천 마리 낚시꾼": ct >= 1000,
       "신화의 어신": lv >= 30,
@@ -26093,7 +26093,7 @@ Error generating stack: ` +
     let dx = p.dex ?? 0, cb = p.best_combo ?? 0, ct = p.catches ?? 0;
     let rules = {
       frame_wave: ct >= 250,
-      frame_silver: dx >= 50,
+      frame_silver: dx >= 90,
       frame_combo: cb >= 40,
     };
     if (f in rules && !rules[f]) return "frame_basic";
