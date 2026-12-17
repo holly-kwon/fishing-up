@@ -16117,10 +16117,10 @@ Error generating stack: ` +
           strokeLinecap: "round",
         }),
         sprout && pt.jsx("path", { d: "M56 16 C55 11 51 9 47 10 C48 14 52 16 56 16 Z M56 16 C57 11 61 8 64 9 C63 13 60 16 56 16 Z", fill: "#7ed957", stroke: "#2f6b1f", strokeWidth: 1.4, strokeLinejoin: "round" }),
-        santa && pt.jsx("path", { transform: "translate(-3.4 1.6) rotate(18 56 12)", d: "M50 11.5 C50.5 5.5 55 2.5 60.8 3.6 L61.5 11.5 Z", fill: "#e0283a", stroke: "#2b1418", strokeWidth: 1.8, strokeLinejoin: "round" }),
-        santa && pt.jsx("path", { transform: "translate(-3.4 1.6) rotate(18 56 12)", d: "M49 12 H63", stroke: "#2b1418", strokeWidth: 7.6, strokeLinecap: "round" }),
-        santa && pt.jsx("path", { transform: "translate(-3.4 1.6) rotate(18 56 12)", d: "M49 12 H63", stroke: "#ffffff", strokeWidth: 4, strokeLinecap: "round" }),
-        santa && pt.jsx("circle", { transform: "translate(-3.4 1.6) rotate(18 56 12)", cx: 61.2, cy: 3.4, r: 2.5, fill: "#ffffff", stroke: "#2b1418", strokeWidth: 1.8 }),
+        santa && pt.jsx("path", { transform: "translate(-2.4 1.6) rotate(18 56 12)", d: "M50 11.5 C50.5 5.5 55 2.5 60.8 3.6 L61.5 11.5 Z", fill: "#e0283a", stroke: "#2b1418", strokeWidth: 1.8, strokeLinejoin: "round" }),
+        santa && pt.jsx("path", { transform: "translate(-2.4 1.6) rotate(18 56 12)", d: "M49 12 H63", stroke: "#2b1418", strokeWidth: 7.6, strokeLinecap: "round" }),
+        santa && pt.jsx("path", { transform: "translate(-2.4 1.6) rotate(18 56 12)", d: "M49 12 H63", stroke: "#ffffff", strokeWidth: 4, strokeLinecap: "round" }),
+        santa && pt.jsx("circle", { transform: "translate(-2.4 1.6) rotate(18 56 12)", cx: 61.2, cy: 3.4, r: 2.5, fill: "#ffffff", stroke: "#2b1418", strokeWidth: 1.8 }),
         robot && pt.jsx("path", { d: "M56 17 L58 7", stroke: "#1c2a44", strokeWidth: 2, strokeLinecap: "round" }),
         robot && pt.jsx("circle", { cx: 58.3, cy: 6, r: 2.6, fill: "#ff5ac8", stroke: "#1c2a44", strokeWidth: 1.4 }),
         pt.jsx("circle", { cx: 55, cy: 20, r: 2.4, fill: robot ? "#36d6ff" : C.ol, stroke: robot ? "#1c2a44" : undefined, strokeWidth: robot ? 1 : undefined }),
@@ -22315,7 +22315,7 @@ Error generating stack: ` +
                             className: "absolute flex flex-col items-center",
                             style: { right: -2, top: 58, width: 52, minHeight: 0, padding: 0, background: "none", border: 0, animation: "santaBlink 1.1s ease-in-out infinite" },
                             children: [
-                              r.jsx("img", { src: "assets/santa_gift.webp", alt: "", style: { width: 40, height: 40, objectFit: "contain", filter: "drop-shadow(0 2px 3px rgba(0,0,0,.35))" } }),
+                              r.jsx("img", { src: "assets/santa_gift.webp?v=2", alt: "", style: { width: 40, height: 40, objectFit: "contain", filter: "drop-shadow(0 2px 3px rgba(0,0,0,.35))" } }),
                               r.jsx("span", {
                                 className: "font-sans",
                                 style: { marginTop: -4, padding: "1px 6px", borderRadius: 999, background: "#e0283a", border: "1.5px solid #fff", color: "#fff", fontSize: 10, fontWeight: 900, lineHeight: "14px", whiteSpace: "nowrap" },
@@ -25063,7 +25063,7 @@ Error generating stack: ` +
               r.jsxs("div", {
                 className: "flex items-center gap-3",
                 children: [
-              r.jsx("img", { src: "assets/santa_gift.webp", alt: "산타 선물상자", style: { width: 54, height: 54, objectFit: "contain", flexShrink: 0 } }),
+              r.jsx("img", { src: "assets/santa_gift.webp?v=2", alt: "산타 선물상자", style: { width: 54, height: 54, objectFit: "contain", flexShrink: 0 } }),
               r.jsxs("div", {
                 className: "min-w-0 flex-1 text-left",
                 children: [
