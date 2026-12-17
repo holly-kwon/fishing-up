@@ -21304,8 +21304,8 @@ Error generating stack: ` +
       $i = on(Ns.trail),
       dn = on(Ns.bobber),
       la = on(Ns.line),
-      /* 산타마을에서는 내 배경 이펙트 대신 눈송이 */
-      zd = e.zone === SANTA_Z ? on("fx_amb_snow") : on(Ns.ambiance),
+      /* 산타마을에서는 내 배경 이펙트를 끄고 동글동글한 눈(SantaSnow)이 내림 */
+      zd = e.zone === SANTA_Z ? null : on(Ns.ambiance),
       Ar = dn?.bobberImg ?? E3,
       /* 그림 찌(상점 찌 스킨): 높이 30px로 통일하고 그림 비율대로 폭을 정한다. 꼭지(tipX)가 줄 끝에 오게 옆으로 맞추고,
          그림이 커진 만큼 물결·비침을 bobD만큼 아래로 내린다 */
@@ -21884,6 +21884,7 @@ Error generating stack: ` +
                 },
               }),
             zd && r.jsx(_g, { item: zd, night: e.zone >= 3 && e.zone !== SANTA_Z }),
+            e.zone === SANTA_Z && r.jsx(SantaSnow, {}),
             r.jsxs("div", {
               className: "hud-top absolute inset-x-0 top-0 z-[8]",
               children: [
@@ -24969,6 +24970,43 @@ Error generating stack: ` +
   }
   function zoneInfo(z) {
     return z === SANTA_Z ? SANTA_ZONE : (os.find((v) => v.id === z) ?? os[0]);
+  }
+  /* 산타마을 눈: 상점 '눈송이'(눈 결정 그림)와 다른, 부드러운 동그란 눈 */
+  const SNOW_DOTS = Array.from({ length: 56 }, (t, i) => ({
+    x: (i * 37.3) % 100,
+    size: 4 + ((i * 7) % 6),
+    dur: 7 + ((i * 13) % 7),
+    delay: -((i * 1.7) % 12),
+    sway: ((i % 2 ? 1 : -1) * (8 + ((i * 5) % 14))),
+    blur: i % 3 === 0 ? 1 : 0,
+  }));
+  function SantaSnow() {
+    return r.jsx("div", {
+      "aria-hidden": !0,
+      className: "pointer-events-none absolute inset-0 z-[1] overflow-hidden",
+      children: SNOW_DOTS.map((d, i) =>
+        r.jsx(
+          "div",
+          {
+            style: {
+              position: "absolute",
+              left: `${d.x}%`,
+              top: 0,
+              width: d.size,
+              height: d.size,
+              borderRadius: 999,
+              background: "#fff",
+              boxShadow: "0 0 4px rgba(255,255,255,.8)",
+              filter: d.blur ? "blur(1px)" : void 0,
+              opacity: 0,
+              animation: `fxAmbFall ${d.dur}s linear ${d.delay}s infinite`,
+              ["--sway"]: `${d.sway}px`,
+            },
+          },
+          i,
+        ),
+      ),
+    });
   }
   /* 산타마을 이벤트 창: 선물상자 수·프레임 교환·산타 미끼 구입·산타마을 바로가기 */
   function SantaEvent({ s: t, update, say, close, go, hideToday }) {
