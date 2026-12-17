@@ -46,7 +46,8 @@
         document.addEventListener("visibilitychange", function () { if (!document.hidden) unshift(); });
       })();
     </script>
-    <meta name="color-scheme" content="light dark" />
+    <meta name="color-scheme" content="light only" />
+    <meta name="supported-color-schemes" content="light" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="theme-color" content="#0a2a52" />
@@ -55,7 +56,7 @@
     <link rel="apple-touch-icon" sizes="180x180" href="assets/icon-180.png" />
     <title>피싱업체</title>
     <link rel="stylesheet" href="css/style.css?v=4" />
-    <style>html,body{touch-action:manipulation;height:100%;width:100%;margin:0;padding:0;background:#0a2a52;overflow:hidden;overscroll-behavior:none;}img,svg,a,button{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none;}[data-generated-space-root]{position:fixed;inset:0;width:100%;height:100%;overflow:hidden;}.pt-safe{padding-top:env(safe-area-inset-top);}.pb-safe{padding-bottom:env(safe-area-inset-bottom);}@font-face{font-family:"CookieRunJudge";src:url(assets/fonts/cookierun-bold-judge.woff2) format("woff2");font-display:block;}</style>
+    <style>:root,html,body{color-scheme:light only;forced-color-adjust:none;-webkit-forced-color-adjust:none;}html,body{touch-action:manipulation;height:100%;width:100%;margin:0;padding:0;background:#0a2a52;overflow:hidden;overscroll-behavior:none;}img,svg,a,button{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none;}[data-generated-space-root]{position:fixed;inset:0;width:100%;height:100%;overflow:hidden;}.pt-safe{padding-top:env(safe-area-inset-top);}.pb-safe{padding-bottom:env(safe-area-inset-bottom);}@font-face{font-family:"CookieRunJudge";src:url(assets/fonts/cookierun-bold-judge.woff2) format("woff2");font-display:block;}</style>
     <link rel="preload" href="assets/fonts/cookierun-bold-judge.woff2" as="font" type="font/woff2" crossorigin>
     <!-- 아이폰 사파리는 user-scalable=no 를 무시해서, 두 손가락 확대를 직접 막는다 (두 번 톡 확대는 touch-action 으로) -->
     <script>["gesturestart","gesturechange","gestureend"].forEach(function(t){document.addEventListener(t,function(e){e.preventDefault();},{passive:false});});document.addEventListener("touchmove",function(e){if(e.touches&&e.touches.length>1)e.preventDefault();},{passive:false});</script>
