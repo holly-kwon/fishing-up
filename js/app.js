@@ -24565,6 +24565,7 @@ Error generating stack: ` +
                 r.jsx(Y3, {
                   s: e,
                   update: Dt,
+                  say: Se,
                   onClaimZone: (zoneId) => {
                     if ((e.dexRewards ?? []).includes(zoneId)) return;
                     Snd("reward");
@@ -24741,7 +24742,7 @@ Error generating stack: ` +
   /* ============================================================
    * 도감 화면
    * ============================================================ */
-  function Y3({ s: t, update: upd, onClaimZone }) {
+  function Y3({ s: t, update: upd, onClaimZone, say }) {
     /* 마스터 계정도 실제로 잡은 것만 도감에 */
     let [e, a] = H.useState("fish"),
       /* 마을별 도감 접기/펼치기: 처음엔 지금 있는 마을만 펼침 */
@@ -24865,15 +24866,17 @@ Error generating stack: ` +
                         openZ[n.id] && r.jsx("div", {
                           className: "grid grid-cols-4 gap-1.5",
                           children: i.map((s) => {
-                            let o = adm || t.dex.includes(s.id);
+                            let o = adm || t.dex.includes(s.id),
+                              canHint = o && !!s.hint;
                             return r.jsxs(
                               "div",
                               {
                                   className:
-                                    "relative rounded-xl bg-white p-1.5 text-center ds-card",
+                                    `relative rounded-xl bg-white p-1.5 text-center ds-card${canHint ? " cursor-pointer active:scale-95" : ""}`,
                                   style: {
                                     outline: `2px solid ${o ? ss[s.grade] : "#e2e8f0"}`,
                                   },
+                                  onClick: canHint ? () => (Snd("tap"), say?.(`✨ ${s.name} 획득 조건: ${s.hint}`)) : void 0,
                                   children: [
                                     o &&
                                       newSet.has(s.id) &&
