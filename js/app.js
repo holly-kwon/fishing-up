@@ -16262,77 +16262,63 @@ Error generating stack: ` +
     },
     ln = { background: "#ffffff", boxShadow: "0 2px 8px rgba(10,30,60,.12)" },
     Le = "#2f3a47";
+  /* 입체 글씨(주아체): 흰 글씨 + 아래 회청색 두께 + 진한 갈색 굵은 테두리. text-shadow 로 겹쳐 그려 아이폰·안드로이드 모두 같게 보임 */
+  function puffyText(o = 3.6, dep = 3) {
+    let sh = [],
+      ring = (cx, cy, c) => {
+        for (let k = 0; k < 16; k++) {
+          let an = (k / 16) * 2 * Math.PI;
+          sh.push(`${(cx + o * Math.cos(an)).toFixed(2)}px ${(cy + o * Math.sin(an)).toFixed(2)}px 0 ${c}`);
+        }
+      };
+    /* 두께(회청색): 글씨 바로 뒤에 아래·오른쪽으로 쌓음 */
+    for (let d = 1; d <= dep; d++) sh.push(`${(d * 0.45).toFixed(2)}px ${d}px 0 ${d === dep ? "#a3b1c2" : "#d8e0e8"}`);
+    /* 테두리(진한 갈색): 글씨와 두께를 함께 감쌈 */
+    for (let d = 0; d <= dep; d += dep / 2) ring(d * 0.45, d, "#452018");
+    return sh.join(",");
+  }
+  var PUFFY_SHADOW = puffyText(2.6, 2.5);
   function $f({ label: t, onClick: e, disabled: a, tone: n = "orange" }) {
-    /* 입체 버튼 색: orange(낚시하기) · green(멈추기) · red(당기기·공격) */
-    let i = n === "green",
-      rd = n === "red",
-      l = t.length > 4,
-      ed = i ? "#1d7a3a" : rd ? "#a8231b" : "#d96a00",
-      sh = i ? "rgba(13,92,40,.35)" : rd ? "rgba(120,20,15,.4)" : "rgba(176,82,0,.35)";
+    /* 입체 버튼: 그림 판(assets/btn, 4.5:1) orange(낚시하기) · green(멈추기) · red(당기기·공격).
+       글씨 크기는 모든 문구에서 같음(기다리는 중… · 던지는 중… 포함) */
+    let img = n === "green" ? "assets/btn/btn_green.webp" : n === "red" ? "assets/btn/btn_red.webp" : "assets/btn/btn_orange.webp";
     return aa.jsxs("button", {
       "aria-label": t,
       onClick: e,
       disabled: a,
       className: `relative block select-none ${a ? "cursor-not-allowed" : "cursor-pointer transition-transform duration-75 active:translate-y-[3px] active:brightness-95"}`,
       style: {
-        ...(a ? { filter: "saturate(.35) brightness(1.03)" } : {}),
         width: "100%",
         aspectRatio: "4.5",
         marginRight: 0,
         marginBottom: 11,
-        borderRadius: 28,
-        border: `1.5px solid ${ed}`,
-        background: i
-          ? "linear-gradient(180deg, #a7f36d 0%, #4ade80 38%, #22b45e 78%, #159947 100%)"
-          : rd
-            ? "linear-gradient(180deg, #ff8a7a 0%, #f2564a 38%, #dc3328 78%, #c0241b 100%)"
-            : "linear-gradient(180deg, #ffd23e 0%, #ffb300 38%, #ff8a00 78%, #f97316 100%)",
-        boxShadow: i
-          ? "inset 0 -6px 0 rgba(13,92,40,.55), inset 0 2px 0 rgba(255,255,255,.35), 0 5px 10px rgba(10,70,35,.35)"
-          : rd
-            ? "inset 0 -6px 0 rgba(140,22,15,.55), inset 0 2px 0 rgba(255,255,255,.35), 0 5px 10px rgba(110,15,10,.35)"
-            : "inset 0 -6px 0 rgba(194,84,0,.55), inset 0 2px 0 rgba(255,255,255,.35), 0 5px 10px rgba(120,53,0,.35)",
+        padding: 0,
+        border: 0,
+        background: `url(${img}) center / 100% 100% no-repeat`,
+        filter: a ? "saturate(.35) brightness(1.03) drop-shadow(0 4px 6px rgba(0,0,0,.3))" : "drop-shadow(0 4px 6px rgba(0,0,0,.3))",
       },
       children: [
-        aa.jsx("span", {
-          "aria-hidden": !0,
-          className: "pointer-events-none absolute",
-          style: {
-            left: "3.5%",
-            right: "3.5%",
-            top: "5%",
-            height: "34%",
-            borderRadius: 999,
-            background:
-              "linear-gradient(180deg, rgba(255,255,255,.55), rgba(255,255,255,.08))",
-          },
-        }),
         aa.jsxs("span", {
-          className: "absolute inset-0 flex items-center justify-center gap-2",
+          /* 판 아래 두께(약 12%)를 빼고 윗면 가운데에 맞춤 */
+          className: "absolute flex items-center justify-center",
+          style: { left: 0, right: 0, top: 0, bottom: "12%", gap: 8 },
           children: [
-            aa.jsx("svg", {
-              viewBox: "0 0 40 48",
+            aa.jsx("img", {
+              src: "assets/btn/hook.webp",
+              alt: "",
               "aria-hidden": !0,
-              style: {
-                height: l ? 20 : 26,
-                width: "auto",
-                flexShrink: 0,
-                filter: `drop-shadow(0 2px 0 ${sh})`,
-              },
-              children: aa.jsx("path", {
-                fill: "#ffffff",
-                fillRule: "evenodd",
-                d: `M29 0.5a7 7 0 1 0 0 14 7 7 0 0 0 0-14Zm0 4.2a2.8 2.8 0 1 1 0 5.6 2.8 2.8 0 0 1 0-5.6Z
-               M24.5 13h9v15c0 8-5.5 13-12.5 13C13.5 41 7 35.5 7 28.5V20l8.5 8c0 4 2 6 5.5 6 3 0 3.5-2.5 3.5-6V13Z`,
-              }),
+              style: { height: 30, width: "auto", flexShrink: 0, pointerEvents: "none" },
             }),
             aa.jsx("span", {
-              className: "leading-none font-bold whitespace-nowrap text-white",
+              className: "whitespace-nowrap",
               style: {
-                fontSize: l ? 17 : 23,
-                WebkitTextStroke: `1.8px ${ed}`,
-                paintOrder: "stroke fill",
-                textShadow: `0 2px 0 ${sh}`,
+                fontFamily: "Jua, system-ui, sans-serif",
+                fontSize: 24,
+                lineHeight: "26px",
+                letterSpacing: 1,
+                paddingTop: 3,
+                color: "#ffffff",
+                textShadow: PUFFY_SHADOW,
               },
               children: t,
             }),
