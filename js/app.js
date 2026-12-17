@@ -22207,10 +22207,19 @@ Error generating stack: ` +
                             "flex min-h-0 items-center gap-1.5 rounded-full py-1.5 pr-3 pl-2 text-left text-white",
                           style: { ...na, width: "100%" },
                           children: [
-                            r.jsx("img", {
-                              src: Ot.spot,
-                              alt: "",
-                              className: "h-5 w-5 shrink-0 object-contain",
+                            r.jsxs("svg", {
+                              viewBox: "0 0 24 24",
+                              "aria-hidden": !0,
+                              className: "h-4 w-4 shrink-0",
+                              children: [
+                                r.jsx("path", {
+                                  d: "M12 2C7.86 2 4.5 5.36 4.5 9.5c0 5.25 7.5 12.5 7.5 12.5s7.5-7.25 7.5-12.5C19.5 5.36 16.14 2 12 2Z",
+                                  fill: "#38bdf8",
+                                  stroke: "#ffffff",
+                                  strokeWidth: "1.6",
+                                }),
+                                r.jsx("circle", { cx: "12", cy: "9.5", r: "2.8", fill: "#ffffff" }),
+                              ],
                             }),
                             r.jsx("span", {
                               className:
