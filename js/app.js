@@ -23309,8 +23309,10 @@ Error generating stack: ` +
                     top: n === "boss" ? "calc(24dvh + 160px)" : "calc(38% - 56px)",
                     zIndex: 13,
                     animation: `reelPop ${jt.long ? 3.2 : jt.sub ? 1.9 : 0.95}s ease-out forwards`,
+                    /* 판정 글씨: 쿠키런 Bold (Perfect!·Good!·Miss 글자만 담은 웹폰트) */
+                    fontFamily: '"CookieRunJudge", "Jua", sans-serif',
                     fontSize: jt.kind === "perfect" ? 42 : 36,
-                    fontWeight: 900,
+                    fontWeight: 700,
                     letterSpacing: 0.5,
                     paintOrder: "stroke fill",
                     /* Perfect = 초록, Good = 노랑, Miss = 빨강 */
