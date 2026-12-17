@@ -22296,8 +22296,8 @@ Error generating stack: ` +
                             },
                             children:
                               hotZone.type === "rare"
-                                ? `🔥 핫타임 · 대어2배 (${hotZone.leftMin}분)`
-                                : `💰 핫타임 · 이 마을 어종 판매+20% (${hotZone.leftMin}분)`,
+                                ? `🔥 핫타임 대어 2배 · ${hotZone.leftMin}분`
+                                : `💰 핫타임 판매+20% · ${hotZone.leftMin}분`,
                           }),
                       ],
                     }),
