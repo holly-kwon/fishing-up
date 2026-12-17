@@ -21269,7 +21269,7 @@ Error generating stack: ` +
           "flex h-dvh flex-col items-center justify-center gap-3 bg-[#0b2a52] text-white font-black text-lg",
         children: [
           r.jsx("img", {
-            src: "assets/logo.png",
+            src: "assets/logo_loading.png",
             alt: "피싱업체",
             style: { width: 290, maxWidth: "82vw", height: "auto" },
           }),
