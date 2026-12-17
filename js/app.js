@@ -21575,8 +21575,8 @@ Error generating stack: ` +
           Z.dex.push(v.id);
           if (!(Z.dexNew ?? []).includes(v.id)) Z.dexNew = [...(Z.dexNew ?? []), v.id];
         }
-        /* 콤보는 Perfect 연속일 때만 쌓이고, Good 이면 끊김 */
-        if (K) ((Z.combo += 1), (Z.bestCombo = Math.max(Z.bestCombo, Z.combo)));
+        /* 콤보는 Perfect 연속일 때만 쌓이고, Good 이면 끊김. 자동 보조 계정(autoAssist)은 콤보를 세지 않음 */
+        if (K && !autoAssist()) ((Z.combo += 1), (Z.bestCombo = Math.max(Z.bestCombo, Z.combo)));
         else Z.combo = 0;
         /* 콤보 보너스: 5연속마다 코인 (연속 수 × 10, 최대 300) */
         if (K && Z.combo % 5 === 0) Z.coins += Math.min(300, Z.combo * 10);
@@ -21700,8 +21700,8 @@ Error generating stack: ` +
         (Dt((B) => {
           if (((B.coins += O), !B.junkDex.includes(M.id))) B.junkDex.push(M.id);
           if (
-            /* 잡동사니도 Perfect 일 때만 콤보 */
-            ((perf
+            /* 잡동사니도 Perfect 일 때만 콤보 (자동 보조 계정은 세지 않음) */
+            ((perf && !autoAssist()
               ? ((B.combo += 1),
                 (B.bestCombo = Math.max(B.bestCombo, B.combo)),
                 B.combo % 5 === 0 && (B.coins += Math.min(300, B.combo * 10)))
