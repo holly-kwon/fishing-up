@@ -22353,12 +22353,13 @@ Error generating stack: ` +
                             onClick: () => (e.zone === SANTA_Z ? setSantaPop(!0) : goSanta()),
                             className: "absolute flex flex-col items-center",
                             /* 너비는 글씨에 맞추고 오른쪽 끝을 설정 아이콘과 맞춤 */
-                            style: { right: 0, top: 58, minHeight: 0, padding: 0, background: "none", border: 0, transformOrigin: "right center", animation: "santaBlink 1.1s ease-in-out infinite" },
+                            /* 깜빡임(확대)은 안쪽 그림·글씨에만: 버튼 자체를 움직이면 아이폰 사파리(화면 zoom)에서 누른 자리가 어긋나 설정이 눌림 */
+                            style: { right: 0, top: 58, zIndex: 5, minHeight: 0, padding: 0, background: "none", border: 0 },
                             children: [
-                              r.jsx("img", { src: "assets/santa_gift.webp?v=2", alt: "", style: { width: 40, height: 40, objectFit: "contain" } }),
+                              r.jsx("img", { src: "assets/santa_gift.webp?v=2", alt: "", style: { width: 40, height: 40, objectFit: "contain", pointerEvents: "none", animation: "santaBlink 1.1s ease-in-out infinite" } }),
                               r.jsx("span", {
                                 className: "font-sans",
-                                style: { marginTop: -4, padding: "1px 6px", borderRadius: 999, background: "#e0283a", border: "1.5px solid #fff", color: "#fff", fontSize: 10, fontWeight: 900, lineHeight: "14px", whiteSpace: "nowrap" },
+                                style: { marginTop: -4, padding: "1px 6px", borderRadius: 999, background: "#e0283a", border: "1.5px solid #fff", color: "#fff", fontSize: 10, fontWeight: 900, lineHeight: "14px", whiteSpace: "nowrap", pointerEvents: "none", transformOrigin: "right center", animation: "santaBlink 1.1s ease-in-out infinite" },
                                 children: e.zone === SANTA_Z ? `🎁 ${santaBoxes(e)}/${XMAS_GOAL}` : "산타마을 GO",
                               }),
                             ],
