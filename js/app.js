@@ -21500,7 +21500,7 @@ Error generating stack: ` +
       /* 신화 하향: 기본 0.3 · 콤보 0.5 · 특수 2 · 조건+특수 6 (조건만은 아래에서 2) */
       base: [45, 22, 13, 6, 3, 0.3],
       combo: [40, 21, 16, 8, 4, 0.5],
-      special: [30, 22, 26, 12, 6, 2],
+      special: [18, 18, 34, 18, 9, 3],
       condSpecial: [20, 20, 25, 13, 7, 6],
     };
     function mythCond(id, v, M) {
@@ -22360,7 +22360,7 @@ Error generating stack: ` +
                   children: [
                     /* 왼쪽: 낚시터 칩 (보스 게이지는 낚시하기 버튼 왼쪽 링으로 옮김) */
                     r.jsxs("div", {
-                      className: `ml-2.5 flex min-w-0 max-w-[134px] flex-col items-start transition-opacity duration-200 ${n === "reel" || n === "boss" ? "pointer-events-none opacity-0" : "opacity-100"}`,
+                      className: `ml-2.5 flex min-w-0 max-w-[140px] flex-col items-start transition-opacity duration-200 ${n === "reel" || n === "boss" ? "pointer-events-none opacity-0" : "opacity-100"}`,
                       style: { position: "relative", zIndex: 10, gap: 2 },
                       children: [
                         r.jsxs("button", {
@@ -26451,21 +26451,23 @@ Error generating stack: ` +
                     }),
                   ],
                 }),
-              /* 현재 마을 미끼만 상단에 강조 노출, 나머지 마을 미끼는 토글로 펼쳐서 구매 */
+              /* 현재 마을 미끼만 상단에 강조 노출 (산타마을일 때는 산타 미끼), 나머지 마을 미끼는 토글로 펼쳐서 구매 */
               ...(() => {
                 let allZones = [1, 2, 3, 4, 5, 6, 7],
-                  curZone = allZones.includes(t.zone) ? t.zone : topZone(t.lv),
+                  inSanta = t.zone === SANTA_Z && santaInfo().on,
+                  curZone = inSanta ? SANTA_Z : allZones.includes(t.zone) ? t.zone : topZone(t.lv),
                   restZones = allZones.filter((z) => z !== curZone),
                   renderBaitCard = (z) => {
-                    let b = BAIT[z],
-                      zn = os.find((o) => o.id === z),
-                      locked = t.lv < (zn?.minLv ?? 1) && !zoneUnlocked(),
+                    let isSanta = z === SANTA_Z,
+                      b = isSanta ? { ...BAIT[SANTA_Z], price: santaBaitPrice(t) } : BAIT[z],
+                      zn = isSanta ? SANTA_ZONE : os.find((o) => o.id === z),
+                      locked = !isSanta && t.lv < (zn?.minLv ?? 1) && !zoneUnlocked(),
                       here = z === t.zone && !(z === 1 && starterOk(t) && (t.starterBait ?? 0) > 0);
                     return r.jsxs(
                       "div",
                       {
                         className: "flex items-center gap-2 rounded-2xl bg-white p-3 ds-card",
-                        style: { ...(here ? { boxShadow: `0 0 0 2.5px ${b.c.fill}` } : {}), ...(locked ? { opacity: 0.55 } : {}) },
+                        style: { ...(here ? { boxShadow: `0 0 0 2.5px ${isSanta ? "#e8445c" : b.c.fill}` } : {}), ...(locked ? { opacity: 0.55 } : {}) },
                         children: [
                           r.jsx(rg, { size: 34, zone: z }),
                           r.jsxs("div", {
@@ -27184,7 +27186,7 @@ Error generating stack: ` +
                   ],
                 }),
                 r.jsx(Qt, {
-                  ariaLabel: `${s.name} 보상 받기`,
+                  ariaLabel: `${nm} 보상 받기`,
                   disabled: !u || c,
                   onClick: () => l(s.id),
                   children: c ? "수령 완료" : u ? "보상 받기" : "진행 중",
