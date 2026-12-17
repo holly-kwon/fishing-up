@@ -4,7 +4,7 @@
  * 게임 코드(js/app.js)에서는 window.FSound 만 사용한다.
  *
  *   FSound.play("cast")        효과음 재생 (이름은 아래 SFX 목록)
- *   FSound.bgm(1 | 2 | 3 | 4 | 5 | "boss" | null)
+ *   FSound.bgm(1 | 2 | 3 | 4 | 5 | 9 | "boss" | null)
  *                               배경음악 전환 (낚시터 번호, 보스전, 끄기)
  *   FSound.startTick(5)        입질 카운트다운 째깍 (초)
  *   FSound.stopTick()
@@ -584,6 +584,7 @@
     3: "assets/bgm/village-hayoung.mp3", // 하영이네
     4: "assets/bgm/Sunlit Lagoon.mp3", // 예리마을 (Sunlit Lagoon)
     5: "assets/bgm/Sleek Minor Motion.mp3", // 우주마을 (Sleek Minor Motion)
+    9: "assets/bgm/Sleigh Bells and Bouncy Toys.mp3", // 산타마을 이벤트 (Sleigh Bells and Bouncy Toys)
     boss: "assets/bgm/boss.mp3", // 보스전 (Suno "Golden Snail Showdown" 하이라이트 25초)
   };
   var BGM_FILE_VOLUME = 0.55;

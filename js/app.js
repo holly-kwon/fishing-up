@@ -15330,7 +15330,7 @@ Error generating stack: ` +
         min: 60,
         max: 140,
         desc: "상자 3개 중 하나를 골라 열어요",
-        w: 7,
+        w: 25 /* 7 → 25: 잡동사니 중 약 20% */,
       },
       {
         id: "junk_gold",
@@ -16043,6 +16043,7 @@ Error generating stack: ` +
       2: { name: "재용 미끼", price: 2500, c: { ol: "#14451c", fill: "#6fd36a", hi: "#c9f5c1", seg: "#2f9a3a" } },
       3: { name: "하영 미끼", price: 5000, c: { ol: "#2a0845", fill: "#c28cff", hi: "#ecdcff", seg: "#7d3fd0" } },
       4: { name: "예리 미끼", price: 7000, c: { ol: "#5a3a00", fill: "#ffd23f", hi: "#fff1b0", seg: "#d19a00" } },
+      9: { name: "산타 미끼", price: 1000, c: { ol: "#2b1418", fill: "#ffffff", hi: "#ffffff", seg: "#e8445c" } },
       5: { name: "우주 미끼", price: 11000, c: { ol: "#1c2a44", fill: "#b9c6d8", hi: "#eef4ff", seg: "#36d6ff" } },
     },
     /* 레벨로 열린 가장 높은 마을 (퀘스트 미끼 보상은 서 있는 곳이 아니라 이 마을 미끼로 줌) */
@@ -16053,7 +16054,12 @@ Error generating stack: ` +
     /* 지금 마을에서 던질 수 있는 미끼 수 (초보마을 Lv.4 이하는 새싹 미끼 포함) */
     baitHere = (s) => baitOf(s, s?.zone) + (starterOk(s) ? (s?.starterBait ?? 0) : 0),
     /* 미끼가 떨어졌을 때 바로 살 묶음: Lv.4 이하 초보마을은 스타터팩, 그 밖에는 그 마을 미끼 */
-    baitPack = (s) => (starterOk(s) ? { key: 0, ...BAIT[0] } : { key: s.zone, ...BAIT[s.zone] }),
+    baitPack = (s) =>
+      starterOk(s)
+        ? { key: 0, ...BAIT[0] }
+        : s.zone === SANTA_Z
+          ? { key: SANTA_Z, ...BAIT[SANTA_Z], price: santaBaitPrice(s) }
+          : { key: s.zone, ...BAIT[s.zone] },
     buyPack = (y, k) => (k === 0 ? (y.starterBait = (y.starterBait ?? 0) + 20) : (y.baits[k] = baitOf(y, k) + 20));
   function rg({ size: t = 22, className: e, purple: pu, zone: zn = 1 }) {
     /* 미끼: 진한 외곽선이 있는 통통한 지렁이. 색 = 마을(zone). purple = 특수 미끼(무지개 + 금 왕관) */
@@ -16065,6 +16071,8 @@ Error generating stack: ` +
     let sprout = zn === 0 && !pu;
     /* 우주 미끼(zone 5, 로봇 모양)는 머리에 안테나 + 빛나는 하늘색 눈 */
     let robot = zn === 5 && !pu;
+    /* 산타 미끼(zone 9)는 빨강·흰색 사탕 줄무늬 + 산타 모자 */
+    let santa = zn === 9 && !pu;
     return pt.jsxs("svg", {
       ...br(t, e),
       children: [
@@ -16086,15 +16094,31 @@ Error generating stack: ` +
           }),
         pt.jsx("path", { d: body, fill: "none", stroke: C.ol, strokeWidth: 17, strokeLinecap: "round", strokeLinejoin: "round" }),
         pt.jsx("path", { d: body, fill: "none", stroke: C.fill, strokeWidth: 12, strokeLinecap: "round", strokeLinejoin: "round" }),
+        /* 산타 미끼: 몸통을 따라 빨강 띠를 번갈아 칠해 사탕 줄무늬 */
+        santa &&
+          pt.jsx("defs", {
+            children: pt.jsxs("pattern", {
+              id: "rgCandy",
+              width: 30,
+              height: 30,
+              patternUnits: "userSpaceOnUse",
+              patternTransform: "rotate(-40)",
+              children: [pt.jsx("rect", { width: 30, height: 30, fill: "#ffffff" }), pt.jsx("rect", { width: 15, height: 30, fill: "#e8445c" })],
+            }),
+          }),
+        santa && pt.jsx("path", { d: body, fill: "none", stroke: "url(#rgCandy)", strokeWidth: 12, strokeLinecap: "round", strokeLinejoin: "round" }),
         pt.jsx("path", { d: "M11 43 C12 32 24 27 32 31", fill: "none", stroke: C.hi, strokeWidth: 3.2, strokeLinecap: "round" }),
         pt.jsx("path", {
-          d: "M19 33 l4 8 M28 29 l1 9 M38 33 l5 -7 M47 27 l6 3",
+          d: santa ? "" : "M19 33 l4 8 M28 29 l1 9 M38 33 l5 -7 M47 27 l6 3",
           fill: "none",
           stroke: C.seg,
           strokeWidth: 2.4,
           strokeLinecap: "round",
         }),
         sprout && pt.jsx("path", { d: "M56 16 C55 11 51 9 47 10 C48 14 52 16 56 16 Z M56 16 C57 11 61 8 64 9 C63 13 60 16 56 16 Z", fill: "#7ed957", stroke: "#2f6b1f", strokeWidth: 1.4, strokeLinejoin: "round" }),
+        santa && pt.jsx("path", { d: "M48.5 16.5 C49 9 54 4.5 60.5 6 L61 16.5 Z", fill: "#e0283a", stroke: "#7a1020", strokeWidth: 1.6, strokeLinejoin: "round" }),
+        santa && pt.jsx("path", { d: "M47.5 17 H62.5", stroke: "#ffffff", strokeWidth: 4, strokeLinecap: "round" }),
+        santa && pt.jsx("circle", { cx: 60.8, cy: 5.6, r: 2.7, fill: "#ffffff", stroke: "#c9bba8", strokeWidth: 0.8 }),
         robot && pt.jsx("path", { d: "M56 17 L58 7", stroke: "#1c2a44", strokeWidth: 2, strokeLinecap: "round" }),
         robot && pt.jsx("circle", { cx: 58.3, cy: 6, r: 2.6, fill: "#ff5ac8", stroke: "#1c2a44", strokeWidth: 1.4 }),
         pt.jsx("circle", { cx: 55, cy: 20, r: 2.4, fill: robot ? "#36d6ff" : C.ol, stroke: robot ? "#1c2a44" : undefined, strokeWidth: robot ? 1 : undefined }),
@@ -20234,7 +20258,7 @@ Error generating stack: ` +
     w3 = "assets/junk_can.webp",
     _3 = "assets/junk_seaweed.webp",
     S3 = "assets/junk_bottle.webp",
-    N3 = "assets/junk_chest.webp",
+    N3 = "assets/junk_chest.webp?v=2",
     k3 = "assets/junk_gold.webp",
     Yg = {
       junk_boot: x3,
@@ -20250,10 +20274,11 @@ Error generating stack: ` +
     C3 = "assets/bg-hayoung.webp",
     z3 = "assets/bg-yeri.webp",
     bgSpace = "assets/bg-space.webp",
+    bgSanta = "assets/bg-santa.webp",
     O3 = "assets/jaeyong-face.webp",
     j3 = "assets/hayoung-face.webp",
     q3 = "assets/yeri-face.webp",
-    od = { 1: M3, 2: T3, 3: C3, 4: z3, 5: bgSpace },
+    od = { 1: M3, 2: T3, 3: C3, 4: z3, 5: bgSpace, 9: bgSanta },
     /* 캐릭터 발 위치 — 4개 배경 모두 선착장 위치가 같아서 하나로 통일. x: 화면 가로 %, bottomPct: 화면 아래에서 % */
     Dg = {
       1: { x: 28, bottomPct: 21 },
@@ -20261,6 +20286,7 @@ Error generating stack: ` +
       3: { x: 28, bottomPct: 21 },
       4: { x: 28, bottomPct: 21 },
       5: { x: 28, bottomPct: 21 },
+      9: { x: 28, bottomPct: 21 },
     };
   /* 상점 썸네일용 측정값 — [얼굴 가운데 x, 발끝 y, 그림 너비, 그림 높이], 모두 "눈~발끝 거리"를 1로 잡은 값.
    * 그림이 바뀌면 다시 재서 넣어야 함 (눈 두 개 가운데·발끝을 기준으로 맞춤) */
@@ -20565,6 +20591,7 @@ Error generating stack: ` +
       petGiftAt = H.useRef(0),
       /* 보물상자 미니게임: 상자 3개 중 하나 고르기 { prizes:[...3], pick:null|0..2 } */
       [chestGame, setChestGame] = H.useState(null),
+      [santaPop, setSantaPop] = H.useState(!1),
       bossEndRef = H.useRef(0),
       /* 시간 초과 때 남은 보스 체력을 알려주려고 최신 체력을 기억 */
       bossHpRef = H.useRef(0),
@@ -20695,13 +20722,24 @@ Error generating stack: ` +
         setTitlePop(info);
       }
     }, [okTitlesKey]);
+    /* 산타마을 이벤트: 기간 중 접속 시 안내 창(오늘 하루 열지 않기 가능). 기간이 끝났는데 산타마을에 있으면 원래 마을로 */
+    H.useEffect(() => {
+      if (!e) return;
+      let si = santaInfo();
+      if (e.zone === SANTA_Z && !si.on) {
+        Dt((v) => (v.zone === SANTA_Z && (v.zone = topZone(v.lv)), v));
+        return;
+      }
+      /* "오늘 하루 열지 않기"를 누른 날이 아니면 접속할 때마다 띄움 */
+      if (si.on && e.santaPopDay !== si.day) setSantaPop(!0);
+    }, [!!e]);
     /* 크리스마스 프레임을 얻는 순간 축하 카드 */
     let xmasPrev = H.useRef(null);
     H.useEffect(() => {
       if (!e) return;
       if (xmasPrev.current === !1 && e.xmasFrame) {
         Snd("reward");
-        setTitlePop({ kind: "frame", id: "frame_xmas", name: "크리스마스 프레임", cond: `이벤트 기간에 물고기 ${XMAS_GOAL}마리 달성` });
+        setTitlePop({ kind: "frame", id: "frame_xmas", name: "크리스마스 프레임", cond: `산타 선물상자 ${XMAS_GOAL}개 교환` });
       }
       xmasPrev.current = !!e.xmasFrame;
     }, [!!e, e?.xmasFrame]);
@@ -21234,7 +21272,7 @@ Error generating stack: ` +
     function Md(v) {
       let M =
           (cn[v] ?? cn["일반"]).period *
-          (n === "boss" ? [1, 0.85, 0.72][bossStage(cd)] * (1 - (e.zone - 1) * 0.04) : e.zone === 5 ? 0.87 : 1) /* 우주마을: 바늘 15% 빠르게 */,
+          (n === "boss" ? [1, 0.85, 0.72][bossStage(cd)] * (1 - (effZone(e) - 1) * 0.04) : e.zone === 5 ? 0.87 : 1) /* 우주마을: 바늘 15% 빠르게 */,
         O = ((performance.now() - kr.current) % M) / M;
       return O < 0.5 ? O * 200 : 200 - O * 200;
     }
@@ -21245,7 +21283,7 @@ Error generating stack: ` +
         children: "피싱업체 불러오는 중…",
       });
     let Ss = zt.find((v) => v.key === e.char) ?? zt[1],
-      qr = os.find((v) => v.id === e.zone) ?? os[0],
+      qr = zoneInfo(e.zone),
       /* 칭호는 조건 달성으로 얻은 것만. 레벨 기본 칭호는 없앰(고르지 않았으면 "칭호 없음") */
       /* 예전에 의상으로 받은 칭호(천사·악마·마법사 등)는 표시하지 않음 */
       Pg = e.titleOverride && !isCostumeTitle(e.titleOverride) ? e.titleOverride : null,
@@ -21259,7 +21297,8 @@ Error generating stack: ` +
       $i = on(Ns.trail),
       dn = on(Ns.bobber),
       la = on(Ns.line),
-      zd = on(Ns.ambiance),
+      /* 산타마을에서는 내 배경 이펙트 대신 눈송이 */
+      zd = e.zone === SANTA_Z ? on("fx_amb_snow") : on(Ns.ambiance),
       Ar = dn?.bobberImg ?? E3,
       /* 그림 찌(상점 찌 스킨): 높이 30px로 통일하고 그림 비율대로 폭을 정한다. 꼭지(tipX)가 줄 끝에 오게 옆으로 맞추고,
          그림이 커진 만큼 물결·비침을 bobD만큼 아래로 내린다 */
@@ -21316,8 +21355,9 @@ Error generating stack: ` +
       return !1;
     }
     function ab(v, M) {
-      let O = rs.filter((K) => K.zone === v.zone),
-        myth = O.find((K) => K.grade === "신화"),
+      /* 산타마을: 해금된 모든 마을의 물고기가 섞여 나옴 (신화 조건 보너스는 없음) */
+      let O = v.zone === SANTA_Z ? rs.filter((K) => K.zone <= topZone(v.lv)) : rs.filter((K) => K.zone === v.zone),
+        myth = v.zone === SANTA_Z ? null : O.find((K) => K.grade === "신화"),
         cond = myth ? mythCond(myth.id, v, M) : !1,
         odds = (cond && M ? GRADE_ODDS.condSpecial : M ? GRADE_ODDS.special : v.combo >= 5 ? GRADE_ODDS.combo : GRADE_ODDS.base).slice();
       /* 조건만 맞추고 특수 미끼는 없을 때: 신화 2%, 나머지는 비율대로 줄임 */
@@ -21465,6 +21505,10 @@ Error generating stack: ` +
           Dt((Z) => ((Z.combo = 0), Z)));
         return;
       }
+      /* 산타 선물상자: 6%(Perfect 9%), 25마리째에는 확정 */
+      let santaHere = e.zone === SANTA_Z && santaInfo().on,
+        gotBox = santaHere && (Math.random() < (K ? 0.09 : 0.06) || santaPity(e) + 1 >= SANTA_PITY),
+        boxN = santaBoxes(e) + (gotBox ? 1 : 0);
       let yt =
           Math.round((v.minCm + Math.random() * (v.maxCm - v.minCm)) * 10) / 10,
         Ji = 0.7 + 0.6 * ((yt - v.minCm) / Math.max(1, v.maxCm - v.minCm)),
@@ -21505,14 +21549,12 @@ Error generating stack: ` +
         if (K) Z.quest.perfect += 1;
         if (v.grade === "에픽") Z.quest.epic = (Z.quest.epic ?? 0) + 1;
         if (v.id === Z.quest.target) Z.quest.targetCaught = 1;
-        /* 크리스마스 이벤트 기간: 물고기 수 세고, 25마리면 프레임 획득 */
-        {
-          let x = xmasInfo();
-          if (x.on) {
-            if (Z.xmasYear !== x.year) ((Z.xmasYear = x.year), (Z.xmasCatches = 0));
-            Z.xmasCatches = (Z.xmasCatches ?? 0) + 1;
-            if (Z.xmasCatches >= XMAS_GOAL) Z.xmasFrame = !0;
-          }
+        /* 산타마을 이벤트: 선물상자·확정 카운트 */
+        if (santaHere) {
+          let yr = santaInfo().year;
+          if (Z.santaYear !== yr) ((Z.santaYear = yr), (Z.santaBoxes = 0), (Z.santaPity = 0));
+          if (gotBox) ((Z.santaBoxes = (Z.santaBoxes ?? 0) + 1), (Z.santaPity = 0));
+          else Z.santaPity = (Z.santaPity ?? 0) + 1;
         }
         return (Yr(Z, v.exp), Z);
       }),
@@ -21537,9 +21579,7 @@ Error generating stack: ` +
               e.combo + 1 >= 2 &&
               `콤보 ${e.combo + 1}연속!${(e.combo + 1) % 5 === 0 ? ` 보너스 +${Math.min(300, (e.combo + 1) * 10)}코인` : ""}`,
             Mr.current.special && "✨ 특수 미끼 효과 (레어 확률↑ · 신화 등장↑)",
-            xmasInfo().on &&
-              !e.xmasFrame &&
-              `🎄 크리스마스 이벤트 ${Math.min(xmasCount(e) + 1, XMAS_GOAL)}/${XMAS_GOAL}마리`,
+            gotBox && `🎁 산타 선물상자 +1 (${boxN}/${XMAS_GOAL})`,
             `경험치 +${Math.round(v.exp * (1 + _s.exp))}`,
           ].filter(Boolean),
         }),
@@ -21567,7 +21607,7 @@ Error generating stack: ` +
               ? { kind: "specialBait", n: 1, label: "특수 미끼 +1" }
               : x < 0.4
                 ? { kind: "bait", n: 3 + Math.floor(Math.random() * 3) }
-                : { kind: "coins", n: Math.round((40 + e.zone * 40) * (1 + Math.random() * 1.5)) };
+                : { kind: "coins", n: Math.round((40 + effZone(e) * 40) * (1 + Math.random() * 1.5)) };
       if (g.kind === "bait") g.label = `${BAIT[e.zone].name} +${g.n}`;
       if (g.kind === "coins") g.label = `코인 +${Rt(g.n)}`;
       window.setTimeout(() => setPetGift({ ...g, nonce: Date.now() }), 900);
@@ -21589,7 +21629,7 @@ Error generating stack: ` +
       if (x < 0.16) return { kind: "specialBait", n: 1, icon: "✨", label: "특수 미끼 +1", good: 2 };
       if (x < 0.4) return { kind: "bait", n: 5, icon: "🪱", label: `${BAIT[e.zone].name} +5`, good: 1 };
       if (x < 0.78) {
-        let n = Math.round((120 + e.zone * 80) * (1 + Math.random()));
+        let n = Math.round((120 + effZone(e) * 80) * (1 + Math.random()));
         return { kind: "coins", n, icon: "🪙", label: `코인 +${Rt(n)}`, good: 1 };
       }
       return { kind: "coins", n: 20, icon: "💨", label: "꽝! 코인 +20", good: 0 };
@@ -21740,6 +21780,8 @@ Error generating stack: ` +
             src: v3,
             alt: Gi,
             className: "h-[80px] w-[100px] object-contain",
+            /* 결과 카드에서는 좌우 반전 */
+            style: { transform: "scaleX(-1)" },
           }),
           grade: "전설",
           /* 보스 처치 카드는 자동으로 닫히지 않음(눌러서 닫기) */
@@ -21834,7 +21876,7 @@ Error generating stack: ` +
                         : "radial-gradient(ellipse 110% 85% at 50% 48%, rgba(0,0,0,0) 60%, rgba(45,10,55,0.26) 100%)",
                 },
               }),
-            zd && r.jsx(_g, { item: zd, night: e.zone >= 3 }),
+            zd && r.jsx(_g, { item: zd, night: e.zone >= 3 && e.zone !== SANTA_Z }),
             r.jsxs("div", {
               className: "hud-top absolute inset-x-0 top-0 z-[8]",
               children: [
@@ -22250,8 +22292,25 @@ Error generating stack: ` +
                     }),
                     /* 오른쪽: 가방·일일 퀘스트·랭킹·설정 아이콘 가로 줄(우측 정렬) */
                     r.jsxs("div", {
-                      className: `mr-2.5 flex shrink-0 items-start gap-2 transition-opacity duration-200 ${n === "reel" || n === "boss" ? "pointer-events-none opacity-0" : "opacity-100"}`,
+                      className: `relative mr-2.5 flex shrink-0 items-start gap-2 transition-opacity duration-200 ${n === "reel" || n === "boss" ? "pointer-events-none opacity-0" : "opacity-100"}`,
                       children: [
+                        /* 산타마을 이벤트 버튼: 설정 아이콘 아래 고정, 깜빡임 */
+                        santaInfo().on &&
+                          r.jsxs("button", {
+                            type: "button",
+                            "aria-label": "산타마을 이벤트",
+                            onClick: () => setSantaPop(!0),
+                            className: "absolute flex flex-col items-center",
+                            style: { right: -2, top: 58, width: 52, minHeight: 0, padding: 0, background: "none", border: 0, animation: "santaBlink 1.1s ease-in-out infinite" },
+                            children: [
+                              r.jsx("img", { src: "assets/santa_gift.webp", alt: "", style: { width: 40, height: 40, objectFit: "contain", filter: "drop-shadow(0 2px 3px rgba(0,0,0,.35))" } }),
+                              r.jsx("span", {
+                                className: "font-sans",
+                                style: { marginTop: -4, padding: "1px 6px", borderRadius: 999, background: "#e0283a", border: "1.5px solid #fff", color: "#fff", fontSize: 10, fontWeight: 900, lineHeight: "14px", whiteSpace: "nowrap" },
+                                children: e.zone === SANTA_Z ? `🎁 ${santaBoxes(e)}/${XMAS_GOAL}` : "산타마을",
+                              }),
+                            ],
+                          }),
                         r.jsxs("button", {
                           "aria-label": `가방 ${e.bag.length}/${ws}`,
                           onClick: () => s("bag"),
@@ -22313,7 +22372,7 @@ Error generating stack: ` +
                       r.jsxs("div", {
                         className: "pointer-events-none absolute z-[6]",
                         style: {
-                          right: 12,
+                          right: santaInfo().on ? 70 : 12,
                           top: 62,
                           padding: "4px 12px",
                           borderRadius: 999,
@@ -23798,13 +23857,31 @@ Error generating stack: ` +
                       style: { minHeight: 0 },
                       onClick: () => {
                         setBaitAsk(!1);
+                        if (e.zone === SANTA_Z) return setSantaPop(!0);
                         c("bait");
                         s("shop");
                       },
-                      children: "상점에서 보기",
+                      children: e.zone === SANTA_Z ? "이벤트 창에서 보기" : "상점에서 보기",
                     }),
                   ],
                 }),
+              }),
+            santaPop &&
+              r.jsx(SantaEvent, {
+                s: e,
+                update: Dt,
+                say: Se,
+                close: () => setSantaPop(!1),
+                hideToday: () => {
+                  Dt((v) => ((v.santaPopDay = santaInfo().day), v));
+                  setSantaPop(!1);
+                },
+                go: () => {
+                  if (n !== "idle" && n !== "result") return Se("낚시가 끝난 뒤에 이동할 수 있어요");
+                  Dt((o) => ((o.zone = SANTA_Z), o));
+                  setSantaPop(!1);
+                  Se("산타마을 도착! 해금된 마을의 모든 물고기가 나와요");
+                },
               }),
             titlePop &&
               (n === "idle" || n === "result") &&
@@ -24284,6 +24361,7 @@ Error generating stack: ` +
         @keyframes fadeIn { from{opacity:0} to{opacity:1} }
         @keyframes bobDip { 0%,100%{transform:translateY(0)} 35%{transform:translateY(7px)} 60%{transform:translateY(1px)} 82%{transform:translateY(8px)} }
         @keyframes ripplePulse { 0%{transform:translateX(-50%) scale(.72);opacity:.9} 100%{transform:translateX(-50%) scale(1.25);opacity:0} }
+        @keyframes santaBlink { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.55;transform:scale(1.1)} }
         @keyframes hotPulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.22;transform:scale(.97)} }
         @keyframes reelPop { 0%{transform:translateY(8px) scale(.7);opacity:0} 25%{transform:translateY(0) scale(1.15);opacity:1} 45%{transform:translateY(-6px) scale(1);opacity:1} 100%{transform:translateY(-38px) scale(1);opacity:0} }
         @keyframes splashRing { 0%{transform:translate(-50%,-50%) scale(.25);opacity:.95} 100%{transform:translate(-50%,-50%) scale(1.9);opacity:0} }
@@ -24859,16 +24937,152 @@ Error generating stack: ` +
   function currentRankWeek() {
     return Math.floor((Date.now() + 3 * 86400000) / 604800000);
   }
-  /* 크리스마스 이벤트: 한국 시간 12/20~12/25. 기간 안에 물고기 25마리를 잡으면 크리스마스 프레임 영구 획득 */
-  const XMAS_GOAL = 25;
-  function xmasInfo() {
+  /* 산타마을 이벤트(크리스마스 프레임): 한국 시간 12/17~12/31.
+     산타마을(zone 9)에서 낚으면 6%(Perfect 9%) 확률로 산타 선물상자, 25마리 동안 안 나오면 다음 한 마리는 확정.
+     선물상자 25개 = 크리스마스 프레임 교환 */
+  const XMAS_GOAL = 25,
+    SANTA_Z = 9,
+    SANTA_PITY = 25,
+    SANTA_ZONE = { id: 9, name: "산타마을", desc: "눈 내리는 산타 부두", minLv: 1, emoji: "\uD83C\uDF85" };
+  function santaInfo() {
     let d = new Date(Date.now() + 32400000).toISOString(),
       md = d.slice(5, 10);
-    return { year: d.slice(0, 4), on: md >= "12-20" && md <= "12-25", before: md < "12-20" };
+    return { year: d.slice(0, 4), day: d.slice(0, 10), on: md >= "12-17" && md <= "12-31", before: md < "12-17" };
   }
-  function xmasCount(t) {
-    let x = xmasInfo();
-    return t?.xmasYear === x.year ? (t.xmasCatches ?? 0) : 0;
+  /* 이번 해 이벤트에서 모은 선물상자 수 */
+  function santaBoxes(t) {
+    return t?.santaYear === santaInfo().year ? (t.santaBoxes ?? 0) : 0;
+  }
+  function santaPity(t) {
+    return t?.santaYear === santaInfo().year ? (t.santaPity ?? 0) : 0;
+  }
+  /* 산타 미끼 20개 값 = 해금된 마을 수 × 1,000 (고레벨이 산타마을만 도는 걸 막음) */
+  function santaBaitPrice(t) {
+    return 1000 * topZone(t?.lv);
+  }
+  /* 산타마을은 해금된 가장 높은 마을 기준으로 코인·보스 세기를 계산 */
+  function effZone(t) {
+    return t?.zone === SANTA_Z ? topZone(t?.lv) : (t?.zone ?? 1);
+  }
+  function zoneInfo(z) {
+    return z === SANTA_Z ? SANTA_ZONE : (os.find((v) => v.id === z) ?? os[0]);
+  }
+  /* 산타마을 이벤트 창: 선물상자 수·프레임 교환·산타 미끼 구입·산타마을 바로가기 */
+  function SantaEvent({ s: t, update, say, close, go, hideToday }) {
+    let si = santaInfo(),
+      n = santaBoxes(t),
+      owned = !!t.xmasFrame,
+      price = santaBaitPrice(t),
+      here = t.zone === SANTA_Z,
+      line = (txt) => r.jsx("div", { className: "font-sans text-[12px] font-bold", style: { color: "#7a1020", lineHeight: 1.45 }, children: txt });
+    return r.jsx("div", {
+      className: "fixed inset-0 flex items-center justify-center p-5 font-sans",
+      style: { zIndex: 40, background: "rgba(5,15,35,.55)" },
+      onClick: close,
+      children: r.jsxs("div", {
+        role: "dialog",
+        "aria-label": "산타마을 이벤트",
+        onClick: (ev) => ev.stopPropagation(),
+        className: "relative w-full animate-[pop_.3s_ease-out] rounded-[26px] text-center",
+        style: {
+          maxWidth: 310,
+          padding: "18px 16px 14px",
+          background: "linear-gradient(180deg, #fffaf3 0%, #ffe4e4 100%)",
+          border: "3px solid #e0283a",
+          boxShadow: "inset 0 2px 0 rgba(255,255,255,.9), 0 0 0 2px #7a1020, 0 10px 26px rgba(10,20,50,.45)",
+        },
+        children: [
+          r.jsx("button", {
+            type: "button",
+            "aria-label": "닫기",
+            onClick: close,
+            className: "absolute font-black",
+            style: { top: 8, right: 10, width: 32, height: 32, minHeight: 0, borderRadius: 999, background: "#fff", border: "2px solid #e0283a", color: "#7a1020" },
+            children: "✕",
+          }),
+          r.jsx("div", { className: "text-[20px] font-black", style: { color: "#b91c1c", fontFamily: "Jua, system-ui, sans-serif" }, children: "🎅 산타마을 이벤트" }),
+          r.jsx("div", { className: "mt-0.5 text-[12px] font-bold text-slate-500", children: "12월 17일 ~ 12월 31일" }),
+          r.jsxs("div", {
+            className: "mt-2 rounded-2xl px-3 py-2 text-left",
+            style: { background: "rgba(255,255,255,.75)", border: "1px solid #fecaca" },
+            children: [
+              line("· 해금된 마을의 모든 물고기가 나와요"),
+              line("· 낚을 때마다 산타 선물상자가 나올 수 있어요"),
+              line(`· ${SANTA_PITY}마리 동안 안 나오면 다음 한 마리는 확정!`),
+              line(`· 선물상자 ${XMAS_GOAL}개 = 크리스마스 프레임`),
+            ],
+          }),
+          r.jsxs("div", {
+            className: "mt-3 flex items-center gap-3 rounded-2xl px-3 py-2",
+            style: { background: "#fff", border: "2px solid #fecaca" },
+            children: [
+              r.jsx("img", { src: "assets/santa_gift.webp", alt: "산타 선물상자", style: { width: 54, height: 54, objectFit: "contain", flexShrink: 0 } }),
+              r.jsxs("div", {
+                className: "min-w-0 flex-1 text-left",
+                children: [
+                  r.jsxs("div", { className: "text-[13px] font-black", style: { color: "#7a1020" }, children: ["모은 선물상자 ", r.jsx("span", { style: { fontSize: 18, color: "#e0283a" }, children: Math.min(n, 999) }), ` / ${XMAS_GOAL}`] }),
+                  r.jsx("div", {
+                    className: "mt-1 overflow-hidden rounded-full",
+                    style: { height: 8, background: "#fde2e2" },
+                    children: r.jsx("div", { style: { width: `${Math.min(100, (n / XMAS_GOAL) * 100)}%`, height: "100%", background: "linear-gradient(90deg,#f87171,#e0283a)" } }),
+                  }),
+                  r.jsx("div", { className: "mt-1 text-[11px] font-bold text-slate-500", children: here ? `확정까지 ${Math.max(1, SANTA_PITY - santaPity(t))}마리` : "산타마을에서 낚을 때만 나와요" }),
+                ],
+              }),
+            ],
+          }),
+          r.jsx(Qt, {
+            ariaLabel: "크리스마스 프레임 교환",
+            className: "mt-2 w-full py-2 text-[14px]",
+            disabled: owned || n < XMAS_GOAL || !si.on,
+            onClick: () => {
+              update((v) => (santaBoxes(v) < XMAS_GOAL || v.xmasFrame ? v : ((v.santaBoxes -= XMAS_GOAL), (v.xmasFrame = !0), v)));
+            },
+            children: owned ? "크리스마스 프레임 받음 ✓" : n >= XMAS_GOAL ? `선물상자 ${XMAS_GOAL}개로 프레임 교환` : `프레임 교환 (${n}/${XMAS_GOAL})`,
+          }),
+          r.jsxs("div", {
+            className: "mt-3 flex items-center gap-2 rounded-2xl px-3 py-2",
+            style: { background: "#fff", border: "2px solid #fecaca" },
+            children: [
+              r.jsx(rg, { size: 34, zone: SANTA_Z }),
+              r.jsxs("div", {
+                className: "min-w-0 flex-1 text-left",
+                children: [
+                  r.jsx("div", { className: "text-[13px] font-black", style: { color: "#7a1020" }, children: "산타 미끼 20개" }),
+                  r.jsx("div", { className: "text-[11px] font-bold text-slate-500", children: `보유 ${baitOf(t, SANTA_Z)}개 · 산타마을 전용` }),
+                ],
+              }),
+              r.jsx(Qt, {
+                ariaLabel: "산타 미끼 20개 사기",
+                className: "shrink-0 px-3 py-1.5 text-[13px]",
+                disabled: t.coins < price || !si.on,
+                onClick: () => {
+                  update((v) => (v.coins < price ? v : ((v.coins -= price), buyPack(v, SANTA_Z), v)));
+                  Snd("coins");
+                  say("산타 미끼 20개 구매!");
+                },
+                children: `${price.toLocaleString()}코인`,
+              }),
+            ],
+          }),
+          r.jsx(Qt, {
+            ariaLabel: "산타마을로 가기",
+            className: "w-full py-2.5 text-[15px]",
+            style: { marginTop: 18 },
+            disabled: here || !si.on,
+            onClick: go,
+            children: here ? "지금 산타마을에 있어요" : "🎅 산타마을로 가기",
+          }),
+          r.jsx("button", {
+            type: "button",
+            className: "mt-2 font-sans text-[12px] font-bold text-slate-500 underline",
+            style: { minHeight: 0 },
+            onClick: hideToday,
+            children: "오늘 하루 열지 않기",
+          }),
+        ],
+      }),
+    });
   }
   function getFrames(t) {
     /* 마스터 계정도 조건 달성한 프레임만 */
@@ -24894,12 +25108,12 @@ Error generating stack: ` +
       { id: "frame_space", name: "우주의 별", cond: "우주마을 신화 꿀떡이 낚기", ok: adm || (t?.dex ?? []).includes("s30"), prog: [(t?.dex ?? []).includes("s30") ? 1 : 0, 1] },
       { id: "frame_crown", name: "랭킹 왕관", cond: "매주 월 9시 정산 · 레벨 1~3위", ok: adm || (!!t?.rankCrown && t?.rankCrownWeek === currentRankWeek()) },
       (() => {
-        let x = xmasInfo(),
-          n = xmasCount(t);
+        let x = santaInfo(),
+          n = santaBoxes(t);
         return {
           id: "frame_xmas",
           name: "크리스마스",
-          cond: x.on ? `🎄 이벤트 중 · 물고기 ${XMAS_GOAL}마리` : x.before ? "🎄 12/20~12/25 이벤트" : "이벤트 종료",
+          cond: x.on ? `🎅 산타마을 이벤트 · 선물상자 ${XMAS_GOAL}개 교환` : x.before ? "🎅 12/17~12/31 산타마을 이벤트" : "이벤트 종료",
           ok: adm || !!t?.xmasFrame,
           prog: x.on ? [Math.min(n, XMAS_GOAL), XMAS_GOAL] : void 0,
         };
@@ -26515,7 +26729,7 @@ Error generating stack: ` +
       lineFx = on(fxx.line),
       /* 배경효과(반딧불이·눈송이·벚꽃 등). 밤 낚시터(하영이네·예리마을)는 게임처럼 더 밝게 */
       ambFx = on(fxx.ambiance),
-      ambNight = lk.zone >= 3 || (!lk.zone && (ch === "hayoung" || ch === "yeri")),
+      ambNight = (lk.zone >= 3 && lk.zone !== SANTA_Z) || (!lk.zone && (ch === "hayoung" || ch === "yeri")),
       ambRise = ambFx && (ambFx.id === "fx_amb_bubble" || ambFx.id === "fx_amb_firefly"),
       bobSrc = bobFx?.bobberImg ?? E3,
       bobW2 = bobFx?.bobberImg ? Math.round(26 * (bobFx.bobberAspect ?? 1)) : 20,
