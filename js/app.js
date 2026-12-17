@@ -25013,9 +25013,12 @@ Error generating stack: ` +
             ],
           }),
           r.jsxs("div", {
-            className: "mt-3 flex items-center gap-3 rounded-2xl px-3 py-2",
+            className: "mt-3 rounded-2xl px-3 py-2",
             style: { background: "#fff", border: "2px solid #fecaca" },
             children: [
+              r.jsxs("div", {
+                className: "flex items-center gap-3",
+                children: [
               r.jsx("img", { src: "assets/santa_gift.webp", alt: "산타 선물상자", style: { width: 54, height: 54, objectFit: "contain", flexShrink: 0 } }),
               r.jsxs("div", {
                 className: "min-w-0 flex-1 text-left",
@@ -25029,8 +25032,8 @@ Error generating stack: ` +
                   r.jsx("div", { className: "mt-1 text-[11px] font-bold text-slate-500", children: here ? `확정까지 ${Math.max(1, SANTA_PITY - santaPity(t))}마리` : "산타마을에서 낚을 때만 나와요" }),
                 ],
               }),
-            ],
-          }),
+                ],
+              }),
           r.jsx(Qt, {
             ariaLabel: "크리스마스 프레임 교환",
             className: "mt-2 w-full py-2 text-[14px]",
@@ -25039,6 +25042,8 @@ Error generating stack: ` +
               update((v) => (santaBoxes(v) < XMAS_GOAL || v.xmasFrame ? v : ((v.santaBoxes -= XMAS_GOAL), (v.xmasFrame = !0), v)));
             },
             children: owned ? "크리스마스 프레임 받음 ✓" : n >= XMAS_GOAL ? `선물상자 ${XMAS_GOAL}개로 프레임 교환` : `프레임 교환 (${n}/${XMAS_GOAL})`,
+          }),
+            ],
           }),
           r.jsxs("div", {
             className: "mt-3 flex items-center gap-2 rounded-2xl px-3 py-2",
