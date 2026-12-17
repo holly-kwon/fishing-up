@@ -16117,9 +16117,9 @@ Error generating stack: ` +
           strokeLinecap: "round",
         }),
         sprout && pt.jsx("path", { d: "M56 16 C55 11 51 9 47 10 C48 14 52 16 56 16 Z M56 16 C57 11 61 8 64 9 C63 13 60 16 56 16 Z", fill: "#7ed957", stroke: "#2f6b1f", strokeWidth: 1.4, strokeLinejoin: "round" }),
-        santa && pt.jsx("path", { d: "M50 11.5 C50.5 5.5 55 2.5 60.8 3.6 L61.5 11.5 Z", fill: "#e0283a", stroke: "#7a1020", strokeWidth: 1.6, strokeLinejoin: "round" }),
-        santa && pt.jsx("path", { d: "M49 12 H63", stroke: "#ffffff", strokeWidth: 4, strokeLinecap: "round" }),
-        santa && pt.jsx("circle", { cx: 61.2, cy: 3.4, r: 2.5, fill: "#ffffff", stroke: "#c9bba8", strokeWidth: 0.8 }),
+        santa && pt.jsx("path", { transform: "rotate(20 56 12)", d: "M50 11.5 C50.5 5.5 55 2.5 60.8 3.6 L61.5 11.5 Z", fill: "#e0283a", stroke: "#7a1020", strokeWidth: 1.6, strokeLinejoin: "round" }),
+        santa && pt.jsx("path", { transform: "rotate(20 56 12)", d: "M49 12 H63", stroke: "#ffffff", strokeWidth: 4, strokeLinecap: "round" }),
+        santa && pt.jsx("circle", { transform: "rotate(20 56 12)", cx: 61.2, cy: 3.4, r: 2.5, fill: "#ffffff", stroke: "#c9bba8", strokeWidth: 0.8 }),
         robot && pt.jsx("path", { d: "M56 17 L58 7", stroke: "#1c2a44", strokeWidth: 2, strokeLinecap: "round" }),
         robot && pt.jsx("circle", { cx: 58.3, cy: 6, r: 2.6, fill: "#ff5ac8", stroke: "#1c2a44", strokeWidth: 1.4 }),
         pt.jsx("circle", { cx: 55, cy: 20, r: 2.4, fill: robot ? "#36d6ff" : C.ol, stroke: robot ? "#1c2a44" : undefined, strokeWidth: robot ? 1 : undefined }),
@@ -16127,14 +16127,15 @@ Error generating stack: ` +
         /* 특수 미끼는 머리에 금 왕관 */
         pu &&
           pt.jsx("path", {
+            transform: "rotate(20 56 14)",
             d: "M49 15.5 L48 6.5 L52.3 10.2 L55.8 3.6 L59.3 10.2 L63.4 6.5 L62.6 15.5 Z",
             fill: "#ffd23f",
             stroke: "#6b4300",
             strokeWidth: 1.8,
             strokeLinejoin: "round",
           }),
-        pu && pt.jsx("path", { d: "M49.6 13 H62", stroke: "#e0a400", strokeWidth: 1.4 }),
-        pu && pt.jsx("circle", { cx: 55.8, cy: 11.6, r: 1.3, fill: "#e0483e" }),
+        pu && pt.jsx("path", { transform: "rotate(20 56 14)", d: "M49.6 13 H62", stroke: "#e0a400", strokeWidth: 1.4 }),
+        pu && pt.jsx("circle", { transform: "rotate(20 56 14)", cx: 55.8, cy: 11.6, r: 1.3, fill: "#e0483e" }),
       ],
     });
   }
