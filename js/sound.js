@@ -584,6 +584,7 @@
     3: "assets/bgm/village-hayoung.mp3", // 하영이네
     4: "assets/bgm/Sunlit Lagoon.mp3", // 예리마을 (Sunlit Lagoon)
     5: "assets/bgm/Sleek Minor Motion.mp3", // 우주마을 (Sleek Minor Motion)
+    6: "assets/bgm/Spooky Town Loop.mp3", // 유령마을 (Spooky Town Loop)
     9: "assets/bgm/Sleigh Bells and Bouncy Toys.mp3", // 산타마을 이벤트 (Sleigh Bells and Bouncy Toys)
     boss: "assets/bgm/boss.mp3", // 보스전 (Suno "Golden Snail Showdown" 하이라이트 25초)
   };
