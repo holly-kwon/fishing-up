@@ -25222,7 +25222,7 @@ Error generating stack: ` +
           r.jsx("div", { className: "mt-0.5 text-[12px] font-bold text-slate-500", children: "12월 17일 ~ 12월 31일" }),
           r.jsxs("div", {
             className: "rounded-2xl px-3 py-2 text-left",
-            style: { marginTop: 14, background: "rgba(255,255,255,.75)", border: "1px solid #fecaca" },
+            style: { marginTop: 4, background: "rgba(255,255,255,.75)", border: "1px solid #fecaca" },
             children: [
               line("· 해금된 마을의 모든 물고기가 나와요"),
               line("· 낚을 때마다 산타 선물상자가 나올 수 있어요"),
@@ -25232,7 +25232,7 @@ Error generating stack: ` +
           }),
           r.jsxs("div", {
             className: "rounded-2xl px-3 py-2",
-            style: { marginTop: 14, background: "#fff", border: "2px solid #fecaca" },
+            style: { marginTop: 4, background: "#fff", border: "2px solid #fecaca" },
             children: [
               r.jsxs("div", {
                 className: "flex items-center gap-3",
@@ -25265,7 +25265,7 @@ Error generating stack: ` +
           }),
           r.jsxs("div", {
             className: "flex items-center gap-2 rounded-2xl px-3 py-2",
-            style: { marginTop: 14, background: "#fff", border: "2px solid #fecaca" },
+            style: { marginTop: 4, background: "#fff", border: "2px solid #fecaca" },
             children: [
               r.jsx(rg, { size: 34, zone: SANTA_Z }),
               r.jsxs("div", {
