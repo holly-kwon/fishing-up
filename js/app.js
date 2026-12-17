@@ -14935,7 +14935,9 @@ Error generating stack: ` +
   /* 자동 낚시 보조: AI가 하는 두 계정(꼬봉·미피)만. 화면을 보고 누르는 지연 때문에 계속 Miss가 나서,
      입질이 오면 알아서 당기고 게이지는 초록 칸 가운데에서 알아서 멈춘다(보스 공격 포함). 다른 계정은 그대로. */
   var AUTO_IDS = ["118e3cdd-9fda-4b45-8b70-708503b3564c", "1c08629b-b8ab-44ff-8264-75f8840fe2dd"],
-    autoAssist = () => AUTO_IDS.includes(window.FOnline?.user?.id);
+    autoAssist = () => AUTO_IDS.includes(window.FOnline?.user?.id),
+    ZONE_UNLOCK_IDS = ["043215c2-cbe5-4b05-ae36-c4346f6fea45"],
+    zoneUnlocked = () => isAdmin() || ZONE_UNLOCK_IDS.includes(window.FOnline?.user?.id);
   /* 이름 뒤 조사 '가': 받침 있으면 '이가'(하영이가), 없으면 '가'(예리가) */
   /* 진동 (안드로이드 등 지원 기기만, 설정에서 끌 수 있음) */
   /* 산호색 리본·버튼 안 글씨 공통: 굵은 흰 글씨 + 글자 뒤에 칠한 진한 외곽선 */
@@ -21475,7 +21477,7 @@ Error generating stack: ` +
         cyc = Math.floor(now / 1200000),
         pos = now % 1200000,
         on = pos >= 900000,
-        open = isAdmin() ? os.length : topZone(e.lv),
+        open = zoneUnlocked() ? os.length : topZone(e.lv),
         zone = 1 + (cyc % open),
         type = Math.floor(cyc / 4) % 2 === 0 ? "rare" : "sell";
       return {
@@ -25981,7 +25983,7 @@ Error generating stack: ` +
     return r.jsx("div", {
       className: "flex flex-col gap-2",
       children: os.map((i) => {
-        let l = t.lv < i.minLv && !isAdmin(),
+        let l = t.lv < i.minLv && !zoneUnlocked(),
           isHot = h && h.zone === i.id,
           s = rs
             .filter((o) => o.zone === i.id)
@@ -26438,7 +26440,7 @@ Error generating stack: ` +
                   renderBaitCard = (z) => {
                     let b = BAIT[z],
                       zn = os.find((o) => o.id === z),
-                      locked = t.lv < (zn?.minLv ?? 1),
+                      locked = t.lv < (zn?.minLv ?? 1) && !zoneUnlocked(),
                       here = z === t.zone && !(z === 1 && starterOk(t) && (t.starterBait ?? 0) > 0);
                     return r.jsxs(
                       "div",
