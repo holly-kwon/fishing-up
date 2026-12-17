@@ -46,7 +46,7 @@
         document.addEventListener("visibilitychange", function () { if (!document.hidden) unshift(); });
       })();
     </script>
-    <meta name="color-scheme" content="light only" />
+    <meta name="color-scheme" content="only light" />
     <meta name="supported-color-schemes" content="light" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -56,7 +56,7 @@
     <link rel="apple-touch-icon" sizes="180x180" href="assets/icon-180.png" />
     <title>피싱업체</title>
     <link rel="stylesheet" href="css/style.css?v=4" />
-    <style>:root,html,body{color-scheme:light only;forced-color-adjust:none;-webkit-forced-color-adjust:none;}html,body{touch-action:manipulation;height:100%;width:100%;margin:0;padding:0;background:#0a2a52;overflow:hidden;overscroll-behavior:none;}img,svg,a,button{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none;}[data-generated-space-root]{position:fixed;inset:0;width:100%;height:100%;overflow:hidden;}.pt-safe{padding-top:env(safe-area-inset-top);}.pb-safe{padding-bottom:env(safe-area-inset-bottom);}@font-face{font-family:"CookieRunJudge";src:url(assets/fonts/cookierun-bold-judge.woff2) format("woff2");font-display:block;}</style>
+    <style>:root,html,body{color-scheme:only light;forced-color-adjust:none;-webkit-forced-color-adjust:none;}@media (prefers-color-scheme:dark){:root,html,body{color-scheme:only light;}}html,body{touch-action:manipulation;height:100%;width:100%;margin:0;padding:0;background:#0a2a52;overflow:hidden;overscroll-behavior:none;}img,svg,a,button{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none;}[data-generated-space-root]{position:fixed;inset:0;width:100%;height:100%;overflow:hidden;}.pt-safe{padding-top:env(safe-area-inset-top);}.pb-safe{padding-bottom:env(safe-area-inset-bottom);}@font-face{font-family:"CookieRunJudge";src:url(assets/fonts/cookierun-bold-judge.woff2) format("woff2");font-display:block;}</style>
     <link rel="preload" href="assets/fonts/cookierun-bold-judge.woff2" as="font" type="font/woff2" crossorigin>
     <!-- 아이폰 사파리는 user-scalable=no 를 무시해서, 두 손가락 확대를 직접 막는다 (두 번 톡 확대는 touch-action 으로) -->
     <script>["gesturestart","gesturechange","gestureend"].forEach(function(t){document.addEventListener(t,function(e){e.preventDefault();},{passive:false});});document.addEventListener("touchmove",function(e){if(e.touches&&e.touches.length>1)e.preventDefault();},{passive:false});</script>
@@ -67,7 +67,7 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="js/sound.js?v=17"></script>
     <script src="js/online.js?v=88"></script>
-    <script src="js/app.js?v=200"></script>
+    <script src="js/app.js?v=201"></script>
     <!-- 새 버전 자동 반영: 사파리가 예전 index.html을 들고 있어도, version.json(캐시 안 씀)을 보고
          버전이 바뀌었으면 즉시 강제 업데이트(차단 오버레이 + 자동 새로고침). 배포할 때 version.json 의 v 를 app.js?v= 와 같은 숫자로 올릴 것 -->
     <script>
