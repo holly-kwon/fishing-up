@@ -22353,11 +22353,11 @@ Error generating stack: ` +
                 }),
                 r.jsxs("div", {
                   className:
-                    "hud-spot relative mt-2.5 flex items-start justify-between",
+                    "hud-spot relative mt-2.5 flex items-start justify-between gap-2",
                   children: [
                     /* 왼쪽: 낚시터 칩 (보스 게이지는 낚시하기 버튼 왼쪽 링으로 옮김) */
                     r.jsxs("div", {
-                      className: `ml-2.5 flex w-[148px] flex-col items-start transition-opacity duration-200 ${n === "reel" || n === "boss" ? "pointer-events-none opacity-0" : "opacity-100"}`,
+                      className: `ml-2.5 flex min-w-0 max-w-[148px] flex-col items-start transition-opacity duration-200 ${n === "reel" || n === "boss" ? "pointer-events-none opacity-0" : "opacity-100"}`,
                       style: { position: "relative", zIndex: 10, gap: 2 },
                       children: [
                         r.jsxs("button", {
@@ -22365,7 +22365,7 @@ Error generating stack: ` +
                           onClick: () => s("spot"),
                           className:
                             "flex min-h-0 items-center gap-1.5 rounded-full py-1.5 pr-3 pl-2 text-left text-white",
-                          style: { ...na, width: "100%" },
+                          style: { ...na },
                           children: [
                             r.jsxs("svg", {
                               viewBox: "0 0 24 24",
@@ -22461,7 +22461,7 @@ Error generating stack: ` +
                     /* 오른쪽: 우편함·가방·일일 퀘스트·랭킹·설정 아이콘 가로 줄(우측 정렬) */
                     r.jsxs("div", {
                       className: `relative mr-2.5 flex shrink-0 items-start transition-opacity duration-200 ${n === "reel" || n === "boss" ? "pointer-events-none opacity-0" : "opacity-100"}`,
-                      style: { zIndex: 5, gap: 6 },
+                      style: { zIndex: 5, gap: "clamp(3px, 1.3vw, 6px)" },
                       children: [
                         /* 산타마을 이벤트 버튼: 설정 아이콘 아래 고정, 깜빡임 */
                         santaInfo().on &&
