@@ -20261,7 +20261,7 @@ Error generating stack: ` +
     w3 = "assets/junk_can.webp",
     _3 = "assets/junk_seaweed.webp",
     S3 = "assets/junk_bottle.webp",
-    N3 = "assets/junk_chest.webp?v=2",
+    N3 = "assets/junk_chest.webp?v=3",
     k3 = "assets/junk_gold.webp",
     Yg = {
       junk_boot: x3,
