@@ -14948,7 +14948,7 @@ Error generating stack: ` +
   };
   /* 보스전 시간제한(초) */
   var BOSS_TIME = 20,
-    BOSS_HEARTS = 5;
+    BOSS_HEARTS = 3; /* 보스전 기회: 5 → 3 */
   function vib(p) {
     try {
       if (window.localStorage.getItem("pisingeobce2-vibe-v1") === "off") return;
@@ -20571,7 +20571,7 @@ Error generating stack: ` +
       waitPlan = H.useRef({ start: 0, biteAt: 0, nibbles: [] }),
       [cd, ud] = H.useState(0),
       [bossLeft, setBossLeft] = H.useState(0),
-      /* 보스 기회(하트) 10개: 빗나갈 때마다 1개씩 줄고, 다 쓰면 보스가 도망 */
+      /* 보스 기회(하트) BOSS_HEARTS개: 빗나갈 때마다 1개씩 줄고, 다 쓰면 보스가 도망 */
       [bossHearts, setBossHearts] = H.useState(BOSS_HEARTS),
       /* 펫 선물: 물고기를 낚으면 가끔 펫이 선물을 물어옴(눌러서 받기) */
       [petGift, setPetGift] = H.useState(null),
@@ -22488,7 +22488,7 @@ Error generating stack: ` +
                                 ? "초록 칸에서 공격!"
                                 : "초록 칸에서 멈추기!",
                           }),
-                          /* 보스전 남은 기회(하트 10개): "초록 칸에서 공격!" 리본 위 (캐릭터 머리 위는 펫과 겹쳐서 옮김) */
+                          /* 보스전 남은 기회(하트 BOSS_HEARTS개): "초록 칸에서 공격!" 리본 위 (캐릭터 머리 위는 펫과 겹쳐서 옮김) */
                           n === "boss" &&
                             r.jsx("div", {
                               "aria-label": `남은 기회 ${bossHearts}번`,
@@ -22517,7 +22517,7 @@ Error generating stack: ` +
                                     k,
                                   ),
                                 ),
-                                r.jsx("span", { className: "font-sans", style: { marginLeft: 4, color: bossHearts <= 3 ? "#ffb4a8" : "#fff", fontSize: 12, fontWeight: 900 }, children: `${bossHearts}/${BOSS_HEARTS}` }, "n"),
+                                r.jsx("span", { className: "font-sans", style: { marginLeft: 4, color: bossHearts <= 1 ? "#ffb4a8" : "#fff", fontSize: 12, fontWeight: 900 }, children: `${bossHearts}/${BOSS_HEARTS}` }, "n"),
                               ],
                             }),
                           r.jsxs("div", {
