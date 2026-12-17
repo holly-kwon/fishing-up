@@ -27587,7 +27587,7 @@ Error generating stack: ` +
         /* 버전 표시: index.html 의 app.js?v=N 을 100으로 나눠 v1.88 처럼 보여 줌 */
         r.jsx("p", {
           className: "font-sans",
-          style: { margin: "6px 0 0", textAlign: "center", fontSize: 11, color: "#8a7f73" },
+          style: { margin: "4px 0 -10px", textAlign: "center", fontSize: 11, lineHeight: "14px", color: "#8a7f73" },
           children: (() => {
             let v = +(document.querySelector('script[src*="app.js?v="]')?.getAttribute("src")?.match(/v=(\d+)/)?.[1] ?? 0);
             return v ? `v${(v / 100).toFixed(2)}` : "";
