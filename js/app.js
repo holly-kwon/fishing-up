@@ -21296,7 +21296,7 @@ Error generating stack: ` +
           r.jsx("img", {
             src: "assets/logo.png",
             alt: "피싱업체",
-            style: { width: 250, maxWidth: "74vw", height: "auto" },
+            style: { width: 290, maxWidth: "82vw", height: "auto" },
           }),
           r.jsx("span", { children: "불러오는 중…" }),
         ],
@@ -21547,8 +21547,10 @@ Error generating stack: ` +
           (Ne.maxCm = Math.max(Ne.maxCm, yt)),
           (Z.fishStats[v.id] = Ne),
           ue)
-        )
+        ) {
           Z.dex.push(v.id);
+          if (!(Z.dexNew ?? []).includes(v.id)) Z.dexNew = [...(Z.dexNew ?? []), v.id];
+        }
         /* 콤보는 Perfect 연속일 때만 쌓이고, Good 이면 끊김 */
         if (K) ((Z.combo += 1), (Z.bestCombo = Math.max(Z.bestCombo, Z.combo)));
         else Z.combo = 0;
@@ -24396,6 +24398,7 @@ Error generating stack: ` +
               l === "dex" &&
                 r.jsx(Y3, {
                   s: e,
+                  update: Dt,
                   onClaimZone: (zoneId) => {
                     if ((e.dexRewards ?? []).includes(zoneId)) return;
                     Snd("reward");
@@ -24570,12 +24573,27 @@ Error generating stack: ` +
   /* ============================================================
    * 도감 화면
    * ============================================================ */
-  function Y3({ s: t, onClaimZone }) {
+  function Y3({ s: t, update: upd, onClaimZone }) {
     /* 마스터 계정도 실제로 잡은 것만 도감에 */
     let [e, a] = H.useState("fish"),
       /* 마을별 도감 접기/펼치기: 처음엔 지금 있는 마을만 펼침 */
       [openZ, setOpenZ] = H.useState(() => ({ [t.zone ?? 1]: !0 })),
+      newSet = new Set(t.dexNew ?? []),
+      seenZonesRef = H.useRef(new Set([t.zone ?? 1])),
       adm = !1;
+    H.useEffect(
+      () => () => {
+        if (!upd) return;
+        let viewed = seenZonesRef.current,
+          clearIds = new Set(rs.filter((f) => viewed.has(f.zone)).map((f) => f.id));
+        upd((v) =>
+          (v.dexNew ?? []).some((id) => clearIds.has(id))
+            ? { ...v, dexNew: (v.dexNew ?? []).filter((id) => !clearIds.has(id)) }
+            : v,
+        );
+      },
+      [],
+    );
     return r.jsxs("div", {
       children: [
         r.jsxs("div", {
@@ -24603,6 +24621,7 @@ Error generating stack: ` +
                 os.map((n) => {
                   let i = rs.filter((s) => s.zone === n.id),
                     l = adm ? i.length : i.filter((s) => t.dex.includes(s.id)).length,
+                    newCnt = i.filter((s) => newSet.has(s.id)).length,
                     claimed = (t.dexRewards ?? []).includes(n.id);
                   return r.jsxs(
                     "div",
@@ -24612,7 +24631,12 @@ Error generating stack: ` +
                         r.jsxs("div", {
                           role: "button",
                           "aria-expanded": !!openZ[n.id],
-                          onClick: () => setOpenZ((z) => ({ ...z, [n.id]: !z[n.id] })),
+                          onClick: () =>
+                            setOpenZ((z) => {
+                              let nxt = !z[n.id];
+                              if (nxt) seenZonesRef.current.add(n.id);
+                              return { ...z, [n.id]: nxt };
+                            }),
                           className: "mb-1 flex cursor-pointer select-none items-center gap-2 rounded-xl bg-white/70 px-1.5 py-1 font-black",
                           style: { color: Le },
                           children: [
@@ -24628,6 +24652,20 @@ Error generating stack: ` +
                               style: { color: "#1f7fc4" },
                               children: [l, "/", i.length, "종"],
                             }),
+                            !openZ[n.id] &&
+                              newCnt > 0 &&
+                              r.jsx("span", {
+                                style: {
+                                  background: "#ef4444",
+                                  color: "#fff",
+                                  fontSize: 10,
+                                  fontWeight: 900,
+                                  borderRadius: 999,
+                                  padding: "1px 6px",
+                                  lineHeight: "15px",
+                                },
+                                children: newCnt,
+                              }),
                             l >= i.length &&
                               (claimed
                                 ? r.jsx("span", {
@@ -24660,12 +24698,26 @@ Error generating stack: ` +
                             return r.jsxs(
                               "div",
                               {
-                                className:
-                                  "rounded-xl bg-white p-1.5 text-center ds-card",
-                                style: {
-                                  outline: `2px solid ${o ? ss[s.grade] : "#e2e8f0"}`,
-                                },
-                                children: [
+                                  className:
+                                    "relative rounded-xl bg-white p-1.5 text-center ds-card",
+                                  style: {
+                                    outline: `2px solid ${o ? ss[s.grade] : "#e2e8f0"}`,
+                                  },
+                                  children: [
+                                    o &&
+                                      newSet.has(s.id) &&
+                                      r.jsx("span", {
+                                        style: {
+                                          position: "absolute",
+                                          top: 3,
+                                          left: 5,
+                                          fontSize: 9,
+                                          fontWeight: 900,
+                                          color: "#ef4444",
+                                          lineHeight: 1,
+                                        },
+                                        children: "NEW",
+                                      }),
                                   r.jsx("img", {
                                     src: xr[s.id],
                                     alt: o ? s.name : "미발견 물고기",
