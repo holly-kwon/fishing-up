@@ -111,6 +111,7 @@
     ".fo-card{width:100%;max-width:360px;border-radius:28px;background:#eef6fc;padding:22px 20px;text-align:center;" +
     "box-shadow:0 8px 28px rgba(10,30,60,.35)}" +
     ".fo-title{font-size:28px;color:#0d2a50;margin:0}" +
+    ".fo-logo{display:block;width:230px;max-width:80%;height:auto;margin:0 auto 4px}" +
     ".fo-sub{margin:4px 0 16px;font-size:14px;color:#64748b}" +
     ".fo-input{display:block;width:100%;box-sizing:border-box;margin-top:8px;padding:12px 14px;border-radius:14px;" +
     "border:1.5px solid #c9d8e6;background:#fff;font:inherit;font-size:16px;color:#0d2a50;outline:none}" +
@@ -173,7 +174,7 @@
     var signup = mode === "signup";
     var allowClose = !!(opts && opts.allowClose);
     show(
-      '<h1 class="fo-title">피싱업체</h1>' +
+      '<img class="fo-logo" src="assets/logo.png" alt="피싱업체">' +
         '<p class="fo-sub">' +
         (allowClose
           ? "회원가입하면 지금까지 잡은 기록이 저장돼요"

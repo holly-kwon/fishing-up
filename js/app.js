@@ -21289,10 +21289,17 @@ Error generating stack: ` +
       return O < 0.5 ? O * 200 : 200 - O * 200;
     }
     if (!e)
-      return r.jsx("div", {
+      return r.jsxs("div", {
         className:
-          "flex h-dvh items-center justify-center bg-[#0b2a52] text-white font-black text-xl",
-        children: "피싱업체 불러오는 중…",
+          "flex h-dvh flex-col items-center justify-center gap-3 bg-[#0b2a52] text-white font-black text-lg",
+        children: [
+          r.jsx("img", {
+            src: "assets/logo.png",
+            alt: "피싱업체",
+            style: { width: 250, maxWidth: "74vw", height: "auto" },
+          }),
+          r.jsx("span", { children: "불러오는 중…" }),
+        ],
       });
     let Ss = zt.find((v) => v.key === e.char) ?? zt[1],
       qr = zoneInfo(e.zone),
