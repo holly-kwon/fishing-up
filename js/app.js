@@ -16089,6 +16089,7 @@ Error generating stack: ` +
       9: { name: "산타 미끼", price: 1000, c: { ol: "#2b1418", fill: "#ffffff", hi: "#ffffff", seg: "#e8445c" } },
       5: { name: "우주 미끼", price: 11000, c: { ol: "#1c2a44", fill: "#b9c6d8", hi: "#eef4ff", seg: "#36d6ff" } },
       6: { name: "유령 미끼", price: 13000, c: { ol: "#2a2340", fill: "#e9e6ff", hi: "#ffffff", seg: "#8fe3d0" } },
+      7: { name: "토이 미끼", price: 15000, c: { ol: "#2b2140", fill: "#ff6b6b", hi: "#ffe8a3", seg: "#38bdf8" } },
     },
     /* 레벨로 열린 가장 높은 마을 (퀘스트 미끼 보상은 서 있는 곳이 아니라 이 마을 미끼로 줌) */
     topZone = (lv) => os.filter((z) => (lv ?? 1) >= z.minLv).reduce((a, z) => Math.max(a, z.id), 1),
@@ -16117,8 +16118,11 @@ Error generating stack: ` +
     let robot = zn === 5 && !pu;
     /* 유령 미끼(zone 6, 도깨비불)는 머리에 파란 도깨비불 + 꼬리 안개 */
     let ghost = zn === 6 && !pu;
+    /* 토이 미끼(zone 7, 브릭 지렁이)는 알록달록 블록 마디 + 스터드 돌기 */
+    let toy = zn === 7 && !pu;
     /* 산타 미끼(zone 9)는 빨강·흰색 사탕 줄무늬 + 산타 모자 */
     let santa = zn === 9 && !pu;
+    if (toy) C = { ...C, fill: "url(#rgToyBrick)", seg: "rgba(43,33,64,.45)" };
     return pt.jsxs("svg", {
       ...br(t, e),
       children: [
@@ -16135,6 +16139,22 @@ Error generating stack: ` +
                 pt.jsx("stop", { offset: ".6", stopColor: "#5fd46a" }, "d"),
                 pt.jsx("stop", { offset: ".8", stopColor: "#4aa8ff" }, "e"),
                 pt.jsx("stop", { offset: "1", stopColor: "#a066ff" }, "f"),
+              ],
+            }),
+          }),
+        toy &&
+          pt.jsx("defs", {
+            children: pt.jsxs("linearGradient", {
+              id: "rgToyBrick",
+              x1: "0", y1: "1", x2: "1", y2: "0",
+              gradientUnits: "objectBoundingBox",
+              children: [
+                pt.jsx("stop", { offset: "0", stopColor: "#ff595e" }, "t1"),
+                pt.jsx("stop", { offset: ".34", stopColor: "#ff595e" }, "t2"),
+                pt.jsx("stop", { offset: ".35", stopColor: "#ffca3a" }, "t3"),
+                pt.jsx("stop", { offset: ".64", stopColor: "#ffca3a" }, "t4"),
+                pt.jsx("stop", { offset: ".65", stopColor: "#38bdf8" }, "t5"),
+                pt.jsx("stop", { offset: "1", stopColor: "#38bdf8" }, "t6"),
               ],
             }),
           }),
@@ -16173,6 +16193,9 @@ Error generating stack: ` +
         ghost && pt.jsx("circle", { cx: 55, cy: 9.8, r: 1.6, fill: "#ffffff" }),
         ghost && pt.jsx("circle", { cx: 7.5, cy: 50, r: 2.3, fill: "#8fe3d0", opacity: 0.85 }),
         ghost && pt.jsx("circle", { cx: 4.5, cy: 54, r: 1.5, fill: "#c4b5fd", opacity: 0.75 }),
+        toy && pt.jsx("rect", { x: 13.5, y: 27, width: 6, height: 3.4, rx: 1.2, fill: "#ff595e", stroke: "#2b2140", strokeWidth: 1.4, transform: "rotate(-32 16.5 28.7)" }),
+        toy && pt.jsx("rect", { x: 26, y: 20, width: 6, height: 3.4, rx: 1.2, fill: "#ffca3a", stroke: "#2b2140", strokeWidth: 1.4, transform: "rotate(10 29 21.7)" }),
+        toy && pt.jsx("rect", { x: 39.5, y: 20.5, width: 6, height: 3.4, rx: 1.2, fill: "#38bdf8", stroke: "#2b2140", strokeWidth: 1.4, transform: "rotate(-48 42.5 22.2)" }),
         pt.jsx("circle", { cx: 55, cy: 20, r: 2.4, fill: robot ? "#36d6ff" : C.ol, stroke: robot ? "#1c2a44" : undefined, strokeWidth: robot ? 1 : undefined }),
         pt.jsx("circle", { cx: 55.7, cy: 19.3, r: 0.8, fill: "#fff" }),
         /* 특수 미끼는 머리에 금 왕관 */
@@ -25979,6 +26002,7 @@ Error generating stack: ` +
    * 상점 화면 — 코디 / 이펙트 / 미끼 / 교환 탭
    * ============================================================ */
   function L3({ s: t, update: e, say: a, tab: n, setTab: i }) {
+    let [otherBaits, setOtherBaits] = H.useState(!1);
     let l = [
         ["coordi", "코디"],
         ["fx_fish", "낚시효과"],
@@ -26345,49 +26369,71 @@ Error generating stack: ` +
                     }),
                   ],
                 }),
-              /* 마을별 미끼 4종: 순서는 마을 순서 고정, 지금 있는 마을 미끼만 테두리로 강조, 레벨이 안 되는 마을 미끼는 잠금 */
-              ...[1, 2, 3, 4, 5, 6].map((z) => {
-                let b = BAIT[z],
-                  zn = os.find((o) => o.id === z),
-                  locked = t.lv < (zn?.minLv ?? 1),
-                  here = z === t.zone && !(z === 1 && starterOk(t) && (t.starterBait ?? 0) > 0);
-                return r.jsxs(
-                  "div",
-                  {
-                    className: "flex items-center gap-2 rounded-2xl bg-white p-3 ds-card",
-                    style: { ...(here ? { boxShadow: `0 0 0 2.5px ${b.c.fill}` } : {}), ...(locked ? { opacity: 0.55 } : {}) },
-                    children: [
-                      r.jsx(rg, { size: 34, zone: z }),
-                      r.jsxs("div", {
-                        className: "min-w-0 flex-1",
+              /* 현재 마을 미끼만 상단에 강조 노출, 나머지 마을 미끼는 토글로 펼쳐서 구매 */
+              ...(() => {
+                let allZones = [1, 2, 3, 4, 5, 6],
+                  curZone = allZones.includes(t.zone) ? t.zone : topZone(t.lv),
+                  restZones = allZones.filter((z) => z !== curZone),
+                  renderBaitCard = (z) => {
+                    let b = BAIT[z],
+                      zn = os.find((o) => o.id === z),
+                      locked = t.lv < (zn?.minLv ?? 1),
+                      here = z === t.zone && !(z === 1 && starterOk(t) && (t.starterBait ?? 0) > 0);
+                    return r.jsxs(
+                      "div",
+                      {
+                        className: "flex items-center gap-2 rounded-2xl bg-white p-3 ds-card",
+                        style: { ...(here ? { boxShadow: `0 0 0 2.5px ${b.c.fill}` } : {}), ...(locked ? { opacity: 0.55 } : {}) },
                         children: [
+                          r.jsx(rg, { size: 34, zone: z }),
                           r.jsxs("div", {
-                            className: "font-black text-slate-800",
-                            style: { fontSize: 14 },
-                            children: [b.name, here && r.jsx("span", { className: "ml-1 text-[11px] font-bold", style: { color: b.c.seg }, children: "지금 마을" })],
+                            className: "min-w-0 flex-1",
+                            children: [
+                              r.jsxs("div", {
+                                className: "font-black text-slate-800",
+                                style: { fontSize: 14 },
+                                children: [b.name, here && r.jsx("span", { className: "ml-1 text-[11px] font-bold", style: { color: b.c.seg }, children: "지금 마을" })],
+                              }),
+                              r.jsx("div", {
+                                className: "text-[12px] font-bold text-slate-500",
+                                children: locked ? `🔒 Lv.${zn?.minLv} ${zn?.name} 열리면 살 수 있어요` : `${zn?.name} 전용 · 보유 ${baitOf(t, z)}개`,
+                              }),
+                            ],
                           }),
-                          r.jsx("div", {
-                            className: "text-[12px] font-bold text-slate-500",
-                            children: locked ? `🔒 Lv.${zn?.minLv} ${zn?.name} 열리면 살 수 있어요` : `${zn?.name} 전용 · 보유 ${baitOf(t, z)}개`,
+                          r.jsx(Qt, {
+                            ariaLabel: `${b.name} 20개 사기`,
+                            disabled: locked || t.coins < b.price,
+                            className: "py-2 text-[13px]",
+                            onClick: () => {
+                              if (locked || t.coins < b.price) return;
+                              (e((y) => ((y.coins -= b.price), (y.baits[z] = baitOf(y, z) + 20), y)),
+                                a(`${b.name} 20개 구매! (보유 ${baitOf(t, z) + 20}개)`));
+                            },
+                            children: locked ? "잠김" : `20개 ${b.price.toLocaleString()}`,
                           }),
                         ],
-                      }),
-                      r.jsx(Qt, {
-                        ariaLabel: `${b.name} 20개 사기`,
-                        disabled: locked || t.coins < b.price,
-                        className: "py-2 text-[13px]",
-                        onClick: () => {
-                          if (locked || t.coins < b.price) return;
-                          (e((y) => ((y.coins -= b.price), (y.baits[z] = baitOf(y, z) + 20), y)),
-                            a(`${b.name} 20개 구매! (보유 ${baitOf(t, z) + 20}개)`));
-                        },
-                        children: locked ? "잠김" : `20개 ${b.price.toLocaleString()}`,
-                      }),
-                    ],
-                  },
-                  "bait" + z,
-                );
-              }),
+                      },
+                      "bait" + z,
+                    );
+                  };
+                return [
+                  renderBaitCard(curZone),
+                  r.jsxs(
+                    "button",
+                    {
+                      type: "button",
+                      onClick: () => setOtherBaits((v) => !v),
+                      className: "flex items-center justify-between rounded-2xl bg-white/80 px-3.5 py-2.5 text-[12px] font-black text-slate-600 ds-card active:scale-[0.99]",
+                      children: [
+                        r.jsx("span", { children: `다른 마을 미끼 보기 (${restZones.length}종)` }),
+                        r.jsx("span", { className: "text-[11px] text-slate-400", children: otherBaits ? "접기 ▲" : "펼치기 ▼" }),
+                      ],
+                    },
+                    "bait-toggle",
+                  ),
+                  ...(otherBaits ? restZones.map(renderBaitCard) : []),
+                ];
+              })(),
               /* 상점 무료 미끼는 뺌: 출석 퀘스트(초보 미끼 +5)와 겹침 */
               /* 특수 미끼 판매: 2개 = 10,000코인. 보너스를 다 쌓고 4번 낚시터에서 조건까지 맞춰도 한 번에 더 버는 코인이 약 4,900이라,
                  사서 쓰면 코인은 늘 손해(신화 확률을 사는 아이템) */
