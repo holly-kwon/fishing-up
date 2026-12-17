@@ -16099,11 +16099,11 @@ Error generating stack: ` +
           pt.jsx("defs", {
             children: pt.jsxs("pattern", {
               id: "rgCandy",
-              width: 18,
-              height: 18,
+              width: 16,
+              height: 16,
               patternUnits: "userSpaceOnUse",
               patternTransform: "rotate(-40)",
-              children: [pt.jsx("rect", { width: 18, height: 18, fill: "#ffffff" }), pt.jsx("rect", { width: 9, height: 18, fill: "#e8445c" })],
+              children: [pt.jsx("rect", { width: 16, height: 16, fill: "#ffffff" }), pt.jsx("rect", { width: 11, height: 16, fill: "#e8445c" })],
             }),
           }),
         santa && pt.jsx("path", { d: body, fill: "none", stroke: "url(#rgCandy)", strokeWidth: 12, strokeLinecap: "round", strokeLinejoin: "round" }),
