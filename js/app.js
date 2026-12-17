@@ -25003,7 +25003,7 @@ Error generating stack: ` +
           r.jsx("div", { className: "text-[20px] font-black", style: { color: "#b91c1c", fontFamily: "Jua, system-ui, sans-serif" }, children: "🎅 산타마을 이벤트" }),
           r.jsx("div", { className: "mt-0.5 text-[12px] font-bold text-slate-500", children: "12월 17일 ~ 12월 31일" }),
           r.jsxs("div", {
-            className: "mt-2 rounded-2xl px-3 py-2 text-left",
+            className: "mt-3 rounded-2xl px-3 py-2 text-left",
             style: { background: "rgba(255,255,255,.75)", border: "1px solid #fecaca" },
             children: [
               line("· 해금된 마을의 모든 물고기가 나와요"),
