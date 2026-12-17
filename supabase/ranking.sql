@@ -53,7 +53,7 @@ as $$
     left join saves s on s.user_id = p.id
   ),
   -- 이상 수치 걸러내기: 저장은 게임 화면이 쓰므로 조작할 수 있다. 잡은 수로는 도달할 수 없는 레벨,
-  -- 64종을 넘는 도감, 잡은 수보다 많은 도감·콤보는 랭킹에서 뺀다(본인 화면에는 그대로 보임, 마스터는 제외 안 함).
+  -- 150종을 넘는 도감(현재 120종 + 우주마을 대비), 잡은 수보다 많은 도감·콤보는 랭킹에서 뺀다(본인 화면에는 그대로 보임, 마스터는 제외 안 함).
   -- 레벨 lv 까지 필요한 누적 경험치 = 210 × (1.42^(lv-1) − 1) / 0.42, 한 마리당 넉넉히 3000 까지 인정
   r2 as (
     select r.* from r
@@ -61,7 +61,7 @@ as $$
       or r.id = auth.uid()
       or (
         r.lv between 1 and 500
-        and r.dex <= 64
+        and r.dex <= 150
         and r.dex <= r.catches
         and r.best_combo <= r.catches
         and 210 * (power(1.42::float8, least(r.lv, 500) - 1) - 1) / 0.42 <= r.catches * 3000.0 + 5000
