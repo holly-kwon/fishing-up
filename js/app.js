@@ -20778,6 +20778,9 @@ Error generating stack: ` +
             let X = v.coordiEquip[O];
             if (X && ds.find((B) => B.id === X.id)?.hatName) X.hat = !0;
           }
+          /* 로컬에 저장된 우편 수령 기록 병합 (다른 창 덮어쓰기 방지) */
+          let lm = readLocalClaimedMails();
+          if (lm.length) v.mailClaimed = [...new Set([...(v.mailClaimed ?? []), ...lm])];
         } catch {}
       if (v.quest.date !== ms()) v.quest = Ug();
       /* 오늘의 목표 물고기 퀘스트: 열린 마을의 에픽 이하 어종 중 하나, 하루 동안 고정 (전설·신화가 뽑혀 있던 예전 목표는 다시 뽑음) */
@@ -25342,17 +25345,34 @@ Error generating stack: ` +
       santaBait: 20,
     },
   ];
+  function localMailKey() {
+    return "fup_mail_claimed_" + (window.FOnline?.user?.id || "guest");
+  }
+  function readLocalClaimedMails() {
+    try {
+      let a = JSON.parse(localStorage.getItem(localMailKey()) || "[]");
+      return Array.isArray(a) ? a : [];
+    } catch {
+      return [];
+    }
+  }
+  function saveLocalClaimedMail(id) {
+    try {
+      let a = readLocalClaimedMails();
+      if (!a.includes(id)) localStorage.setItem(localMailKey(), JSON.stringify([...a, id]));
+    } catch {}
+  }
   function activeMails() {
     let md = new Date(Date.now() + 32400000).toISOString().slice(5, 10);
     return MAIL_LIST.filter((m) => md >= m.from && md <= m.until);
   }
   function unclaimedMailCount(t) {
-    let got = t?.mailClaimed ?? [];
-    return activeMails().filter((m) => !got.includes(m.id)).length;
+    let got = new Set([...(t?.mailClaimed ?? []), ...readLocalClaimedMails()]);
+    return activeMails().filter((m) => !got.has(m.id)).length;
   }
   function MailModal({ s: t, update, say }) {
     let list = activeMails(),
-      got = t?.mailClaimed ?? [],
+      got = [...new Set([...(t?.mailClaimed ?? []), ...readLocalClaimedMails()])],
       unclaimed = list.filter((m) => !got.includes(m.id)).length,
       [picked, setPicked] = H.useState(null),
       pickedClaimed = picked ? got.includes(picked.id) : !1;
@@ -25466,6 +25486,7 @@ Error generating stack: ` +
                   onClick: () => {
                     if (pickedClaimed) return;
                     Snd("reward");
+                    saveLocalClaimedMail(picked.id);
                     update((v) => {
                       if ((v.mailClaimed ?? []).includes(picked.id)) return v;
                       v.mailClaimed = [...(v.mailClaimed ?? []), picked.id];
@@ -25474,6 +25495,7 @@ Error generating stack: ` +
                         if (!v.baits) v.baits = {};
                         v.baits[SANTA_Z] = baitOf(v, SANTA_Z) + picked.santaBait;
                       }
+                      if (window.FOnline?.user) window.FOnline.putSave(JSON.stringify(v));
                       return v;
                     });
                     say("🎁 우편 선물을 받았어요! (+10,000코인 · 산타 미끼 20개)");
