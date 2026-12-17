@@ -16294,20 +16294,21 @@ Error generating stack: ` +
         aa.jsxs("span", {
           /* 판 아래 두께(약 12%)를 빼고 윗면 가운데에 맞춤 */
           className: "absolute flex items-center justify-center",
-          style: { left: 0, right: 0, top: 0, bottom: "12%", gap: 8 },
+          style: { left: 0, right: "4%", top: "8%", bottom: "6%", gap: 6, opacity: a ? 0.55 : 1 },  /* 던지는 중·기다리는 중: 판처럼 바늘·글씨도 흐리게 */
           children: [
             aa.jsx("img", {
               src: "assets/btn/hook.webp",
               alt: "",
               "aria-hidden": !0,
-              style: { height: 30, width: "auto", flexShrink: 0, pointerEvents: "none" },
+              /* 바늘도 글씨와 같은 96px 판에서 잘랐으므로 같은 높이(같은 축소 비율) */
+              style: { height: 27, width: "auto", flexShrink: 0, pointerEvents: "none" },
             }),
             BTN_TEXT[t]
               ? aa.jsx("img", {
                   src: `assets/btn/t_${BTN_TEXT[t]}.webp`,
                   alt: "",
                   "aria-hidden": !0,
-                  style: { height: 30, width: "auto", flexShrink: 0, pointerEvents: "none" },
+                  style: { height: 27, width: "auto", flexShrink: 0, pointerEvents: "none" },
                 })
               : aa.jsx("span", {
                   className: "whitespace-nowrap",
