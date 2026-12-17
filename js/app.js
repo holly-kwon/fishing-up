@@ -16127,7 +16127,7 @@ Error generating stack: ` +
       9: { name: "산타 미끼", price: 1000, c: { ol: "#2b1418", fill: "#ffffff", hi: "#ffffff", seg: "#e8445c" } },
       5: { name: "우주 미끼", price: 11000, c: { ol: "#1c2a44", fill: "#b9c6d8", hi: "#eef4ff", seg: "#36d6ff" } },
       6: { name: "유령 미끼", price: 13000, c: { ol: "#2a2340", fill: "#e9e6ff", hi: "#ffffff", seg: "#8fe3d0" } },
-      7: { name: "토이 미끼", price: 15000, c: { ol: "#2b2140", fill: "#ff6b6b", hi: "#ffe8a3", seg: "#38bdf8" } },
+      7: { name: "토이 미끼", price: 15000, c: { ol: "#162d59", fill: "#3b82f6", hi: "#bae6fd", seg: "#1d4ed8" } },
     },
     /* 레벨로 열린 가장 높은 마을 (퀘스트 미끼 보상은 서 있는 곳이 아니라 이 마을 미끼로 줌) */
     topZone = (lv) => os.filter((z) => (lv ?? 1) >= z.minLv).reduce((a, z) => Math.max(a, z.id), 1),
@@ -16156,11 +16156,10 @@ Error generating stack: ` +
     let robot = zn === 5 && !pu;
     /* 유령 미끼(zone 6, 도깨비불)는 머리에 파란 도깨비불 + 꼬리 안개 */
     let ghost = zn === 6 && !pu;
-    /* 토이 미끼(zone 7, 브릭 지렁이)는 알록달록 블록 마디 + 스터드 돌기 */
+    /* 토이 미끼(zone 7, 태엽 장난감)는 토이 블루 몸통 + 노란 브릭 돌기 + 등 위 금색 태엽 */
     let toy = zn === 7 && !pu;
     /* 산타 미끼(zone 9)는 빨강·흰색 사탕 줄무늬 + 산타 모자 */
     let santa = zn === 9 && !pu;
-    if (toy) C = { ...C, fill: "url(#rgToyBrick)", seg: "rgba(43,33,64,.45)" };
     return pt.jsxs("svg", {
       ...br(t, e),
       children: [
@@ -16177,22 +16176,6 @@ Error generating stack: ` +
                 pt.jsx("stop", { offset: ".6", stopColor: "#5fd46a" }, "d"),
                 pt.jsx("stop", { offset: ".8", stopColor: "#4aa8ff" }, "e"),
                 pt.jsx("stop", { offset: "1", stopColor: "#a066ff" }, "f"),
-              ],
-            }),
-          }),
-        toy &&
-          pt.jsx("defs", {
-            children: pt.jsxs("linearGradient", {
-              id: "rgToyBrick",
-              x1: "0", y1: "1", x2: "1", y2: "0",
-              gradientUnits: "objectBoundingBox",
-              children: [
-                pt.jsx("stop", { offset: "0", stopColor: "#ff595e" }, "t1"),
-                pt.jsx("stop", { offset: ".34", stopColor: "#ff595e" }, "t2"),
-                pt.jsx("stop", { offset: ".35", stopColor: "#ffca3a" }, "t3"),
-                pt.jsx("stop", { offset: ".64", stopColor: "#ffca3a" }, "t4"),
-                pt.jsx("stop", { offset: ".65", stopColor: "#38bdf8" }, "t5"),
-                pt.jsx("stop", { offset: "1", stopColor: "#38bdf8" }, "t6"),
               ],
             }),
           }),
@@ -16231,9 +16214,13 @@ Error generating stack: ` +
         ghost && pt.jsx("circle", { cx: 55, cy: 9.8, r: 1.6, fill: "#ffffff" }),
         ghost && pt.jsx("circle", { cx: 7.5, cy: 50, r: 2.3, fill: "#8fe3d0", opacity: 0.85 }),
         ghost && pt.jsx("circle", { cx: 4.5, cy: 54, r: 1.5, fill: "#c4b5fd", opacity: 0.75 }),
-        toy && pt.jsx("rect", { x: 13.5, y: 27, width: 6, height: 3.4, rx: 1.2, fill: "#ff595e", stroke: "#2b2140", strokeWidth: 1.4, transform: "rotate(-32 16.5 28.7)" }),
-        toy && pt.jsx("rect", { x: 26, y: 20, width: 6, height: 3.4, rx: 1.2, fill: "#ffca3a", stroke: "#2b2140", strokeWidth: 1.4, transform: "rotate(10 29 21.7)" }),
-        toy && pt.jsx("rect", { x: 39.5, y: 20.5, width: 6, height: 3.4, rx: 1.2, fill: "#38bdf8", stroke: "#2b2140", strokeWidth: 1.4, transform: "rotate(-48 42.5 22.2)" }),
+        /* 토이 미끼: 등 위 금색 태엽 열쇠 + 블록 스터드 */
+        toy && pt.jsx("path", { d: "M27 25 L25 16", stroke: "#5a3a00", strokeWidth: 2.4, strokeLinecap: "round" }),
+        toy && pt.jsx("circle", { cx: 21.5, cy: 13.5, r: 3.4, fill: "none", stroke: "#fbbf24", strokeWidth: 2.6 }),
+        toy && pt.jsx("circle", { cx: 21.5, cy: 13.5, r: 3.4, fill: "none", stroke: "#5a3a00", strokeWidth: 0.9 }),
+        toy && pt.jsx("circle", { cx: 28, cy: 12.2, r: 3.4, fill: "none", stroke: "#fbbf24", strokeWidth: 2.6 }),
+        toy && pt.jsx("circle", { cx: 28, cy: 12.2, r: 3.4, fill: "none", stroke: "#5a3a00", strokeWidth: 0.9 }),
+        toy && pt.jsx("rect", { x: 40, y: 20, width: 5.5, height: 3.2, rx: 1.1, fill: "#fde047", stroke: "#162d59", strokeWidth: 1.4, transform: "rotate(-45 42.7 21.6)" }),
         pt.jsx("circle", { cx: 55, cy: 20, r: 2.4, fill: robot ? "#36d6ff" : C.ol, stroke: robot ? "#1c2a44" : undefined, strokeWidth: robot ? 1 : undefined }),
         pt.jsx("circle", { cx: 55.7, cy: 19.3, r: 0.8, fill: "#fff" }),
         /* 특수 미끼는 머리에 금 왕관 */
@@ -26004,7 +25991,7 @@ Error generating stack: ` +
           "div",
           {
             className:
-              "flex items-center gap-3 rounded-2xl bg-white p-3 ds-card",
+              "flex items-center gap-3 rounded-2xl bg-white p-2.5 ds-card",
             style: {
               border:
                 t.zone === i.id
@@ -26015,7 +26002,7 @@ Error generating stack: ` +
               r.jsx("img", {
                 src: od[i.id],
                 alt: `${i.name} 배경`,
-                className: "h-20 w-14 shrink-0 rounded-xl object-cover",
+                className: "h-14 w-14 shrink-0 rounded-xl object-cover object-center",
               }),
               r.jsxs("div", {
                 className: "min-w-0 flex-1",
