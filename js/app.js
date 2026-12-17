@@ -22315,7 +22315,7 @@ Error generating stack: ` +
                             className: "absolute flex flex-col items-center",
                             style: { right: -2, top: 58, width: 52, minHeight: 0, padding: 0, background: "none", border: 0, animation: "santaBlink 1.1s ease-in-out infinite" },
                             children: [
-                              r.jsx("img", { src: "assets/santa_gift.webp?v=2", alt: "", style: { width: 40, height: 40, objectFit: "contain", filter: "drop-shadow(0 2px 3px rgba(0,0,0,.35))" } }),
+                              r.jsx("img", { src: "assets/santa_gift.webp?v=2", alt: "", style: { width: 40, height: 40, objectFit: "contain" } }),
                               r.jsx("span", {
                                 className: "font-sans",
                                 style: { marginTop: -4, padding: "1px 6px", borderRadius: 999, background: "#e0283a", border: "1.5px solid #fff", color: "#fff", fontSize: 10, fontWeight: 900, lineHeight: "14px", whiteSpace: "nowrap" },
