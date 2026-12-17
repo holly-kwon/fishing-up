@@ -22316,7 +22316,8 @@ Error generating stack: ` +
                             /* 산타마을 밖: 바로 이동 / 산타마을 안: 이벤트 창 */
                             onClick: () => (e.zone === SANTA_Z ? setSantaPop(!0) : goSanta()),
                             className: "absolute flex flex-col items-center",
-                            style: { right: -2, top: 58, width: 52, minHeight: 0, padding: 0, background: "none", border: 0, animation: "santaBlink 1.1s ease-in-out infinite" },
+                            /* 너비는 글씨에 맞추고 오른쪽 끝을 설정 아이콘과 맞춤 */
+                            style: { right: 0, top: 58, minHeight: 0, padding: 0, background: "none", border: 0, transformOrigin: "right center", animation: "santaBlink 1.1s ease-in-out infinite" },
                             children: [
                               r.jsx("img", { src: "assets/santa_gift.webp?v=2", alt: "", style: { width: 40, height: 40, objectFit: "contain" } }),
                               r.jsx("span", {
