@@ -21665,7 +21665,7 @@ Error generating stack: ` +
       }
       /* 산타 선물상자: 2%(Perfect 3%), 60마리째에는 확정 (25개를 1시간 만에 다 모아서 낮춤) */
       let santaHere = e.zone === SANTA_Z && santaInfo().on,
-        gotBox = santaHere && (Math.random() < (K ? 0.03 : 0.02) || santaPity(e) + 1 >= SANTA_PITY),
+        gotBox = santaHere && (Math.random() < (K ? 0.08 : 0.05) || santaPity(e) + 1 >= SANTA_PITY),
         boxN = santaBoxes(e) + (gotBox ? 1 : 0);
       let yt =
           Math.round((v.minCm + Math.random() * (v.maxCm - v.minCm)) * 10) / 10,
@@ -25266,11 +25266,11 @@ Error generating stack: ` +
     return Math.floor((Date.now() + 3 * 86400000) / 604800000);
   }
   /* 산타마을 이벤트(크리스마스 프레임): 한국 시간 12/17~12/31.
-     산타마을(zone 9)에서 낚으면 2%(Perfect 3%) 확률로 산타 선물상자, 60마리 동안 안 나오면 다음 한 마리는 확정.
-     선물상자 30개 = 크리스마스 프레임 교환 (약 900마리) */
+     산타마을(zone 9)에서 낚으면 5%(Perfect 8%) 확률로 산타 선물상자, 25마리 동안 안 나오면 다음 한 마리는 확정.
+     선물상자 30개 = 크리스마스 프레임 교환 (약 350~400마리) */
   const XMAS_GOAL = 30,
     SANTA_Z = 9,
-    SANTA_PITY = 60,
+    SANTA_PITY = 25,
     SANTA_ZONE = { id: 9, name: "산타마을", desc: "눈 내리는 산타 부두", minLv: 1, emoji: "\uD83C\uDF85" };
   function santaInfo() {
     let d = new Date(Date.now() + 32400000).toISOString(),
