@@ -21797,6 +21797,8 @@ Error generating stack: ` +
             style: { width: 136, height: 132, maxWidth: "none", transform: "scaleX(-1)" },
           }),
           grade: "전설",
+          /* 색은 전설과 같게, 글씨는 BOSS */
+          gradeLabel: "BOSS",
           /* 보스 처치 카드는 자동으로 닫히지 않음(눌러서 닫기) */
           boss: !0,
           title: `${Gi} 처치!`,
@@ -23378,7 +23380,7 @@ Error generating stack: ` +
                         WebkitTextStroke: "2px rgba(25,20,15,.65)",
                         paintOrder: "stroke fill",
                       },
-                      children: R.grade ?? "낚시 결과",
+                      children: R.gradeLabel ?? R.grade ?? "낚시 결과",
                     }),
                     /* 물고기/보상 아이콘 + 수면 광채 배경 */
                     r.jsxs("div", {
