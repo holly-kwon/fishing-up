@@ -16092,7 +16092,7 @@ Error generating stack: ` +
               ],
             }),
           }),
-        pt.jsx("path", { d: body, fill: "none", stroke: C.ol, strokeWidth: 17, strokeLinecap: "round", strokeLinejoin: "round" }),
+        pt.jsx("path", { d: body, fill: "none", stroke: C.ol, strokeWidth: santa ? 15.4 : 17, strokeLinecap: "round", strokeLinejoin: "round" }),
         pt.jsx("path", { d: body, fill: "none", stroke: C.fill, strokeWidth: 12, strokeLinecap: "round", strokeLinejoin: "round" }),
         /* 산타 미끼: 몸통을 따라 빨강 띠를 번갈아 칠해 사탕 줄무늬 */
         santa &&
@@ -16117,10 +16117,10 @@ Error generating stack: ` +
           strokeLinecap: "round",
         }),
         sprout && pt.jsx("path", { d: "M56 16 C55 11 51 9 47 10 C48 14 52 16 56 16 Z M56 16 C57 11 61 8 64 9 C63 13 60 16 56 16 Z", fill: "#7ed957", stroke: "#2f6b1f", strokeWidth: 1.4, strokeLinejoin: "round" }),
-        santa && pt.jsx("path", { transform: "translate(-2.4 1.6) rotate(18 56 12)", d: "M50 11.5 C50.5 5.5 55 2.5 60.8 3.6 L61.5 11.5 Z", fill: "#e0283a", stroke: "#2b1418", strokeWidth: 1.8, strokeLinejoin: "round" }),
-        santa && pt.jsx("path", { transform: "translate(-2.4 1.6) rotate(18 56 12)", d: "M49 12 H63", stroke: "#2b1418", strokeWidth: 7.6, strokeLinecap: "round" }),
-        santa && pt.jsx("path", { transform: "translate(-2.4 1.6) rotate(18 56 12)", d: "M49 12 H63", stroke: "#ffffff", strokeWidth: 4, strokeLinecap: "round" }),
-        santa && pt.jsx("circle", { transform: "translate(-2.4 1.6) rotate(18 56 12)", cx: 61.2, cy: 3.4, r: 2.5, fill: "#ffffff", stroke: "#2b1418", strokeWidth: 1.8 }),
+        santa && pt.jsx("path", { transform: "translate(-1.4 1.6) rotate(18 56 12)", d: "M50 11.5 C50.5 5.5 54.5 2.6 59.4 3.8 L61.5 11.5 Z", fill: "#e0283a", stroke: "#2b1418", strokeWidth: 1.3, strokeLinejoin: "round" }),
+        santa && pt.jsx("path", { transform: "translate(-1.4 1.6) rotate(18 56 12)", d: "M49 12 H63", stroke: "#2b1418", strokeWidth: 6.6, strokeLinecap: "round" }),
+        santa && pt.jsx("path", { transform: "translate(-1.4 1.6) rotate(18 56 12)", d: "M49 12 H63", stroke: "#ffffff", strokeWidth: 4, strokeLinecap: "round" }),
+        santa && pt.jsx("circle", { transform: "translate(-1.4 1.6) rotate(18 56 12)", cx: 59.4, cy: 3.4, r: 2.3, fill: "#ffffff", stroke: "#2b1418", strokeWidth: 1.3 }),
         robot && pt.jsx("path", { d: "M56 17 L58 7", stroke: "#1c2a44", strokeWidth: 2, strokeLinecap: "round" }),
         robot && pt.jsx("circle", { cx: 58.3, cy: 6, r: 2.6, fill: "#ff5ac8", stroke: "#1c2a44", strokeWidth: 1.4 }),
         pt.jsx("circle", { cx: 55, cy: 20, r: 2.4, fill: robot ? "#36d6ff" : C.ol, stroke: robot ? "#1c2a44" : undefined, strokeWidth: robot ? 1 : undefined }),
