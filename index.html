@@ -33,6 +33,17 @@
         fit();
         window.addEventListener("resize", fit);
         window.addEventListener("orientationchange", fit);
+        /* 아이폰 웹앱(홈 화면): 키보드가 닫힌 뒤 화면이 위로 밀린 채 남으면, 보이는 자리와 눌리는 자리가 어긋난다
+           (설정 누르면 특수 미끼가 켜지는 식). 키보드가 닫히거나 앱으로 돌아올 때마다 스크롤을 0으로 되돌린다 */
+        function unshift() {
+          var a = document.activeElement, t = a && a.tagName;
+          if (t === "INPUT" || t === "TEXTAREA") return; /* 입력 중(키보드 열림)에는 건드리지 않음 */
+          if (window.scrollX || window.scrollY) window.scrollTo(0, 0);
+        }
+        document.addEventListener("focusout", function () { setTimeout(unshift, 60); setTimeout(unshift, 400); });
+        if (window.visualViewport) window.visualViewport.addEventListener("resize", unshift);
+        window.addEventListener("pageshow", unshift);
+        document.addEventListener("visibilitychange", function () { if (!document.hidden) unshift(); });
       })();
     </script>
     <meta name="color-scheme" content="light dark" />
@@ -54,7 +65,7 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="js/sound.js?v=17"></script>
     <script src="js/online.js?v=88"></script>
-    <script src="js/app.js?v=190"></script>
+    <script src="js/app.js?v=191"></script>
     <!-- 새 버전 자동 반영: 사파리가 예전 index.html을 최대 10분 들고 있어도, 열 때 version.json(캐시 안 씀)을 보고
          버전이 바뀌었으면 주소를 바꿔 새로 받는다. 배포할 때 version.json 의 v 를 app.js?v= 와 같은 숫자로 올릴 것 -->
     <script>
