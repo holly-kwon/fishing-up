@@ -16099,15 +16099,16 @@ Error generating stack: ` +
           pt.jsx("defs", {
             children: pt.jsxs("pattern", {
               id: "rgCandy",
-              width: 30,
-              height: 30,
+              width: 18,
+              height: 18,
               patternUnits: "userSpaceOnUse",
               patternTransform: "rotate(-40)",
-              children: [pt.jsx("rect", { width: 30, height: 30, fill: "#ffffff" }), pt.jsx("rect", { width: 15, height: 30, fill: "#e8445c" })],
+              children: [pt.jsx("rect", { width: 18, height: 18, fill: "#ffffff" }), pt.jsx("rect", { width: 9, height: 18, fill: "#e8445c" })],
             }),
           }),
         santa && pt.jsx("path", { d: body, fill: "none", stroke: "url(#rgCandy)", strokeWidth: 12, strokeLinecap: "round", strokeLinejoin: "round" }),
-        pt.jsx("path", { d: "M11 43 C12 32 24 27 32 31", fill: "none", stroke: C.hi, strokeWidth: 3.2, strokeLinecap: "round" }),
+        /* 산타 미끼는 흰 광 없음 */
+        !santa && pt.jsx("path", { d: "M11 43 C12 32 24 27 32 31", fill: "none", stroke: C.hi, strokeWidth: 3.2, strokeLinecap: "round" }),
         pt.jsx("path", {
           d: santa ? "" : "M19 33 l4 8 M28 29 l1 9 M38 33 l5 -7 M47 27 l6 3",
           fill: "none",
