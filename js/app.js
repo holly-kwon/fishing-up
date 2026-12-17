@@ -15966,6 +15966,7 @@ Error generating stack: ` +
         { id: "신화의 목격자", cond: "신화 등급 물고기 2종 이상 획득", ok: adm || myth >= 2, prog: [Math.min(myth, 2), 2], sell: 0.04, label: "판매가 +4%" },
         { id: "우주 정복자", cond: "우주마을 도감 100% 완성", ok: adm || (t.dexRewards ?? []).includes(5), prog: [(t.dexRewards ?? []).includes(5) ? 1 : 0, 1], rare: 0.04, label: "대어 확률 +4%" },
         { id: "유령 퇴치사", cond: "유령마을 도감 100% 완성", ok: adm || (t.dexRewards ?? []).includes(6), prog: [(t.dexRewards ?? []).includes(6) ? 1 : 0, 1], rare: 0.04, label: "대어 확률 +4%" },
+        { id: "토이 마스터", cond: "토이마을 도감 100% 완성", ok: adm || (t.dexRewards ?? []).includes(7), prog: [(t.dexRewards ?? []).includes(7) ? 1 : 0, 1], sell: 0.05, label: "판매가 +5%" },
         { id: "신화의 어신", cond: "레벨 30 달성", ok: adm || t.lv >= 30, prog: [Math.min(t.lv, 30), 30], exp: 0.15, label: "경험치 +15%" },
       ];
     },
@@ -25569,12 +25570,12 @@ Error generating stack: ` +
     return [
       { id: "frame_basic", name: "기본 나무", cond: "처음부터", ok: !0 },
       { id: "frame_wave", name: "파도", cond: "물고기 누적 250마리", ok: adm || totalCatch >= 250, prog: [Math.min(totalCatch, 250), 250] },
-      { id: "frame_silver", name: "은빛 비늘", cond: "도감 130종 이상", ok: adm || dex >= 130, prog: [Math.min(dex, 130), 130] },
+      { id: "frame_silver", name: "은빛 비늘", cond: "도감 160종 이상", ok: adm || dex >= 160, prog: [Math.min(dex, 160), 160] },
       { id: "frame_combo", name: "불꽃 콤보", cond: "최고 콤보 40 이상", ok: adm || combo >= 40, prog: [Math.min(combo, 40), 40] },
       { id: "frame_boss", name: "보스 헌터", cond: "보스 60번 처치", ok: adm || boss >= 60, prog: [Math.min(boss, 60), 60] },
       { id: "frame_gold", name: "황금", cond: "누적 판매 50만 코인", ok: adm || totalSold >= 500000, prog: [Math.min(totalSold, 500000), 500000] },
-      { id: "frame_rainbow", name: "무지개", cond: "마을 4곳 이상 도감 100% 완성", ok: adm || dexClear >= 4, prog: [Math.min(dexClear, 4), 4] },
-      { id: "frame_myth", name: "신화의 산호", cond: "신화 물고기 5종 이상 획득", ok: adm || myth >= 5, prog: [Math.min(myth, 5), 5] },
+      { id: "frame_rainbow", name: "무지개", cond: "마을 5곳 이상 도감 100% 완성", ok: adm || dexClear >= 5, prog: [Math.min(dexClear, 5), 5] },
+      { id: "frame_myth", name: "신화의 산호", cond: "신화 물고기 6종 이상 획득", ok: adm || myth >= 6, prog: [Math.min(myth, 6), 6] },
       { id: "frame_space", name: "우주의 별", cond: "우주마을 신화 꿀떡이 낚기", ok: adm || (t?.dex ?? []).includes("s30"), prog: [(t?.dex ?? []).includes("s30") ? 1 : 0, 1] },
       { id: "frame_ghost", name: "유령의 등불", cond: "유령마을 신화 고스트플래티 낚기", ok: adm || (t?.dex ?? []).includes("g30"), prog: [(t?.dex ?? []).includes("g30") ? 1 : 0, 1] },
       { id: "frame_crown", name: "랭킹 왕관", cond: "매주 월 9시 정산 · 레벨 1~3위", ok: adm || (!!t?.rankCrown && t?.rankCrownWeek === currentRankWeek()) },
@@ -27178,7 +27179,7 @@ Error generating stack: ` +
     let dx = p.dex ?? 0, cb = p.best_combo ?? 0, ct = p.catches ?? 0;
     let rules = {
       frame_wave: ct >= 250,
-      frame_silver: dx >= 130,
+      frame_silver: dx >= 160,
       frame_combo: cb >= 40,
     };
     if (f in rules && !rules[f]) return "frame_basic";
