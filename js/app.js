@@ -22319,9 +22319,10 @@ Error generating stack: ` +
                           }),
                       ],
                     }),
-                    /* 오른쪽: 가방·일일 퀘스트·랭킹·설정 아이콘 가로 줄(우측 정렬) */
+                    /* 오른쪽: 우편함·가방·일일 퀘스트·랭킹·설정 아이콘 가로 줄(우측 정렬) */
                     r.jsxs("div", {
-                      className: `relative mr-2.5 flex shrink-0 items-start gap-2 transition-opacity duration-200 ${n === "reel" || n === "boss" ? "pointer-events-none opacity-0" : "opacity-100"}`,
+                      className: `relative mr-2.5 flex shrink-0 items-start transition-opacity duration-200 ${n === "reel" || n === "boss" ? "pointer-events-none opacity-0" : "opacity-100"}`,
+                      style: { gap: 6 },
                       children: [
                         /* 산타마을 이벤트 버튼: 설정 아이콘 아래 고정, 깜빡임 */
                         santaInfo().on &&
@@ -22339,10 +22340,30 @@ Error generating stack: ` +
                               r.jsx("span", {
                                 className: "font-sans",
                                 style: { marginTop: -4, padding: "1px 6px", borderRadius: 999, background: "#e0283a", border: "1.5px solid #fff", color: "#fff", fontSize: 10, fontWeight: 900, lineHeight: "14px", whiteSpace: "nowrap", pointerEvents: "none", transformOrigin: "right center", animation: "santaBlink 1.1s ease-in-out infinite" },
-                                children: e.zone === SANTA_Z ? `🎁 ${santaBoxes(e)}/${XMAS_GOAL}` : "산타마을 GO",
+                                children: e.zone === SANTA_Z ? (e.xmasFrame ? "🎁 완료" : `🎁 ${santaBoxes(e)}/${XMAS_GOAL}`) : "산타마을 GO",
                               }),
                             ],
                           }),
+                        r.jsxs("button", {
+                          "aria-label": "우편함",
+                          onClick: () => s("mail"),
+                          className:
+                            "relative flex h-10 w-10 min-h-0 items-center justify-center rounded-full",
+                          style: ln,
+                          children: [
+                            r.jsxs("svg", {
+                              viewBox: "0 0 64 64",
+                              style: { width: 20, height: 20 },
+                              "aria-hidden": !0,
+                              children: [
+                                r.jsx("rect", { x: "8", y: "14", width: "48", height: "36", rx: "7", fill: "#fff3cc", stroke: "#1d3a5f", strokeWidth: 2.6, strokeLinejoin: "round" }),
+                                r.jsx("path", { d: "M10 18 L32 35 L54 18", fill: "#ffe49e", stroke: "#1d3a5f", strokeWidth: 2.6, strokeLinecap: "round", strokeLinejoin: "round" }),
+                                r.jsx("circle", { cx: "32", cy: "34", r: "4.5", fill: "#e0283a", stroke: "#1d3a5f", strokeWidth: 2 }),
+                              ],
+                            }),
+                            r.jsx(ld, { count: unclaimedMailCount(e) }),
+                          ],
+                        }),
                         r.jsxs("button", {
                           "aria-label": `가방 ${e.bag.length}/${ws}`,
                           onClick: () => s("bag"),
@@ -24431,6 +24452,7 @@ Error generating stack: ` +
               l === "shop" &&
                 r.jsx(L3, { s: e, update: Dt, say: Se, tab: o, setTab: c }),
               l === "bag" && r.jsx(G3, { s: e, bagCap: ws, sellAll: () => cb(!0), quote: (() => { let v = sellMult(); return Math.round(e.bag.reduce((X, B) => X + B.price * v(B), 0)); })() }),
+              l === "mail" && r.jsx(MailModal, { s: e, update: Dt, say: Se }),
               l === "quest" && r.jsx(X3, { s: e, update: Dt, say: Se }),
               l === "rank" && r.jsx(Z3, { s: e }),
               l === "settings" &&
@@ -24509,6 +24531,7 @@ Error generating stack: ` +
       pet: "펫·홈",
       spot: "낚시터 이동",
       shop: "상점",
+      mail: "우편함",
       bag: "가방",
       quest: "일일 퀘스트",
       rank: "랭킹",
@@ -25169,11 +25192,170 @@ Error generating stack: ` +
       ),
     });
   }
+  /* 우편함 목록: 기간 내 모든 유저에게 노출, 수령 여부는 s.mailClaimed 로 관리 */
+  const MAIL_LIST = [
+    {
+      id: "santa_open_1217",
+      title: "🎅 산타마을 오픈 기념 선물!",
+      desc: "12월 17일 산타마을 이벤트 오픈을 기념해\n선물을 보내드려요.",
+      from: "12-17",
+      until: "12-31",
+      untilLabel: "12월 31일까지",
+      coins: 10000,
+      santaBait: 20,
+    },
+  ];
+  function activeMails() {
+    let md = new Date(Date.now() + 32400000).toISOString().slice(5, 10);
+    return MAIL_LIST.filter((m) => md >= m.from && md <= m.until);
+  }
+  function unclaimedMailCount(t) {
+    let got = t?.mailClaimed ?? [];
+    return activeMails().filter((m) => !got.includes(m.id)).length;
+  }
+  function MailModal({ s: t, update, say }) {
+    let list = activeMails(),
+      got = t?.mailClaimed ?? [],
+      unclaimed = list.filter((m) => !got.includes(m.id)).length,
+      [picked, setPicked] = H.useState(null),
+      pickedClaimed = picked ? got.includes(picked.id) : !1;
+    return r.jsxs("div", {
+      style: { minHeight: "46dvh", display: "flex", flexDirection: "column", gap: 8 },
+      children: [
+        r.jsxs("div", {
+          className: "flex items-center justify-between text-[13px] font-black text-slate-600",
+          children: [
+            r.jsxs("span", { children: ["우편 목록 ", list.length, "통"] }),
+            r.jsx("span", {
+              style: { color: unclaimed > 0 ? "#e11d48" : "#64748b" },
+              children: unclaimed > 0 ? `미수령 ${unclaimed}통` : "모두 수령함",
+            }),
+          ],
+        }),
+        !list.length &&
+          r.jsx("div", {
+            className: "rounded-2xl bg-white p-6 text-center text-[13px] font-bold text-slate-400 ds-card",
+            children: "도착한 우편이 없어요.",
+          }),
+        list.map((m) => {
+          let claimed = got.includes(m.id);
+          return r.jsxs(
+            "button",
+            {
+              type: "button",
+              onClick: () => setPicked(m),
+              className: "flex w-full items-center gap-3 rounded-2xl bg-white px-3.5 py-3 text-left ds-card active:scale-[0.99]",
+              style: { opacity: claimed ? 0.68 : 1 },
+              children: [
+                r.jsx("span", { className: "relative shrink-0 text-[24px] leading-none", children: claimed ? "📩" : "💌" }),
+                r.jsxs("div", {
+                  className: "min-w-0 flex-1",
+                  children: [
+                    r.jsx("div", { className: "truncate text-[14px] font-black text-slate-800", children: m.title }),
+                    r.jsx("div", {
+                      className: "mt-0.5 text-[11px] font-bold",
+                      style: { color: claimed ? "#64748b" : "#e11d48" },
+                      children: claimed ? "수령 완료 ✓" : `미수령 · ${m.untilLabel}`,
+                    }),
+                  ],
+                }),
+                !claimed &&
+                  r.jsx("span", {
+                    className: "shrink-0 rounded-full bg-rose-500 px-2 py-0.5 text-[10px] font-black text-white",
+                    children: "열기",
+                  }),
+              ],
+            },
+            m.id,
+          );
+        }),
+        picked &&
+          r.jsx("div", {
+            className: "fixed inset-0 flex items-center justify-center p-5 font-sans",
+            style: { zIndex: 9999, background: "rgba(5,15,35,.55)" },
+            onClick: () => setPicked(null),
+            children: r.jsxs("div", {
+              role: "dialog",
+              "aria-label": picked.title,
+              onClick: (ev) => ev.stopPropagation(),
+              className: "relative w-full animate-[pop_.25s_ease-out] rounded-3xl bg-[#eef6fc] p-5 text-center shadow-2xl border-2 border-white",
+              style: { maxWidth: 320 },
+              children: [
+                r.jsx("button", {
+                  type: "button",
+                  "aria-label": "닫기",
+                  onClick: () => setPicked(null),
+                  className: "absolute font-black",
+                  style: { top: 10, right: 12, width: 30, height: 30, minHeight: 0, borderRadius: 999, background: "#fff", border: "1.5px solid #cbd5e1", color: "#334155" },
+                  children: "✕",
+                }),
+                r.jsx("div", { className: "text-[34px] leading-none", children: pickedClaimed ? "📩" : "💌" }),
+                r.jsx("div", { className: "mt-2 text-[16px] font-black text-slate-800", style: { wordBreak: "keep-all" }, children: picked.title }),
+                r.jsx("div", { className: "mt-1 inline-block rounded-full bg-rose-100 px-2.5 py-0.5 text-[11px] font-black text-rose-600", children: picked.untilLabel }),
+                r.jsx("p", {
+                  className: "mt-2.5 rounded-2xl bg-white p-3 text-[12.5px] font-bold text-slate-600 leading-relaxed",
+                  style: { wordBreak: "keep-all", whiteSpace: "pre-line" },
+                  children: picked.desc,
+                }),
+                r.jsxs("div", {
+                  className: "mt-2.5 flex flex-wrap items-center justify-center gap-2 text-[12px] font-black",
+                  children: [
+                    picked.coins > 0 &&
+                      r.jsxs("span", {
+                        className: "inline-flex items-center gap-1 rounded-full bg-amber-100 px-3 py-1 text-amber-800",
+                        children: [
+                          r.jsx("img", { src: Ot.coin, alt: "", className: "h-4 w-4 object-contain" }),
+                          " ",
+                          picked.coins.toLocaleString(),
+                          "코인",
+                        ],
+                      }),
+                    picked.santaBait > 0 &&
+                      r.jsxs("span", {
+                        className: "inline-flex items-center gap-1 rounded-full bg-red-100 px-3 py-1 text-red-700",
+                        children: [
+                          r.jsx(rg, { size: 18, zone: SANTA_Z }),
+                          " 산타 미끼 ",
+                          picked.santaBait,
+                          "개",
+                        ],
+                      }),
+                  ],
+                }),
+                r.jsx(Qt, {
+                  ariaLabel: `${picked.title} 수령하기`,
+                  disabled: pickedClaimed,
+                  className: "mt-3.5 w-full py-2.5 text-[14px]",
+                  onClick: () => {
+                    if (pickedClaimed) return;
+                    Snd("reward");
+                    update((v) => {
+                      if ((v.mailClaimed ?? []).includes(picked.id)) return v;
+                      v.mailClaimed = [...(v.mailClaimed ?? []), picked.id];
+                      if (picked.coins) v.coins = (v.coins ?? 0) + picked.coins;
+                      if (picked.santaBait) {
+                        if (!v.baits) v.baits = {};
+                        v.baits[SANTA_Z] = baitOf(v, SANTA_Z) + picked.santaBait;
+                      }
+                      return v;
+                    });
+                    say("🎁 우편 선물을 받았어요! (+10,000코인 · 산타 미끼 20개)");
+                    setPicked(null);
+                  },
+                  children: pickedClaimed ? "수령 완료 ✓" : "선물 받기",
+                }),
+              ],
+            }),
+          }),
+      ],
+    });
+  }
   /* 산타마을 이벤트 창: 선물상자 수·프레임 교환·산타 미끼 구입·산타마을 바로가기 */
   function SantaEvent({ s: t, update, say, close, go, hideToday }) {
     let si = santaInfo(),
       n = santaBoxes(t),
       owned = !!t.xmasFrame,
+      shownN = owned ? XMAS_GOAL : n,
       price = santaBaitPrice(t),
       here = t.zone === SANTA_Z,
       line = (txt) => r.jsx("div", { className: "font-sans text-[12px] font-bold", style: { color: "#1d3252", lineHeight: 1.45 }, children: txt });
@@ -25225,13 +25407,13 @@ Error generating stack: ` +
               r.jsxs("div", {
                 className: "min-w-0 flex-1 text-left",
                 children: [
-                  r.jsxs("div", { className: "text-[13px] font-black", style: { color: "#7a1020" }, children: ["모은 선물상자 ", r.jsx("span", { style: { fontSize: 18, color: "#e0283a" }, children: Math.min(n, 999) }), ` / ${XMAS_GOAL}`] }),
+                  r.jsxs("div", { className: "text-[13px] font-black", style: { color: "#7a1020" }, children: ["모은 선물상자 ", r.jsx("span", { style: { fontSize: 18, color: "#e0283a" }, children: Math.min(shownN, 999) }), ` / ${XMAS_GOAL}`, owned && " ✓"] }),
                   r.jsx("div", {
                     className: "mt-1 overflow-hidden rounded-full",
                     style: { height: 8, background: "#fde2e2" },
-                    children: r.jsx("div", { style: { width: `${Math.min(100, (n / XMAS_GOAL) * 100)}%`, height: "100%", background: "linear-gradient(90deg,#f87171,#e0283a)" } }),
+                    children: r.jsx("div", { style: { width: `${Math.min(100, (shownN / XMAS_GOAL) * 100)}%`, height: "100%", background: "linear-gradient(90deg,#f87171,#e0283a)" } }),
                   }),
-                  r.jsx("div", { className: "mt-1 text-[11px] font-bold text-slate-500", children: here ? `확정까지 ${Math.max(1, SANTA_PITY - santaPity(t))}마리` : "산타마을에서 낚을 때만 나와요" }),
+                  r.jsx("div", { className: "mt-1 text-[11px] font-bold text-slate-500", children: owned ? "크리스마스 프레임 획득 완료!" : here ? `확정까지 ${Math.max(1, SANTA_PITY - santaPity(t))}마리` : "산타마을에서 낚을 때만 나와요" }),
                 ],
               }),
                 ],
@@ -25322,7 +25504,7 @@ Error generating stack: ` +
           name: "크리스마스",
           cond: x.on ? `🎅 산타마을 이벤트 · 선물상자 ${XMAS_GOAL}개 교환` : x.before ? "🎅 12/17~12/31 산타마을 이벤트" : "이벤트 종료",
           ok: adm || !!t?.xmasFrame,
-          prog: x.on ? [Math.min(n, XMAS_GOAL), XMAS_GOAL] : void 0,
+          prog: x.on ? [t?.xmasFrame ? XMAS_GOAL : Math.min(n, XMAS_GOAL), XMAS_GOAL] : void 0,
         };
       })(),
     ];
