@@ -16262,22 +16262,15 @@ Error generating stack: ` +
     },
     ln = { background: "#ffffff", boxShadow: "0 2px 8px rgba(10,30,60,.12)" },
     Le = "#2f3a47";
-  /* 입체 글씨(주아체): 흰 글씨 + 아래 회청색 두께 + 진한 갈색 굵은 테두리. text-shadow 로 겹쳐 그려 아이폰·안드로이드 모두 같게 보임 */
-  function puffyText(o = 3.6, dep = 3) {
-    let sh = [],
-      ring = (cx, cy, c) => {
-        for (let k = 0; k < 16; k++) {
-          let an = (k / 16) * 2 * Math.PI;
-          sh.push(`${(cx + o * Math.cos(an)).toFixed(2)}px ${(cy + o * Math.sin(an)).toFixed(2)}px 0 ${c}`);
-        }
-      };
-    /* 두께(회청색): 글씨 바로 뒤에 아래·오른쪽으로 쌓음 */
-    for (let d = 1; d <= dep; d++) sh.push(`${(d * 0.45).toFixed(2)}px ${d}px 0 ${d === dep ? "#a3b1c2" : "#d8e0e8"}`);
-    /* 테두리(진한 갈색): 글씨와 두께를 함께 감쌈 */
-    for (let d = 0; d <= dep; d += dep / 2) ring(d * 0.45, d, "#452018");
-    return sh.join(",");
-  }
-  var PUFFY_SHADOW = puffyText(2.6, 2.5);
+  /* 버튼 글씨 그림(쿠키런체 + 갈색 테두리). 모두 같은 글자 크기로 만들어 높이만 맞추면 크기가 같음 */
+  var BTN_TEXT = {
+    낚시하기: "fish",
+    "던지는 중…": "cast",
+    "기다리는 중…": "wait",
+    "당기기!": "pull",
+    "멈추기!": "stop",
+    "공격!": "atk",
+  };
   function $f({ label: t, onClick: e, disabled: a, tone: n = "orange" }) {
     /* 입체 버튼: 그림 판(assets/btn, 4.5:1) orange(낚시하기) · green(멈추기) · red(당기기·공격).
        글씨 크기는 모든 문구에서 같음(기다리는 중… · 던지는 중… 포함) */
@@ -16309,19 +16302,18 @@ Error generating stack: ` +
               "aria-hidden": !0,
               style: { height: 30, width: "auto", flexShrink: 0, pointerEvents: "none" },
             }),
-            aa.jsx("span", {
-              className: "whitespace-nowrap",
-              style: {
-                fontFamily: "Jua, system-ui, sans-serif",
-                fontSize: 24,
-                lineHeight: "26px",
-                letterSpacing: 1,
-                paddingTop: 3,
-                color: "#ffffff",
-                textShadow: PUFFY_SHADOW,
-              },
-              children: t,
-            }),
+            BTN_TEXT[t]
+              ? aa.jsx("img", {
+                  src: `assets/btn/t_${BTN_TEXT[t]}.webp`,
+                  alt: "",
+                  "aria-hidden": !0,
+                  style: { height: 30, width: "auto", flexShrink: 0, pointerEvents: "none" },
+                })
+              : aa.jsx("span", {
+                  className: "whitespace-nowrap",
+                  style: { fontSize: 22, color: "#fff", WebkitTextStroke: "4px #452018", paintOrder: "stroke fill" },
+                  children: t,
+                }),
           ],
         }),
       ],
