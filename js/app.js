@@ -21792,9 +21792,9 @@ Error generating stack: ` +
           icon: r.jsx("img", {
             src: v3,
             alt: Gi,
-            className: "h-[80px] w-[100px] object-contain",
-            /* 결과 카드에서는 좌우 반전 */
-            style: { transform: "scaleX(-1)" },
+            className: "object-contain",
+            /* 결과 카드에서는 좌우 반전, 그림 칸(높이 132) 꽉 차게 */
+            style: { width: 136, height: 132, maxWidth: "none", transform: "scaleX(-1)" },
           }),
           grade: "전설",
           /* 보스 처치 카드는 자동으로 닫히지 않음(눌러서 닫기) */
