@@ -15045,7 +15045,7 @@ Error generating stack: ` +
       {
         id: 1,
         name: "초보마을",
-        desc: "햇살 가득한 모래사장",
+        desc: "등대가 보이는 햇살 부두",
         minLv: 1,
         emoji: "\uD83C\uDFDE️",
       },
@@ -21337,21 +21337,22 @@ Error generating stack: ` +
       while (v.exp >= gr(v.lv)) ((v.exp -= gr(v.lv)), (v.lv += 1));
     }
     function getHotZone() {
-      /* 핫타임: 15분 주기로 10분 쉬고 5분 열림. 열릴 때마다 낚시터가 차례로 바뀌고,
-         4번(1시간)마다 대어·판매 종류가 번갈아 온다. 쉬는 동안 zone = 0 (어디에도 효과 없음) */
+      /* 핫타임: 20분 주기로 15분 쉬고 5분 열림. 열릴 때마다 낚시터가 차례로 바뀌고(내가 연 마을 안에서만 돎),
+         4번(80분)마다 대어·판매 종류가 번갈아 온다. 쉬는 동안 zone = 0 (어디에도 효과 없음) */
       let now = Date.now(),
-        cyc = Math.floor(now / 900000),
-        pos = now % 900000,
-        on = pos >= 600000,
-        zone = 1 + (cyc % os.length),
+        cyc = Math.floor(now / 1200000),
+        pos = now % 1200000,
+        on = pos >= 900000,
+        open = isAdmin() ? os.length : topZone(e.lv),
+        zone = 1 + (cyc % open),
         type = Math.floor(cyc / 4) % 2 === 0 ? "rare" : "sell";
       return {
         on,
         zone: on ? zone : 0,
         nextZone: zone,
         type,
-        leftMin: Math.ceil((900000 - pos) / 60000),
-        waitMin: Math.ceil((600000 - pos) / 60000),
+        leftMin: Math.ceil((1200000 - pos) / 60000),
+        waitMin: Math.ceil((900000 - pos) / 60000),
       };
     }
     let hotZone = getHotZone();
