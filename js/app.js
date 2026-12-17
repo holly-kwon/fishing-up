@@ -22198,7 +22198,7 @@ Error generating stack: ` +
                     /* 왼쪽: 낚시터 칩 (보스 게이지는 낚시하기 버튼 왼쪽 링으로 옮김) */
                     r.jsxs("div", {
                       className: `ml-2.5 flex w-[148px] flex-col items-start transition-opacity duration-200 ${n === "reel" || n === "boss" ? "pointer-events-none opacity-0" : "opacity-100"}`,
-                      style: { gap: 2 },
+                      style: { position: "relative", zIndex: 10, gap: 2 },
                       children: [
                         r.jsxs("button", {
                           "aria-label": "낚시터 이동",
@@ -22294,7 +22294,7 @@ Error generating stack: ` +
                     /* 오른쪽: 우편함·가방·일일 퀘스트·랭킹·설정 아이콘 가로 줄(우측 정렬) */
                     r.jsxs("div", {
                       className: `relative mr-2.5 flex shrink-0 items-start transition-opacity duration-200 ${n === "reel" || n === "boss" ? "pointer-events-none opacity-0" : "opacity-100"}`,
-                      style: { gap: 6 },
+                      style: { zIndex: 5, gap: 6 },
                       children: [
                         /* 산타마을 이벤트 버튼: 설정 아이콘 아래 고정, 깜빡임 */
                         santaInfo().on &&
@@ -26370,6 +26370,7 @@ Error generating stack: ` +
                                 r.jsx("span", {
                                   className:
                                     "rounded-full bg-emerald-100 px-1.5 py-px align-middle text-[10px] font-black text-emerald-700",
+                                  style: { display: "inline-block", whiteSpace: "nowrap" },
                                   children: "보유",
                                 }),
                             ],
@@ -26466,6 +26467,7 @@ Error generating stack: ` +
                                         r.jsx("span", {
                                           className:
                                             "rounded-full bg-emerald-100 px-1.5 py-px align-middle text-[10px] font-black text-emerald-700",
+                                          style: { display: "inline-block", whiteSpace: "nowrap" },
                                           children: "보유",
                                         }),
                                       " ",
@@ -26593,6 +26595,7 @@ Error generating stack: ` +
                                 r.jsx("span", {
                                   className:
                                     "rounded-full bg-emerald-100 px-1.5 py-px align-middle text-[10px] font-black text-emerald-700",
+                                  style: { display: "inline-block", whiteSpace: "nowrap" },
                                   children: "보유",
                                 }),
                             ],
@@ -26660,6 +26663,7 @@ Error generating stack: ` +
                                 r.jsx("span", {
                                   className:
                                     "rounded-full bg-emerald-100 px-1.5 py-px align-middle text-[10px] font-black text-emerald-700",
+                                  style: { display: "inline-block", whiteSpace: "nowrap" },
                                   children: "보유",
                                 }),
                             ],
