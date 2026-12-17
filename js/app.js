@@ -22570,6 +22570,7 @@ Error generating stack: ` +
                                   }),
                                   r.jsx("div", {
                                     ref: gaugeGreenRef,
+                                    "data-gauge": "green" /* 자동 누르기 스크립트가 찾는 이름표 (화면에는 안 보임) */,
                                     style: {
                                       position: "absolute",
                                       top: 5,
@@ -22600,6 +22601,7 @@ Error generating stack: ` +
                               /* 바늘: 굵은 카툰 금색 핀 */
                               r.jsx("div", {
                                 ref: gaugeNeedleRef,
+                                "data-gauge": "needle",
                                 style: {
                                   position: "absolute",
                                   top: -11,
