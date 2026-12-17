@@ -16272,52 +16272,24 @@ Error generating stack: ` +
     "공격!": "atk",
   };
   function $f({ label: t, onClick: e, disabled: a, tone: n = "orange" }) {
-    /* 입체 버튼: 그림 판(assets/btn, 4.5:1) orange(낚시하기) · green(멈추기) · red(당기기·공격).
-       글씨 크기는 모든 문구에서 같음(기다리는 중… · 던지는 중… 포함) */
-    let img = n === "green" ? "assets/btn/btn_green.webp" : n === "red" ? "assets/btn/btn_red.webp" : "assets/btn/btn_orange.webp";
-    return aa.jsxs("button", {
+    let key = BTN_TEXT[t] ?? "fish",
+      img = `assets/btn/full_${key}.png`;
+    return aa.jsx("button", {
       "aria-label": t,
       onClick: e,
       disabled: a,
       className: `relative block select-none ${a ? "cursor-not-allowed" : "cursor-pointer transition-transform duration-75 active:translate-y-[3px] active:brightness-95"}`,
       style: {
         width: "100%",
-        aspectRatio: "4.5",
+        aspectRatio: "4.505",
         marginRight: 0,
         marginBottom: 11,
         padding: 0,
         border: 0,
         background: `url(${img}) center / 100% 100% no-repeat`,
+        opacity: a ? 0.72 : 1,
         filter: a ? "saturate(.35) brightness(1.03) drop-shadow(0 4px 6px rgba(0,0,0,.3))" : "drop-shadow(0 4px 6px rgba(0,0,0,.3))",
       },
-      children: [
-        aa.jsxs("span", {
-          /* 판 아래 두께(약 12%)를 빼고 윗면 가운데에 맞춤 */
-          className: "absolute flex items-center justify-center",
-          style: { left: 0, right: "4%", top: "8%", bottom: "6%", gap: 6, opacity: a ? 0.55 : 1 },  /* 던지는 중·기다리는 중: 판처럼 바늘·글씨도 흐리게 */
-          children: [
-            aa.jsx("img", {
-              src: "assets/btn/hook.webp",
-              alt: "",
-              "aria-hidden": !0,
-              /* 바늘도 글씨와 같은 96px 판에서 잘랐으므로 같은 높이(같은 축소 비율) */
-              style: { height: 27, width: "auto", flexShrink: 0, pointerEvents: "none" },
-            }),
-            BTN_TEXT[t]
-              ? aa.jsx("img", {
-                  src: `assets/btn/t_${BTN_TEXT[t]}.webp`,
-                  alt: "",
-                  "aria-hidden": !0,
-                  style: { height: 27, width: "auto", flexShrink: 0, pointerEvents: "none" },
-                })
-              : aa.jsx("span", {
-                  className: "whitespace-nowrap",
-                  style: { fontSize: 22, color: "#fff", WebkitTextStroke: "4px #452018", paintOrder: "stroke fill" },
-                  children: t,
-                }),
-          ],
-        }),
-      ],
     });
   }
   function Qt({
