@@ -24963,9 +24963,9 @@ Error generating stack: ` +
   function santaPity(t) {
     return t?.santaYear === santaInfo().year ? (t.santaPity ?? 0) : 0;
   }
-  /* 산타 미끼 20개 값 = 해금된 마을 수 × 1,000 (고레벨이 산타마을만 도는 걸 막음) */
+  /* 산타 미끼 값 = 해금된 가장 높은 마을의 미끼 값 (예리 7,000 · 우주 11,000) */
   function santaBaitPrice(t) {
-    return 1000 * topZone(t?.lv);
+    return BAIT[topZone(t?.lv)]?.price ?? 1000;
   }
   /* 산타마을은 해금된 가장 높은 마을 기준으로 코인·보스 세기를 계산 */
   function effZone(t) {
