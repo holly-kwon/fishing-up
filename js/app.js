@@ -22384,8 +22384,9 @@ Error generating stack: ` +
                       r.jsxs("div", {
                         className: "pointer-events-none absolute z-[6]",
                         style: {
-                          right: santaInfo().on ? 70 : 12,
-                          top: 62,
+                          right: 12,
+                          /* 산타 이벤트 중엔 우상단 선물상자 버튼 아래 */
+                          top: santaInfo().on ? 122 : 62,
                           padding: "4px 12px",
                           borderRadius: 999,
                           background: "linear-gradient(180deg,#ff8c28 0%,#e03a1e 100%)",
