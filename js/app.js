@@ -20595,6 +20595,8 @@ Error generating stack: ` +
       /* 보물상자 미니게임: 상자 3개 중 하나 고르기 { prizes:[...3], pick:null|0..2 } */
       [chestGame, setChestGame] = H.useState(null),
       [santaPop, setSantaPop] = H.useState(!1),
+      /* 산타 선물상자 획득 팝업 { n: 모은 개수 } */
+      [giftPop, setGiftPop] = H.useState(null),
       bossEndRef = H.useRef(0),
       /* 시간 초과 때 남은 보스 체력을 알려주려고 최신 체력을 기억 */
       bossHpRef = H.useRef(0),
@@ -21600,6 +21602,7 @@ Error generating stack: ` +
         }, 220),
         S(!1),
         rollPetGift(),
+        gotBox && window.setTimeout(() => setGiftPop({ n: boxN }), 600),
         at({ kind: K ? "perfect" : "catch", nonce: Date.now() }),
         i("result"));
     }
@@ -23875,6 +23878,89 @@ Error generating stack: ` +
                         s("shop");
                       },
                       children: e.zone === SANTA_Z ? "이벤트 창에서 보기" : "상점에서 보기",
+                    }),
+                  ],
+                }),
+              }),
+            /* 산타 선물상자 획득 팝업 */
+            giftPop &&
+              (n === "idle" || n === "result") &&
+              r.jsx("div", {
+                className: "fixed inset-0 flex items-center justify-center p-6 font-sans",
+                style: { zIndex: 41, background: "rgba(5,15,35,.5)" },
+                onClick: () => setGiftPop(null),
+                children: r.jsxs("div", {
+                  role: "dialog",
+                  "aria-label": "산타 선물상자 획득",
+                  onClick: (ev) => ev.stopPropagation(),
+                  className: "relative w-full animate-[pop_.35s_ease-out] rounded-[26px] text-center",
+                  style: {
+                    maxWidth: 290,
+                    padding: "26px 16px 16px",
+                    background: "linear-gradient(180deg,#fffafa 0%,#ffe1e1 100%)",
+                    border: "3px solid #e0283a",
+                    boxShadow: "inset 0 2px 0 rgba(255,255,255,.9), 0 0 0 2px #7a1020, 0 10px 26px rgba(10,20,50,.45)",
+                    color: "#1d3252",
+                  },
+                  children: [
+                    r.jsx("span", {
+                      className: "leading-none whitespace-nowrap",
+                      style: {
+                        position: "absolute",
+                        top: -14,
+                        left: "50%",
+                        transform: "translateX(-50%)",
+                        padding: "6px 16px 5px",
+                        borderRadius: 999,
+                        background: "linear-gradient(180deg,#ff6b7a 0%,#e0283a 100%)",
+                        border: "2px solid #fff",
+                        boxShadow: "0 2px 0 rgba(0,0,0,.25)",
+                        fontSize: 13,
+                        fontWeight: 900,
+                        color: "#fff",
+                      },
+                      children: "🎁 산타 선물상자 획득!",
+                    }),
+                    r.jsx("img", { src: "assets/santa_gift.webp?v=2", alt: "", className: "mx-auto", style: { width: 96, height: 96, objectFit: "contain" } }),
+                    r.jsxs("div", {
+                      className: "mt-1 font-black",
+                      style: { fontSize: 18 },
+                      children: ["모은 선물상자 ", r.jsx("span", { style: { color: "#e0283a", fontSize: 22 }, children: Math.min(giftPop.n, 999) }), ` / ${XMAS_GOAL}`],
+                    }),
+                    r.jsx("div", {
+                      className: "mx-auto mt-2 overflow-hidden rounded-full",
+                      style: { height: 8, width: "80%", background: "#fde2e2" },
+                      children: r.jsx("div", { style: { width: `${Math.min(100, (giftPop.n / XMAS_GOAL) * 100)}%`, height: "100%", background: "linear-gradient(90deg,#f87171,#e0283a)" } }),
+                    }),
+                    r.jsx("div", {
+                      className: "mt-2 text-[12px] font-bold text-slate-500",
+                      children: giftPop.n >= XMAS_GOAL && !e.xmasFrame ? "25개 모았어요! 프레임으로 바꿀 수 있어요" : `프레임까지 ${Math.max(0, XMAS_GOAL - giftPop.n)}개 남았어요`,
+                    }),
+                    r.jsxs("div", {
+                      className: "mt-4 flex gap-2",
+                      children: [
+                        giftPop.n >= XMAS_GOAL &&
+                          !e.xmasFrame &&
+                          r.jsx("button", {
+                            onClick: () => {
+                              Snd("tap");
+                              setGiftPop(null);
+                              setSantaPop(!0);
+                            },
+                            className: "flex-1 rounded-2xl py-2.5 text-[15px] font-black text-white",
+                            style: { background: "linear-gradient(180deg,#ff6b7a,#e0283a)", boxShadow: "0 3px 0 #9b1626" },
+                            children: "프레임 교환",
+                          }),
+                        r.jsx("button", {
+                          onClick: () => {
+                            Snd("tap");
+                            setGiftPop(null);
+                          },
+                          className: "flex-1 rounded-2xl py-2.5 text-[15px] font-black text-white",
+                          style: { background: "linear-gradient(180deg,#4fb3ff,#1f7fe0)", boxShadow: "0 3px 0 #1660b0" },
+                          children: "확인",
+                        }),
+                      ],
                     }),
                   ],
                 }),
