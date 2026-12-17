@@ -20733,6 +20733,13 @@ Error generating stack: ` +
       /* "오늘 하루 열지 않기"를 누른 날이 아니면 접속할 때마다 띄움 */
       if (si.on && e.santaPopDay !== si.day) setSantaPop(!0);
     }, [!!e]);
+    /* 산타마을로 이동 (우상단 버튼·이벤트 창 공용) */
+    function goSanta() {
+      if (n !== "idle" && n !== "result") return Se("낚시가 끝난 뒤에 이동할 수 있어요");
+      Dt((o) => ((o.zone = SANTA_Z), o));
+      setSantaPop(!1);
+      Se("산타마을 도착! 해금된 마을의 모든 물고기가 나와요");
+    }
     /* 크리스마스 프레임을 얻는 순간 축하 카드 */
     let xmasPrev = H.useRef(null);
     H.useEffect(() => {
@@ -22298,8 +22305,9 @@ Error generating stack: ` +
                         santaInfo().on &&
                           r.jsxs("button", {
                             type: "button",
-                            "aria-label": "산타마을 이벤트",
-                            onClick: () => setSantaPop(!0),
+                            "aria-label": e.zone === SANTA_Z ? "산타마을 이벤트" : "산타마을로 가기",
+                            /* 산타마을 밖: 바로 이동 / 산타마을 안: 이벤트 창 */
+                            onClick: () => (e.zone === SANTA_Z ? setSantaPop(!0) : goSanta()),
                             className: "absolute flex flex-col items-center",
                             style: { right: -2, top: 58, width: 52, minHeight: 0, padding: 0, background: "none", border: 0, animation: "santaBlink 1.1s ease-in-out infinite" },
                             children: [
@@ -23876,12 +23884,7 @@ Error generating stack: ` +
                   Dt((v) => ((v.santaPopDay = santaInfo().day), v));
                   setSantaPop(!1);
                 },
-                go: () => {
-                  if (n !== "idle" && n !== "result") return Se("낚시가 끝난 뒤에 이동할 수 있어요");
-                  Dt((o) => ((o.zone = SANTA_Z), o));
-                  setSantaPop(!1);
-                  Se("산타마을 도착! 해금된 마을의 모든 물고기가 나와요");
-                },
+                go: goSanta,
               }),
             titlePop &&
               (n === "idle" || n === "result") &&
