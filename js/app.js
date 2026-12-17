@@ -26874,7 +26874,7 @@ Error generating stack: ` +
       id: "catch5",
       name: "물고기 5마리 낚기",
       goal: 5,
-      reward: "코인 +300",
+      reward: "코인 +1,000",
       get: (t) => t.catches,
     },
     {
@@ -26888,7 +26888,7 @@ Error generating stack: ` +
       id: "perfect3",
       name: "Perfect 판정 3회",
       goal: 3,
-      reward: "코인 +500",
+      reward: "코인 +2,000",
       get: (t) => t.perfect,
     },
     {
@@ -26911,9 +26911,9 @@ Error generating stack: ` +
       (e((o) => {
         /* 출석 미끼는 초보 미끼. 목표 물고기 퀘스트 미끼는 그 물고기가 사는 마을 미끼 */
         if ((o.quest.claimed.push(s), s === "login")) o.baits[1] = baitOf(o, 1) + 5;
-        if (s === "catch5") o.coins += 300;
+        if (s === "catch5") o.coins += 1000;
         if (s === "rare1") o.specialBait += 1;
-        if (s === "perfect3") o.coins += 500;
+        if (s === "perfect3") o.coins += 2000;
         if (s === "upgrade1") o.baits[questZone(o)] = baitOf(o, questZone(o)) + 5;
         if (o.quest.claimed.length >= ps.length && !o.quest.allClaimed)
           ((o.quest.allClaimed = !0), (o.pieces += 1));
