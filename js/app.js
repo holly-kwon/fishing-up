@@ -24676,13 +24676,15 @@ Error generating stack: ` +
                               (claimed
                                 ? r.jsx("span", {
                                     className:
-                                      "ml-auto rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-black text-emerald-700",
+                                      "rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-black text-emerald-700",
+                                    style: { marginLeft: "auto" },
                                     children: "완성 보상 완료",
                                   })
                                 : r.jsx("button", {
                                     onClick: (ev) => (ev.stopPropagation(), onClaimZone?.(n.id)),
                                     className:
-                                      "ml-auto rounded-full bg-amber-400 px-2.5 py-0.5 text-[11px] font-black text-amber-950 shadow-sm",
+                                      "rounded-full bg-amber-400 px-2.5 py-0.5 text-[11px] font-black text-amber-950 shadow-sm",
+                                    style: { marginLeft: "auto" },
                                     children: "보상 받기 (+500코인 · 조각+2)",
                                   })),
                             r.jsx("span", {
