@@ -14932,6 +14932,10 @@ Error generating stack: ` +
   var Snd = (n) => window.FSound?.play(n);
   /* 마스터(관리자) 계정 여부 — Supabase profiles.is_admin (js/online.js) */
   var isAdmin = () => !!window.FOnline?.isAdmin;
+  /* 자동 낚시 보조: AI가 하는 두 계정(꼬봉·미피)만. 화면을 보고 누르는 지연 때문에 계속 Miss가 나서,
+     입질이 오면 알아서 당기고 게이지는 초록 칸 가운데에서 알아서 멈춘다(보스 공격 포함). 다른 계정은 그대로. */
+  var AUTO_IDS = ["118e3cdd-9fda-4b45-8b70-708503b3564c", "1c08629b-b8ab-44ff-8264-75f8840fe2dd"],
+    autoAssist = () => AUTO_IDS.includes(window.FOnline?.user?.id);
   /* 이름 뒤 조사 '가': 받침 있으면 '이가'(하영이가), 없으면 '가'(예리가) */
   /* 진동 (안드로이드 등 지원 기기만, 설정에서 끌 수 있음) */
   /* 산호색 리본·버튼 안 글씨 공통: 굵은 흰 글씨 + 글자 뒤에 칠한 진한 외곽선 */
@@ -21282,6 +21286,25 @@ Error generating stack: ` +
       loop();
       return () => cancelAnimationFrame(raf);
     }, [n, cd]);
+    /* 자동 낚시 보조(autoAssist 계정만): 입질 → 0.35초 뒤 당기기, 게이지 → 바늘이 초록 칸 가운데 오면 멈추기.
+       화면 그리기(requestAnimationFrame)가 아니라 판정과 같은 계산으로 보므로 탭이 가려져 있어도 맞게 누른다. */
+    let autoFns = H.useRef(null);
+    autoFns.current = { lb, Od };
+    H.useEffect(() => {
+      if (!autoAssist() || (n !== "bite" && n !== "reel" && n !== "boss")) return;
+      if (n === "bite") {
+        let t = window.setTimeout(() => autoFns.current.lb(), 350);
+        return () => window.clearTimeout(t);
+      }
+      let last = 0,
+        iv = window.setInterval(() => {
+          if (performance.now() - last < 700) return;
+          let g = n === "boss" ? "boss" : (Mr.current.fish?.grade ?? "일반"),
+            d = Math.abs(Md(n === "boss" ? "에픽" : g) - gaugeCenter(g));
+          if (d <= gaugeHalf(g) * greenK(g) * 0.4) ((last = performance.now()), autoFns.current.Od());
+        }, 16);
+      return () => window.clearInterval(iv);
+    }, [n, cd]);
     function Md(v) {
       let M =
           (cn[v] ?? cn["일반"]).period *
@@ -22570,7 +22593,6 @@ Error generating stack: ` +
                                   }),
                                   r.jsx("div", {
                                     ref: gaugeGreenRef,
-                                    "data-gauge": "green" /* 자동 누르기 스크립트가 찾는 이름표 (화면에는 안 보임) */,
                                     style: {
                                       position: "absolute",
                                       top: 5,
@@ -22601,7 +22623,6 @@ Error generating stack: ` +
                               /* 바늘: 굵은 카툰 금색 핀 */
                               r.jsx("div", {
                                 ref: gaugeNeedleRef,
-                                "data-gauge": "needle",
                                 style: {
                                   position: "absolute",
                                   top: -11,
