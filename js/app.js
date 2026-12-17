@@ -24704,6 +24704,7 @@ Error generating stack: ` +
       [],
     );
     return r.jsxs("div", {
+      style: { minHeight: "calc(82dvh - 86px)" },
       children: [
         r.jsxs("div", {
           className: "mb-2 flex items-center gap-2",
@@ -26144,6 +26145,7 @@ Error generating stack: ` +
     let C = d ? Ta(d.id, t.char, d.hat) : void 0,
       A = d ? Mg(d.id) : void 0;
     return r.jsxs("div", {
+      style: { minHeight: "calc(82dvh - 86px)" },
       children: [
         r.jsxs("div", {
           className: "mb-2 flex flex-wrap items-center gap-1.5",
