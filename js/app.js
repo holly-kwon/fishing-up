@@ -15853,7 +15853,8 @@ Error generating stack: ` +
       },
     ],
     Gi = "골든애플스네일",
-    gr = (t) => Math.floor(210 * Math.pow(1.42, t - 1)),
+    /* 레벨업 필요 경험치: Lv.20까지 1.42배씩, 그 뒤로는 1.12배씩(우주마을 뒤로 새 마을이 없어서 완만하게) */
+    gr = (t) => Math.floor(t <= 20 ? 210 * Math.pow(1.42, t - 1) : 210 * Math.pow(1.42, 19) * Math.pow(1.12, t - 20)),
     Kf = (t) =>
       t >= 15
         ? "신화의 어신"
