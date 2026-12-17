@@ -25052,7 +25052,7 @@ Error generating stack: ` +
             children: [
               line("· 해금된 마을의 모든 물고기가 나와요"),
               line("· 낚을 때마다 산타 선물상자가 나올 수 있어요"),
-              line(`· ${SANTA_PITY}마리 동안 안 나오면 다음 한 마리는 확정!`),
+              line(`· ${SANTA_PITY}마리 동안 안 나오면 다음 선물상자는 확정!`),
               line(`· 선물상자 ${XMAS_GOAL}개 = 크리스마스 프레임`),
             ],
           }),
