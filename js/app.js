@@ -24974,7 +24974,7 @@ Error generating stack: ` +
       owned = !!t.xmasFrame,
       price = santaBaitPrice(t),
       here = t.zone === SANTA_Z,
-      line = (txt) => r.jsx("div", { className: "font-sans text-[12px] font-bold", style: { color: "#7a1020", lineHeight: 1.45 }, children: txt });
+      line = (txt) => r.jsx("div", { className: "font-sans text-[12px] font-bold", style: { color: "#1d3252", lineHeight: 1.45 }, children: txt });
     return r.jsx("div", {
       className: "fixed inset-0 flex items-center justify-center p-5 font-sans",
       style: { zIndex: 40, background: "rgba(5,15,35,.55)" },
