@@ -22340,7 +22340,7 @@ Error generating stack: ` +
                               r.jsx("span", {
                                 className: "font-sans",
                                 style: { marginTop: -4, padding: "1px 6px", borderRadius: 999, background: "#e0283a", border: "1.5px solid #fff", color: "#fff", fontSize: 10, fontWeight: 900, lineHeight: "14px", whiteSpace: "nowrap", pointerEvents: "none", transformOrigin: "right center", animation: "santaBlink 1.1s ease-in-out infinite" },
-                                children: e.zone === SANTA_Z ? (e.xmasFrame ? "🎁 완료" : `🎁 ${santaBoxes(e)}/${XMAS_GOAL}`) : "산타마을 GO",
+                                children: e.xmasFrame ? "🎁 완료" : e.zone === SANTA_Z ? `🎁 ${santaBoxes(e)}/${XMAS_GOAL}` : "산타마을 GO",
                               }),
                             ],
                           }),
