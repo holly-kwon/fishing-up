@@ -28589,7 +28589,7 @@ Error generating stack: ` +
           return [];
         }
       }),
-      [expanded, setExpanded] = H.useState(!1),
+      [chatMode, setChatMode] = H.useState(1), /* 0: 닫힘(헤더만), 1: 기본(2줄), 2: 펼침(스크롤+입력) */
       [txt, setTxt] = H.useState(""),
       [busy, setBusy] = H.useState(!1),
       listRef = H.useRef(null),
@@ -28618,8 +28618,8 @@ Error generating stack: ` +
     }, []);
 
     H.useEffect(() => {
-      if (expanded && listRef.current) listRef.current.scrollTop = listRef.current.scrollHeight;
-    }, [expanded, rows.length]);
+      if (chatMode === 2 && listRef.current) listRef.current.scrollTop = listRef.current.scrollHeight;
+    }, [chatMode, rows.length]);
 
     async function handleSend(ev) {
       ev?.preventDefault?.();
@@ -28668,7 +28668,7 @@ Error generating stack: ` +
       }
     }
 
-    let shown = [...(expanded ? rows : rows.slice(0, 2))].reverse();
+    let shown = [...(chatMode === 2 ? rows : rows.slice(0, 2))].reverse();
     return r.jsxs("div", {
       onClick: (ev) => ev.stopPropagation(),
       onPointerDown: (ev) => ev.stopPropagation(),
@@ -28676,9 +28676,9 @@ Error generating stack: ` +
       style: {
         position: "absolute",
         left: 10,
-        width: "80%",
+        width: chatMode === 0 ? "auto" : "80%",
         top: 66,
-        maxHeight: "calc(100% - 166px)",
+        maxHeight: chatMode === 2 ? "calc((100% - 166px) * 0.55)" : "none",
         zIndex: 10,
         borderRadius: 12,
         ...na,
@@ -28689,46 +28689,69 @@ Error generating stack: ` +
       },
       children: [
         r.jsxs("div", {
-          style: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 6, flexShrink: 0 },
+          style: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, flexShrink: 0 },
           children: [
             r.jsx("span", { style: { fontSize: 12.5, fontWeight: 800, color: "#e2e8f0" }, children: "💬 전체채팅" }),
-            r.jsx("button", {
-              type: "button",
-              onClick: () => setExpanded((v) => !v),
-              style: { minHeight: 0, padding: "1px 4px", background: "transparent", border: "none", fontSize: 11.5, fontWeight: 700, color: "#cbd5e1" },
-              children: expanded ? "접기 ▴" : "펼치기 ▾",
+            r.jsxs("div", {
+              style: { display: "flex", alignItems: "center", gap: 6 },
+              children: [
+                chatMode === 0
+                  ? r.jsx("button", {
+                      type: "button",
+                      onClick: () => setChatMode(1),
+                      style: { minHeight: 0, padding: "1px 4px", background: "transparent", border: "none", fontSize: 11.5, fontWeight: 700, color: "#cbd5e1" },
+                      children: "열기 ▾",
+                    })
+                  : r.jsxs(r.Fragment, {
+                      children: [
+                        r.jsx("button", {
+                          type: "button",
+                          onClick: () => setChatMode((m2) => (m2 === 2 ? 1 : 2)),
+                          style: { minHeight: 0, padding: "1px 4px", background: "transparent", border: "none", fontSize: 11.5, fontWeight: 700, color: "#cbd5e1" },
+                          children: chatMode === 2 ? "접기 ▴" : "펼치기 ▾",
+                        }),
+                        r.jsx("button", {
+                          type: "button",
+                          onClick: () => setChatMode(0),
+                          style: { minHeight: 0, padding: "1px 4px", background: "transparent", border: "none", fontSize: 11.5, fontWeight: 700, color: "#94a3b8" },
+                          children: "닫기 ✕",
+                        }),
+                      ],
+                    }),
+              ],
             }),
           ],
         }),
-        r.jsx("div", {
-          ref: listRef,
-          className: "chat-scroll",
-          style: { flex: 1, minHeight: 0, overflowY: expanded ? "auto" : "visible", display: "flex", flexDirection: "column", gap: 3, paddingRight: expanded ? 4 : 0 },
-          children: shown.length
-            ? shown.map((c2) => {
-                let isMine = c2.author_id && c2.author_id === myId,
-                  tId = c2.author_title ?? (isMine ? myTitle : null),
-                  tIcon = tId ? titleIcon(tId) : "";
-                return r.jsxs(
-                  "div",
-                  {
-                    style: { display: "flex", alignItems: "baseline", gap: 6, fontSize: 12, lineHeight: 1.35, color: "#f8fafc" },
-                    children: [
-                      r.jsx("button", {
-                        type: "button",
-                        onClick: () => onPickAuthor?.(c2),
-                        style: { minHeight: 0, padding: 0, background: "transparent", border: "none", fontWeight: 800, color: isMine ? "#fde68a" : "#93c5fd", flexShrink: 0, cursor: "pointer" },
-                        children: tIcon ? `${tIcon} ${c2.author_name}` : c2.author_name,
-                      }),
-                      r.jsx("span", { style: { flex: 1, minWidth: 0, wordBreak: "break-word", fontWeight: 500, color: "#f1f5f9" }, children: c2.body }),
-                    ],
-                  },
-                  c2.id,
-                );
-              })
-            : r.jsx("div", { style: { fontSize: 12.5, fontWeight: 500, color: "#cbd5e1" }, children: "첫 전체채팅을 남겨보세요!" }),
-        }),
-        expanded &&
+        chatMode > 0 &&
+          r.jsx("div", {
+            ref: listRef,
+            className: "chat-scroll",
+            style: { flex: 1, minHeight: 0, overflowY: chatMode === 2 ? "auto" : "visible", display: "flex", flexDirection: "column", gap: 3, paddingRight: chatMode === 2 ? 4 : 0 },
+            children: shown.length
+              ? shown.map((c2) => {
+                  let isMine = c2.author_id && c2.author_id === myId,
+                    tId = c2.author_title ?? (isMine ? myTitle : null),
+                    tIcon = tId ? titleIcon(tId) : "";
+                  return r.jsxs(
+                    "div",
+                    {
+                      style: { display: "flex", alignItems: "baseline", gap: 6, fontSize: 12, lineHeight: 1.35, color: "#f8fafc" },
+                      children: [
+                        r.jsx("button", {
+                          type: "button",
+                          onClick: () => onPickAuthor?.(c2),
+                          style: { minHeight: 0, padding: 0, background: "transparent", border: "none", fontWeight: 800, color: isMine ? "#fde68a" : "#93c5fd", flexShrink: 0, cursor: "pointer" },
+                          children: tIcon ? `${tIcon} ${c2.author_name}` : c2.author_name,
+                        }),
+                        r.jsx("span", { style: { flex: 1, minWidth: 0, wordBreak: "break-word", fontWeight: 500, color: "#f1f5f9" }, children: c2.body }),
+                      ],
+                    },
+                    c2.id,
+                  );
+                })
+              : r.jsx("div", { style: { fontSize: 12, fontWeight: 500, color: "#cbd5e1" }, children: "첫 전체채팅을 남겨보세요!" }),
+          }),
+        chatMode === 2 &&
           r.jsxs("form", {
             onSubmit: handleSend,
             style: { display: "flex", gap: 4, alignItems: "center", marginTop: 1, flexShrink: 0 },
