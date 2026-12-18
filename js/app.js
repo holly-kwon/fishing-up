@@ -18243,7 +18243,7 @@ Error generating stack: ` +
       y05: "assets/fish/fish_yeri_05.webp",
       f15: "assets/fish/fish_yeri_06.webp",
       y07: "assets/fish/fish_yeri_07.webp",
-      y08: "assets/fish/fish_yeri_08.webp",
+      y08: "assets/fish/fish_yeri_08.png",
       y09: "assets/fish/fish_yeri_09.webp",
       f16: "assets/fish/fish_yeri_10.webp",
       y11: "assets/fish/fish_yeri_11.webp",
@@ -20715,6 +20715,7 @@ Error generating stack: ` +
       [chestGame, setChestGame] = H.useState(null),
       [santaPop, setSantaPop] = H.useState(!1),
       [aquaNewCmt, setAquaNewCmt] = H.useState(!1),
+      [topMenu, setTopMenu] = H.useState(!1),
       /* 산타 선물상자 획득 팝업 { n: 모은 개수 } */
       [giftPop, setGiftPop] = H.useState(null),
       bossEndRef = H.useRef(0),
@@ -22538,28 +22539,8 @@ Error generating stack: ` +
                             ],
                           }),
                         r.jsxs("button", {
-                          "aria-label": "우편함",
-                          onClick: () => s("mail"),
-                          className:
-                            "relative flex h-10 w-10 min-h-0 items-center justify-center rounded-full",
-                          style: ln,
-                          children: [
-                            r.jsxs("svg", {
-                              viewBox: "0 0 64 64",
-                              style: { width: 20, height: 20 },
-                              "aria-hidden": !0,
-                              children: [
-                                r.jsx("rect", { x: "8", y: "14", width: "48", height: "36", rx: "7", fill: "#fff3cc", stroke: "#1d3a5f", strokeWidth: 2.6, strokeLinejoin: "round" }),
-                                r.jsx("path", { d: "M10 18 L32 35 L54 18", fill: "#ffe49e", stroke: "#1d3a5f", strokeWidth: 2.6, strokeLinecap: "round", strokeLinejoin: "round" }),
-                                r.jsx("circle", { cx: "32", cy: "34", r: "4.5", fill: "#e0283a", stroke: "#1d3a5f", strokeWidth: 2 }),
-                              ],
-                            }),
-                            r.jsx(ld, { count: unclaimedMailCount(e) }),
-                          ],
-                        }),
-                        r.jsxs("button", {
                           "aria-label": `가방 ${e.bag.length}/${ws}`,
-                          onClick: () => s("bag"),
+                          onClick: () => (setTopMenu(!1), s("bag")),
                           className:
                             "relative flex h-10 w-10 min-h-0 items-center justify-center rounded-full",
                           style: ln,
@@ -22578,19 +22559,8 @@ Error generating stack: ` +
                           ],
                         }),
                         r.jsxs("button", {
-                          "aria-label": "일일 퀘스트",
-                          onClick: () => s("quest"),
-                          className:
-                            "relative flex h-10 w-10 min-h-0 items-center justify-center rounded-full",
-                          style: ln,
-                          children: [
-                            r.jsx(cg, { size: 20 }),
-                            r.jsx(ld, { count: Zg }),
-                          ],
-                        }),
-                        r.jsxs("button", {
                           "aria-label": "랭킹",
-                          onClick: () => (setRankChanged(!1), s("rank")),
+                          onClick: () => (setTopMenu(!1), setRankChanged(!1), s("rank")),
                           className:
                             "relative flex h-10 w-10 min-h-0 items-center justify-center rounded-full",
                           style: ln,
@@ -22599,17 +22569,88 @@ Error generating stack: ` +
                             r.jsx(ld, { count: rankChanged ? 1 : 0 }),
                           ],
                         }),
-                        r.jsx("button", {
-                          "aria-label": "설정",
-                          onClick: () => s("settings"),
-                          className:
-                            "flex h-10 w-10 min-h-0 items-center justify-center rounded-full",
-                          style: ln,
-                          children: r.jsx("img", {
-                            src: Ot.cog,
-                            alt: "",
-                            className: "h-6 w-6",
-                          }),
+                        r.jsxs("div", {
+                          className: "relative",
+                          children: [
+                            r.jsxs("button", {
+                              "aria-label": "메뉴 더보기",
+                              onClick: () => setTopMenu((v) => !v),
+                              className:
+                                "relative flex h-10 w-10 min-h-0 items-center justify-center rounded-full",
+                              style: ln,
+                              children: [
+                                r.jsxs("svg", {
+                                  viewBox: "0 0 24 24",
+                                  style: { width: 20, height: 20 },
+                                  fill: "none",
+                                  stroke: "#1d3a5f",
+                                  strokeWidth: 2.6,
+                                  strokeLinecap: "round",
+                                  "aria-hidden": !0,
+                                  children: [
+                                    r.jsx("line", { x1: "5", y1: "7", x2: "19", y2: "7" }),
+                                    r.jsx("line", { x1: "5", y1: "12", x2: "19", y2: "12" }),
+                                    r.jsx("line", { x1: "5", y1: "17", x2: "19", y2: "17" }),
+                                  ],
+                                }),
+                                r.jsx(ld, { count: unclaimedMailCount(e) + Zg }),
+                              ],
+                            }),
+                            topMenu &&
+                              r.jsxs(r.Fragment, {
+                                children: [
+                                  r.jsx("div", {
+                                    onClick: () => setTopMenu(!1),
+                                    style: { position: "fixed", inset: 0, zIndex: 20 },
+                                  }),
+                                  r.jsxs("div", {
+                                    style: {
+                                      position: "absolute",
+                                      top: 46,
+                                      right: 0,
+                                      zIndex: 25,
+                                      minWidth: 132,
+                                      borderRadius: 14,
+                                      background: "linear-gradient(180deg,#fffdf8 0%,#f5ebd4 100%)",
+                                      border: "2px solid #e8c88a",
+                                      boxShadow: "0 8px 22px rgba(10,25,55,.32)",
+                                      padding: 5,
+                                      display: "flex",
+                                      flexDirection: "column",
+                                      gap: 3,
+                                    },
+                                    children: [
+                                      r.jsxs("button", {
+                                        type: "button",
+                                        onClick: () => (setTopMenu(!1), s("quest")),
+                                        style: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, padding: "7px 10px", borderRadius: 10, background: "#fff", border: "1px solid #e8dcc4", fontSize: 12, fontWeight: 800, color: "#1d3a5f", whiteSpace: "nowrap" },
+                                        children: [
+                                          r.jsx("span", { children: "📜 일일 퀘스트" }),
+                                          Zg > 0 &&
+                                            r.jsx("span", { style: { minWidth: 17, height: 17, padding: "0 5px", borderRadius: 999, background: "#ef4444", color: "#fff", fontSize: 10, fontWeight: 900, lineHeight: "17px", textAlign: "center" }, children: Zg }),
+                                        ],
+                                      }),
+                                      r.jsxs("button", {
+                                        type: "button",
+                                        onClick: () => (setTopMenu(!1), s("mail")),
+                                        style: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, padding: "7px 10px", borderRadius: 10, background: "#fff", border: "1px solid #e8dcc4", fontSize: 12, fontWeight: 800, color: "#1d3a5f", whiteSpace: "nowrap" },
+                                        children: [
+                                          r.jsx("span", { children: "📬 우편함" }),
+                                          unclaimedMailCount(e) > 0 &&
+                                            r.jsx("span", { style: { minWidth: 17, height: 17, padding: "0 5px", borderRadius: 999, background: "#ef4444", color: "#fff", fontSize: 10, fontWeight: 900, lineHeight: "17px", textAlign: "center" }, children: unclaimedMailCount(e) }),
+                                        ],
+                                      }),
+                                      r.jsx("button", {
+                                        type: "button",
+                                        onClick: () => (setTopMenu(!1), s("settings")),
+                                        style: { display: "flex", alignItems: "center", gap: 8, padding: "7px 10px", borderRadius: 10, background: "#fff", border: "1px solid #e8dcc4", fontSize: 12, fontWeight: 800, color: "#1d3a5f", whiteSpace: "nowrap" },
+                                        children: "⚙️ 설정",
+                                      }),
+                                    ],
+                                  }),
+                                ],
+                              }),
+                          ],
                         }),
                       ],
                     }),
