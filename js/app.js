@@ -23255,7 +23255,7 @@ Error generating stack: ` +
               r.jsx("div", {
                 /* 펫: 캐릭터 머리 위 왼쪽(얼굴과 안 겹치게), 말풍선 바로 아래 */
                 className: "pet-wrap absolute left-2.5 z-[5] w-[80px]",
-                style: { top: `calc(69% + ${petShift}% + ${18 - Dr - 58}px)`, zIndex: 8 },
+                style: { top: `calc(69% + ${petShift}% + ${18 - Dr - 58}px)` },
                 children: r.jsx(ed, {
                   src: td[Hr.id] ?? "",
                   name: Hr.name,
@@ -28667,7 +28667,7 @@ Error generating stack: ` +
         left: 10,
         width: "80%",
         top: 66,
-        zIndex: 6,
+        zIndex: 10,
         borderRadius: 12,
         ...na,
         padding: "5px 8px",
