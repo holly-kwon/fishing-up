@@ -26182,7 +26182,7 @@ Error generating stack: ` +
                                 children: [
                                   r.jsx("img", { src: xr[it.fishId], alt: f?.name ?? "", style: { width: 34, height: 34, objectFit: "contain", flexShrink: 0 } }),
                                   r.jsxs("div", {
-                                    style: { flex: 1, minWidth: 0 },
+                                    style: { flex: 1, minWidth: 0, textAlign: "left" },
                                     children: [
                                       r.jsxs("div", {
                                         style: { fontSize: 12, fontWeight: 700, color: "#1e293b", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" },
@@ -26234,7 +26234,11 @@ Error generating stack: ` +
                           : [...(t?.bag ?? [])].reverse().map((it, l2) => {
                               let f = rs.find((x) => x.id === it.fishId),
                                 realIdx = (t?.bag ?? []).length - 1 - l2,
-                                dup = aq.some((x) => x.fishId === it.fishId),
+                                aqIdx = aq.findIndex((x) => x.fishId === it.fishId),
+                                aqMatch = aqIdx >= 0 ? aq[aqIdx] : null,
+                                dup = aqIdx >= 0,
+                                betterThanAq = !!aqMatch && (it.price ?? 0) > (aqMatch.price ?? 0),
+                                priceDiff = betterThanAq ? (it.price ?? 0) - (aqMatch.price ?? 0) : 0,
                                 full = aq.length >= cap;
                               if (!f) return null;
                               return r.jsxs(
@@ -26244,7 +26248,7 @@ Error generating stack: ` +
                                   children: [
                                     r.jsx("img", { src: xr[f.id], alt: f.name, style: { width: 34, height: 34, objectFit: "contain", flexShrink: 0 } }),
                                     r.jsxs("div", {
-                                      style: { flex: 1, minWidth: 0 },
+                                      style: { flex: 1, minWidth: 0, textAlign: "left" },
                                       children: [
                                         r.jsxs("div", {
                                           style: { fontSize: 12, fontWeight: 700, color: "#1e293b", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" },
@@ -26256,39 +26260,57 @@ Error generating stack: ` +
                                         }),
                                         r.jsxs("div", {
                                           style: { fontSize: 10, fontWeight: 600, color: "#64748b" },
-                                          children: [it.cm, "cm · 일일 +", Rt(aquaDailyCoin(f.id, it.price)), "코인"],
+                                          children: [
+                                            it.cm,
+                                            "cm · 일일 +",
+                                            Rt(aquaDailyCoin(f.id, it.price)),
+                                            "코인",
+                                            betterThanAq &&
+                                              r.jsx("span", {
+                                                style: { marginLeft: 4, fontWeight: 800, color: "#059669" },
+                                                children: `+${Rt(priceDiff)}`,
+                                              }),
+                                          ],
                                         }),
                                       ],
                                     }),
                                     r.jsx("button", {
                                       type: "button",
-                                      disabled: dup || full,
+                                      disabled: !dup && full,
                                       onClick: () => {
-                                        if (dup) return a?.("이미 같은 어종이 수족관에 있어요!");
-                                        if (full) return a?.(`수족관이 가득 찼어요! (최대 ${cap}마리)`);
+                                        if (!dup && full) return a?.(`수족관이 가득 찼어요! (최대 ${cap}마리)`);
                                         Snd("reward");
                                         e((v) => {
                                           let b = [...(v.bag ?? [])],
+                                            nextAq = [...(v.aquarium ?? [])],
+                                            curIdx = nextAq.findIndex((x) => x.fishId === it.fishId),
                                             [moved] = b.splice(realIdx, 1);
                                           if (!moved) return v;
+                                          if (curIdx >= 0) {
+                                            let oldAq = nextAq[curIdx];
+                                            nextAq[curIdx] = { ...moved, placedAt: Date.now() };
+                                            b.splice(realIdx, 0, { fishId: oldAq.fishId, cm: oldAq.cm, price: oldAq.price, by: oldAq.by });
+                                          } else {
+                                            nextAq.push({ ...moved, placedAt: Date.now() });
+                                          }
                                           v.bag = b;
-                                          v.aquarium = [...(v.aquarium ?? []), { ...moved, placedAt: Date.now() }];
+                                          v.aquarium = nextAq;
                                           return v;
                                         });
-                                        if (aq.length + 1 >= cap) setDrawer(null);
-                                        a?.(`🐠 ${f.name}을(를) 수족관에 넣었어요!`);
+                                        if (!dup && aq.length + 1 >= cap) setDrawer(null);
+                                        a?.(dup ? `🔄 ${f.name}을(를) 교체했어요!` : `🐠 ${f.name}을(를) 수족관에 넣었어요!`);
                                       },
                                       style: {
                                         padding: "5px 10px",
                                         borderRadius: 999,
-                                        background: dup || full ? "#e2e8f0" : "#0ea5e9",
-                                        color: dup || full ? "#64748b" : "#fff",
+                                        background: !dup && full ? "#e2e8f0" : betterThanAq ? "#10b981" : "#0ea5e9",
+                                        color: !dup && full ? "#64748b" : "#fff",
                                         fontSize: 11,
                                         fontWeight: 700,
                                         flexShrink: 0,
                                         whiteSpace: "nowrap",
                                       },
-                                      children: dup ? "중복" : full ? "가득 참" : "넣기",
+                                      children: dup ? "교체" : full ? "가득 참" : "넣기",
                                     }),
                                   ],
                                 },
@@ -28481,7 +28503,7 @@ Error generating stack: ` +
                         }),
                       }),
                       r.jsxs("div", {
-                        className: "flex-1 cursor-pointer",
+                        className: "flex-1 cursor-pointer text-left",
                         onClick: () => setPickedIdx(selected ? null : realIdx),
                         children: [
                           r.jsx("span", {
@@ -28496,8 +28518,8 @@ Error generating stack: ` +
                           }),
                           betterThanAq &&
                             r.jsx("span", {
-                              className: "ml-1.5 inline-block rounded-full bg-emerald-100 px-1.5 py-px align-middle text-[10px] font-black text-emerald-700",
-                              children: `수족관보다 +${Rt(priceDiff)}↑`,
+                              className: "ml-1.5 text-[11px] font-extrabold text-emerald-600",
+                              children: `+${Rt(priceDiff)}`,
                             }),
                           r.jsxs("div", {
                             className: "text-[12px] font-bold text-slate-500",
@@ -28521,11 +28543,10 @@ Error generating stack: ` +
                   }),
                   selected &&
                     r.jsx(Qt, {
-                      ariaLabel: betterThanAq ? `${s.name} 수족관 교체하기` : `${s.name} 수족관 보내기`,
-                      disabled: (dup && !betterThanAq) || (!dup && aq.length >= cap),
+                      ariaLabel: dup ? `${s.name} 수족관 교체하기` : `${s.name} 수족관 보내기`,
+                      disabled: !dup && aq.length >= cap,
                       className: "w-full py-1.5 text-[12px]",
                       onClick: () => {
-                        if (dup && !betterThanAq) return say?.("이미 같거나 더 높은 가격의 어종이 수족관에 있어요!");
                         if (!dup && aq.length >= cap) return say?.(`수족관이 가득 찼어요! (최대 ${cap}마리)`);
                         Snd("reward");
                         up?.((v) => {
@@ -28546,15 +28567,15 @@ Error generating stack: ` +
                           return v;
                         });
                         setPickedIdx(null);
-                        say?.(betterThanAq ? `🔄 수족관의 ${s.name}을(를) 더 높은 가격으로 교체했어요!` : `🐠 ${s.name}을(를) 수족관으로 보냈어요!`);
+                        say?.(dup ? `🔄 수족관의 ${s.name}을(를) 교체했어요!` : `🐠 ${s.name}을(를) 수족관으로 보냈어요!`);
                       },
-                      children: betterThanAq
-                        ? `🔄 수족관 교체 (+${Rt(priceDiff)}코인↑)`
-                        : dup
-                          ? "이미 수족관에 있는 어종이에요"
-                          : aq.length >= cap
-                            ? `수족관 가득 참 (${aq.length}/${cap})`
-                            : "🐠 수족관 보내기",
+                      children: dup
+                        ? betterThanAq
+                          ? `🔄 수족관 교체 (+${Rt(priceDiff)})`
+                          : "🔄 수족관 교체"
+                        : aq.length >= cap
+                          ? `수족관 가득 참 (${aq.length}/${cap})`
+                          : "🐠 수족관 보내기",
                     }),
                 ],
               },
