@@ -23117,7 +23117,7 @@ Error generating stack: ` +
                   r.jsxs("div", {
                     style: { position: "relative", height: 176 },
                     children: [
-                      /* 1층(뒤): 수면 파문 링 (피격 시에도 같은 바닥 기준점에서 위로 물보라만 튀도록 bottom 고정) */
+                      /* 1층(뒤): 수면 파문 링 (마을 물색·밝기에 맞춰 필터 보정, 피격 시에도 bottom 고정) */
                       r.jsx("img", {
                         src: u === "hit" ? "assets/water_splash_hit.webp?v=2" : "assets/water_ring_back.webp?v=2",
                         alt: "",
@@ -23132,7 +23132,18 @@ Error generating stack: ` +
                           maxWidth: "none",
                           transform: "translateX(-50%)",
                           zIndex: 1,
-                          opacity: u === "hit" ? 0.96 : 0.92,
+                          opacity: u === "hit" ? 0.94 : 0.88,
+                          filter:
+                            ({
+                              1: "brightness(1.02) saturate(1.05)",
+                              2: "hue-rotate(14deg) brightness(.88) saturate(.95)",
+                              3: "hue-rotate(28deg) brightness(.74) saturate(.92)",
+                              4: "brightness(1.02) saturate(1.04)",
+                              5: "hue-rotate(42deg) brightness(.80) saturate(1.12)",
+                              6: "hue-rotate(-14deg) brightness(.72) saturate(.85)",
+                              7: "brightness(1.05) saturate(1.10)",
+                              9: "brightness(1.04) saturate(.82)",
+                            }[e.zone] ?? "none"),
                           pointerEvents: "none",
                         },
                       }),
