@@ -25507,10 +25507,10 @@ Error generating stack: ` +
 
     return r.jsxs("div", {
       className: "fixed inset-0 z-30 flex items-center justify-center bg-black/55",
-      style: { height: "100dvh", minHeight: "100%" },
+      style: { top: 0, left: 0, right: 0, bottom: 0, minHeight: "100dvh" },
       children: r.jsxs("div", {
-        className: "relative h-full h-dvh w-full max-w-[430px] overflow-hidden font-sans",
-        style: { background: "#063b5c" },
+        className: "relative h-full w-full max-w-[430px] overflow-hidden font-sans",
+        style: { background: "#063b5c", minHeight: "100%" },
         children: [
           /* 수족관 전체 배경 */
           r.jsx("img", {
