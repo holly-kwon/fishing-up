@@ -14941,12 +14941,20 @@ Error generating stack: ` +
   /* 이름 뒤 조사 '가': 받침 있으면 '이가'(하영이가), 없으면 '가'(예리가) */
   /* 진동 (안드로이드 등 지원 기기만, 설정에서 끌 수 있음) */
   /* 산호색 리본·버튼 안 글씨 공통: 굵은 흰 글씨 + 글자 뒤에 칠한 진한 외곽선 */
+  /* 글씨 외곽선: -webkit-text-stroke + paint-order 를 못 쓰는 구형 안드로이드 크롬(갤럭시 S8 등)에서
+     외곽선이 글자 안쪽을 덮어 글씨가 안 보여서, 16방향 text-shadow 로 바깥에만 테두리를 그림 */
+  function olShadow(w, c) {
+    let a = [];
+    for (let k = 0; k < 16; k++) {
+      let t = (k / 16) * 2 * Math.PI;
+      a.push(`${(w * Math.cos(t)).toFixed(2)}px ${(w * Math.sin(t)).toFixed(2)}px 0 ${c}`);
+    }
+    return a.join(", ");
+  }
   var RIB_TXT = {
     color: "#fff4e2",
     fontWeight: 900,
-    WebkitTextStroke: "3px #8a3a1c",
-    paintOrder: "stroke fill",
-    textShadow: "0 1.5px 0 #8a3a1c",
+    textShadow: `${olShadow(1.5, "#8a3a1c")}, 0 2.5px 0 #8a3a1c`,
   };
   /* 보스전 시간제한(초) */
   var BOSS_TIME = 20,
@@ -16462,7 +16470,7 @@ Error generating stack: ` +
         ? {
             background: "linear-gradient(180deg,#f7a07a 0%,#ef7d55 50%,#e2633c 100%)",
             ...RIB_TXT,
-            WebkitTextStroke: "2.5px #8a3a1c",
+            textShadow: `${olShadow(1.25, "#8a3a1c")}, 0 2px 0 #8a3a1c`,
             border: "1.5px solid #f4d9a8",
             boxShadow: "inset 0 1px 0 rgba(255,255,255,.35), 0 2px 0 #a8492a",
           }
@@ -19308,9 +19316,7 @@ Error generating stack: ` +
           className:
             "absolute inset-0 flex items-center justify-center pl-[17%] text-[30px] font-bold text-white",
           style: {
-            WebkitTextStroke: "3px #c85a00",
-            paintOrder: "stroke fill",
-            textShadow: "0 2px 0 rgba(160,70,0,.4)",
+            textShadow: `${olShadow(1.5, "#c85a00")}, 0 3px 0 rgba(160,70,0,.4)`,
           },
           children: "낚시하기",
         }),
@@ -21839,8 +21845,9 @@ Error generating stack: ` +
       let yt =
           Math.round((v.minCm + Math.random() * (v.maxCm - v.minCm)) * 10) / 10,
         Ji = 0.7 + 0.6 * ((yt - v.minCm) / Math.max(1, v.maxCm - v.minCm)),
-        /* 판매가: 레어 이상은 0.35배 (돈이 너무 빨리 모여서 줄임) */
-        ce = Math.round(v.price * 0.7 * (Xf.indexOf(v.grade) >= 2 ? 0.35 : 1) * Ji * (K ? 1.3 : 1)),
+        /* 판매가 등급 계수: 일반 1 · 고급 0.65 · 레어 0.45 · 에픽 0.35 · 전설·신화 0.3
+           (예전엔 레어 이상만 0.35배라 고급이 레어보다 비쌌음 → 등급 순서대로 비싸게) */
+        ce = Math.round(v.price * 0.7 * ({ 고급: 0.65, 레어: 0.45, 에픽: 0.35, 전설: 0.3, 신화: 0.3 }[v.grade] ?? 1) * Ji * (K ? 1.3 : 1)),
         ue = !e.dex.includes(v.id),
         /* 크기 기록: 이 물고기 내 최고 길이를 넘으면 신기록, 크기 범위 상위 10%면 월척 */
         prevCm = e.fishStats[v.id]?.maxCm ?? 0,
@@ -22884,7 +22891,8 @@ Error generating stack: ` +
                         style: {
                           left: 12,
                           right: 12,
-                          top: "21dvh",
+                          /* 21vh, 단 상단 바·전체채팅 밑으로(최소 125px). dvh 를 모르는 구형 안드로이드 크롬에서 top 이 통째로 무시돼 위로 붙던 것도 막음 */
+                          top: "max(21vh, 125px)",
                           padding: "26px 14px 14px",
                           borderRadius: 24,
                           background:
@@ -23691,7 +23699,7 @@ Error generating stack: ` +
                   /* 판정 글씨: 보스전은 게이지 바로 아래, 낚시는 물고기 카드 바로 위.
                      굵은 Jua + 등급색 채움 + 진한 외곽선(글자 뒤) + 아래 두께 그림자 */
                   style: { zIndex: 13,
-                    top: n === "boss" ? "calc(24dvh + 160px)" : "calc(38% - 56px)",
+                    top: n === "boss" ? "calc(max(21vh, 125px) + 3vh + 160px)" : "calc(38% - 56px)",
                     zIndex: 13,
                     animation: `reelPop ${jt.long ? 3.2 : jt.sub ? 1.9 : 0.95}s ease-out forwards`,
                     /* 판정 글씨: 쿠키런 Bold (Perfect!·Good!·Miss 글자만 담은 웹폰트) */
@@ -23699,16 +23707,16 @@ Error generating stack: ` +
                     fontSize: jt.kind === "perfect" ? 42 : 36,
                     fontWeight: 700,
                     letterSpacing: 0.5,
-                    paintOrder: "stroke fill",
                     /* Perfect = 초록, Good = 노랑, Miss = 빨강 */
                     color: jt.kind === "perfect" ? "#8dffb0" : jt.kind === "good" ? "#ffe066" : "#ff9a9a",
-                    WebkitTextStroke: `6px ${jt.kind === "perfect" ? "#0f5e33" : jt.kind === "good" ? "#9a4a06" : "#7a1c1c"}`,
+                    /* 외곽선은 text-shadow 로 (구형 안드로이드에서 글씨가 테두리에 먹히지 않게) */
                     textShadow:
-                      jt.kind === "perfect"
-                        ? "0 4px 0 #0a4223, 0 0 18px rgba(120,255,170,.7)"
+                      olShadow(3, jt.kind === "perfect" ? "#0f5e33" : jt.kind === "good" ? "#9a4a06" : "#7a1c1c") +
+                      (jt.kind === "perfect"
+                        ? ", 0 6px 0 #0a4223, 0 0 18px rgba(120,255,170,.7)"
                         : jt.kind === "good"
-                          ? "0 4px 0 #6b3204, 0 0 14px rgba(255,214,90,.55)"
-                          : "0 4px 0 #551212",
+                          ? ", 0 6px 0 #6b3204, 0 0 14px rgba(255,214,90,.55)"
+                          : ", 0 6px 0 #551212"),
                   },
                   children: jt.sub
                     ? [
@@ -23780,8 +23788,7 @@ Error generating stack: ` +
                         fontSize: 13,
                         color: "#fff",
                         fontWeight: 900,
-                        WebkitTextStroke: "2px rgba(25,20,15,.65)",
-                        paintOrder: "stroke fill",
+                        textShadow: olShadow(1, "rgba(25,20,15,.65)"),
                       },
                       children: R.gradeLabel ?? R.grade ?? "낚시 결과",
                     }),
@@ -24049,8 +24056,7 @@ Error generating stack: ` +
                                     fontSize: 9,
                                     fontWeight: 900,
                                     color: "#fff",
-                                    WebkitTextStroke: "2px rgba(20,10,40,.7)",
-                                    paintOrder: "stroke fill",
+                                    textShadow: olShadow(1, "rgba(20,10,40,.7)"),
                                     whiteSpace: "nowrap",
                                     lineHeight: 1,
                                     pointerEvents: "none",
@@ -24539,8 +24545,7 @@ Error generating stack: ` +
                         fontSize: 13,
                         fontWeight: 900,
                         color: "#fff",
-                        WebkitTextStroke: "2px rgba(110,60,5,.75)",
-                        paintOrder: "stroke fill",
+                        textShadow: olShadow(1, "rgba(110,60,5,.75)"),
                       },
                       children: titlePop.kind === "frame" ? "🎄 새 프레임 획득!" : "✨ 새 칭호 획득!",
                     }),
@@ -24659,8 +24664,7 @@ Error generating stack: ` +
                         fontSize: 13,
                         fontWeight: 900,
                         color: "#fff",
-                        WebkitTextStroke: "2px rgba(110,15,5,.75)",
-                        paintOrder: "stroke fill",
+                        textShadow: olShadow(1, "rgba(110,15,5,.75)"),
                       },
                       children: "😱 놓쳤어요!",
                     }),
@@ -25422,7 +25426,8 @@ Error generating stack: ` +
   /* ---- 강화 한도·효과 곡선 (끝없는 강화로 밸런스가 무너지지 않게) ----
      10단계까지는 예전과 같은 효과·가격, 그 뒤로는 효과는 조금씩만 늘고 가격은 크게 오르며 최대 단계에서 멈춤 */
   const UPG_MAX = { rod: 20, bobberLv: 20, bagLv: 30, house: 8 };
-  const AQUA_UPG_COSTS = [0, 3000, 7000, 15000, 30000, 55000, 90000, 150000];
+  /* 수족관 증축: 초반은 그대로, 4단계부터 올림 (전설·신화 고정 수익으로 후반이 금방 뚫려서) */
+  const AQUA_UPG_COSTS = [0, 3000, 7000, 15000, 35000, 70000, 120000, 200000];
   function aquariumCap(lv) {
     return 2 + Math.max(1, Math.min(UPG_MAX.house, lv ?? 1));
   }
@@ -29425,8 +29430,9 @@ Error generating stack: ` +
           r.jsx("div", {
             className: "mt-0.5 text-center text-[11.5px] font-bold text-slate-500",
             children: (() => {
-              let dexTotal = p.is_admin ? rs.filter((f) => f.zone <= topZone(p.lv)).length : rs.length,
-                dexVal = p.is_admin ? Math.min(p.dex ?? 0, dexTotal) : (p.dex ?? 0);
+              /* 마스터 프로필 도감: 150/전체(210) 로 고정 표시 */
+              let dexTotal = rs.length,
+                dexVal = p.is_admin ? Math.min(p.dex ?? 0, 150) : (p.dex ?? 0);
               return `🐟 ${Rt(p.catches ?? 0)}마리 · 📖 ${Rt(dexVal)}/${dexTotal}종`;
             })(),
           }),
