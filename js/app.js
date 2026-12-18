@@ -28701,7 +28701,7 @@ Error generating stack: ` +
                 return r.jsxs(
                   "div",
                   {
-                    style: { display: "flex", alignItems: "baseline", gap: 6, fontSize: 13, lineHeight: 1.35, color: "#f8fafc" },
+                    style: { display: "flex", alignItems: "baseline", gap: 6, fontSize: 12, lineHeight: 1.35, color: "#f8fafc" },
                     children: [
                       r.jsx("button", {
                         type: "button",
