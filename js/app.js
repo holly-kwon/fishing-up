@@ -16351,9 +16351,9 @@ Error generating stack: ` +
       fish: "assets/design/icon_fish.webp",
     },
     na = {
-      background: "rgba(13,42,80,.78)",
+      background: "rgba(8,28,58,.84)",
       border: "1px solid rgba(255,255,255,.35)",
-      boxShadow: "0 2px 8px rgba(10,30,60,.18)",
+      boxShadow: "0 2px 8px rgba(10,30,60,.22)",
     },
     ln = { background: "#ffffff", boxShadow: "0 2px 8px rgba(10,30,60,.12)" },
     Le = "#2f3a47";
