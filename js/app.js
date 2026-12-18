@@ -23769,6 +23769,7 @@ Error generating stack: ` +
                 }),
               }),
             g &&
+              n !== "idle" &&
               n !== "reel" &&
               n !== "boss" &&
               n !== "result" &&
