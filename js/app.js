@@ -22837,8 +22837,8 @@ Error generating stack: ` +
                         style: {
                           left: 12,
                           right: 12,
-                          top: "24dvh",
-                          padding: "28px 14px 16px",
+                          top: "21dvh",
+                          padding: "26px 14px 14px",
                           borderRadius: 24,
                           background:
                             "linear-gradient(180deg,#445d8c 0%,#2b3e63 52%,#1d2b48 100%)",
@@ -23071,17 +23071,17 @@ Error generating stack: ` +
                 style: {
                   zIndex: 7,
                   left: "76%",
-                  top: "max(37dvh, calc(77% - 178px))",
+                  top: "max(42dvh, calc(77% - 168px))",
                   width: 174,
                   transform: "translateX(-50%)",
                 },
                 children: [
                   r.jsxs("div", {
-                    style: { width: 162, margin: "0 auto 4px" },
+                    style: { width: 162, margin: "0 auto 2px" },
                     children: [
                       r.jsx("div", {
                         className:
-                          "rounded-full px-2.5 py-0.5 text-[13px] font-bold text-white whitespace-nowrap",
+                          "rounded-full px-2.5 py-0.5 text-[12px] font-bold text-white whitespace-nowrap",
                         style: na,
                         children: bossTier?.name ?? Gi,
                       }),
@@ -23094,28 +23094,28 @@ Error generating stack: ` +
                           style: { width: `${Math.max(0, Math.min(100, cd))}%`, background: "linear-gradient(180deg,#ff6b5e 0%,#e0483e 100%)" },
                         }),
                       }),
-                      /* 보스 체력 숫자: 막대만으로는 얼마 남았는지 헷갈려서 */
-                      r.jsx("div", {
-                        className: "font-sans",
-                        style: { marginTop: 2, color: "#fff", fontSize: 12, fontWeight: 900, textShadow: "0 1px 2px rgba(0,0,0,.6)" },
-                        children: `체력 ${Math.max(0, Math.round(cd))}%`,
-                      }),
-                      /* 남은 시간 */
                       r.jsxs("div", {
-                        className: bossLeft <= 5 ? "animate-pulse" : "",
-                        style: {
-                          margin: "5px auto 0",
-                          width: "fit-content",
-                          padding: "3px 14px 1px",
-                          borderRadius: 999,
-                          background: bossLeft <= 5 ? "#c62828" : bossLeft <= 10 ? "#e07a12" : "rgba(13,47,99,.85)",
-                          color: "#fff",
-                          fontSize: bossLeft <= 5 ? 20 : 17,
-                          fontWeight: 900,
-                          boxShadow: bossLeft <= 5 ? "0 0 12px rgba(255,80,80,.8)" : "0 2px 4px rgba(0,0,0,.25)",
-                          border: "1.5px solid rgba(255,255,255,.8)",
-                        },
-                        children: ["⏱ ", bossLeft, "초"],
+                        className: "mt-1 flex items-center justify-center gap-1.5 font-sans",
+                        children: [
+                          r.jsx("span", {
+                            style: { color: "#fff", fontSize: 12, fontWeight: 900, textShadow: "0 1px 2px rgba(0,0,0,.7)" },
+                            children: `체력 ${Math.max(0, Math.round(cd))}%`,
+                          }),
+                          r.jsxs("span", {
+                            className: bossLeft <= 5 ? "animate-pulse" : "",
+                            style: {
+                              padding: "1px 9px 0",
+                              borderRadius: 999,
+                              background: bossLeft <= 5 ? "#c62828" : bossLeft <= 10 ? "#e07a12" : "rgba(13,47,99,.88)",
+                              color: "#fff",
+                              fontSize: bossLeft <= 5 ? 16 : 14,
+                              fontWeight: 900,
+                              boxShadow: bossLeft <= 5 ? "0 0 10px rgba(255,80,80,.8)" : "0 2px 4px rgba(0,0,0,.25)",
+                              border: "1.5px solid rgba(255,255,255,.85)",
+                            },
+                            children: ["⏱ ", bossLeft, "초"],
+                          }),
+                        ],
                       }),
                     ],
                   }),
