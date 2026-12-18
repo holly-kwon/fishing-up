@@ -40,12 +40,12 @@ as $$
         select sum((e.value->>'catches')::int)
         from jsonb_each(case when jsonb_typeof(s.data->'perChar') = 'object' then s.data->'perChar' else '{}'::jsonb end) e
       ), 0)::int as catches,
-      case when s.data->>'weeklyRankWeek' is null
-        then coalesce((s.data->>'bossScore')::int, 0)
+      case when coalesce((s.data->>'weeklyMig1')::boolean, false) = false
+        then greatest(coalesce((s.data->>'weeklyBossScore')::int, 0), coalesce((s.data->>'bossScore')::int, 0))
         when (s.data->>'weeklyRankWeek')::int = floor((extract(epoch from now()) + 259200) / 604800)::int
         then coalesce((s.data->>'weeklyBossScore')::int, 0) else 0 end as boss_score,
-      case when s.data->>'weeklyRankWeek' is null
-        then coalesce((s.data->>'bestCombo')::int, 0)
+      case when coalesce((s.data->>'weeklyMig1')::boolean, false) = false
+        then greatest(coalesce((s.data->>'weeklyCombo')::int, 0), coalesce((s.data->>'bestCombo')::int, 0))
         when (s.data->>'weeklyRankWeek')::int = floor((extract(epoch from now()) + 259200) / 604800)::int
         then coalesce((s.data->>'weeklyCombo')::int, 0) else 0 end as best_combo,
       coalesce(case when jsonb_typeof(s.data->'dex') = 'array' then jsonb_array_length(s.data->'dex') end, 0) as dex,

@@ -21430,17 +21430,18 @@ Error generating stack: ` +
     H.useEffect(() => {
       if (e) {
         let wk = currentRankWeek();
-        if (e.weeklyRankWeek !== wk) {
-          let isFirstMig = e.weeklyRankWeek == null;
+        if (e.weeklyRankWeek !== wk || !e.weeklyMig1) {
+          let isFirstMig = !e.weeklyMig1;
           Dt((Z) => (
+            (Z.weeklyMig1 = !0),
             (Z.weeklyRankWeek = wk),
-            (Z.weeklyBossScore = isFirstMig ? (Z.bossScore ?? 0) : 0),
-            (Z.weeklyCombo = isFirstMig ? (Z.bestCombo ?? 0) : 0),
+            (Z.weeklyBossScore = isFirstMig ? Math.max(Z.weeklyBossScore ?? 0, Z.bossScore ?? 0) : 0),
+            (Z.weeklyCombo = isFirstMig ? Math.max(Z.weeklyCombo ?? 0, Z.bestCombo ?? 0) : 0),
             Z
           ));
         }
       }
-    }, [e?.weeklyRankWeek]);
+    }, [e?.weeklyRankWeek, e?.weeklyMig1]);
     H.useEffect(() => {
       if (!curLvRank) return;
       try {
