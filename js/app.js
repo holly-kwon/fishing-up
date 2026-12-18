@@ -25517,11 +25517,11 @@ Error generating stack: ` +
     }, [aq.length]);
 
     return r.jsxs("div", {
-      className: "fixed inset-0 z-30 flex items-center justify-center bg-black/55",
-      style: { top: 0, left: 0, right: 0, bottom: 0, minHeight: "100dvh" },
+      className: "fixed inset-0 z-30 flex items-center justify-center bg-[#063b5c]",
+      style: { top: 0, left: 0, right: 0, bottom: 0 },
       children: r.jsxs("div", {
         className: "relative h-full w-full max-w-[430px] overflow-hidden font-sans",
-        style: { background: "#063b5c", minHeight: "100%" },
+        style: { background: "#063b5c" },
         children: [
           /* 수족관 전체 배경 */
           r.jsx("img", {
