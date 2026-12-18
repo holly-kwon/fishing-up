@@ -29370,11 +29370,20 @@ Error generating stack: ` +
           r.jsxs("div", {
             className: "mt-2 text-center",
             children: [
-              r.jsx("div", {
+              r.jsxs("div", {
                 className: "flex items-center justify-center gap-2",
                 children: [
                   r.jsx(FrameAvatar, { frame: rankFrameOk(p), size: 34, children: r.jsx(FaceImg, { char: p.char }) }),
-                  r.jsx("div", { className: "text-[17px] font-black text-slate-800", children: p.nickname }),
+                  r.jsxs("div", {
+                    className: "text-[17px] font-black text-slate-800",
+                    children: [
+                      p.nickname,
+                      r.jsx("span", {
+                        style: { marginLeft: 5, fontSize: 11, fontWeight: 700, color: "#94a3b8" },
+                        children: `Lv.${p.lv ?? 1}`,
+                      }),
+                    ],
+                  }),
                 ],
               }),
               r.jsx("div", {
@@ -29389,7 +29398,11 @@ Error generating stack: ` +
           r.jsxs("div", {
             className: "mt-1.5 text-center text-[12px] font-bold text-slate-800",
             style: { color: "#1e293b" },
-            children: ["❤️ 받은 하트 ", Rt(aquaLikes), "개"],
+            children: ["❤️ ", Rt(aquaLikes)],
+          }),
+          r.jsx("div", {
+            className: "mt-0.5 text-center text-[11.5px] font-bold text-slate-500",
+            children: `🐟 ${Rt(p.catches ?? 0)}마리 · 📖 ${Rt(p.dex ?? 0)}/${rs.length}종`,
           }),
           r.jsx("div", {
             className: "mt-2 flex justify-center",
@@ -29436,11 +29449,11 @@ Error generating stack: ` +
       localMock = H.useMemo(() => {
         if (!isGuest || !isLocalTest) return [];
         let rows = [
-          { id: "m1", nickname: "하영", char: "hayoung", title: "보스 사냥꾼", lv: 19, boss_score: 48, best_combo: 32, is_me: !1, look: { frame: "frame_emperor" } },
-          { id: "m2", nickname: "미피", char: "yeri", title: "피버 마스터", lv: 16, boss_score: 36, best_combo: 25, is_me: !1, look: { frame: "frame_crown" } },
-          { id: "m3", nickname: "꼬봉", char: "jaeyong", title: "부자 낚시꾼", lv: 14, boss_score: 21, best_combo: 19, is_me: !1, look: { frame: "frame_gold" } },
-          { id: "m4", nickname: "예돌", char: "yeri", title: "초보 낚시꾼", lv: 11, boss_score: 12, best_combo: 14, is_me: !1, look: { frame: "frame_wave" } },
-          { id: "me", nickname: window.FOnline?.profile?.nickname || "체험 낚시꾼", char: t?.char ?? "hayoung", title: t?.titleOverride ?? t?.title ?? null, lv: t?.lv ?? 1, boss_score: t?.weeklyBossScore ?? 0, best_combo: t?.weeklyCombo ?? 0, is_me: !0, look: { frame: t?.frame ?? "frame_basic" } },
+          { id: "m1", nickname: "하영", char: "hayoung", title: "보스 사냥꾼", lv: 19, catches: 512, dex: 174, boss_score: 48, best_combo: 32, is_me: !1, look: { frame: "frame_emperor" } },
+          { id: "m2", nickname: "미피", char: "yeri", title: "피버 마스터", lv: 16, catches: 340, dex: 142, boss_score: 36, best_combo: 25, is_me: !1, look: { frame: "frame_crown" } },
+          { id: "m3", nickname: "꼬봉", char: "jaeyong", title: "부자 낚시꾼", lv: 14, catches: 265, dex: 118, boss_score: 21, best_combo: 19, is_me: !1, look: { frame: "frame_gold" } },
+          { id: "m4", nickname: "예돌", char: "yeri", title: "초보 낚시꾼", lv: 11, catches: 158, dex: 89, boss_score: 12, best_combo: 14, is_me: !1, look: { frame: "frame_wave" } },
+          { id: "me", nickname: window.FOnline?.profile?.nickname || "체험 낚시꾼", char: t?.char ?? "hayoung", title: t?.titleOverride ?? t?.title ?? null, lv: t?.lv ?? 1, catches: Object.values(t?.perChar ?? {}).reduce((a2, c2) => a2 + (c2?.catches ?? 0), 0), dex: (t?.dex ?? []).length, boss_score: t?.weeklyBossScore ?? 0, best_combo: t?.weeklyCombo ?? 0, is_me: !0, look: { frame: t?.frame ?? "frame_basic" } },
         ];
         rows.sort((a2, b2) => (sort === "combo" ? b2.best_combo - a2.best_combo : b2.boss_score - a2.boss_score) || b2.lv - a2.lv);
         return rows.map((x2, idx2) => ({ ...x2, rank: idx2 + 1 }));
