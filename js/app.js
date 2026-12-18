@@ -21551,7 +21551,12 @@ Error generating stack: ` +
       }
       let last = 0,
         g0 = n === "boss" ? "boss" : (Mr.current.fish?.grade ?? "일반"),
-        shouldMiss = n !== "boss" && (g0 === "신화" ? Math.random() >= 0.35 : Math.random() < 0.15),
+        shouldMiss =
+          n === "boss"
+            ? Math.random() < (bossTier?.tier === 3 ? 0.55 : bossTier?.tier === 2 ? 0.42 : 0.28)
+            : g0 === "신화"
+              ? Math.random() >= 0.35
+              : Math.random() < 0.15,
         iv = window.setInterval(() => {
           if (performance.now() - last < 700) return;
           let g = n === "boss" ? "boss" : (Mr.current.fish?.grade ?? "일반"),
