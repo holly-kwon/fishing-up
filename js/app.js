@@ -21431,7 +21431,13 @@ Error generating stack: ` +
       if (e) {
         let wk = currentRankWeek();
         if (e.weeklyRankWeek !== wk) {
-          Dt((Z) => ((Z.weeklyRankWeek = wk), (Z.weeklyBossScore = 0), (Z.weeklyCombo = 0), Z));
+          let isFirstMig = e.weeklyRankWeek == null;
+          Dt((Z) => (
+            (Z.weeklyRankWeek = wk),
+            (Z.weeklyBossScore = isFirstMig ? (Z.bossScore ?? 0) : 0),
+            (Z.weeklyCombo = isFirstMig ? (Z.bestCombo ?? 0) : 0),
+            Z
+          ));
         }
       }
     }, [e?.weeklyRankWeek]);
@@ -21853,7 +21859,10 @@ Error generating stack: ` +
         }
         /* 콤보는 Perfect 연속일 때만 쌓이고, Good 이면 끊김. 자동 보조 계정(autoAssist)은 콤보를 세지 않음 */
         let curWk = currentRankWeek();
-        if (Z.weeklyRankWeek !== curWk) ((Z.weeklyRankWeek = curWk), (Z.weeklyBossScore = 0), (Z.weeklyCombo = 0));
+        if (Z.weeklyRankWeek !== curWk) {
+          let firstMig = Z.weeklyRankWeek == null;
+          ((Z.weeklyRankWeek = curWk), (Z.weeklyBossScore = firstMig ? (Z.bossScore ?? 0) : 0), (Z.weeklyCombo = firstMig ? (Z.bestCombo ?? 0) : 0));
+        }
         if (K && !autoAssist()) ((Z.combo += 1), (Z.bestCombo = Math.max(Z.bestCombo, Z.combo)), (Z.weeklyCombo = Math.max(Z.weeklyCombo ?? 0, Z.combo)));
         else Z.combo = 0;
         /* 콤보 보너스: 5연속마다 코인 (연속 수 × 10, 최대 300) */
@@ -22121,7 +22130,10 @@ Error generating stack: ` +
       (Dt(
         (yt) => {
           let curWk = currentRankWeek();
-          if (yt.weeklyRankWeek !== curWk) ((yt.weeklyRankWeek = curWk), (yt.weeklyBossScore = 0), (yt.weeklyCombo = 0));
+          if (yt.weeklyRankWeek !== curWk) {
+            let firstMig = yt.weeklyRankWeek == null;
+            ((yt.weeklyRankWeek = curWk), (yt.weeklyBossScore = firstMig ? (yt.bossScore ?? 0) : 0), (yt.weeklyCombo = firstMig ? (yt.bestCombo ?? 0) : 0));
+          }
           return (
             (yt.bossGauge = isLocalTest ? 20 : 0),
             (yt.bossKills = (yt.bossKills ?? 0) + 1),
