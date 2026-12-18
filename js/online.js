@@ -360,6 +360,23 @@
     if (res.error) throw new Error(res.error.message || "댓글 삭제 실패");
     return res.data;
   };
+  api.getGlobalChat = async function () {
+    try {
+      var res = await sb.rpc("get_global_chat");
+      if (!res.error && Array.isArray(res.data)) return res.data;
+    } catch (e) {}
+    return null;
+  };
+  api.sendGlobalChat = async function (body) {
+    var res = await sb.rpc("send_global_chat", { chat_body: body });
+    if (res.error) throw new Error(res.error.message || "채팅 전송 실패");
+    return res.data;
+  };
+  api.deleteGlobalChat = async function (chatId) {
+    var res = await sb.rpc("delete_global_chat", { chat_id: chatId });
+    if (res.error) throw new Error(res.error.message || "채팅 삭제 실패");
+    return res.data;
+  };
 
   api.ready = (async function () {
     var s = await sb.auth.getSession();

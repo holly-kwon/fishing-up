@@ -20716,6 +20716,7 @@ Error generating stack: ` +
       [santaPop, setSantaPop] = H.useState(!1),
       [aquaNewCmt, setAquaNewCmt] = H.useState(!1),
       [topMenu, setTopMenu] = H.useState(!1),
+      [chatPick, setChatPick] = H.useState(null),
       /* 산타 선물상자 획득 팝업 { n: 모은 개수 } */
       [giftPop, setGiftPop] = H.useState(null),
       bossEndRef = H.useRef(0),
@@ -22654,6 +22655,39 @@ Error generating stack: ` +
                         }),
                       ],
                     }),
+                    /* 홈 화면 전체채팅 (플래티 말풍선 윗공간 좌측 정렬 · 반투명 딤드 · 낚시 중에도 유지) */
+                    !l &&
+                      r.jsx(GlobalChatBox, {
+                        s: e,
+                        say: Se,
+                        onPickAuthor: async (c2) => {
+                          let myId = window.FOnline?.user?.id || "guest",
+                            myTitle = e.titleOverride ?? e.title ?? null,
+                            found = null;
+                          try {
+                            if (pr?.getRanking && !window.FOnline?.isGuest) {
+                              let res = await pr.getRanking({ sort: "lv" });
+                              found = (res?.players ?? []).find((x) => (c2.author_id && x.id === c2.author_id) || x.nickname === c2.author_name) ?? null;
+                            }
+                          } catch {}
+                          if (!found) {
+                            let isMe = c2.author_id && c2.author_id === myId;
+                            found = {
+                              id: c2.author_id || "guest",
+                              nickname: c2.author_name || "낚시꾼",
+                              char: isMe ? (e.char ?? "jaeyong") : "jaeyong",
+                              lv: isMe ? (e.lv ?? 1) : 1,
+                              catches: 0,
+                              best_combo: 0,
+                              dex: 0,
+                              look: isMe
+                                ? { frame: e.frame ?? "frame_basic", title: myTitle, zone: e.zone ?? 1, house: e.house ?? 1, aquarium: e.aquarium ?? [], coordiEquip: e.coordiEquip, rod: e.rod ?? 1 }
+                                : { frame: "frame_basic", title: c2.author_title ?? null, zone: 1, house: 1, aquarium: [] },
+                            };
+                          }
+                          setChatPick(found);
+                        },
+                      }),
                     /* 콤보 피버 배지 (5콤보 이상) */
                     e.combo >= 5 &&
                       r.jsxs("div", {
@@ -24713,6 +24747,17 @@ Error generating stack: ` +
           }),
         l === "design" && r.jsx(Cg, { onClose: () => s("settings") }),
         l === "coordi" && r.jsx(Rg, { onClose: () => s("settings") }),
+        chatPick &&
+          r.jsx(PlayerCard, {
+            p: chatPick,
+            viewerTitle: e.titleOverride ?? e.title ?? null,
+            openMyAquarium: () => {
+              Dt((v) => ((v.aquariumSeen = !0), (v.aquariumCommentSeenAt = Date.now()), v));
+              setAquaNewCmt(!1);
+              s("aquarium");
+            },
+            onClose: () => setChatPick(null),
+          }),
         r.jsx("style", {
           children: `
         .ds-card { box-shadow: 0 3px 0 #d9be8c, 0 4px 10px rgba(13,42,80,.08); border: 1.5px solid #e2cba0; }
@@ -24853,6 +24898,8 @@ Error generating stack: ` +
     let [e, a] = H.useState("fish"),
       /* 마을별 도감 접기/펼치기: 처음엔 지금 있는 마을만 펼침 */
       [openZ, setOpenZ] = H.useState(() => ({ [t.zone ?? 1]: !0 })),
+      [mythToast, setMythToast] = H.useState(null),
+      mythTimerRef = H.useRef(0),
       newSet = new Set(t.dexNew ?? []),
       seenZonesRef = H.useRef(new Set([t.zone ?? 1])),
       adm = !1;
@@ -24872,6 +24919,28 @@ Error generating stack: ` +
     return r.jsxs("div", {
       style: { minHeight: "calc(82dvh - 86px)" },
       children: [
+        mythToast &&
+          r.jsx("div", {
+            style: {
+              position: "fixed",
+              top: "calc(env(safe-area-inset-top) + 18px)",
+              left: "50%",
+              transform: "translateX(-50%)",
+              zIndex: 50,
+              pointerEvents: "none",
+              maxWidth: "90vw",
+              borderRadius: 999,
+              background: "rgba(15,23,42,.92)",
+              border: "1.5px solid #f0cb78",
+              padding: "7px 14px",
+              fontSize: 12,
+              fontWeight: 700,
+              color: "#fff",
+              whiteSpace: "nowrap",
+              boxShadow: "0 6px 18px rgba(0,0,0,.35)",
+            },
+            children: mythToast,
+          }),
         r.jsxs("div", {
           className: "mb-2 flex items-center gap-2",
           children: [
@@ -24982,7 +25051,16 @@ Error generating stack: ` +
                                   style: {
                                     outline: `2px solid ${o ? ss[s.grade] : "#e2e8f0"}`,
                                   },
-                                  onClick: canHint ? () => (Snd("tap"), say?.(`✨ ${s.name} 획득 조건: ${s.hint}`)) : void 0,
+                                  onClick: canHint
+                                    ? () => {
+                                        Snd("tap");
+                                        let msg = `✨ ${s.name} 획득 조건: ${s.hint}`;
+                                        setMythToast(msg);
+                                        window.clearTimeout(mythTimerRef.current);
+                                        mythTimerRef.current = window.setTimeout(() => setMythToast(null), 2600);
+                                        say?.(msg);
+                                      }
+                                    : void 0,
                                   children: [
                                     o &&
                                       newSet.has(s.id) &&
@@ -27394,6 +27472,28 @@ Error generating stack: ` +
     return r.jsxs("div", {
       style: { minHeight: "calc(82dvh - 86px)" },
       children: [
+        mythToast &&
+          r.jsx("div", {
+            style: {
+              position: "fixed",
+              top: "calc(env(safe-area-inset-top) + 18px)",
+              left: "50%",
+              transform: "translateX(-50%)",
+              zIndex: 50,
+              pointerEvents: "none",
+              maxWidth: "90vw",
+              borderRadius: 999,
+              background: "rgba(15,23,42,.92)",
+              border: "1.5px solid #f0cb78",
+              padding: "7px 14px",
+              fontSize: 12,
+              fontWeight: 700,
+              color: "#fff",
+              whiteSpace: "nowrap",
+              boxShadow: "0 6px 18px rgba(0,0,0,.35)",
+            },
+            children: mythToast,
+          }),
         r.jsxs("div", {
           className: "mb-2 flex flex-wrap items-center gap-1.5",
           children: [
@@ -28468,6 +28568,178 @@ Error generating stack: ` +
     };
     if (f in rules && !rules[f]) return "frame_basic";
     return f;
+  }
+  function GlobalChatBox({ s: t, say, onPickAuthor }) {
+    let [rows, setRows] = H.useState(() => {
+        try {
+          return JSON.parse(localStorage.getItem("fup_global_chat_v1") || "[]");
+        } catch {
+          return [];
+        }
+      }),
+      [expanded, setExpanded] = H.useState(!1),
+      [txt, setTxt] = H.useState(""),
+      [busy, setBusy] = H.useState(!1),
+      listRef = H.useRef(null),
+      myId = window.FOnline?.user?.id || "guest",
+      myTitle = t?.titleOverride ?? t?.title ?? null;
+
+    H.useEffect(() => {
+      let alive = !0,
+        load = () => {
+          if (window.FOnline?.getGlobalChat && !window.FOnline?.isGuest) {
+            window.FOnline.getGlobalChat().then((res) => {
+              if (alive && Array.isArray(res)) setRows(res);
+            });
+          } else {
+            try {
+              setRows(JSON.parse(localStorage.getItem("fup_global_chat_v1") || "[]"));
+            } catch {}
+          }
+        };
+      load();
+      let tid = setInterval(load, 10000);
+      return () => {
+        alive = !1;
+        clearInterval(tid);
+      };
+    }, []);
+
+    H.useEffect(() => {
+      if (expanded && listRef.current) listRef.current.scrollTop = listRef.current.scrollHeight;
+    }, [expanded, rows.length]);
+
+    async function handleSend(ev) {
+      ev?.preventDefault?.();
+      let body = txt.trim();
+      if (!body || busy) return;
+      if (window.FOnline?.isGuest && location.hostname !== "localhost" && location.hostname !== "127.0.0.1") {
+        return say?.("로그인 후 채팅할 수 있어요!");
+      }
+      setBusy(!0);
+      try {
+        if (window.FOnline?.sendGlobalChat && !window.FOnline?.isGuest) {
+          let res = await window.FOnline.sendGlobalChat(body);
+          if (Array.isArray(res)) setRows(res);
+        } else {
+          let nick = window.FOnline?.profile?.nickname || "체험 낚시꾼",
+            next = [{ id: Date.now(), author_id: myId, author_name: nick, author_title: myTitle, body }, ...rows].slice(0, 30);
+          localStorage.setItem("fup_global_chat_v1", JSON.stringify(next));
+          setRows(next);
+        }
+        setTxt("");
+        Snd("tap");
+      } catch (err) {
+        say?.(err?.message || "채팅 전송 실패");
+      } finally {
+        setBusy(!1);
+      }
+    }
+
+    async function handleDel(id) {
+      if (busy) return;
+      setBusy(!0);
+      try {
+        if (window.FOnline?.deleteGlobalChat && !window.FOnline?.isGuest) {
+          let res = await window.FOnline.deleteGlobalChat(id);
+          if (Array.isArray(res)) setRows(res);
+        } else {
+          let next = rows.filter((x) => x.id !== id);
+          localStorage.setItem("fup_global_chat_v1", JSON.stringify(next));
+          setRows(next);
+        }
+        Snd("tap");
+      } catch (err) {
+        say?.(err?.message || "삭제 실패");
+      } finally {
+        setBusy(!1);
+      }
+    }
+
+    let shown = [...(expanded ? rows : rows.slice(0, 3))].reverse();
+    return r.jsxs("div", {
+      onClick: (ev) => ev.stopPropagation(),
+      onPointerDown: (ev) => ev.stopPropagation(),
+      className: "font-sans",
+      style: {
+        position: "absolute",
+        left: 10,
+        width: "80%",
+        top: 84,
+        zIndex: 6,
+        borderRadius: 12,
+        background: "rgba(13, 42, 80, 0.58)",
+        backdropFilter: "blur(3px)",
+        border: "1px solid rgba(203,213,225,.45)",
+        padding: "5px 8px",
+        display: "flex",
+        flexDirection: "column",
+        gap: 3,
+      },
+      children: [
+        r.jsxs("div", {
+          style: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 6 },
+          children: [
+            r.jsx("span", { style: { fontSize: 11, fontWeight: 800, color: "#e2e8f0" }, children: "💬 전체채팅" }),
+            r.jsx("button", {
+              type: "button",
+              onClick: () => setExpanded((v) => !v),
+              style: { minHeight: 0, padding: "1px 4px", background: "transparent", border: "none", fontSize: 10, fontWeight: 700, color: "#cbd5e1" },
+              children: expanded ? "접기 ▴" : "펼치기 ▾",
+            }),
+          ],
+        }),
+        r.jsx("div", {
+          ref: listRef,
+          className: "chat-scroll",
+          style: { maxHeight: expanded ? 140 : "none", overflowY: expanded ? "auto" : "visible", display: "flex", flexDirection: "column", gap: 2, paddingRight: expanded ? 4 : 0 },
+          children: shown.length
+            ? shown.map((c2) => {
+                let isMine = c2.author_id && c2.author_id === myId,
+                  tId = c2.author_title ?? (isMine ? myTitle : null),
+                  tIcon = tId ? titleIcon(tId) : "";
+                return r.jsxs(
+                  "div",
+                  {
+                    style: { display: "flex", alignItems: "baseline", gap: 6, fontSize: 11.5, lineHeight: 1.35, color: "#f8fafc" },
+                    children: [
+                      r.jsx("button", {
+                        type: "button",
+                        onClick: () => onPickAuthor?.(c2),
+                        style: { minHeight: 0, padding: 0, background: "transparent", border: "none", fontWeight: 800, color: isMine ? "#fde68a" : "#93c5fd", flexShrink: 0, cursor: "pointer" },
+                        children: tIcon ? `${tIcon} ${c2.author_name}` : c2.author_name,
+                      }),
+                      r.jsx("span", { style: { flex: 1, minWidth: 0, wordBreak: "break-word", fontWeight: 500, color: "#f1f5f9" }, children: c2.body }),
+                    ],
+                  },
+                  c2.id,
+                );
+              })
+            : r.jsx("div", { style: { fontSize: 11, fontWeight: 500, color: "#cbd5e1" }, children: "첫 전체채팅을 남겨보세요!" }),
+        }),
+        expanded &&
+          r.jsxs("form", {
+            onSubmit: handleSend,
+            style: { display: "flex", gap: 4, alignItems: "center", marginTop: 1 },
+            children: [
+              r.jsx("input", {
+                type: "text",
+                maxLength: 80,
+                value: txt,
+                onChange: (ev) => setTxt(ev.target.value),
+                placeholder: "채팅 입력…",
+                style: { flex: 1, minWidth: 0, minHeight: 0, height: 24, boxSizing: "border-box", borderRadius: 6, border: "1px solid #cbd5e1", outline: "none", background: "rgba(255,255,255,.92)", padding: "0 7px", fontSize: 11, lineHeight: "22px", color: "#0f172a" },
+              }),
+              r.jsx("button", {
+                type: "submit",
+                disabled: busy || !txt.trim(),
+                style: { minHeight: 0, height: 24, boxSizing: "border-box", border: "1px solid transparent", padding: "0 8px", borderRadius: 6, background: busy || !txt.trim() ? "rgba(148,163,184,.55)" : "#0ea5e9", color: "#fff", fontSize: 11, lineHeight: "22px", fontWeight: 700, flexShrink: 0 },
+                children: "전송",
+              }),
+            ],
+          }),
+      ],
+    });
   }
   function PlayerCard({ p, viewerTitle = null, openMyAquarium, onClose }) {
     let stageRef = H.useRef(null),

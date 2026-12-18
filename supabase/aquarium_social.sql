@@ -45,12 +45,13 @@ begin
       select jsonb_agg(jsonb_build_object(
         'id', c.id,
         'author_id', c.author_id,
-        'author_name', c.author_name,
+        'author_name', coalesce(pr.nickname, c.author_name),
         'author_title', coalesce(nullif(sv.data->>'titleOverride', ''), sv.data->>'title'),
         'body', c.body,
         'created_at', c.created_at
       ) order by c.created_at desc)
       from (select * from public.aquarium_comments where owner_id = target_id order by created_at desc limit 30) c
+      left join public.profiles pr on pr.id = c.author_id
       left join public.saves sv on sv.user_id = c.author_id
     ), '[]'::jsonb)
   );
