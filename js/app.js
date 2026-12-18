@@ -21905,10 +21905,11 @@ Error generating stack: ` +
         }
         return (Yr(Z, v.exp), Z);
       }),
-        v.grade === "신화" &&
+        /* 전설·신화 잡으면 전체채팅 공지 (전설 노랑 · 신화 빨강, 색은 채팅 화면에서 '신화 [' 로 구분) */
+        (v.grade === "전설" || v.grade === "신화") &&
           (() => {
             let nick = window.FOnline?.profile?.nickname || "낚시꾼",
-              msg = `🎉 ${nick}님이 신화 [${v.name}] (${yt}cm)${jo(v.name, "을", "를").slice(v.name.length)} 낚았습니다!`;
+              msg = `🎉 ${nick}님이 ${v.grade} [${v.name}] (${yt}cm)${jo(v.name, "을", "를").slice(v.name.length)} 낚았습니다!`;
             if (window.FOnline?.sendGlobalChat && !window.FOnline?.isGuest) {
               window.FOnline.sendGlobalChat(msg).then(() => window.dispatchEvent(new Event("fup-chat-refresh"))).catch(() => {});
             } else {
@@ -29079,7 +29080,8 @@ Error generating stack: ` +
                     tId = c2.author_title ?? (isMine ? myTitle : null),
                     tIcon = tId ? titleIcon(tId) : "";
                   if (isSys) {
-                    let sysBody = c2.body.replace(/\[([^\]]+)\](\s*\([^)]+\))을\(를\)/g, (_, nm, cm) => `[${nm}]${cm}${jo(nm, "을", "를").slice(nm.length)}`);
+                    let isMyth = c2.body.includes("님이 신화 ["),
+                      sysBody = c2.body.replace(/\[([^\]]+)\](\s*\([^)]+\))을\(를\)/g, (_, nm, cm) => `[${nm}]${cm}${jo(nm, "을", "를").slice(nm.length)}`);
                     return r.jsx(
                       "div",
                       {
@@ -29087,9 +29089,9 @@ Error generating stack: ` +
                           fontSize: 12,
                           lineHeight: 1.35,
                           fontWeight: 800,
-                          color: "#fde047",
-                          background: "rgba(250,204,21,.16)",
-                          border: "1px solid rgba(250,204,21,.34)",
+                          color: isMyth ? "#fca5a5" : "#fde047",
+                          background: isMyth ? "rgba(239,68,68,.2)" : "rgba(250,204,21,.16)",
+                          border: isMyth ? "1px solid rgba(248,113,113,.45)" : "1px solid rgba(250,204,21,.34)",
                           borderRadius: 8,
                           padding: "2px 6px",
                           wordBreak: "break-word",
