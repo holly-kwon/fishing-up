@@ -28492,7 +28492,7 @@ Error generating stack: ` +
                           }),
                           r.jsxs("div", {
                             className: "text-[12px] font-bold text-slate-500",
-                            children: [i.cm, "cm"],
+                            children: [i.cm, "cm · 수족관 +", Rt(aquaDailyCoin(i.fishId, i.price)), "/일"],
                           }),
                         ],
                       }),
@@ -28504,6 +28504,7 @@ Error generating stack: ` +
                             alt: "",
                             className: "h-[18px] w-[18px]",
                           }),
+                          "+",
                           Rt(i.price),
                         ],
                       }),
