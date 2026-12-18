@@ -22412,8 +22412,8 @@ Error generating stack: ` +
                   children: [
                     /* 왼쪽: 낚시터 칩 (보스 게이지는 낚시하기 버튼 왼쪽 링으로 옮김) */
                     r.jsxs("div", {
-                      className: `ml-2.5 flex min-w-0 max-w-[140px] flex-col items-start transition-opacity duration-200 ${n === "reel" || n === "boss" ? "pointer-events-none opacity-0" : "opacity-100"}`,
-                      style: { position: "relative", zIndex: 10, gap: 2 },
+                      className: `ml-2.5 flex min-w-0 flex-col items-start transition-opacity duration-200 ${n === "reel" || n === "boss" ? "pointer-events-none opacity-0" : "opacity-100"}`,
+                      style: { position: "relative", zIndex: 10, gap: 2, maxWidth: 144 },
                       children: [
                         r.jsxs("button", {
                           "aria-label": "낚시터 이동",
