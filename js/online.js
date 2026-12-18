@@ -42,6 +42,23 @@
 
   /* ---------------- 저장 ---------------- */
 
+  var tabSid = Math.random().toString(36).slice(2) + Date.now().toString(36);
+  var sessionKicked = false;
+  function kickDuplicate() {
+    if (sessionKicked) return;
+    sessionKicked = true;
+    if (document.getElementById("fup-dup-kick")) return;
+    var wrap = document.createElement("div");
+    wrap.id = "fup-dup-kick";
+    wrap.style.cssText = "position:fixed;inset:0;z-index:99999;background:rgba(10,25,55,.88);display:flex;align-items:center;justify-content:center;padding:24px;font-family:sans-serif;";
+    wrap.innerHTML = '<div style="width:100%;max-width:340px;background:#f8f0df;border:2px solid #e8c88a;border-radius:22px;padding:22px 18px;text-align:center;box-shadow:0 12px 32px rgba(0,0,0,.4);">'
+      + '<div style="font-size:18px;font-weight:900;color:#1e293b;margin-bottom:8px;">다른 창에서 접속되었어요</div>'
+      + '<div style="font-size:13px;font-weight:600;color:#475569;line-height:1.5;margin-bottom:16px;">같은 계정이 다른 기기나 새 창에서 열려<br>데이터 보호를 위해 이 창을 중단했어요.</div>'
+      + '<button type="button" onclick="location.reload()" style="width:100%;padding:11px;border-radius:14px;border:0;background:#1f7fc4;color:#fff;font-size:14px;font-weight:800;cursor:pointer;">다시 접속하기 (새로고침)</button>'
+      + '</div>';
+    document.body.appendChild(wrap);
+  }
+
   api.loadSave = async function () {
     var res = await sb.from("saves").select("data").eq("user_id", api.user.id).maybeSingle();
     if (res.error) throw res.error;
@@ -49,13 +66,21 @@
     // 캐릭터는 프로필이 기준
     data.char = api.profile.char;
     data.onboarded = true;
+    data._sid = tabSid;
+    try { window.localStorage.setItem("fup_sid_" + api.user.id, tabSid); } catch (e) {}
+    if (res.data) {
+      sb.from("saves").upsert({ user_id: api.user.id, data: data, updated_at: new Date().toISOString() }).then(function () {});
+    }
     return JSON.stringify(data);
   };
 
   var saving = Promise.resolve();
   api.putSave = function (str) {
+    if (sessionKicked) return saving;
     var data = JSON.parse(str);
+    data._sid = tabSid;
     saving = saving.then(function () {
+      if (sessionKicked) return;
       return sb
         .from("saves")
         .upsert({ user_id: api.user.id, data: data, updated_at: new Date().toISOString() })
@@ -334,6 +359,23 @@
     // 다른 기기에서 로그아웃 등으로 세션이 끝나면 첫 화면으로
     sb.auth.onAuthStateChange(function (ev) {
       if (ev === "SIGNED_OUT") window.location.reload();
+    });
+    // 동시 접속 제한: 같은 브라우저 다른 탭은 즉시, 다른 기기는 15초마다/복귀 시 확인
+    window.addEventListener("storage", function (ev) {
+      if (api.user && ev.key === "fup_sid_" + api.user.id && ev.newValue && ev.newValue !== tabSid) {
+        kickDuplicate();
+      }
+    });
+    function checkRemoteSid() {
+      if (!api.user || sessionKicked) return;
+      sb.from("saves").select("data").eq("user_id", api.user.id).maybeSingle().then(function (res) {
+        var rsid = res && res.data && res.data.data && res.data.data._sid;
+        if (rsid && rsid !== tabSid) kickDuplicate();
+      });
+    }
+    window.setInterval(checkRemoteSid, 15000);
+    document.addEventListener("visibilitychange", function () {
+      if (!document.hidden) checkRemoteSid();
     });
   })();
 })();
