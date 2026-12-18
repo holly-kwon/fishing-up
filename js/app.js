@@ -21665,11 +21665,11 @@ Error generating stack: ` +
        신화는 늘 조금씩 나오고, 낚시터마다 정해진 조건을 맞추면 훨씬 잘 나옴:
        햇살 거북(c16) 특수 미끼 · 최재용(j16) 10콤보 · 하용이(h16) 5콤보 · 최예리(f19) 특수 미끼 + 5콤보 · 꿀떡이(s30) 특수 미끼 + 10콤보 · 고스트플래티(g30) 특수 미끼 + 15콤보 */
     const GRADE_ODDS = {
-      /* 신화 하향: 기본 0.3 · 콤보 0.5 · 특수 2 · 조건+특수 6 (조건만은 아래에서 2) */
-      base: [45, 22, 13, 6, 3, 0.3],
-      combo: [40, 21, 16, 8, 4, 0.5],
-      special: [18, 18, 34, 18, 9, 3],
-      condSpecial: [20, 20, 25, 13, 7, 6],
+      /* 신화 살짝 하향: 기본 0.2 · 콤보 0.35 · 특수 2 · 조건+특수 4 (조건만은 아래에서 1.2) */
+      base: [45, 22, 13, 6, 3, 0.2],
+      combo: [40, 21, 16, 8, 4, 0.35],
+      special: [19, 18, 34, 18, 9, 2],
+      condSpecial: [21, 20, 25, 13, 7, 4],
     };
     function mythCond(id, v, M) {
       if (id === "c16") return M;
@@ -21686,11 +21686,11 @@ Error generating stack: ` +
         myth = v.zone === SANTA_Z ? null : O.find((K) => K.grade === "신화"),
         cond = myth ? mythCond(myth.id, v, M) : !1,
         odds = (cond && M ? GRADE_ODDS.condSpecial : M ? GRADE_ODDS.special : v.combo >= 5 ? GRADE_ODDS.combo : GRADE_ODDS.base).slice();
-      /* 조건만 맞추고 특수 미끼는 없을 때: 신화 2%, 나머지는 비율대로 줄임 */
+      /* 조건만 맞추고 특수 미끼는 없을 때: 신화 1.2%, 나머지는 비율대로 줄임 */
       if (cond && !M) {
         let rest = odds.slice(0, 5).reduce((a, b) => a + b, 0),
           total = rest + odds[5];
-        odds = odds.slice(0, 5).map((x) => (x * (total - 2)) / rest).concat(2);
+        odds = odds.slice(0, 5).map((x) => (x * (total - 1.2)) / rest).concat(1.2);
       }
       /* 펫·칭호·찌 강화·핫타임 보너스는 레어 이상 등급을 더 키움 */
       let bonus =
