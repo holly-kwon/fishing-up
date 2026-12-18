@@ -22655,8 +22655,9 @@ Error generating stack: ` +
                         }),
                       ],
                     }),
-                    /* 홈 화면 전체채팅 (플래티 말풍선 윗공간 좌측 정렬 · 반투명 딤드 · 낚시 중에도 유지) */
-                    !l &&
+                    /* 홈 화면 전체채팅 (idle/result에서만 표시 · 낚시 중에는 사라지고 끝나면 다시 노출) */
+                    (n === "idle" || n === "result") &&
+                      !l &&
                       r.jsx(GlobalChatBox, {
                         s: e,
                         say: Se,
@@ -23260,7 +23261,7 @@ Error generating stack: ` +
                   name: Hr.name,
                   signal: q,
                   flip: !0,
-                  speaking: g && n !== "reel" && n !== "boss",
+                  speaking: g && n !== "idle" && n !== "result" && n !== "reel" && n !== "boss",
                   speechNonce: k,
                 }),
               }),
