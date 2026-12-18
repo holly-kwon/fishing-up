@@ -28585,6 +28585,9 @@ Error generating stack: ` +
       viewMode = forceClosed ? 0 : chatMode,
       [txt, setTxt] = H.useState(""),
       [busy, setBusy] = H.useState(!1),
+      [unread, setUnread] = H.useState(0),
+      lastSeenIdRef = H.useRef(rows[0]?.id ?? null),
+      hadRowsRef = H.useRef(rows.length > 0),
       listRef = H.useRef(null),
       myId = window.FOnline?.user?.id || "guest",
       myTitle = t?.titleOverride ?? t?.title ?? null;
@@ -28609,6 +28612,28 @@ Error generating stack: ` +
         clearInterval(tid);
       };
     }, []);
+
+    H.useEffect(() => {
+      let topId = rows[0]?.id ?? null;
+      if (!hadRowsRef.current && rows.length > 0) {
+        hadRowsRef.current = !0;
+        lastSeenIdRef.current = topId;
+        setUnread(0);
+        return;
+      }
+      if (viewMode > 0) {
+        lastSeenIdRef.current = topId;
+        setUnread(0);
+        return;
+      }
+      if (!rows.length) return;
+      if (lastSeenIdRef.current == null) {
+        lastSeenIdRef.current = topId;
+        return;
+      }
+      let idx = rows.findIndex((x) => x.id === lastSeenIdRef.current);
+      setUnread(idx === -1 ? rows.length : idx);
+    }, [rows, viewMode]);
 
     H.useEffect(() => {
       if (viewMode === 2 && listRef.current) listRef.current.scrollTop = listRef.current.scrollHeight;
@@ -28684,7 +28709,29 @@ Error generating stack: ` +
         r.jsxs("div", {
           style: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, flexShrink: 0 },
           children: [
-            r.jsx("span", { style: { fontSize: 12.5, fontWeight: 800, color: "#e2e8f0" }, children: "💬 전체채팅" }),
+            r.jsxs("span", {
+              style: { display: "inline-flex", alignItems: "center", gap: 5, fontSize: 12.5, fontWeight: 800, color: "#e2e8f0" },
+              children: [
+                "💬 전체채팅",
+                viewMode === 0 &&
+                  unread > 0 &&
+                  r.jsx("span", {
+                    style: {
+                      minWidth: 16,
+                      height: 16,
+                      padding: "0 5px",
+                      borderRadius: 999,
+                      background: "#ef4444",
+                      color: "#fff",
+                      fontSize: 10,
+                      fontWeight: 900,
+                      lineHeight: "16px",
+                      textAlign: "center",
+                    },
+                    children: unread > 99 ? "99+" : unread,
+                  }),
+              ],
+            }),
             r.jsxs("div", {
               style: { display: "flex", alignItems: "center", gap: 6 },
               children: [
