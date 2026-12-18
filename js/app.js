@@ -28679,7 +28679,7 @@ Error generating stack: ` +
         width: chatMode === 0 ? "auto" : "80%",
         top: 66,
         maxHeight: chatMode === 2 ? "calc((100% - 166px) * 0.55)" : "none",
-        zIndex: 10,
+        zIndex: 18,
         borderRadius: 12,
         ...na,
         padding: "5px 8px",
