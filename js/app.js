@@ -28692,7 +28692,7 @@ Error generating stack: ` +
         r.jsx("div", {
           ref: listRef,
           className: "chat-scroll",
-          style: { maxHeight: expanded ? 160 : "none", overflowY: expanded ? "auto" : "visible", display: "flex", flexDirection: "column", gap: 3, paddingRight: expanded ? 4 : 0 },
+          style: { maxHeight: expanded ? 280 : "none", overflowY: expanded ? "auto" : "visible", display: "flex", flexDirection: "column", gap: 3, paddingRight: expanded ? 4 : 0 },
           children: shown.length
             ? shown.map((c2) => {
                 let isMine = c2.author_id && c2.author_id === myId,
