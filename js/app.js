@@ -20588,6 +20588,10 @@ Error generating stack: ` +
       },
       freeBaitDate: "",
       dexRewards: [],
+      aquarium: [],
+      aquariumClaimDate: "",
+      aquariumCommentSeenAt: 0,
+      aquariumSeen: !1,
       quest: Ug(),
     }),
     cn = {
@@ -20710,6 +20714,7 @@ Error generating stack: ` +
       /* 보물상자 미니게임: 상자 3개 중 하나 고르기 { prizes:[...3], pick:null|0..2 } */
       [chestGame, setChestGame] = H.useState(null),
       [santaPop, setSantaPop] = H.useState(!1),
+      [aquaNewCmt, setAquaNewCmt] = H.useState(!1),
       /* 산타 선물상자 획득 팝업 { n: 모은 개수 } */
       [giftPop, setGiftPop] = H.useState(null),
       bossEndRef = H.useRef(0),
@@ -20781,6 +20786,8 @@ Error generating stack: ` +
           /* 로컬에 저장된 우편 수령 기록 병합 (다른 창 덮어쓰기 방지) */
           let lm = readLocalClaimedMails();
           if (lm.length) v.mailClaimed = [...new Set([...(v.mailClaimed ?? []), ...lm])];
+          v.aquarium = Array.isArray(v.aquarium) ? v.aquarium.map((it) => (it?.placedAt ? it : { ...it, placedAt: Date.now() })) : [];
+          if ((v.house ?? 1) > UPG_MAX.house) v.house = Math.min(UPG_MAX.house, Math.max(1, Math.round((v.house / 20) * UPG_MAX.house)));
         } catch {}
       if (v.quest.date !== ms()) v.quest = Ug();
       /* 오늘의 목표 물고기 퀘스트: 열린 마을의 에픽 이하 어종 중 하나, 하루 동안 고정 (전설·신화가 뽑혀 있던 예전 목표는 다시 뽑음) */
@@ -20856,6 +20863,39 @@ Error generating stack: ` +
       /* "오늘 하루 열지 않기"를 누른 날이 아니면 접속할 때마다 띄움 */
       if (si.on && e.santaPopDay !== si.day) setSantaPop(!0);
     }, [!!e]);
+    /* 수족관 신규 댓글 실시간 확인 + 읽음 동기화 (하트는 뱃지 알림 제외) */
+    H.useEffect(() => {
+      if (!e) return;
+      let uid = window.FOnline?.user?.id,
+        seenAt = e.aquariumCommentSeenAt ?? 0,
+        check = () => {
+          if (uid && window.FOnline?.getAquariumSocial && !window.FOnline?.isGuest) {
+            window.FOnline.getAquariumSocial(uid).then((res) => {
+              let top = res?.comments?.[0],
+                latest = top?.created_at ? Date.parse(top.created_at) : 0;
+              setAquaNewCmt(Boolean(top && top.author_id !== uid && latest > seenAt));
+            });
+          } else {
+            try {
+              let all = JSON.parse(localStorage.getItem("fup_aqua_social_v1") || "{}"),
+                row = all[uid || "local"],
+                top = row?.comments?.[0],
+                latest = top?.created_at ? Date.parse(top.created_at) : Number(top?.id) || 0;
+              setAquaNewCmt(Boolean(top && top.author_id !== (uid || "guest") && latest > seenAt));
+            } catch {}
+          }
+        };
+      check();
+      let tid = setInterval(check, 30000),
+        onVis = () => {
+          if (!document.hidden) check();
+        };
+      document.addEventListener("visibilitychange", onVis);
+      return () => {
+        clearInterval(tid);
+        document.removeEventListener("visibilitychange", onVis);
+      };
+    }, [!!e, e?.aquariumCommentSeenAt]);
     /* 산타마을로 이동 (우상단 버튼·이벤트 창 공용) */
     function goSanta() {
       if (n !== "idle" && n !== "result") return Se("낚시가 끝난 뒤에 이동할 수 있어요");
@@ -21334,9 +21374,9 @@ Error generating stack: ` +
       Jg = e && e.bossGauge >= 20 ? 1 : 0,
       Wg = e && baitHere(e) <= 0 ? 1 : 0,
       Fg = e && e.bag.length >= ws ? 1 : 0,
-      /* 빨간 배지는 꼭 봐야 할 때만: 도감 새로 등록(숫자, 도감을 열면 사라짐), 미끼가 떨어졌을 때 상점.
-         (받을 퀘스트 보상은 위 아이콘, 보스는 링 버튼) */
-      Ig = { dex: Kg, shop: Wg },
+      aquaBadge = e && (!e.aquariumSeen || aquaAllFull(e.aquarium) || aquaNewCmt) ? 1 : 0,
+      /* 빨간 배지는 꼭 봐야 할 때만: 도감 새로 등록(숫자, 도감을 열면 사라짐), 미끼가 떨어졌을 때 상점, 수족관 만충·새 댓글. */
+      Ig = { dex: Kg, shop: Wg, pet: aquaBadge },
       _s = H.useMemo(() => {
         let v = Li.filter(
           (M) => e?.pets.includes(M.id),
@@ -21962,7 +22002,7 @@ Error generating stack: ` +
     }
     /* 판매 배율: 펫·칭호·집 + 핫타임 판매 +20%(핫타임 마을에서 팔 때, 그 마을 어종에만 붙음 — 다른 마을에서 잡아 온 물고기는 제외) */
     function sellMult() {
-      let base = 1 + _s.sell + titleBonus.sell + houseSell(e.house),
+      let base = 1 + _s.sell + titleBonus.sell,
         hotSell = e.zone === hotZone.zone && hotZone.type === "sell";
       return (B) => base + (hotSell && rs.find((f) => f.id === B.fishId)?.zone === hotZone.zone ? 0.2 : 0);
     }
@@ -24557,6 +24597,7 @@ Error generating stack: ` +
         l &&
           l !== "design" &&
           l !== "coordi" &&
+          l !== "aquarium" &&
           r.jsxs(H3, {
             title: D3(l),
             onClose: () => s(null),
@@ -24584,14 +24625,14 @@ Error generating stack: ` +
                   },
                 }),
               l === "gear" && r.jsx(U3, { s: e, update: Dt, say: Se }),
-              l === "pet" && r.jsx(B3, { s: e, update: Dt, say: Se }),
+              l === "pet" && r.jsx(B3, { s: e, update: Dt, say: Se, aquaNewCmt, openAquarium: () => { Dt((v) => ((v.aquariumSeen = !0), (v.aquariumCommentSeenAt = Date.now()), v)); setAquaNewCmt(!1); s("aquarium"); } }),
               l === "spot" &&
                 r.jsx(Q3, { s: e, hot: hotZone, update: Dt, say: Se, close: () => s(null) }),
               l === "titles" && r.jsx(TitleModal, { s: e, update: Dt, say: Se }),
               l === "frame" && r.jsx(FrameModal, { s: e, update: Dt, say: Se }),
               l === "shop" &&
                 r.jsx(L3, { s: e, update: Dt, say: Se, tab: o, setTab: c }),
-              l === "bag" && r.jsx(G3, { s: e, bagCap: ws, sellAll: () => cb(!0), quote: (() => { let v = sellMult(); return Math.round(e.bag.reduce((X, B) => X + B.price * v(B), 0)); })() }),
+              l === "bag" && r.jsx(G3, { s: e, update: Dt, say: Se, bagCap: ws, sellAll: () => cb(!0), quote: (() => { let v = sellMult(); return Math.round(e.bag.reduce((X, B) => X + B.price * v(B), 0)); })() }),
               l === "mail" && r.jsx(MailModal, { s: e, update: Dt, say: Se }),
               l === "quest" && r.jsx(X3, { s: e, update: Dt, say: Se }),
               l === "rank" && r.jsx(Z3, { s: e }),
@@ -24605,6 +24646,18 @@ Error generating stack: ` +
                   openCoordi: () => s("coordi"),
                 }),
             ],
+          }),
+        l === "aquarium" &&
+          r.jsx(AquariumModal, {
+            s: e,
+            update: Dt,
+            say: Se,
+            sellMult: sellMult(),
+            ownerId: window.FOnline?.user?.id || "local",
+            ownerName: window.FOnline?.profile?.nickname || "내 수족관",
+            onReadComments: () => setAquaNewCmt(!1),
+            onOpenBag: () => s("bag"),
+            onClose: () => s(null),
           }),
         l === "design" && r.jsx(Cg, { onClose: () => s("settings") }),
         l === "coordi" && r.jsx(Rg, { onClose: () => s("settings") }),
@@ -24669,6 +24722,7 @@ Error generating stack: ` +
       dex: "물고기 도감",
       gear: "낚시 장비 강화",
       pet: "펫·홈",
+      aquarium: "우리집 수족관",
       spot: "낚시터 이동",
       shop: "상점",
       mail: "우편함",
@@ -24983,25 +25037,47 @@ Error generating stack: ` +
 
   /* ---- 강화 한도·효과 곡선 (끝없는 강화로 밸런스가 무너지지 않게) ----
      10단계까지는 예전과 같은 효과·가격, 그 뒤로는 효과는 조금씩만 늘고 가격은 크게 오르며 최대 단계에서 멈춤 */
-  const UPG_MAX = { rod: 20, bobberLv: 20, bagLv: 30, house: 20 };
+  const UPG_MAX = { rod: 20, bobberLv: 20, bagLv: 30, house: 8 };
+  const AQUA_UPG_COSTS = [0, 3000, 7000, 15000, 30000, 55000, 90000, 150000];
+  function aquariumCap(lv) {
+    return 2 + Math.max(1, Math.min(UPG_MAX.house, lv ?? 1));
+  }
+  function aquaDailyCoin(fishId, price) {
+    let f = rs.find((x) => x.id === fishId),
+      g = f?.grade ?? "일반",
+      p = price ?? f?.price ?? 0;
+    if (g === "신화") return Math.min(1500, Math.round(p * 0.05));
+    if (g === "전설") return Math.min(1200, Math.round(p * 0.08));
+    if (g === "에픽") return Math.round(p * 0.15);
+    if (g === "레어") return Math.round(p * 0.25);
+    return Math.round(p * 0.5);
+  }
+  function aquaFishAccrued(it, now = Date.now()) {
+    let daily = aquaDailyCoin(it.fishId, it.price);
+    if (!daily) return 0;
+    let elapsed = Math.max(0, Math.min(86400000, now - (it.placedAt ?? now)));
+    return Math.floor((daily * elapsed) / 86400000);
+  }
+  function aquaAllFull(aq, now = Date.now()) {
+    let arr = Array.isArray(aq) ? aq : [];
+    return arr.length > 0 && arr.every((it) => now - (it.placedAt ?? now) >= 86400000);
+  }
   function upgLv(key, lv) {
     return Math.max(1, Math.min(UPG_MAX[key] ?? 99, lv ?? 1));
   }
   /* 강화 가격: 10단계까지 단계 × 기본값, 그 뒤로는 단계마다 35%씩 더 비싸짐 */
   /* 강화 비용 (lv = 지금 단계, 다음 단계로 올리는 값)
-     초반: 낚싯대 1,000 + 단계당 800 · 황금 찌 800 + 단계당 600 · 가방 1,000 + 단계당 1,000 · 집 5,000부터
-     후반: 10단계가 넘으면 가파르게 오르는 값(단계 × 기본값 × (1 + 넘은 단계 × 0.35)) 중 더 비싼 쪽 */
+     초반: 낚싯대 1,000 + 단계당 800 · 황금 찌 800 + 단계당 600 · 가방 1,000 + 단계당 1,000 · 수족관 별도 테이블 */
   const UPG_BASE = { rod: 350, bobberLv: 300, bagLv: 400, house: 1500 };
   function upgCost(lv, key) {
+    if (key === "house") return AQUA_UPG_COSTS[Math.max(1, lv)] ?? 0;
     let n = Math.max(1, lv) - 1,
       base = UPG_BASE[key] ?? 0,
-      /* 11강부터 오르는 기울기: 가방 0.25 · 집 0.24 (11강 이후 약 20% 인하), 낚싯대·찌는 0.35 */
-      steep = lv <= 10 ? lv * base : Math.round((lv * base * (1 + (lv - 10) * (key === "bagLv" ? 0.25 : key === "house" ? 0.24 : 0.35))) / 10) * 10,
+      steep = lv <= 10 ? lv * base : Math.round((lv * base * (1 + (lv - 10) * (key === "bagLv" ? 0.25 : 0.35))) / 10) * 10,
       flat =
         key === "rod" ? 1000 + 800 * n
         : key === "bobberLv" ? 800 + 600 * n
         : key === "bagLv" ? 1000 + 1000 * n
-        : key === "house" ? 5000 + Math.round((n * 5000) / 19 / 100) * 100
         : 0;
     return Math.max(flat, steep);
   }
@@ -25137,11 +25213,1069 @@ Error generating stack: ` +
   }
 
   /* ============================================================
+   * 수족관 하우스 내부 화면 (전체 화면 씬: 헤엄·일일 코인·증축·가방·좋아요·댓글)
+   * ============================================================ */
+  function AquariumModal({ s: t, update: e, say: a, sellMult: sm = 1, readOnly = !1, ownerId = "local", ownerName = "", viewerTitle = null, onReadComments, onOpenBag, onClose }) {
+    let aq = Array.isArray(t?.aquarium) ? t.aquarium : [],
+      houseLv = Math.max(1, Math.min(UPG_MAX.house, t?.house ?? 1)),
+      cap = aquariumCap(houseLv),
+      houseMax = houseLv >= UPG_MAX.house,
+      nextCost = upgCost(houseLv, "house"),
+      totalDaily = aq.reduce((sum, it) => sum + aquaDailyCoin(it.fishId, it.price), 0),
+      [nowTs, setNowTs] = H.useState(() => Date.now()),
+      totalAccrued = aq.reduce((sum, it) => sum + aquaFishAccrued(it, nowTs), 0),
+      isFull = aquaAllFull(aq, nowTs),
+      canClaim = !readOnly && totalAccrued > 0,
+      myId = window.FOnline?.user?.id || "guest",
+      myTitle = viewerTitle ?? t?.title ?? null,
+      [drawer, setDrawer] = H.useState(null), /* null | 'list' | 'bag' */
+      [cmtExpanded, setCmtExpanded] = H.useState(!1),
+      [pickPlayer, setPickPlayer] = H.useState(null),
+      [social, setSocial] = H.useState({ likes: 0, likedToday: !1, usedToday: 0, comments: [] }),
+      [cmtText, setCmtText] = H.useState(""),
+      [editCmtId, setEditCmtId] = H.useState(null),
+      [editCmtText, setEditCmtText] = H.useState(""),
+      [delConfirmId, setDelConfirmId] = H.useState(null),
+      [fishTip, setFishTip] = H.useState(null),
+      [busy, setBusy] = H.useState(!1),
+      swimRef = H.useRef([]),
+      cmtListRef = H.useRef(null),
+      [tick, setTick] = H.useState(0);
+
+    H.useEffect(() => {
+      if (cmtExpanded && cmtListRef.current) {
+        cmtListRef.current.scrollTop = cmtListRef.current.scrollHeight;
+      }
+    }, [cmtExpanded, social.comments.length]);
+
+    H.useEffect(() => {
+      let id = setInterval(() => setNowTs(Date.now()), 15000);
+      return () => clearInterval(id);
+    }, []);
+    H.useEffect(() => {
+      let prev = window.FSound?.playing?.();
+      window.FSound?.bgm?.("aquarium");
+      return () => {
+        if (prev !== void 0 && prev !== "aquarium") window.FSound?.bgm?.(prev);
+      };
+    }, []);
+
+    /* 좋아요/댓글 불러오기 (DB 우선, 미연결 시 localStorage 폴백) */
+    function loadLocalSocial() {
+      try {
+        let all = JSON.parse(localStorage.getItem("fup_aqua_social_v1") || "{}"),
+          row = all[ownerId] ?? { likes: 0, likeMap: {}, comments: [] },
+          me = window.FOnline?.user?.id || "guest",
+          today = ms(),
+          used = Object.values(all).filter((r2) => r2?.likeMap?.[`${me}_${today}`]).length;
+        return { likes: row.likes ?? 0, likedToday: !!row.likeMap?.[`${me}_${today}`], usedToday: used, comments: row.comments ?? [] };
+      } catch {
+        return { likes: 0, likedToday: !1, usedToday: 0, comments: [] };
+      }
+    }
+    H.useEffect(() => {
+      let alive = !0,
+        fetchSocial = () => {
+          if (window.FOnline?.getAquariumSocial && ownerId && ownerId !== "local") {
+            window.FOnline.getAquariumSocial(ownerId).then((res) => {
+              if (!alive || !res) return;
+              setSocial(res);
+              if (!readOnly) {
+                e?.((v) => ((v.aquariumCommentSeenAt = Date.now()), v));
+                onReadComments?.();
+              }
+            });
+          } else {
+            setSocial(loadLocalSocial());
+          }
+        };
+      setSocial(loadLocalSocial());
+      fetchSocial();
+      if (!readOnly) {
+        e?.((v) => ((v.aquariumCommentSeenAt = Date.now()), v));
+        onReadComments?.();
+      }
+      let pollId = setInterval(fetchSocial, 15000);
+      return () => {
+        alive = !1;
+        clearInterval(pollId);
+      };
+    }, [ownerId, readOnly]);
+
+    async function handleLike() {
+      if (!readOnly || busy) return;
+      if (window.FOnline?.isGuest && location.hostname !== "localhost" && location.hostname !== "127.0.0.1") {
+        return a?.("로그인 후 이용할 수 있어요!");
+      }
+      if (social.likedToday) return a?.("오늘 이미 이 수족관에 하트를 눌렀어요!");
+      if (social.usedToday >= 10) return a?.("오늘 하트 10회를 모두 사용했어요!");
+      setBusy(!0);
+      try {
+        if (window.FOnline?.likeAquarium && !window.FOnline?.isGuest && ownerId !== "local") {
+          let res = await window.FOnline.likeAquarium(ownerId);
+          setSocial(res);
+        } else {
+          let all = JSON.parse(localStorage.getItem("fup_aqua_social_v1") || "{}"),
+            row = all[ownerId] ?? { likes: 0, likeMap: {}, comments: [] },
+            me = window.FOnline?.user?.id || "guest",
+            today = ms();
+          row.likes = (row.likes ?? 0) + 1;
+          row.likeMap = { ...(row.likeMap ?? {}), [`${me}_${today}`]: !0 };
+          all[ownerId] = row;
+          localStorage.setItem("fup_aqua_social_v1", JSON.stringify(all));
+          setSocial(loadLocalSocial());
+        }
+        Snd("reward");
+        a?.(`❤️ ${ownerName}님의 수족관에 좋아요!`);
+      } catch (err) {
+        a?.(err?.message || "좋아요를 보낼 수 없어요");
+      } finally {
+        setBusy(!1);
+      }
+    }
+
+    async function handleComment(ev) {
+      ev?.preventDefault?.();
+      let txt = cmtText.trim();
+      if (!txt || busy) return;
+      if (window.FOnline?.isGuest && location.hostname !== "localhost" && location.hostname !== "127.0.0.1") {
+        return a?.("로그인 후 이용할 수 있어요!");
+      }
+      setBusy(!0);
+      try {
+        if (window.FOnline?.commentAquarium && !window.FOnline?.isGuest && ownerId !== "local") {
+          let res = await window.FOnline.commentAquarium(ownerId, txt);
+          setSocial(res);
+        } else {
+          let all = JSON.parse(localStorage.getItem("fup_aqua_social_v1") || "{}"),
+            row = all[ownerId] ?? { likes: 0, likeMap: {}, comments: [] },
+            nick = window.FOnline?.profile?.nickname || "나";
+          row.comments = [{ id: Date.now(), author_id: myId, author_name: nick, author_title: myTitle, body: txt }, ...(row.comments ?? [])].slice(0, 30);
+          all[ownerId] = row;
+          localStorage.setItem("fup_aqua_social_v1", JSON.stringify(all));
+          setSocial(loadLocalSocial());
+        }
+        setCmtText("");
+        Snd("tap");
+      } catch (err) {
+        a?.(err?.message || "댓글 등록 실패");
+      } finally {
+        setBusy(!1);
+      }
+    }
+
+    async function handleEditComment(ev, cmtId) {
+      ev?.preventDefault?.();
+      let txt = editCmtText.trim();
+      if (!txt || busy) return;
+      setBusy(!0);
+      try {
+        if (window.FOnline?.editAquariumComment && !window.FOnline?.isGuest && ownerId !== "local") {
+          let res = await window.FOnline.editAquariumComment(cmtId, txt);
+          setSocial(res);
+        } else {
+          let all = JSON.parse(localStorage.getItem("fup_aqua_social_v1") || "{}"),
+            row = all[ownerId] ?? { likes: 0, likeMap: {}, comments: [] };
+          row.comments = (row.comments ?? []).map((c2) => (c2.id === cmtId ? { ...c2, body: txt } : c2));
+          all[ownerId] = row;
+          localStorage.setItem("fup_aqua_social_v1", JSON.stringify(all));
+          setSocial(loadLocalSocial());
+        }
+        setEditCmtId(null);
+        setEditCmtText("");
+        Snd("tap");
+      } catch (err) {
+        a?.(err?.message || "댓글 수정 실패");
+      } finally {
+        setBusy(!1);
+      }
+    }
+
+    async function handleDeleteComment(cmtId) {
+      if (busy) return;
+      setBusy(!0);
+      try {
+        if (window.FOnline?.deleteAquariumComment && !window.FOnline?.isGuest && ownerId !== "local") {
+          let res = await window.FOnline.deleteAquariumComment(cmtId);
+          setSocial(res);
+        } else {
+          let all = JSON.parse(localStorage.getItem("fup_aqua_social_v1") || "{}"),
+            row = all[ownerId] ?? { likes: 0, likeMap: {}, comments: [] };
+          row.comments = (row.comments ?? []).filter((c2) => c2.id !== cmtId);
+          all[ownerId] = row;
+          localStorage.setItem("fup_aqua_social_v1", JSON.stringify(all));
+          setSocial(loadLocalSocial());
+        }
+        if (editCmtId === cmtId) setEditCmtId(null);
+        Snd("tap");
+      } catch (err) {
+        a?.(err?.message || "댓글 삭제 실패");
+      } finally {
+        setBusy(!1);
+      }
+    }
+
+    async function openAuthorCard(c2) {
+      let found = null;
+      try {
+        if (pr?.getRanking && !window.FOnline?.isGuest) {
+          let rows = await pr.getRanking({ sort: "lv" });
+          found = (rows ?? []).find((x) => (c2.author_id && x.id === c2.author_id) || x.nickname === c2.author_name) ?? null;
+        }
+      } catch {}
+      if (!found) {
+        let isMe = c2.author_id && c2.author_id === myId;
+        found = {
+          id: c2.author_id || "guest",
+          nickname: c2.author_name || "낚시꾼",
+          char: isMe ? (t?.char ?? "jaeyong") : "jaeyong",
+          lv: isMe ? (t?.lv ?? 5) : 1,
+          catches: 0,
+          best_combo: 0,
+          dex: 0,
+          look: isMe
+            ? {
+                frame: t?.frame ?? "frame_basic",
+                title: myTitle,
+                zone: t?.zone ?? 1,
+                house: t?.house ?? 1,
+                aquarium: Array.isArray(t?.aquarium) ? t.aquarium : [],
+                coordiEquip: t?.coordiEquip,
+                rod: t?.rod ?? 1,
+              }
+            : { frame: "frame_basic", title: c2.author_title ?? null, zone: 1, house: 1, aquarium: [] },
+        };
+      }
+      setPickPlayer(found);
+    }
+
+    /* 생동감 있는 헤엄치기: 속도 강약 + 부드러운 상하 유영 + 간헐적 방향 전환 */
+    H.useEffect(() => {
+      swimRef.current = aq.map((it, idx) => {
+        let dir = idx % 2 === 0 ? 1 : -1,
+          y = 22 + ((idx * 13) % 52);
+        return {
+          key: `${it.fishId}_${idx}`,
+          x: 14 + ((idx * 23) % 70),
+          y,
+          ty: y,
+          baseSpd: 0.032 + ((idx % 5) * 0.011),
+          dir,
+          phase: idx * 1.7,
+          turnAt: performance.now() + 2500 + (idx % 4) * 1400,
+        };
+      });
+    }, [aq.map((x) => x.fishId).join(",")]);
+    H.useEffect(() => {
+      if (!aq.length) return;
+      let raf = 0,
+        last = performance.now(),
+        step = (now) => {
+          let dt = Math.min(50, now - last);
+          last = now;
+          for (let f of swimRef.current) {
+            let boost = f.boostUntil && now < f.boostUntil ? 2.4 : 1,
+              surge = (0.65 + 0.55 * Math.sin(now / 700 + f.phase)) * boost;
+            f.x += f.dir * f.baseSpd * surge * (dt / 16);
+            f.y += (f.ty - f.y) * 0.018 * (dt / 16);
+            if (f.x < 9) { f.x = 9; f.dir = 1; f.ty = 22 + Math.random() * 54; }
+            if (f.x > 91) { f.x = 91; f.dir = -1; f.ty = 22 + Math.random() * 54; }
+            if (now >= f.turnAt) {
+              f.ty = 22 + Math.random() * 54;
+              if (Math.random() < 0.35 && f.x > 20 && f.x < 80) f.dir *= -1;
+              f.turnAt = now + 2600 + Math.random() * 3200;
+            }
+          }
+          setTick(now);
+          raf = requestAnimationFrame(step);
+        };
+      raf = requestAnimationFrame(step);
+      return () => cancelAnimationFrame(raf);
+    }, [aq.length]);
+
+    return r.jsxs("div", {
+      className: "fixed inset-0 z-30 flex items-center justify-center bg-black/55",
+      children: r.jsxs("div", {
+        className: "relative h-full w-full max-w-[430px] overflow-hidden font-sans",
+        style: { background: "#063b5c" },
+        children: [
+          /* 수족관 전체 배경 */
+          r.jsx("img", {
+            src: "assets/bg-aquarium.jpg",
+            alt: "수족관 배경",
+            style: { position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" },
+          }),
+          /* 수족관 물방울 상승 효과 (항시 재생) */
+          r.jsx("div", {
+            style: { position: "absolute", inset: 0, pointerEvents: "none", overflow: "hidden", zIndex: 1 },
+            children: Array.from({ length: 16 }, (_, bi) => {
+              let sz = 5 + (bi % 4) * 3.5,
+                left = 6 + ((bi * 19) % 88),
+                dur = 5.4 + (bi % 5) * 1.1,
+                delay = -((bi * 0.85) % dur),
+                sway = (bi % 2 === 0 ? 1 : -1) * (8 + (bi % 3) * 5);
+              return r.jsx(
+                "span",
+                {
+                  style: {
+                    position: "absolute",
+                    left: `${left}%`,
+                    bottom: `${4 + (bi % 3) * 6}%`,
+                    width: sz,
+                    height: sz,
+                    borderRadius: 999,
+                    border: "1px solid rgba(255,255,255,.72)",
+                    background: "radial-gradient(circle at 32% 30%, rgba(255,255,255,.78), rgba(186,230,253,.18) 65%, transparent)",
+                    opacity: 0,
+                    animation: `aquaBubbleRise ${dur}s ease-in ${delay}s infinite`,
+                    ["--bsway"]: `${sway}px`,
+                  },
+                },
+                `ab_${bi}`,
+              );
+            }),
+          }),
+          /* 헤엄치는 물고기들 (실제 cm 및 FISH_BOX 비례 크기, 섀도우 없음, 생동감 있는 유영) */
+          aq.map((it, idx) => {
+            let f = rs.find((x) => x.id === it.fishId),
+              sw = swimRef.current[idx] ?? { x: 50, y: 48, dir: 1, ty: 48, phase: 0 },
+              bob = Math.sin(tick / 420 + sw.phase) * 5,
+              tilt = Math.max(-10, Math.min(10, (sw.ty - sw.y) * 0.45 + Math.cos(tick / 420 + sw.phase) * 3.5)),
+              cmVal = Math.max(5, Number(it.cm ?? f?.minCm ?? 20)),
+              norm = Math.min(1, Math.max(0, (Math.pow(cmVal, 0.44) - Math.pow(5, 0.44)) / (Math.pow(1500, 0.44) - Math.pow(5, 0.44)))),
+              bodyPx = 64 + norm * 246,
+              bx = FISH_BOX[it.fishId] ?? [0.5, 0.5, 0.84, 0.6],
+              sz = Math.round(bodyPx / Math.max(0.5, Math.max(bx[2], bx[3]))),
+              facingRight = sw.dir > 0;
+            return r.jsx(
+              "img",
+              {
+                src: xr[it.fishId],
+                alt: f?.name ?? "",
+                onClick: () => {
+                  Snd("tap");
+                  if (swimRef.current[idx]) {
+                    let cur = swimRef.current[idx];
+                    cur.dir *= -1;
+                    cur.ty = 22 + Math.random() * 54;
+                    cur.boostUntil = performance.now() + 750;
+                  }
+                  let tipId = Date.now();
+                  setFishTip({ id: tipId, x: sw.x, y: sw.y, name: f?.name ?? it.fishId, cm: it.cm });
+                  setTimeout(() => setFishTip((cur) => (cur?.id === tipId ? null : cur)), 1800);
+                },
+                style: {
+                  position: "absolute",
+                  left: `${sw.x}%`,
+                  top: `${sw.y}%`,
+                  width: sz,
+                  height: sz,
+                  objectFit: "contain",
+                  cursor: "pointer",
+                  userSelect: "none",
+                  zIndex: 2,
+                  transform: `translate(-50%, calc(-50% + ${bob.toFixed(1)}px)) scaleX(${facingRight ? -1 : 1}) rotate(${tilt.toFixed(1)}deg)`,
+                },
+              },
+              `${it.fishId}_${idx}`,
+            );
+          }),
+          fishTip &&
+            r.jsx("div", {
+              style: {
+                position: "absolute",
+                left: `${Math.max(16, Math.min(84, fishTip.x))}%`,
+                top: `${Math.max(16, fishTip.y - 7)}%`,
+                transform: "translate(-50%, -100%)",
+                zIndex: 5,
+                pointerEvents: "none",
+                borderRadius: 999,
+                background: "rgba(255,255,255,.95)",
+                border: "1.5px solid #e8c88a",
+                padding: "3px 9px",
+                fontSize: 11,
+                fontWeight: 700,
+                color: "#0f172a",
+                whiteSpace: "nowrap",
+                boxShadow: "0 3px 10px rgba(0,0,0,.22)",
+              },
+              children: `${fishTip.name} · ${fishTip.cm}cm`,
+            }),
+          !aq.length &&
+            r.jsx("div", {
+              style: {
+                position: "absolute",
+                inset: 0,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                padding: 24,
+                textAlign: "center",
+                color: "#fff",
+                fontWeight: 700,
+                fontSize: 14,
+                textShadow: "0 1px 4px rgba(0,0,0,.5)",
+                pointerEvents: "none",
+              },
+              children: readOnly ? "아직 전시한 물고기가 없어요" : "가방에서 물고기를 눌러 수족관으로 보내보세요!",
+            }),
+          /* 상단 헤더 + 안내 + 일일 코인 정산하기 */
+          r.jsxs("div", {
+            style: {
+              position: "relative",
+              zIndex: 5,
+              padding: "calc(env(safe-area-inset-top) + 10px) 12px 0",
+              display: "flex",
+              flexDirection: "column",
+              gap: 7,
+            },
+            children: [
+              r.jsxs("div", {
+                style: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 6 },
+                children: [
+                  r.jsx("button", {
+                    type: "button",
+                    onClick: onClose,
+                    style: {
+                      padding: "6px 11px",
+                      borderRadius: 999,
+                      background: "rgba(10,35,68,.7)",
+                      border: "1px solid rgba(255,255,255,.32)",
+                      color: "#fff",
+                      fontSize: 12,
+                      fontWeight: 700,
+                    },
+                    children: "← 나가기",
+                  }),
+                  r.jsx("div", {
+                    style: {
+                      padding: "5px 11px",
+                      borderRadius: 999,
+                      background: "rgba(10,35,68,.7)",
+                      border: "1px solid rgba(255,255,255,.25)",
+                      color: "#fff",
+                      fontSize: 12,
+                      fontWeight: 700,
+                    },
+                    children: readOnly ? `🐠 ${ownerName} (${aq.length}/${cap}마리)` : `🐠 ${houseLv}단계 (${aq.length}/${cap}마리)`,
+                  }),
+                  !readOnly &&
+                    r.jsx("button", {
+                      type: "button",
+                      disabled: houseMax || (t?.coins ?? 0) < nextCost,
+                      onClick: () => {
+                        if (houseMax || (t?.coins ?? 0) < nextCost) return;
+                        Snd("reward");
+                        e((v) => ((v.coins -= nextCost), (v.house = Math.min(UPG_MAX.house, (v.house ?? 1) + 1)), v));
+                        a(`🐠 수족관 ${houseLv + 1}단계 증축! (${cap + 1}마리)`);
+                      },
+                      style: {
+                        padding: "6px 11px",
+                        borderRadius: 999,
+                        background: houseMax ? "rgba(51,65,85,.75)" : (t?.coins ?? 0) >= nextCost ? "#0ea5e9" : "rgba(51,65,85,.65)",
+                        border: "1px solid rgba(255,255,255,.32)",
+                        color: "#fff",
+                        fontSize: 12,
+                        fontWeight: 700,
+                        opacity: !houseMax && (t?.coins ?? 0) < nextCost ? 0.65 : 1,
+                      },
+                      children: houseMax ? "최대 단계" : `증축 ${Rt(nextCost)}`,
+                    }),
+                ],
+              }),
+              !readOnly &&
+                r.jsx("div", {
+                  style: {
+                    padding: "6px 11px",
+                    borderRadius: 12,
+                    background: "rgba(10,35,68,.62)",
+                    border: "1px solid rgba(186,230,253,.3)",
+                    color: "#e0f2fe",
+                    fontSize: 11,
+                    fontWeight: 600,
+                    lineHeight: 1.4,
+                    wordBreak: "keep-all",
+                  },
+                  children: "💡 배치 후 24시간 동안 물고기 판매가 비례 코인이 쌓여요 (교체 시 누적분+판매가 지급) · 일반/고급 50% · 레어 25% · 에픽 15% · 전설 8%(최대1,200) · 신화 5%(최대1,500)",
+                }),
+              /* 설명글 바로 아래: 일일 수족관 코인 정산하기 + 목록/가방 버튼 (본인 수족관만 노출) */
+              !readOnly &&
+                r.jsxs("div", {
+                  style: {
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    gap: 6,
+                    padding: "7px 10px",
+                    borderRadius: 14,
+                    background: "rgba(248,240,223,.93)",
+                    border: "1.5px solid #e8c88a",
+                    boxShadow: "0 3px 10px rgba(0,0,0,.2)",
+                  },
+                  children: [
+                    r.jsxs("div", {
+                      style: { display: "flex", alignItems: "center", gap: 5, fontSize: 12, fontWeight: 700, color: "#92400e", minWidth: 0 },
+                      children: [
+                        r.jsx("img", { src: Ot.coin, alt: "", style: { width: 16, height: 16, flexShrink: 0 } }),
+                        r.jsxs("span", {
+                          style: { whiteSpace: "nowrap" },
+                          children: aq.length > 0 ? ["+", Rt(totalAccrued), " / ", Rt(totalDaily), "코인"] : ["+0코인/일"],
+                        }),
+                      ],
+                    }),
+                    r.jsxs("div", {
+                      style: { display: "flex", alignItems: "center", gap: 5, flexShrink: 0 },
+                      children: [
+                        aq.length > 0 &&
+                          r.jsxs("button", {
+                            type: "button",
+                            onClick: () => setDrawer((d) => (d === "list" ? null : "list")),
+                            style: {
+                              padding: "5px 9px",
+                              borderRadius: 999,
+                              background: drawer === "list" ? "#1e293b" : "#fff",
+                              border: "1.5px solid #e2cba0",
+                              color: drawer === "list" ? "#fff" : "#334155",
+                              fontSize: 11,
+                              fontWeight: 700,
+                            },
+                            children: ["🐠 목록 ", aq.length],
+                          }),
+                        r.jsx("button", {
+                          type: "button",
+                          onClick: () => setDrawer((d) => (d === "bag" ? null : "bag")),
+                          style: {
+                            padding: "5px 9px",
+                            borderRadius: 999,
+                            background: drawer === "bag" ? "#1e293b" : "#fff",
+                            border: "1.5px solid #e2cba0",
+                            color: drawer === "bag" ? "#fff" : "#334155",
+                            fontSize: 11,
+                            fontWeight: 700,
+                          },
+                          children: "🎒 가방",
+                        }),
+                        r.jsx("button", {
+                          type: "button",
+                          disabled: !canClaim,
+                          onClick: () => {
+                            if (!canClaim) return;
+                            Snd("reward");
+                            let now = Date.now(),
+                              today = ms();
+                            e((v) => {
+                              v.coins = (v.coins ?? 0) + totalAccrued;
+                              v.aquariumClaimDate = today;
+                              v.aquarium = (v.aquarium ?? []).map((it) => ({ ...it, placedAt: now }));
+                              return v;
+                            });
+                            setNowTs(now);
+                            a(`🐠 수족관 누적 수익 +${Rt(totalAccrued)}코인 정산 완료!`);
+                          },
+                          style: {
+                            padding: "5px 9px",
+                            borderRadius: 999,
+                            background: canClaim ? "#facc15" : "#fef08a",
+                            border: "1.5px solid #eab308",
+                            color: "#713f12",
+                            fontSize: 11,
+                            fontWeight: 700,
+                            opacity: canClaim ? 1 : 0.78,
+                            whiteSpace: "nowrap",
+                          },
+                          children: aq.length <= 0 ? "물고기 없음" : totalAccrued <= 0 ? "적립 중…" : isFull ? "정산하기 (가득!)" : "정산하기",
+                        }),
+                      ],
+                    }),
+                  ],
+                }),
+            ],
+          }),
+          /* 중앙 팝업 드로어: 전시 목록 / 가방 (창 밖으로 튀어나가지 않게 고정 영역 내부 스크롤) */
+          ((drawer === "list" && aq.length > 0) || (!readOnly && drawer === "bag")) &&
+            r.jsx("div", {
+              onClick: () => setDrawer(null),
+              style: {
+                position: "absolute",
+                left: 12,
+                right: 12,
+                top: 132,
+                bottom: "calc(env(safe-area-inset-bottom) + 14px)",
+                zIndex: 8,
+                display: "flex",
+                flexDirection: "column",
+                justifyContent: "center",
+              },
+              children: r.jsxs("div", {
+                onClick: (ev) => ev.stopPropagation(),
+                style: {
+                  maxHeight: "60%",
+                  borderRadius: 16,
+                  background: "rgba(248,240,223,.98)",
+                  border: "1.5px solid #e8c88a",
+                  padding: 10,
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: 8,
+                  boxShadow: "0 10px 28px rgba(0,0,0,.35)",
+                  overflow: "hidden",
+                },
+                children: [
+                  r.jsxs("div", {
+                    style: { display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 12, fontWeight: 700, color: "#475569", padding: "0 4px", flexShrink: 0 },
+                    children: [
+                      r.jsx("span", {
+                        children:
+                          drawer === "list"
+                            ? `전시 중인 물고기 (${aq.length}/${cap})`
+                            : `🎒 가방에서 수족관으로 보내기 (${(t?.bag ?? []).length}마리)`,
+                      }),
+                      r.jsx("button", { type: "button", onClick: () => setDrawer(null), style: { fontSize: 12, fontWeight: 700, color: "#64748b", padding: "2px 6px" }, children: "닫기 ✕" }),
+                    ],
+                  }),
+                  r.jsx("div", {
+                    className: "aqua-scroll",
+                    style: { flex: 1, minHeight: 0, overflowY: "auto", overflowX: "hidden", display: "flex", flexDirection: "column", gap: 6, paddingRight: 6 },
+                    children:
+                      drawer === "list"
+                        ? aq.map((it, idx) => {
+                            let f = rs.find((x) => x.id === it.fishId),
+                              daily = aquaDailyCoin(it.fishId, it.price),
+                              accrued = aquaFishAccrued(it, nowTs),
+                              mult = typeof sm === "function" ? sm(it) : Number(sm) || 1,
+                              sellCoin = Math.round((it.price ?? f?.price ?? 0) * mult),
+                              totalPay = sellCoin + accrued;
+                            return r.jsxs(
+                              "div",
+                              {
+                                style: { display: "flex", alignItems: "center", gap: 8, borderRadius: 12, background: "#fff", padding: "6px 8px", border: "1px solid #e2e8f0", flexShrink: 0 },
+                                children: [
+                                  r.jsx("img", { src: xr[it.fishId], alt: f?.name ?? "", style: { width: 34, height: 34, objectFit: "contain", flexShrink: 0 } }),
+                                  r.jsxs("div", {
+                                    style: { flex: 1, minWidth: 0 },
+                                    children: [
+                                      r.jsxs("div", {
+                                        style: { fontSize: 12, fontWeight: 700, color: "#1e293b", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" },
+                                        children: [
+                                          f?.name ?? it.fishId,
+                                          " ",
+                                          r.jsx("span", { style: { fontSize: 10, fontWeight: 600, color: ss[f?.grade] }, children: f?.grade }),
+                                        ],
+                                      }),
+                                      r.jsxs("div", {
+                                        style: { fontSize: 10, fontWeight: 600, color: "#64748b" },
+                                        children: [it.cm, "cm · 누적 +", Rt(accrued), " / 일 +", Rt(daily)],
+                                      }),
+                                    ],
+                                  }),
+                                  !readOnly &&
+                                    r.jsx("button", {
+                                      type: "button",
+                                      onClick: () => {
+                                        Snd("coin");
+                                        e((v) => {
+                                          let arr = [...(v.aquarium ?? [])];
+                                          arr.splice(idx, 1);
+                                          v.aquarium = arr;
+                                          v.coins = (v.coins ?? 0) + totalPay;
+                                          return v;
+                                        });
+                                        a(`${f?.name ?? "물고기"} 풀어주기 완료! (+${Rt(totalPay)}코인${accrued > 0 ? `, 누적 ${Rt(accrued)} 포함` : ""})`);
+                                      },
+                                      style: {
+                                        padding: "5px 10px",
+                                        borderRadius: 999,
+                                        background: "#0ea5e9",
+                                        color: "#fff",
+                                        fontSize: 11,
+                                        fontWeight: 700,
+                                        flexShrink: 0,
+                                        whiteSpace: "nowrap",
+                                      },
+                                      children: "풀어주기",
+                                    }),
+                                ],
+                              },
+                              `${it.fishId}_${idx}`,
+                            );
+                          })
+                        : !(t?.bag ?? []).length
+                          ? r.jsx("div", { style: { textAlign: "center", padding: "18px 0", fontSize: 12, fontWeight: 600, color: "#94a3b8" }, children: "가방이 비어 있어요" })
+                          : [...(t?.bag ?? [])].reverse().map((it, l2) => {
+                              let f = rs.find((x) => x.id === it.fishId),
+                                realIdx = (t?.bag ?? []).length - 1 - l2,
+                                dup = aq.some((x) => x.fishId === it.fishId),
+                                full = aq.length >= cap;
+                              if (!f) return null;
+                              return r.jsxs(
+                                "div",
+                                {
+                                  style: { display: "flex", alignItems: "center", gap: 8, borderRadius: 12, background: "#fff", padding: "6px 8px", border: "1px solid #e2e8f0", flexShrink: 0 },
+                                  children: [
+                                    r.jsx("img", { src: xr[f.id], alt: f.name, style: { width: 34, height: 34, objectFit: "contain", flexShrink: 0 } }),
+                                    r.jsxs("div", {
+                                      style: { flex: 1, minWidth: 0 },
+                                      children: [
+                                        r.jsxs("div", {
+                                          style: { fontSize: 12, fontWeight: 700, color: "#1e293b", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" },
+                                          children: [
+                                            f.name,
+                                            " ",
+                                            r.jsx("span", { style: { fontSize: 10, fontWeight: 600, color: ss[f.grade] }, children: f.grade }),
+                                          ],
+                                        }),
+                                        r.jsxs("div", {
+                                          style: { fontSize: 10, fontWeight: 600, color: "#64748b" },
+                                          children: [it.cm, "cm · 일일 +", Rt(aquaDailyCoin(f.id, it.price)), "코인"],
+                                        }),
+                                      ],
+                                    }),
+                                    r.jsx("button", {
+                                      type: "button",
+                                      disabled: dup || full,
+                                      onClick: () => {
+                                        if (dup) return a?.("이미 같은 어종이 수족관에 있어요!");
+                                        if (full) return a?.(`수족관이 가득 찼어요! (최대 ${cap}마리)`);
+                                        Snd("reward");
+                                        e((v) => {
+                                          let b = [...(v.bag ?? [])],
+                                            [moved] = b.splice(realIdx, 1);
+                                          if (!moved) return v;
+                                          v.bag = b;
+                                          v.aquarium = [...(v.aquarium ?? []), { ...moved, placedAt: Date.now() }];
+                                          return v;
+                                        });
+                                        if (aq.length + 1 >= cap) setDrawer(null);
+                                        a?.(`🐠 ${f.name}을(를) 수족관에 넣었어요!`);
+                                      },
+                                      style: {
+                                        padding: "5px 10px",
+                                        borderRadius: 999,
+                                        background: dup || full ? "#e2e8f0" : "#0ea5e9",
+                                        color: dup || full ? "#64748b" : "#fff",
+                                        fontSize: 11,
+                                        fontWeight: 700,
+                                        flexShrink: 0,
+                                        whiteSpace: "nowrap",
+                                      },
+                                      children: dup ? "중복" : full ? "가득 참" : "넣기",
+                                    }),
+                                  ],
+                                },
+                                `${f.id}_${realIdx}`,
+                              );
+                            }),
+                  }),
+                ],
+              }),
+            }),
+          /* 하단 상시 노출: 좋아요 하트 + 방명록 댓글창 (기본 최신 3개, 확장/축소 지원, 타인은 댓글창 상시 노출) */
+          r.jsx("div", {
+            style: {
+              position: "absolute",
+              left: 12,
+              right: 12,
+              bottom: "calc(env(safe-area-inset-bottom) + 12px)",
+              zIndex: 6,
+            },
+            children: r.jsxs("div", {
+              style: {
+                borderRadius: 16,
+                background: "rgba(248,240,223,.93)",
+                border: "1.5px solid #e8c88a",
+                padding: "8px 10px",
+                display: "flex",
+                flexDirection: "column",
+                gap: 5,
+                boxShadow: "0 6px 20px rgba(0,0,0,.28)",
+              },
+              children: [
+                r.jsxs("div", {
+                  style: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 6 },
+                  children: [
+                    r.jsxs("div", {
+                      style: { display: "flex", alignItems: "center", gap: 6 },
+                      children: [
+                        r.jsxs("span", { style: { fontSize: 12, fontWeight: 700, color: "#475569" }, children: ["💬 수족관 방명록 (", social.comments.length, ")"] }),
+                        r.jsx("button", {
+                          type: "button",
+                          onClick: () => setCmtExpanded((v) => !v),
+                          style: {
+                            padding: "2px 4px",
+                            background: "transparent",
+                            border: "none",
+                            color: "#475569",
+                            fontSize: 10,
+                            fontWeight: 700,
+                          },
+                          children: cmtExpanded ? "접기 ▴" : "펼치기 ▾",
+                        }),
+                      ],
+                    }),
+                    r.jsxs("button", {
+                      type: "button",
+                      disabled: !readOnly || busy || social.likedToday || social.usedToday >= 10,
+                      onClick: handleLike,
+                      style: {
+                        display: "flex",
+                        alignItems: "center",
+                        gap: 4,
+                        padding: "3px 9px",
+                        borderRadius: 999,
+                        background: social.likedToday ? "#ffe4e6" : "#fff",
+                        border: `1.5px solid ${social.likedToday ? "#fb7185" : "#e2cba0"}`,
+                        color: social.likedToday ? "#e11d48" : "#334155",
+                        fontSize: 11,
+                        fontWeight: 700,
+                        opacity: readOnly && social.usedToday >= 10 && !social.likedToday ? 0.55 : 1,
+                      },
+                      children: [
+                        r.jsx("span", { children: social.likedToday ? "❤️" : readOnly ? "🤍" : "❤️" }),
+                        readOnly
+                          ? r.jsx("span", { children: social.likedToday ? `하트 완료 (${Rt(social.likes ?? 0)})` : `하트 남기기 (${10 - Math.min(10, social.usedToday ?? 0)}/10)` })
+                          : r.jsx("span", { children: Rt(social.likes ?? 0) }),
+                      ],
+                    }),
+                  ],
+                }),
+                r.jsx("div", {
+                  ref: cmtListRef,
+                  className: "aqua-scroll",
+                  style: { maxHeight: cmtExpanded ? 180 : "none", overflowY: cmtExpanded ? "auto" : "visible", display: "flex", flexDirection: "column", gap: 3, paddingRight: 8 },
+                  children: (cmtExpanded ? social.comments : social.comments.slice(0, 3)).length
+                    ? [...(cmtExpanded ? social.comments : social.comments.slice(0, 3))].reverse().map((c2) => {
+                        let isMine = c2.author_id && c2.author_id === myId,
+                          isOwnerBubble = !readOnly && isMine,
+                          tId = c2.author_title ?? (isMine ? myTitle : null),
+                          tIcon = tId ? titleIcon(tId) : "";
+                        return r.jsx(
+                          "div",
+                          {
+                            style: { display: "flex", alignItems: "center", justifyContent: isOwnerBubble ? "flex-end" : "flex-start", gap: 5, fontSize: 11, lineHeight: 1.35 },
+                            children:
+                              editCmtId === c2.id
+                                ? r.jsxs("form", {
+                                    onSubmit: (ev) => handleEditComment(ev, c2.id),
+                                    style: { display: "flex", gap: 4, alignItems: "center", width: "100%" },
+                                    children: [
+                                      r.jsx("input", {
+                                        type: "text",
+                                        maxLength: 80,
+                                        value: editCmtText,
+                                        onChange: (ev) => setEditCmtText(ev.target.value),
+                                        style: { flex: 1, minWidth: 0, borderRadius: 10, border: "1px solid #cbd5e1", background: "#fff", padding: "3px 8px", fontSize: 11, color: "#1e293b" },
+                                      }),
+                                      r.jsx("button", { type: "submit", disabled: busy || !editCmtText.trim(), style: { fontSize: 10, fontWeight: 700, color: "#0284c7", padding: "2px 4px" }, children: "저장" }),
+                                      r.jsx("button", { type: "button", onClick: () => setEditCmtId(null), style: { fontSize: 10, fontWeight: 700, color: "#64748b", padding: "2px 4px" }, children: "취소" }),
+                                    ],
+                                  })
+                                : isOwnerBubble
+                                  ? r.jsxs(r.Fragment, {
+                                      children: [
+                                        r.jsxs("div", {
+                                          style: { display: "flex", alignItems: "center", gap: 2, flexShrink: 0 },
+                                          children: [
+                                            r.jsx("button", {
+                                              type: "button",
+                                              "aria-label": "댓글 수정",
+                                              onClick: () => {
+                                                setEditCmtId(c2.id);
+                                                setEditCmtText(c2.body);
+                                              },
+                                              style: { display: "flex", alignItems: "center", padding: "2px", color: "#64748b", background: "transparent", border: "none", lineHeight: 1 },
+                                              children: r.jsx("svg", {
+                                                width: 11,
+                                                height: 11,
+                                                viewBox: "0 0 24 24",
+                                                fill: "none",
+                                                stroke: "currentColor",
+                                                strokeWidth: 2.2,
+                                                strokeLinecap: "round",
+                                                strokeLinejoin: "round",
+                                                children: r.jsx("path", { d: "M12 20h9M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z" }),
+                                              }),
+                                            }),
+                                            r.jsx("button", {
+                                              type: "button",
+                                              "aria-label": "댓글 삭제",
+                                              onClick: () => setDelConfirmId(c2.id),
+                                              style: { fontSize: 11, fontWeight: 700, color: "#64748b", padding: "0 2px", lineHeight: 1, background: "transparent", border: "none" },
+                                              children: "✕",
+                                            }),
+                                          ],
+                                        }),
+                                        r.jsx("div", {
+                                          style: {
+                                            maxWidth: "84%",
+                                            wordBreak: "break-word",
+                                            borderRadius: "12px 12px 3px 12px",
+                                            background: "#0ea5e9",
+                                            padding: "4px 9px",
+                                            boxShadow: "0 1px 2px rgba(0,0,0,.08)",
+                                          },
+                                          children: r.jsx("span", { style: { fontWeight: 500, color: "#fff" }, children: c2.body }),
+                                        }),
+                                      ],
+                                    })
+                                  : r.jsxs(r.Fragment, {
+                                      children: [
+                                        r.jsx("button", {
+                                          type: "button",
+                                          onClick: () => openAuthorCard(c2),
+                                          style: { fontWeight: 700, color: "#0f172a", flexShrink: 0, background: "transparent", border: "none", padding: 0, lineHeight: 1.2, cursor: "pointer" },
+                                          children: tIcon ? `${tIcon} ${c2.author_name}` : c2.author_name,
+                                        }),
+                                        r.jsx("div", {
+                                          style: {
+                                            maxWidth: "74%",
+                                            wordBreak: "break-word",
+                                            borderRadius: "12px 12px 12px 3px",
+                                            background: "#fff",
+                                            padding: "4px 9px",
+                                            boxShadow: "0 1px 2px rgba(0,0,0,.08)",
+                                          },
+                                          children: r.jsx("span", { style: { fontWeight: 500, color: "#334155" }, children: c2.body }),
+                                        }),
+                                        isMine &&
+                                          r.jsxs("div", {
+                                            style: { display: "flex", alignItems: "center", gap: 2, flexShrink: 0 },
+                                            children: [
+                                              r.jsx("button", {
+                                                type: "button",
+                                                "aria-label": "댓글 수정",
+                                                onClick: () => {
+                                                  setEditCmtId(c2.id);
+                                                  setEditCmtText(c2.body);
+                                                },
+                                                style: { display: "flex", alignItems: "center", padding: "2px", color: "#64748b", background: "transparent", border: "none", lineHeight: 1 },
+                                                children: r.jsx("svg", {
+                                                  width: 11,
+                                                  height: 11,
+                                                  viewBox: "0 0 24 24",
+                                                  fill: "none",
+                                                  stroke: "currentColor",
+                                                  strokeWidth: 2.2,
+                                                  strokeLinecap: "round",
+                                                  strokeLinejoin: "round",
+                                                  children: r.jsx("path", { d: "M12 20h9M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z" }),
+                                                }),
+                                              }),
+                                              r.jsx("button", {
+                                                type: "button",
+                                                "aria-label": "댓글 삭제",
+                                                onClick: () => setDelConfirmId(c2.id),
+                                                style: { fontSize: 11, fontWeight: 700, color: "#64748b", padding: "0 2px", lineHeight: 1, background: "transparent", border: "none" },
+                                                children: "✕",
+                                              }),
+                                            ],
+                                          }),
+                                      ],
+                                    }),
+                          },
+                          c2.id,
+                        );
+                      })
+                    : r.jsx("div", { style: { textAlign: "center", padding: "6px 0", fontSize: 11, fontWeight: 600, color: "#94a3b8" }, children: "첫 방명록 댓글을 남겨보세요!" }),
+                }),
+                (readOnly || cmtExpanded) &&
+                  r.jsxs("form", {
+                    onSubmit: handleComment,
+                    style: { display: "flex", gap: 5, alignItems: "center" },
+                    children: [
+                      r.jsx("input", {
+                        type: "text",
+                        maxLength: 80,
+                        value: cmtText,
+                        onChange: (ev) => setCmtText(ev.target.value),
+                        placeholder: "댓글 남기기…",
+                        style: { flex: 1, minWidth: 0, height: 26, borderRadius: 8, border: "1px solid #cbd5e1", background: "#fff", padding: "0 8px", fontSize: 11, fontWeight: 500, color: "#1e293b" },
+                      }),
+                      r.jsx("button", {
+                        type: "submit",
+                        disabled: busy || !cmtText.trim(),
+                        style: {
+                          height: 26,
+                          padding: "0 10px",
+                          borderRadius: 8,
+                          background: busy || !cmtText.trim() ? "#cbd5e1" : "#0ea5e9",
+                          color: "#fff",
+                          fontSize: 11,
+                          fontWeight: 700,
+                          flexShrink: 0,
+                          whiteSpace: "nowrap",
+                        },
+                        children: "등록",
+                      }),
+                    ],
+                  }),
+              ],
+            }),
+          }),
+          pickPlayer && r.jsx(PlayerCard, { p: pickPlayer, viewerTitle: myTitle, onClose: () => setPickPlayer(null) }),
+          delConfirmId !== null &&
+            r.jsx("div", {
+              onClick: () => setDelConfirmId(null),
+              style: {
+                position: "absolute",
+                inset: 0,
+                zIndex: 15,
+                background: "rgba(0,0,0,.45)",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                padding: 24,
+              },
+              children: r.jsxs("div", {
+                onClick: (ev) => ev.stopPropagation(),
+                style: {
+                  width: "100%",
+                  maxWidth: 260,
+                  borderRadius: 16,
+                  background: "#fffdf8",
+                  border: "2px solid #e8c88a",
+                  padding: "16px 14px 12px",
+                  boxShadow: "0 10px 28px rgba(0,0,0,.35)",
+                  textAlign: "center",
+                },
+                children: [
+                  r.jsx("div", { style: { fontSize: 13, fontWeight: 700, color: "#1e293b", marginBottom: 12 }, children: "댓글을 삭제하겠습니까?" }),
+                  r.jsxs("div", {
+                    style: { display: "flex", gap: 8, justifyContent: "center" },
+                    children: [
+                      r.jsx("button", {
+                        type: "button",
+                        onClick: () => setDelConfirmId(null),
+                        style: { flex: 1, padding: "7px 0", borderRadius: 10, background: "#f1f5f9", color: "#475569", fontSize: 12, fontWeight: 700 },
+                        children: "취소",
+                      }),
+                      r.jsx("button", {
+                        type: "button",
+                        onClick: () => {
+                          let id = delConfirmId;
+                          setDelConfirmId(null);
+                          handleDeleteComment(id);
+                        },
+                        style: { flex: 1, padding: "7px 0", borderRadius: 10, background: "#0ea5e9", color: "#fff", fontSize: 12, fontWeight: 700 },
+                        children: "삭제",
+                      }),
+                    ],
+                  }),
+                ],
+              }),
+            }),
+        ],
+      }),
+    });
+  }
+
+  /* ============================================================
    * 펫·홈 화면
    * ============================================================ */
-  function B3({ s: t, update: e, say: a }) {
-    let n = upgCost(t.house, "house"),
-      houseMax = t.house >= UPG_MAX.house;
+  function B3({ s: t, update: e, say: a, openAquarium, aquaNewCmt = !1 }) {
+    let aq = Array.isArray(t.aquarium) ? t.aquarium : [],
+      cap = aquariumCap(t.house),
+      totalDaily = aq.reduce((sum, it) => sum + aquaDailyCoin(it.fishId, it.price), 0),
+      aquaNew = !t.aquariumSeen || aquaAllFull(aq) || !!aquaNewCmt;
     return r.jsxs("div", {
       className: "flex flex-col gap-2",
       children: [
@@ -25162,28 +26296,37 @@ Error generating stack: ` +
               children: [
                 r.jsxs("div", {
                   className: "font-black text-slate-800",
-                  children: ["우리집 수족관 하우스 ", t.house, "단계"],
+                  children: ["우리집 수족관 하우스 ", Math.min(UPG_MAX.house, t.house ?? 1), "단계"],
                 }),
                 r.jsxs("div", {
                   className: "text-[12px] font-bold text-slate-500",
-                  children: [
-                    /* 표시를 실제 효과(단계당 +2%)와 맞춤 */
-                    "물고기 판매가 보너스 +",
-                    Math.round(houseSell(t.house) * 1000) / 10,
-                    "%",
-                  ],
+                  children: ["전시 ", aq.length, "/", cap, "마리 · 일일 수익 +", Rt(totalDaily), "코인"],
                 }),
               ],
             }),
-            r.jsxs(Qt, {
-              ariaLabel: "수족관 하우스 증축",
-              disabled: houseMax || t.coins < n,
-              onClick: () => {
-                if (houseMax) return;
-                (e((i) => ((i.coins -= n), (i.house = Math.min(UPG_MAX.house, i.house + 1)), i)),
-                  a(`마이홈 ${t.house + 1}단계 완성!`));
-              },
-              children: houseMax ? ["최대 증축 (", UPG_MAX.house, "단계)"] : ["증축 ", Rt(n), "코인"],
+            r.jsxs("div", {
+              className: "relative",
+              children: [
+                r.jsx(Qt, {
+                  ariaLabel: "수족관 관리하기",
+                  onClick: () => openAquarium?.(),
+                  children: "관리하기",
+                }),
+                aquaNew &&
+                  r.jsx("span", {
+                    style: {
+                      position: "absolute",
+                      top: -4,
+                      right: -4,
+                      width: 12,
+                      height: 12,
+                      borderRadius: 999,
+                      background: "#ef4444",
+                      border: "2px solid #fff",
+                      pointerEvents: "none",
+                    },
+                  }),
+              ],
             }),
           ],
         }),
@@ -26927,11 +28070,12 @@ Error generating stack: ` +
   /* ============================================================
    * 가방 화면
    * ============================================================ */
-  function G3({ s: t, bagCap: e, sellAll: a, quote }) {
+  function G3({ s: t, update: up, say, bagCap: e, sellAll: a, quote }) {
     let n = t.bag.reduce((i, l) => i + l.price, 0),
       /* 실제로 받는 금액(버프 포함)과 그중 버프로 더 받는 금액 */
       q = quote ?? n,
-      [sellMsg, setSellMsg] = H.useState("");
+      [sellMsg, setSellMsg] = H.useState(""),
+      [pickedIdx, setPickedIdx] = H.useState(null);
     H.useEffect(() => {
       if (!sellMsg) return;
       let v = window.setTimeout(() => setSellMsg(""), 2600);
@@ -27017,56 +28161,91 @@ Error generating stack: ` +
         r.jsx("div", {
           className: "flex flex-col gap-1.5",
           children: [...t.bag].reverse().map((i, l) => {
-            let s = rs.find((o) => o.id === i.fishId);
+            let s = rs.find((o) => o.id === i.fishId),
+              realIdx = t.bag.length - 1 - l,
+              selected = pickedIdx === realIdx,
+              aq = Array.isArray(t.aquarium) ? t.aquarium : [],
+              cap = aquariumCap(t.house),
+              dup = aq.some((x) => x.fishId === i.fishId);
             if (!s) return null;
             return r.jsxs(
               "div",
               {
-                className:
-                  "flex items-center gap-3 rounded-2xl bg-white p-2.5 ds-card",
+                className: "flex flex-col gap-2 rounded-2xl bg-white p-2.5 ds-card",
+                style: selected ? { boxShadow: "0 0 0 2px #0ea5e9" } : void 0,
                 children: [
-                  r.jsx("img", {
-                    src: xr[s.id],
-                    alt: s.name,
-                    className: "h-14 w-14 shrink-0 object-contain",
-                  }),
                   r.jsxs("div", {
-                    className: "flex-1",
+                    className: "flex items-center gap-3",
                     children: [
-                      r.jsx("span", {
-                        className: "font-black text-slate-800",
-                        children: s.name,
-                      }),
-                      " ",
-                      r.jsx("span", {
-                        className: "text-[12px] font-black",
-                        style: { color: ss[s.grade] },
-                        children: s.grade,
+                      r.jsx("button", {
+                        type: "button",
+                        "aria-label": `${s.name} 선택`,
+                        onClick: () => setPickedIdx(selected ? null : realIdx),
+                        className: "shrink-0 rounded-xl p-0.5 active:scale-95",
+                        children: r.jsx("img", {
+                          src: xr[s.id],
+                          alt: s.name,
+                          className: "h-14 w-14 object-contain",
+                        }),
                       }),
                       r.jsxs("div", {
-                        className: "text-[12px] font-bold text-slate-500",
+                        className: "flex-1 cursor-pointer",
+                        onClick: () => setPickedIdx(selected ? null : realIdx),
                         children: [
-                          i.cm,
-                          "cm",
+                          r.jsx("span", {
+                            className: "font-black text-slate-800",
+                            children: s.name,
+                          }),
+                          " ",
+                          r.jsx("span", {
+                            className: "text-[12px] font-black",
+                            style: { color: ss[s.grade] },
+                            children: s.grade,
+                          }),
+                          r.jsxs("div", {
+                            className: "text-[12px] font-bold text-slate-500",
+                            children: [i.cm, "cm"],
+                          }),
+                        ],
+                      }),
+                      r.jsxs("span", {
+                        className: "flex items-center gap-1 font-black text-amber-600",
+                        children: [
+                          r.jsx("img", {
+                            src: Ot.coin,
+                            alt: "",
+                            className: "h-[18px] w-[18px]",
+                          }),
+                          Rt(i.price),
                         ],
                       }),
                     ],
                   }),
-                  r.jsxs("span", {
-                    className:
-                      "flex items-center gap-1 font-black text-amber-600",
-                    children: [
-                      r.jsx("img", {
-                        src: Ot.coin,
-                        alt: "",
-                        className: "h-[18px] w-[18px]",
-                      }),
-                      Rt(i.price),
-                    ],
-                  }),
+                  selected &&
+                    r.jsx(Qt, {
+                      ariaLabel: `${s.name} 수족관 보내기`,
+                      disabled: dup || aq.length >= cap,
+                      className: "w-full py-1.5 text-[12px]",
+                      onClick: () => {
+                        if (dup) return say?.("이미 같은 어종이 수족관에 있어요!");
+                        if (aq.length >= cap) return say?.(`수족관이 가득 찼어요! (최대 ${cap}마리)`);
+                        Snd("reward");
+                        up?.((v) => {
+                          let b = [...(v.bag ?? [])],
+                            [moved] = b.splice(realIdx, 1);
+                          if (!moved) return v;
+                          v.bag = b;
+                          v.aquarium = [...(v.aquarium ?? []), { ...moved, placedAt: Date.now() }];
+                          return v;
+                        });
+                        setPickedIdx(null);
+                        say?.(`🐠 ${s.name}을(를) 수족관으로 보냈어요!`);
+                      },
+                      children: dup ? "이미 수족관에 있는 어종이에요" : aq.length >= cap ? `수족관 가득 참 (${aq.length}/${cap})` : "🐠 수족관 보내기",
+                    }),
                 ],
               },
-              l,
+              `${i.fishId}_${realIdx}`,
             );
           }),
         }),
@@ -27269,7 +28448,7 @@ Error generating stack: ` +
     if (f in rules && !rules[f]) return "frame_basic";
     return f;
   }
-  function PlayerCard({ p, onClose }) {
+  function PlayerCard({ p, viewerTitle = null, onClose }) {
     let stageRef = H.useRef(null),
       charRef = H.useRef(null),
       [realTip, setRealTip] = H.useState(null);
@@ -27303,8 +28482,26 @@ Error generating stack: ` +
         ((alive = !1), window.clearTimeout(t2), window.clearTimeout(t3));
       };
     }, [p]);
+    H.useEffect(() => {
+      let alive = !0;
+      if (window.FOnline?.getAquariumSocial && p?.id) {
+        window.FOnline.getAquariumSocial(p.id).then((res) => {
+          if (alive && res && typeof res.likes === "number") setAquaLikes(res.likes);
+        });
+      }
+      return () => { alive = !1; };
+    }, [p?.id]);
     let ch = we[p.char] ? p.char : "hayoung",
       lk = p.look ?? {},
+      [visitAq, setVisitAq] = H.useState(!1),
+      [aquaLikes, setAquaLikes] = H.useState(() => {
+        try {
+          let all = JSON.parse(localStorage.getItem("fup_aqua_social_v1") || "{}");
+          return all[p.id]?.likes ?? 0;
+        } catch {
+          return 0;
+        }
+      }),
       eq = lk.equip && typeof lk.equip === "object" ? lk.equip : {},
       suitImg = lk.suit ? Hn[lk.suit]?.[ch] : void 0,
       co = lk.coordi && lk.coordi.id ? lk.coordi : null,
@@ -27521,14 +28718,28 @@ Error generating stack: ` +
             ],
           }),
           r.jsxs("div", {
-            className: "mt-2 grid grid-cols-4 gap-1.5",
-            children: [
-              stat("레벨", `Lv.${p.lv}`),
-              stat("물고기", Rt(p.catches)),
-              stat("콤보", p.best_combo),
-              stat("도감", p.dex),
-            ],
+            className: "mt-1.5 text-center text-[12px] font-bold text-slate-800",
+            style: { color: "#1e293b" },
+            children: ["❤️ 받은 하트 ", Rt(aquaLikes), "개"],
           }),
+          r.jsx("div", {
+            className: "mt-2 flex justify-center",
+            children: r.jsx(Qt, {
+              ariaLabel: `${p.nickname}님 수족관 구경가기`,
+              className: "py-2 px-5 text-[13px]",
+              onClick: () => setVisitAq((v) => !v),
+              children: "🐠 수족관 구경가기",
+            }),
+          }),
+          visitAq &&
+            r.jsx(AquariumModal, {
+              s: { aquarium: p.look?.aquarium ?? [], house: p.look?.house ?? 1 },
+              readOnly: !0,
+              ownerId: p.id,
+              ownerName: p.nickname,
+              viewerTitle,
+              onClose: () => setVisitAq(!1),
+            }),
         ],
       }),
     });
@@ -27663,7 +28874,7 @@ Error generating stack: ` +
     return r.jsxs("div", {
       className: "flex flex-col gap-2",
       children: [
-        pick && r.jsx(PlayerCard, { p: pick, onClose: () => setPick(null) }),
+        pick && r.jsx(PlayerCard, { p: pick, viewerTitle: t?.title ?? null, onClose: () => setPick(null) }),
         r.jsx("div", {
           className: "flex gap-1.5",
           role: "group",

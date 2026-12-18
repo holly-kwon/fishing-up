@@ -8,6 +8,7 @@ drop function if exists public.get_ranking(text);
 
 create or replace function public.get_ranking(sort_by text default 'lv')
 returns table (
+  id uuid,
   rank bigint,
   nickname text,
   "char" text,
@@ -47,7 +48,9 @@ as $$
         'suit', s.data->'suitEquip'->p."char",
         'pet', s.data->>'activePet',
         'zone', s.data->'zone',
-        'fx', s.data->'fxEquip'->p."char",'frame', s.data->>'frame'
+        'fx', s.data->'fxEquip'->p."char",'frame', s.data->>'frame',
+        'aquarium', coalesce(s.data->'aquarium', '[]'::jsonb),
+        'house', coalesce((s.data->>'house')::int, 1)
       ) as look
     from profiles p
     left join saves s on s.user_id = p.id
@@ -85,7 +88,7 @@ as $$
       ) as rank
     from r2 r
   )
-  select rank, nickname, "char", title, lv, catches, best_combo, dex, is_admin, id = auth.uid(), look
+  select id, rank, nickname, "char", title, lv, catches, best_combo, dex, is_admin, id = auth.uid(), look
   from ranked
   where rank <= 50 or id = auth.uid()
   order by rank;

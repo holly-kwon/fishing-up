@@ -332,6 +332,35 @@
     return true;
   };
 
+  api.getAquariumSocial = async function (ownerId) {
+    if (!ownerId || api.isGuest) return null;
+    try {
+      var res = await sb.rpc("get_aquarium_social", { target_id: ownerId });
+      if (!res.error && res.data) return res.data;
+    } catch (e) {}
+    return null;
+  };
+  api.likeAquarium = async function (ownerId) {
+    var res = await sb.rpc("like_aquarium", { target_id: ownerId });
+    if (res.error) throw new Error(res.error.message || "하트 전송 실패");
+    return res.data;
+  };
+  api.commentAquarium = async function (ownerId, body) {
+    var res = await sb.rpc("comment_aquarium", { target_id: ownerId, comment_body: body });
+    if (res.error) throw new Error(res.error.message || "댓글 등록 실패");
+    return res.data;
+  };
+  api.editAquariumComment = async function (commentId, body) {
+    var res = await sb.rpc("edit_aquarium_comment", { comment_id: commentId, comment_body: body });
+    if (res.error) throw new Error(res.error.message || "댓글 수정 실패");
+    return res.data;
+  };
+  api.deleteAquariumComment = async function (commentId) {
+    var res = await sb.rpc("delete_aquarium_comment", { comment_id: commentId });
+    if (res.error) throw new Error(res.error.message || "댓글 삭제 실패");
+    return res.data;
+  };
+
   api.ready = (async function () {
     var s = await sb.auth.getSession();
     var user = s.data.session ? s.data.session.user : null;
