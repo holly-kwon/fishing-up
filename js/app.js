@@ -28656,7 +28656,7 @@ Error generating stack: ` +
       style: {
         position: "absolute",
         left: 10,
-        width: viewMode === 0 ? "auto" : "80%",
+        width: viewMode === 0 ? "auto" : "75%",
         top: 66,
         maxHeight: viewMode === 2 ? "34dvh" : "none",
         zIndex: 18,
