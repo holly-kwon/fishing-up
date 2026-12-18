@@ -26040,7 +26040,7 @@ Error generating stack: ` +
               position: "absolute",
               left: 12,
               right: 12,
-              bottom: "calc(env(safe-area-inset-bottom) + 12px)",
+              bottom: "max(10px, calc(env(safe-area-inset-bottom) - 16px))",
               zIndex: 6,
             },
             children: r.jsxs("div", {
@@ -26106,7 +26106,7 @@ Error generating stack: ` +
                 r.jsx("div", {
                   ref: cmtListRef,
                   className: "aqua-scroll",
-                  style: { maxHeight: cmtExpanded ? 180 : "none", overflowY: cmtExpanded ? "auto" : "visible", display: "flex", flexDirection: "column", gap: 6, paddingRight: 8 },
+                  style: { maxHeight: cmtExpanded ? 180 : "none", overflowY: cmtExpanded ? "auto" : "visible", display: "flex", flexDirection: "column", gap: 6, paddingRight: cmtExpanded ? 8 : 0 },
                   children: (cmtExpanded ? social.comments : social.comments.slice(0, 3)).length
                     ? [...(cmtExpanded ? social.comments : social.comments.slice(0, 3))].reverse().map((c2) => {
                         let isMine = c2.author_id && c2.author_id === myId,
@@ -26138,53 +26138,58 @@ Error generating stack: ` +
                                       r.jsx("button", {
                                         type: "button",
                                         onClick: () => openAuthorCard(c2),
-                                        style: { fontWeight: 700, color: "#0f172a", flexShrink: 0, background: "transparent", border: "none", padding: 0, lineHeight: 1.2, cursor: "pointer" },
+                                        style: { fontWeight: 700, color: "#0f172a", flexShrink: 0, background: "transparent", border: "none", padding: 0, minHeight: 0, lineHeight: 1.2, cursor: "pointer" },
                                         children: tIcon ? `${tIcon} ${c2.author_name}` : c2.author_name,
                                       }),
-                                      r.jsx("div", {
-                                        style: {
-                                          maxWidth: "70%",
-                                          wordBreak: "break-word",
-                                          borderRadius: "12px 12px 12px 3px",
-                                          background: "#fff",
-                                          padding: "4px 10px",
-                                          boxShadow: "0 1px 2px rgba(0,0,0,.08)",
-                                        },
-                                        children: r.jsx("span", { style: { fontWeight: 500, color: "#334155" }, children: c2.body }),
-                                      }),
-                                      isMine &&
-                                          r.jsxs("div", {
-                                            style: { display: "flex", alignItems: "center", gap: 2, flexShrink: 0, height: 18 },
-                                            children: [
-                                              r.jsx("button", {
-                                                type: "button",
-                                                "aria-label": "댓글 수정",
-                                                onClick: () => {
-                                                  setEditCmtId(c2.id);
-                                                  setEditCmtText(c2.body);
-                                                },
-                                                style: { display: "flex", alignItems: "center", padding: "2px", color: "#64748b", background: "transparent", border: "none", lineHeight: 1 },
-                                                children: r.jsx("svg", {
-                                                  width: 11,
-                                                  height: 11,
-                                                  viewBox: "0 0 24 24",
-                                                  fill: "none",
-                                                  stroke: "currentColor",
-                                                  strokeWidth: 2.2,
-                                                  strokeLinecap: "round",
-                                                  strokeLinejoin: "round",
-                                                  children: r.jsx("path", { d: "M12 20h9M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z" }),
-                                                }),
-                                              }),
-                                              r.jsx("button", {
-                                                type: "button",
-                                                "aria-label": "댓글 삭제",
-                                                onClick: () => setDelConfirmId(c2.id),
-                                                style: { fontSize: 11, fontWeight: 700, color: "#64748b", padding: "0 2px", lineHeight: 1, background: "transparent", border: "none" },
-                                                children: "✕",
-                                              }),
-                                            ],
+                                      r.jsxs("div", {
+                                        style: { flex: 1, minWidth: 0, display: "flex", alignItems: "center", gap: 5 },
+                                        children: [
+                                          r.jsx("div", {
+                                            style: {
+                                              maxWidth: "100%",
+                                              wordBreak: "break-word",
+                                              borderRadius: "12px 12px 12px 3px",
+                                              background: "#fff",
+                                              padding: "4px 10px",
+                                              boxShadow: "0 1px 2px rgba(0,0,0,.08)",
+                                            },
+                                            children: r.jsx("span", { style: { fontWeight: 500, color: "#334155" }, children: c2.body }),
                                           }),
+                                          isMine &&
+                                            r.jsxs("div", {
+                                              style: { display: "flex", alignItems: "center", gap: 2, flexShrink: 0 },
+                                              children: [
+                                                r.jsx("button", {
+                                                  type: "button",
+                                                  "aria-label": "댓글 수정",
+                                                  onClick: () => {
+                                                    setEditCmtId(c2.id);
+                                                    setEditCmtText(c2.body);
+                                                  },
+                                                  style: { display: "flex", alignItems: "center", minHeight: 0, padding: "2px", color: "#64748b", background: "transparent", border: "none", lineHeight: 1 },
+                                                  children: r.jsx("svg", {
+                                                    width: 11,
+                                                    height: 11,
+                                                    viewBox: "0 0 24 24",
+                                                    fill: "none",
+                                                    stroke: "currentColor",
+                                                    strokeWidth: 2.2,
+                                                    strokeLinecap: "round",
+                                                    strokeLinejoin: "round",
+                                                    children: r.jsx("path", { d: "M12 20h9M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z" }),
+                                                  }),
+                                                }),
+                                                r.jsx("button", {
+                                                  type: "button",
+                                                  "aria-label": "댓글 삭제",
+                                                  onClick: () => setDelConfirmId(c2.id),
+                                                  style: { fontSize: 11, fontWeight: 700, color: "#64748b", minHeight: 0, padding: "0 2px", lineHeight: 1, background: "transparent", border: "none" },
+                                                  children: "✕",
+                                                }),
+                                              ],
+                                            }),
+                                        ],
+                                      }),
                                       ],
                                     }),
                           },
