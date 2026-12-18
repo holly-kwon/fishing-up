@@ -22655,8 +22655,8 @@ Error generating stack: ` +
                         }),
                       ],
                     }),
-                    /* 홈 화면 전체채팅 (idle/result에서만 표시 · 낚시 중에는 사라지고 끝나면 다시 노출) */
-                    (n === "idle" || n === "result") &&
+                    /* 홈 화면 전체채팅 (idle에서만 표시 · 낚시·결과창 중에는 숨김) */
+                    n === "idle" &&
                       !l &&
                       r.jsx(GlobalChatBox, {
                         s: e,
@@ -28678,6 +28678,7 @@ Error generating stack: ` +
         left: 10,
         width: "80%",
         top: 66,
+        maxHeight: "calc(100% - 166px)",
         zIndex: 10,
         borderRadius: 12,
         ...na,
@@ -28688,7 +28689,7 @@ Error generating stack: ` +
       },
       children: [
         r.jsxs("div", {
-          style: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 6 },
+          style: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 6, flexShrink: 0 },
           children: [
             r.jsx("span", { style: { fontSize: 12.5, fontWeight: 800, color: "#e2e8f0" }, children: "💬 전체채팅" }),
             r.jsx("button", {
@@ -28702,7 +28703,7 @@ Error generating stack: ` +
         r.jsx("div", {
           ref: listRef,
           className: "chat-scroll",
-          style: { maxHeight: expanded ? 380 : "none", overflowY: expanded ? "auto" : "visible", display: "flex", flexDirection: "column", gap: 3, paddingRight: expanded ? 4 : 0 },
+          style: { flex: 1, minHeight: 0, overflowY: expanded ? "auto" : "visible", display: "flex", flexDirection: "column", gap: 3, paddingRight: expanded ? 4 : 0 },
           children: shown.length
             ? shown.map((c2) => {
                 let isMine = c2.author_id && c2.author_id === myId,
@@ -28730,7 +28731,7 @@ Error generating stack: ` +
         expanded &&
           r.jsxs("form", {
             onSubmit: handleSend,
-            style: { display: "flex", gap: 4, alignItems: "center", marginTop: 1 },
+            style: { display: "flex", gap: 4, alignItems: "center", marginTop: 1, flexShrink: 0 },
             children: [
               r.jsx("input", {
                 type: "text",
