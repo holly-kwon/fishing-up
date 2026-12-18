@@ -15370,7 +15370,8 @@ Error generating stack: ` +
       minCm: i,
       maxCm: l,
       price: s,
-      exp: o,
+      /* 우주·유령·토이마을(5~7) 물고기 경험치 1.8배: Lv.20 이후 레벨업이 벽처럼 느껴져서 */
+      exp: e >= 5 && e <= 7 ? Math.round(o * 1.8) : o,
       w: c,
       hint: u,
     }));
@@ -25437,8 +25438,10 @@ Error generating stack: ` +
       p = price ?? f?.price ?? 0;
     if (g === "신화") return 1500;
     if (g === "전설") return 1200;
-    if (g === "에픽") return Math.round(p * 0.15);
-    if (g === "레어") return Math.round(p * 0.25);
+    /* 판매가 비율: 일반 50% · 고급 40% · 레어 35% · 에픽 30% → 모든 마을에서 일반 < 고급 < 레어 < 에픽 */
+    if (g === "에픽") return Math.round(p * 0.3);
+    if (g === "레어") return Math.round(p * 0.35);
+    if (g === "고급") return Math.round(p * 0.4);
     return Math.round(p * 0.5);
   }
   function aquaFishAccrued(it, now = Date.now()) {
@@ -26099,7 +26102,7 @@ Error generating stack: ` +
                     wordBreak: "keep-all",
                   },
                   children: [
-                    "💡 배치 후 24시간 동안 물고기 판매가 비례 코인이 쌓여요 (교체 시 누적분+판매가 지급) · 일반/고급 50% · 레어 25% · 에픽 15% · 전설 ",
+                    "💡 배치 후 24시간 동안 물고기 판매가 비례 코인이 쌓여요 (교체 시 누적분+판매가 지급) · 일반 50% · 고급 40% · 레어 35% · 에픽 30% · 전설 ",
                     r.jsx("span", { style: { whiteSpace: "nowrap" }, children: "1,200코인" }),
                     " 고정 · 신화 ",
                     r.jsx("span", { style: { whiteSpace: "nowrap" }, children: "1,500코인" }),
