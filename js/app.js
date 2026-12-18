@@ -24123,7 +24123,7 @@ Error generating stack: ` +
                                 style: { position: "relative", height: 78 },
                                 children: [
                                   r.jsx("img", {
-                                    src: "assets/chest_box.png",
+                                    src: "assets/chest_box.png?v=2",
                                     alt: "",
                                     draggable: !1,
                                     style: {
