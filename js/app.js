@@ -21450,11 +21450,16 @@ Error generating stack: ` +
         return () => window.clearTimeout(t);
       }
       let last = 0,
+        g0 = n === "boss" ? "boss" : (Mr.current.fish?.grade ?? "일반"),
+        shouldMiss = n !== "boss" && (g0 === "신화" ? Math.random() >= 0.35 : Math.random() < 0.15),
         iv = window.setInterval(() => {
           if (performance.now() - last < 700) return;
           let g = n === "boss" ? "boss" : (Mr.current.fish?.grade ?? "일반"),
             d = Math.abs(Md(n === "boss" ? "에픽" : g) - gaugeCenter(g));
-          if (d <= gaugeHalf(g) * greenK(g) * 0.4) ((last = performance.now()), autoFns.current.Od());
+          if (shouldMiss ? d >= gaugeHalf(g) * 1.15 : d <= gaugeHalf(g) * greenK(g) * 0.4) {
+            last = performance.now();
+            autoFns.current.Od();
+          }
         }, 16);
       return () => window.clearInterval(iv);
     }, [n, cd]);
@@ -21570,8 +21575,9 @@ Error generating stack: ` +
         titleBonus.rare +
         bobberRare(v.bobberLv) +
         (v.zone === hotZone.zone && hotZone.type === "rare" ? 1.0 : 0);
-      /* 신화(gi 5)에는 보너스를 곱하지 않음 */
-      odds = odds.map((x, gi) => (gi >= 2 && gi < 5 ? x * (1 + bonus) : x));
+      /* 신화(gi 5)에는 보너스를 곱하지 않음; AI 계정은 0.35배 + 하루 1마리 상한 */
+      let aiMythToday = autoAssist() ? (v.aiMythDate === ms() ? (v.aiMythCnt ?? 0) : 0) : 0;
+      odds = odds.map((x, gi) => (gi >= 2 && gi < 5 ? x * (1 + bonus) : gi === 5 && autoAssist() ? (aiMythToday >= 1 ? 0 : x * 0.35) : x));
       /* 이 낚시터에 없는 등급은 빼고 다시 나눔 */
       let G = Xf.map((g, gi) => ({ list: O.filter((K) => K.grade === g), w: odds[gi] })).filter((x) => x.list.length),
         B = Math.random() * G.reduce((a, x) => a + x.w, 0),
@@ -21734,6 +21740,11 @@ Error generating stack: ` +
         else Z.combo = 0;
         /* 콤보 보너스: 5연속마다 코인 (연속 수 × 10, 최대 300) */
         if (K && Z.combo % 5 === 0) Z.coins += Math.min(300, Z.combo * 10);
+        if (v.grade === "신화" && autoAssist()) {
+          let td = ms();
+          Z.aiMythCnt = (Z.aiMythDate === td ? (Z.aiMythCnt ?? 0) : 0) + 1;
+          Z.aiMythDate = td;
+        }
         let hn = Xf.indexOf(v.grade);
         if (
           ((Z.bossGauge = Math.min(20, Z.bossGauge + (hn >= 2 ? 2 : 1))),
