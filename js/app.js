@@ -26276,8 +26276,9 @@ Error generating stack: ` +
                                     }),
                                     r.jsx("button", {
                                       type: "button",
-                                      disabled: !dup && full,
+                                      disabled: (dup && !betterThanAq) || (!dup && full),
                                       onClick: () => {
+                                        if (dup && !betterThanAq) return a?.("수족관에 더 높은(또는 같은) 가격의 어종이 있어요!");
                                         if (!dup && full) return a?.(`수족관이 가득 찼어요! (최대 ${cap}마리)`);
                                         Snd("reward");
                                         e((v) => {
@@ -26298,19 +26299,19 @@ Error generating stack: ` +
                                           return v;
                                         });
                                         if (!dup && aq.length + 1 >= cap) setDrawer(null);
-                                        a?.(dup ? `🔄 ${f.name}을(를) 교체했어요!` : `🐠 ${f.name}을(를) 수족관에 넣었어요!`);
+                                        a?.(betterThanAq ? `🔄 ${f.name}을(를) 교체했어요!` : `🐠 ${f.name}을(를) 수족관에 넣었어요!`);
                                       },
                                       style: {
                                         padding: "5px 10px",
                                         borderRadius: 999,
-                                        background: !dup && full ? "#e2e8f0" : betterThanAq ? "#10b981" : "#0ea5e9",
-                                        color: !dup && full ? "#64748b" : "#fff",
+                                        background: (dup && !betterThanAq) || (!dup && full) ? "#e2e8f0" : betterThanAq ? "#10b981" : "#0ea5e9",
+                                        color: (dup && !betterThanAq) || (!dup && full) ? "#64748b" : "#fff",
                                         fontSize: 11,
                                         fontWeight: 700,
                                         flexShrink: 0,
                                         whiteSpace: "nowrap",
                                       },
-                                      children: dup ? "교체" : full ? "가득 참" : "넣기",
+                                      children: betterThanAq ? "교체" : dup ? "중복" : full ? "가득 참" : "넣기",
                                     }),
                                   ],
                                 },
@@ -28543,10 +28544,11 @@ Error generating stack: ` +
                   }),
                   selected &&
                     r.jsx(Qt, {
-                      ariaLabel: dup ? `${s.name} 수족관 교체하기` : `${s.name} 수족관 보내기`,
-                      disabled: !dup && aq.length >= cap,
+                      ariaLabel: betterThanAq ? `${s.name} 수족관 교체하기` : `${s.name} 수족관 보내기`,
+                      disabled: (dup && !betterThanAq) || (!dup && aq.length >= cap),
                       className: "w-full py-1.5 text-[12px]",
                       onClick: () => {
+                        if (dup && !betterThanAq) return say?.("수족관에 더 높은(또는 같은) 가격의 어종이 있어요!");
                         if (!dup && aq.length >= cap) return say?.(`수족관이 가득 찼어요! (최대 ${cap}마리)`);
                         Snd("reward");
                         up?.((v) => {
@@ -28567,15 +28569,15 @@ Error generating stack: ` +
                           return v;
                         });
                         setPickedIdx(null);
-                        say?.(dup ? `🔄 수족관의 ${s.name}을(를) 교체했어요!` : `🐠 ${s.name}을(를) 수족관으로 보냈어요!`);
+                        say?.(betterThanAq ? `🔄 수족관의 ${s.name}을(를) 교체했어요!` : `🐠 ${s.name}을(를) 수족관으로 보냈어요!`);
                       },
-                      children: dup
-                        ? betterThanAq
-                          ? `🔄 수족관 교체 (+${Rt(priceDiff)})`
-                          : "🔄 수족관 교체"
-                        : aq.length >= cap
-                          ? `수족관 가득 참 (${aq.length}/${cap})`
-                          : "🐠 수족관 보내기",
+                      children: betterThanAq
+                        ? `🔄 수족관 교체 (+${Rt(priceDiff)})`
+                        : dup
+                          ? "이미 수족관에 있는 어종이에요"
+                          : aq.length >= cap
+                            ? `수족관 가득 참 (${aq.length}/${cap})`
+                            : "🐠 수족관 보내기",
                     }),
                 ],
               },
