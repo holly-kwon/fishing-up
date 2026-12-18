@@ -22657,11 +22657,11 @@ Error generating stack: ` +
                         }),
                       ],
                     }),
-                    /* 홈 화면 전체채팅 (낚시·결과창 중에는 닫힌 상태로 노출 후 원래 상태로 복귀) */
+                    /* 홈 화면 전체채팅 (낚시·결과창·우측메뉴 중에는 닫힌 상태로 노출 후 원래 상태로 복귀) */
                     r.jsx(GlobalChatBox, {
                         s: e,
                         say: Se,
-                        forceClosed: n !== "idle" || !!l,
+                        forceClosed: n !== "idle" || !!l || topMenu,
                         onPickAuthor: async (c2) => {
                           let myId = window.FOnline?.user?.id || "guest",
                             myTitle = e.titleOverride ?? e.title ?? null,
