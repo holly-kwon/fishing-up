@@ -26080,7 +26080,7 @@ Error generating stack: ` +
                 ],
               }),
               !readOnly &&
-                r.jsx("div", {
+                r.jsxs("div", {
                   style: {
                     padding: "6px 11px",
                     borderRadius: 12,
@@ -26092,7 +26092,13 @@ Error generating stack: ` +
                     lineHeight: 1.4,
                     wordBreak: "keep-all",
                   },
-                  children: "💡 배치 후 24시간 동안 물고기 판매가 비례 코인이 쌓여요 (교체 시 누적분+판매가 지급) · 일반/고급 50% · 레어 25% · 에픽 15% · 전설 1,200코인 고정 · 신화 1,500코인 고정",
+                  children: [
+                    "💡 배치 후 24시간 동안 물고기 판매가 비례 코인이 쌓여요 (교체 시 누적분+판매가 지급) · 일반/고급 50% · 레어 25% · 에픽 15% · 전설 ",
+                    r.jsx("span", { style: { whiteSpace: "nowrap" }, children: "1,200코인" }),
+                    " 고정 · 신화 ",
+                    r.jsx("span", { style: { whiteSpace: "nowrap" }, children: "1,500코인" }),
+                    " 고정",
+                  ],
                 }),
               /* 설명글 바로 아래: 일일 수족관 코인 정산하기 + 목록/가방 버튼 (본인 수족관만 노출) */
               !readOnly &&
