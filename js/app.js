@@ -16146,7 +16146,29 @@ Error generating stack: ` +
           ? { key: SANTA_Z, ...BAIT[SANTA_Z], price: santaBaitPrice(s) }
           : { key: s.zone, ...BAIT[s.zone] },
     buyPack = (y, k) => (k === 0 ? (y.starterBait = (y.starterBait ?? 0) + 20) : (y.baits[k] = baitOf(y, k) + 20));
-  function rg({ size: t = 22, className: e, purple: pu, zone: zn = 1 }) {
+  var BAIT_IMGS = {
+    0: "assets/bait/bait_0.webp",
+    1: "assets/bait/bait_1.webp",
+    2: "assets/bait/bait_2.webp",
+    3: "assets/bait/bait_3.webp",
+    4: "assets/bait/bait_4.webp",
+    5: "assets/bait/bait_5.webp",
+    6: "assets/bait/bait_6.webp",
+    7: "assets/bait/bait_7.webp",
+    9: "assets/bait/bait_9.webp",
+  };
+  function rg({ size: t = 22, className: e, purple: pu, zone: zn = 1, style: st }) {
+    let imgSrc = pu ? "assets/bait/bait_special.webp" : BAIT_IMGS[zn];
+    if (imgSrc) {
+      let sc = pu || zn === 0 ? "scale(1.08)" : void 0;
+      return pt.jsx("img", {
+        src: imgSrc,
+        alt: pu ? "특수 미끼" : (BAIT[zn]?.name ?? "미끼"),
+        draggable: !1,
+        className: e,
+        style: { width: t, height: t, objectFit: "contain", display: "inline-block", flexShrink: 0, pointerEvents: "none", transform: sc, ...st },
+      });
+    }
     /* 미끼: 진한 외곽선이 있는 통통한 지렁이. 색 = 마을(zone). purple = 특수 미끼(무지개 + 금 왕관) */
     let body = "M12 46 C12 30 26 24 34 30 C40 35 46 32 48 24 C50 17 56 16 56 22",
       C = pu
@@ -20365,9 +20387,80 @@ Error generating stack: ` +
    * 초기 상태·배경·캐스트 좌표 — 시작 코인/미끼, 낚시터별 서는 위치와 찌 착수 지점
    * ============================================================ */
   var r = P(_t()),
-    b3 = "assets/boss_angry.webp",
-    y3 = "assets/boss_hit.webp",
-    v3 = "assets/boss_dizzy.webp",
+    b3 = "assets/boss1_angry.webp",
+    y3 = "assets/boss1_hit.webp",
+    v3 = "assets/boss1_dizzy.webp",
+    BOSS_ICON = "assets/boss_icon.webp",
+    isLocalTest = location.hostname === "localhost" || location.hostname === "127.0.0.1",
+    BOSS_TIERS = [
+      {
+        tier: 1,
+        key: "easy",
+        label: "초급",
+        name: "물고기대마왕",
+        desc: "기회 4번 · 느린 바늘 · 넓은 칸",
+        hearts: 4,
+        time: 24,
+        speedMult: 1.15,
+        halfMult: 1.18,
+        dmgMult: 1.25,
+        pts: 1,
+        coins: (lv) => 600 + lv * 50,
+        bait: 1,
+        pieces: 1,
+        exp: 350,
+        chestRate: 0.2,
+        angry: "assets/boss1_angry.webp",
+        hit: "assets/boss1_hit.webp",
+        dizzy: "assets/boss1_dizzy.webp",
+        badgeBg: "#22c55e",
+      },
+      {
+        tier: 2,
+        key: "normal",
+        label: "중급",
+        name: "용왕 물고기대마왕",
+        desc: "기회 3번 · 빠른 바늘 · 보물상자 35%",
+        hearts: 3,
+        time: 22,
+        speedMult: 0.84,
+        halfMult: 0.88,
+        dmgMult: 0.85,
+        pts: 2,
+        coins: (lv) => 1200 + lv * 80,
+        bait: 2,
+        pieces: 2,
+        exp: 700,
+        chestRate: 0.35,
+        angry: "assets/boss2_angry.webp",
+        hit: "assets/boss2_hit.webp",
+        dizzy: "assets/boss2_dizzy.webp",
+        badgeBg: "#8b5cf6",
+      },
+      {
+        tier: 3,
+        key: "hard",
+        label: "상급",
+        name: "지옥 물고기대마왕",
+        desc: "기회 2번 · 더 빠름 · 1% 전용 프레임",
+        hearts: 2,
+        time: 22,
+        speedMult: 0.74,
+        halfMult: 0.78,
+        dmgMult: 0.75,
+        pts: 3,
+        coins: (lv) => 2200 + lv * 120,
+        bait: 3,
+        pieces: 3,
+        exp: 1200,
+        chestRate: 0.5,
+        frameRate: 0.01,
+        angry: "assets/boss3_angry.webp",
+        hit: "assets/boss3_hit.webp",
+        dizzy: "assets/boss3_dizzy.webp",
+        badgeBg: "#ef4444",
+      },
+    ],
     x3 = "assets/junk_boot.webp",
     w3 = "assets/junk_can.webp",
     _3 = "assets/junk_seaweed.webp",
@@ -20565,6 +20658,8 @@ Error generating stack: ` +
       bagLv: 1,
       house: 1,
       bossGauge: 0,
+      bossScore: 0,
+      emperorFrame: !1,
       combo: 0,
       bestCombo: 0,
       bag: [],
@@ -20689,7 +20784,7 @@ Error generating stack: ` +
         }
         window.clearInterval(id);
         setBossLeft(0);
-        Dt((yt) => ((yt.bossGauge = 10), yt));
+        Dt((yt) => ((yt.bossGauge = isLocalTest ? 20 : 10), yt));
         Snd("escape");
         bs("시간 초과!", "miss", `보스 체력 ${Math.max(1, Math.round(bossHpRef.current))}% 남기고 도망갔어요`, !0);
         i("idle");
@@ -20708,6 +20803,8 @@ Error generating stack: ` +
       [bossLeft, setBossLeft] = H.useState(0),
       /* 보스 기회(하트) BOSS_HEARTS개: 빗나갈 때마다 1개씩 줄고, 다 쓰면 보스가 도망 */
       [bossHearts, setBossHearts] = H.useState(BOSS_HEARTS),
+      [bossPick, setBossPick] = H.useState(!1),
+      [bossTier, setBossTier] = H.useState(() => BOSS_TIERS[1]),
       /* 펫 선물: 물고기를 낚으면 가끔 펫이 선물을 물어옴(눌러서 받기) */
       [petGift, setPetGift] = H.useState(null),
       petGiftAt = H.useRef(0),
@@ -21374,7 +21471,7 @@ Error generating stack: ` +
           ? 1
           : 0,
       $g = e && e.house < UPG_MAX.house && e.coins >= upgCost(e.house, "house") ? 1 : 0,
-      Jg = e && e.bossGauge >= 20 ? 1 : 0,
+      Jg = e && (isLocalTest || e.bossGauge >= 20) ? 1 : 0,
       Wg = e && baitHere(e) <= 0 ? 1 : 0,
       Fg = e && e.bag.length >= ws ? 1 : 0,
       aquaBadge = e && (!e.aquariumSeen || aquaAllFull(e.aquarium) || aquaNewCmt) ? 1 : 0,
@@ -21400,7 +21497,7 @@ Error generating stack: ` +
       bossStage = (hp) => (hp > 66 ? 0 : hp > 33 ? 1 : 2),
       gaugeHalf = (g) =>
         g === "boss"
-          ? Math.min(GAUGE_HALF_MAX, cn["에픽"].half + rodGauge(e?.rod)) * [1, 0.9, 0.78][bossStage(cd)]
+          ? Math.min(GAUGE_HALF_MAX, cn["에픽"].half + rodGauge(e?.rod)) * [1, 0.9, 0.78][bossStage(cd)] * (bossTier?.halfMult ?? 1)
           : fishHalf(g) * YELLOW_K,
       /* 물고기 게이지: 노란 칸(Good)은 예전의 80%로 좁힘, 초록 칸(Perfect) 너비는 그대로.
          판정과 화면이 같은 값을 쓰도록 칭호·콤보 보너스도 여기서 함께 계산 */
@@ -21469,7 +21566,7 @@ Error generating stack: ` +
     function Md(v) {
       let M =
           (cn[v] ?? cn["일반"]).period *
-          (n === "boss" ? [1, 0.85, 0.72][bossStage(cd)] * (1 - (effZone(e) - 1) * 0.04) : e.zone === 7 ? 0.74 : e.zone === 6 ? 0.8 : e.zone === 5 ? 0.87 : 1) /* 우주 15%·유령 20%·토이 26% 빠르게 */,
+          (n === "boss" ? [1, 0.85, 0.72][bossStage(cd)] * (bossTier?.speedMult ?? 1) : e.zone === 7 ? 0.74 : e.zone === 6 ? 0.8 : e.zone === 5 ? 0.87 : 1) /* 우주 15%·유령 20%·토이 26% 빠르게 */,
         O = ((performance.now() - kr.current) % M) / M;
       return O < 0.5 ? O * 200 : 200 - O * 200;
     }
@@ -21840,7 +21937,7 @@ Error generating stack: ` +
     /* 보물상자 미니게임: 상자를 건지면 결과 카드 대신 상자 3개가 뜨고 하나를 골라 보상을 받음 */
     function chestPrize() {
       let x = Math.random();
-      if (x < 0.06) return { kind: "pieces", n: 1, icon: "🧵", label: "의상 조각 +1", good: 3 };
+      if (x < 0.06) return { kind: "pieces", n: 1, icon: "🧩", label: "의상 조각 +1", good: 3 };
       if (x < 0.16) return { kind: "specialBait", n: 1, icon: "✨", label: "특수 미끼 +1", good: 2 };
       if (x < 0.4) return { kind: "bait", n: 5, icon: "🪱", label: `${BAIT[e.zone].name} +5`, good: 1 };
       if (x < 0.78) {
@@ -21917,21 +22014,27 @@ Error generating stack: ` +
         i("result"));
     }
     function ob() {
-      if (e.bossGauge < 20) {
+      if (!isLocalTest && e.bossGauge < 20) {
         Se("물고기 20마리를 낚으면 보스를 소환할 수 있어요!");
         return;
       }
+      setBossPick(!0);
+    }
+    function startBoss(tier) {
+      let bt = tier ?? BOSS_TIERS[1];
+      setBossTier(bt);
+      setBossPick(!1);
       (ud(100),
         d("angry"),
         s(null),
         T(null),
-        (bossEndRef.current = performance.now() + BOSS_TIME * 1000),
-        setBossLeft(BOSS_TIME),
-        setBossHearts(BOSS_HEARTS),
+        (bossEndRef.current = performance.now() + bt.time * 1000),
+        setBossLeft(bt.time),
+        setBossHearts(bt.hearts),
         (kr.current = performance.now()),
         i("boss"),
         Snd("bossAppear"),
-        m(e.combo >= 5 ? `보스 출현! ${Gi}! (피버 공격력 +5 적용)` : `보스 출현! ${Gi}!`));
+        m(e.combo >= 5 ? `[${bt.label}] ${bt.name} 출현! (피버 공격력 +5 적용)` : `[${bt.label}] ${bt.name} 출현!`));
     }
     function rb() {
       let v = gaugeHalf("boss"),
@@ -21945,7 +22048,7 @@ Error generating stack: ` +
         setBossFlash("miss");
         window.setTimeout(() => setBossFlash(null), 420);
         if (left <= 0) {
-          Dt((yt) => ((yt.bossGauge = 10), yt));
+          Dt((yt) => ((yt.bossGauge = isLocalTest ? 20 : 10), yt));
           Snd("escape");
           bs("기회를 다 썼어요!", "miss", `보스 체력 ${Math.max(1, Math.round(cd))}% 남기고 도망갔어요`, !0);
           i("idle");
@@ -21959,8 +22062,8 @@ Error generating stack: ` +
       bs(O ? "Perfect!" : "Good!", O ? "perfect" : "good");
       setBossFlash(O ? "crit" : "hit");
       window.setTimeout(() => setBossFlash(null), 240);
-      /* 체력 단계(움직이는 칸·빨라지는 바늘)를 겪도록 Perfect 4번 / Good 6번 (피버 시 +5 보너스) */
-      let X = (O ? 25 : 18) + (e.combo >= 5 ? 5 : 0),
+      /* 체력 단계(움직이는 칸·빨라지는 바늘)를 겪도록 난이도별 배율 적용 (피버 시 +5 보너스) */
+      let X = Math.round((O ? 25 : 18) * (bossTier?.dmgMult ?? 1)) + (e.combo >= 5 ? 5 : 0),
         B = cd - X;
       if (B > 0) {
         (ud(B),
@@ -21978,38 +22081,46 @@ Error generating stack: ` +
           ));
         return;
       }
-      let K = 800 + e.lv * 70;
+      let bt = bossTier ?? BOSS_TIERS[1],
+        K = bt.coins(e.lv),
+        gotChest = Math.random() < (bt.chestRate ?? 0),
+        gotEmperor = bt.tier === 3 && !e.emperorFrame && Math.random() < (bt.frameRate ?? 0.01);
       (Dt(
         (yt) => (
-          (yt.bossGauge = 0),
+          (yt.bossGauge = isLocalTest ? 20 : 0),
           (yt.bossKills = (yt.bossKills ?? 0) + 1),
+          (yt.bossScore = (yt.bossScore ?? 0) + bt.pts),
           (yt.coins += K),
-          (yt.specialBait += 1),
-          (yt.pieces += 1),
-          Yr(yt, 300),
+          (yt.specialBait += bt.bait),
+          (yt.pieces += bt.pieces),
+          gotEmperor && (yt.emperorFrame = !0),
+          Yr(yt, bt.exp),
           yt
         ),
       ),
         T({
           icon: r.jsx("img", {
-            src: v3,
-            alt: Gi,
+            src: bt.dizzy,
+            alt: bt.name,
             className: "object-contain",
-            /* 결과 카드에서는 좌우 반전, 그림 칸(높이 132) 꽉 차게 */
-            style: { width: 136, height: 132, maxWidth: "none", transform: "scaleX(-1)" },
+            /* 결과 카드에서는 좌우 반전, 그림 칸 중앙에 꽉 차게 */
+            style: { width: 132, height: 126, marginTop: 2, maxWidth: "none", transform: "scaleX(-1)" },
           }),
           grade: "전설",
-          /* 색은 전설과 같게, 글씨는 BOSS */
-          gradeLabel: "BOSS",
+          bossColor: bt.badgeBg,
+          /* 색은 초·중·상 난이도 컬러, 글씨는 BOSS · 등급 */
+          gradeLabel: `BOSS · ${bt.label}`,
           /* 보스 처치 카드는 자동으로 닫히지 않음(눌러서 닫기) */
           boss: !0,
-          title: `${Gi} 처치!`,
+          title: `${bt.name} 처치!`,
           lines: [
-            `코인 +${Rt(K)}`,
-            "특수 미끼 +1 · 의상 조각 +1",
-            "경험치 +300",
+            `코인 +${Rt(K)} · 보스 점수 +${bt.pts}점`,
+            `특수 미끼 +${bt.bait} · 의상 조각 +${bt.pieces}`,
+            `경험치 +${bt.exp}${gotEmperor ? " · 👑 진·대왕 프레임 획득!" : ""}`,
           ],
         }),
+        gotEmperor && setTitlePop({ kind: "frame", id: "frame_emperor", name: "진·대왕 프레임", cond: "상급 보스 1% 확률 드랍" }),
+        gotChest && window.setTimeout(startChestGame, 450),
         Snd("bossDefeat"),
         S(!1),
         i("result"));
@@ -22804,14 +22915,14 @@ Error generating stack: ` +
                               },
                               children: [
                                 r.jsx("span", { className: "font-sans", style: { marginRight: 4, color: "#fff", fontSize: 12, fontWeight: 900 }, children: "기회" }, "l"),
-                                ...Array.from({ length: BOSS_HEARTS }, (_, k) =>
+                                ...Array.from({ length: bossTier?.hearts ?? BOSS_HEARTS }, (_, k) =>
                                   r.jsx(
                                     BossHeart,
                                     { on: k < bossHearts, size: 15, lose: k === bossHearts && bossFlash === "miss" },
                                     k,
                                   ),
                                 ),
-                                r.jsx("span", { className: "font-sans", style: { marginLeft: 4, color: bossHearts <= 1 ? "#ffb4a8" : "#fff", fontSize: 12, fontWeight: 900 }, children: `${bossHearts}/${BOSS_HEARTS}` }, "n"),
+                                r.jsx("span", { className: "font-sans", style: { marginLeft: 4, color: bossHearts <= 1 ? "#ffb4a8" : "#fff", fontSize: 12, fontWeight: 900 }, children: `${bossHearts}/${bossTier?.hearts ?? BOSS_HEARTS}` }, "n"),
                               ],
                             }),
                           r.jsxs("div", {
@@ -22954,20 +23065,20 @@ Error generating stack: ` +
                 className: "pointer-events-none absolute text-center",
                 style: {
                   zIndex: 3,
-                  left: "70%",
-                  top: "calc(77% - 158px)",
-                  width: 150,
+                  left: "76%",
+                  top: "calc(77% - 178px)",
+                  width: 174,
                   transform: "translateX(-50%)",
                 },
                 children: [
                   r.jsxs("div", {
-                    style: { width: 140, margin: "0 auto 4px" },
+                    style: { width: 162, margin: "0 auto 4px" },
                     children: [
                       r.jsx("div", {
                         className:
-                          "rounded-full px-2 py-0.5 text-[13px] font-bold text-white",
+                          "rounded-full px-2.5 py-0.5 text-[13px] font-bold text-white whitespace-nowrap",
                         style: na,
-                        children: Gi,
+                        children: bossTier?.name ?? Gi,
                       }),
                       r.jsx("div", {
                         className:
@@ -23002,135 +23113,54 @@ Error generating stack: ` +
                       }),
                     ],
                   }),
-                  /* 보스: 몸 아래쪽이 물결 경계로 물에 잠김 — SVG clipPath 물결 + 다층 포말 + 수면 반사 + 물방울 */
+                  /* 보스: 수면 파문 링(뒤) + 물속 잠김 마스크 보스(중간) + 앞쪽 물결 웨이브(앞) · 부두 침범 없이 물에 살짝 잠김 */
                   r.jsxs("div", {
-                    style: { position: "relative", height: 154 },
+                    style: { position: "relative", height: 176 },
                     children: [
-                      r.jsx("svg", {
-                        width: 0,
-                        height: 0,
-                        style: { position: "absolute" },
+                      /* 1층(뒤): 수면 파문 링 (피격 시에도 같은 바닥 기준점에서 위로 물보라만 튀도록 bottom 고정) */
+                      r.jsx("img", {
+                        src: u === "hit" ? "assets/water_splash_hit.webp?v=2" : "assets/water_ring_back.webp?v=2",
+                        alt: "",
                         "aria-hidden": !0,
-                        children: r.jsx("defs", {
-                          children: r.jsx("clipPath", {
-                            id: "bossWaterClip",
-                            clipPathUnits: "objectBoundingBox",
-                            children: r.jsx("path", {
-                              d: "M 0 0 L 1 0 L 1 0.85 Q 0.75 0.87 0.5 0.85 T 0 0.85 Z",
-                            }),
-                          }),
-                        }),
-                      }),
-                      /* 물속에 비친 몸 (옅고 푸르게, 아래로 갈수록 사라짐) */
-                      r.jsx("div", {
-                        "aria-hidden": !0,
-                        style: {
-                          position: "absolute", left: 0, right: 0, top: 120, height: 32, overflow: "hidden",
-                          opacity: 0.34,
-                          WebkitMaskImage: "linear-gradient(180deg, rgba(0,0,0,.9), transparent)",
-                          maskImage: "linear-gradient(180deg, rgba(0,0,0,.9), transparent)",
-                        },
-                        children: r.jsx("div", {
-                          style: {
-                            position: "absolute",
-                            left: 0,
-                            top: -116,
-                            width: 150,
-                            transform: "scale(-1, -0.5)",
-                            transformOrigin: "50% 85%",
-                          },
-                          children: r.jsx("div", {
-                            className: "boss-rise",
-                            children: r.jsx("img", {
-                              src: u === "hit" ? y3 : b3,
-                              alt: "",
-                              className: "animate-[bob_2.2s_ease-in-out_infinite]",
-                              style: {
-                                display: "block",
-                                width: 150,
-                                maxWidth: "none",
-                                filter: "sepia(.4) hue-rotate(165deg) saturate(1.3) brightness(.72) blur(0.6px)",
-                              },
-                            }),
-                          }),
-                        }),
-                      }),
-                      /* 수면 위 몸 (물결 모양 clipPath로 선명하게 잠김) */
-                      r.jsx("div", {
+                        draggable: !1,
+                        className: u === "hit" ? "animate-[pop_.22s_ease-out]" : "animate-pulse",
                         style: {
                           position: "absolute",
-                          left: 0,
-                          right: 0,
-                          top: 0,
-                          height: 150,
-                          clipPath: "url(#bossWaterClip)",
+                          left: "50%",
+                          bottom: -4,
+                          width: 172,
+                          maxWidth: "none",
+                          transform: "translateX(-50%)",
+                          zIndex: 1,
+                          opacity: u === "hit" ? 0.96 : 0.92,
+                          pointerEvents: "none",
+                        },
+                      }),
+                      /* 2층(위): 보스 본체 (잘림 없이 물 위에 둥실 뜨고, 제자리에서 팝 등장) */
+                      r.jsx("div", {
+                        style: {
+                          position: "relative",
+                          zIndex: 2,
+                          width: 174,
+                          margin: "-8px auto 0",
+                          transform: "scaleX(-1)",
                         },
                         children: r.jsx("div", {
-                          style: {
-                            position: "absolute",
-                            left: 0,
-                            top: 4,
-                            width: 150,
-                            transform: "scaleX(-1)",
-                          },
-                          children: r.jsx("div", {
-                            className: "boss-rise",
-                            children: r.jsx("img", {
-                              src: u === "hit" ? y3 : b3,
-                              alt: Gi,
-                              className: "animate-[bob_2.2s_ease-in-out_infinite]",
-                              style: {
-                                display: "block",
-                                width: 150,
-                                maxWidth: "none",
-                                filter: u === "hit"
-                                  ? "drop-shadow(0 0 10px rgba(255,90,60,.85)) brightness(1.12)"
-                                  : "drop-shadow(0 3px 6px rgba(10,35,70,.3))",
-                              },
-                            }),
+                          className: "animate-[pop_.28s_ease-out]",
+                          children: r.jsx("img", {
+                            src: u === "hit" ? (bossTier?.hit ?? y3) : (bossTier?.angry ?? b3),
+                            alt: bossTier?.name ?? Gi,
+                            className: "animate-[bob_2.2s_ease-in-out_infinite]",
+                            style: {
+                              display: "block",
+                              width: 174,
+                              maxWidth: "none",
+                              filter: u === "hit"
+                                ? "drop-shadow(0 0 10px rgba(255,90,60,.85)) brightness(1.12)"
+                                : "drop-shadow(0 4px 8px rgba(8,30,65,.32))",
+                            },
                           }),
                         }),
-                      }),
-                      /* 두 번째 시안 스타일: 달팽이 밑단 굴곡을 빈틈없이 감싸는 물보라 포말 + 물방울 + 아래쪽 물결 호 */
-                      r.jsxs("svg", {
-                        "aria-hidden": !0,
-                        viewBox: "0 0 160 36",
-                        style: { position: "absolute", left: "50%", top: 114, width: 160, height: 36, transform: "translateX(-50%)", overflow: "visible" },
-                        children: [
-                          /* 뒤쪽 옅은 물결 호 (반사 아래를 감싸는 얇은 윤슬) */
-                          r.jsx("path", {
-                            d: "M16 21 Q48 30 80 28 Q114 29 144 20",
-                            fill: "none",
-                            stroke: "rgba(210,245,255,0.5)",
-                            strokeWidth: 1.5,
-                            strokeLinecap: "round",
-                          }),
-                          r.jsx("path", {
-                            d: "M36 28 Q64 34 90 33 Q116 32 134 26",
-                            fill: "none",
-                            stroke: "rgba(235,252,255,0.45)",
-                            strokeWidth: 1.2,
-                            strokeLinecap: "round",
-                          }),
-                          /* 몸과 빈틈없이 맞닿는 선명한 흰 물보라 띠 (20..140 범위로 몸 윤곽에 밀착) */
-                          r.jsx("path", {
-                            d: "M20 12 Q26 7 34 11 Q42 6 51 11 Q60 7 70 11 Q80 6 90 11 Q100 7 110 11 Q120 6 129 11 Q136 8 140 12 Q134 17 120 16 Q104 19 88 16 Q72 19 56 16 Q38 18 26 15 Q20 16 20 12 Z",
-                            fill: "rgba(240,251,255,0.92)",
-                            stroke: "rgba(135,205,240,0.65)",
-                            strokeWidth: 0.9,
-                            strokeLinejoin: "round",
-                          }),
-                          /* 작은 튀는 물방울들 */
-                          ...[
-                            [17, 9, 1.4], [24, 5, 1.7], [38, 6, 1.2], [62, 7, 1.3],
-                            [96, 6, 1.4], [118, 5, 1.7], [131, 7, 1.3], [143, 9, 1.5],
-                          ].map(([cx, cy, rad], idx) =>
-                            r.jsx("circle", {
-                              cx, cy, r: rad,
-                              fill: "rgba(245,253,255,0.92)",
-                            }, "sp" + idx),
-                          ),
-                        ],
                       }),
                       ...[-50, -28, -8, 12, 32, 52].map((dx, k) =>
                         r.jsx("span", {
@@ -23658,9 +23688,9 @@ Error generating stack: ` +
                   style: { maxWidth: 264,
                     padding: "16px 14px 12px",
                     background: "linear-gradient(180deg, #fffdf8 0%, #f5ebd4 100%)",
-                    /* 테두리 색 = 도감 카드와 같은 등급색(ss). 잡동사니는 회색, 그 밖의 보상은 기본 금색. 에픽 이상은 같은 색 바깥 빛 */
-                    border: `3px solid ${R.grade ? ss[R.grade] : R.junk ? "#94a3b8" : "#f0cb78"}`,
-                    boxShadow: `inset 0 2px 0 rgba(255,255,255,.9), 0 0 0 2px ${R.grade || R.junk ? "rgba(20,30,50,.55)" : "#6b4714"}, 0 8px 20px rgba(10,25,55,.35)${["에픽", "전설", "신화"].includes(R.grade) ? `, 0 0 18px ${ss[R.grade]}99` : ""}`,
+                    /* 테두리 색 = 보스 등급색 또는 도감 등급색(ss). 잡동사니는 회색, 그 밖의 보상은 기본 금색. 에픽 이상은 같은 색 바깥 빛 */
+                    border: `3px solid ${R.bossColor ?? (R.grade ? ss[R.grade] : R.junk ? "#94a3b8" : "#f0cb78")}`,
+                    boxShadow: `inset 0 2px 0 rgba(255,255,255,.9), 0 0 0 2px ${R.bossColor || R.grade || R.junk ? "rgba(20,30,50,.55)" : "#6b4714"}, 0 8px 20px rgba(10,25,55,.35)${R.bossColor ? `, 0 0 18px ${R.bossColor}99` : ["에픽", "전설", "신화"].includes(R.grade) ? `, 0 0 18px ${ss[R.grade]}99` : ""}`,
                   },
                   children: [
                     /* 상단 등급/결과 리본 */
@@ -23676,9 +23706,11 @@ Error generating stack: ` +
                         alignItems: "center",
                         padding: "2px 14px 0",
                         borderRadius: 999,
-                        background: R.grade
-                          ? ss[R.grade]
-                          : "linear-gradient(180deg,#f7a07a 0%,#e2633c 100%)",
+                        background: R.bossColor
+                          ? R.bossColor
+                          : R.grade
+                            ? ss[R.grade]
+                            : "linear-gradient(180deg,#f7a07a 0%,#e2633c 100%)",
                         border: "2px solid #fff3d6",
                         boxShadow: "0 2px 0 rgba(0,0,0,.25)",
                         fontSize: 13,
@@ -23847,7 +23879,7 @@ Error generating stack: ` +
               },
               children: (() => {
                 let side = n === "idle" || n === "result" || n === "casting" || n === "waiting",
-                  full = e.bossGauge >= 20,
+                  full = isLocalTest || e.bossGauge >= 20,
                   pct = full ? 1 : Math.min(1, e.bossGauge / 20),
                   ring = (c, deg) =>
                     `conic-gradient(${c} ${deg}deg, rgba(255,255,255,.18) ${deg}deg 360deg)`,
@@ -23906,10 +23938,10 @@ Error generating stack: ` +
                           r.jsx("div", {
                             style: hole("linear-gradient(180deg,#1d4f8f,#0d2f63)", "2px solid #f3dfc0"),
                             children: r.jsx("img", {
-                              src: b3,
+                              src: BOSS_ICON,
                               alt: "",
                               draggable: !1,
-                              style: { width: "118%", maxWidth: "none", marginTop: 8, filter: full ? void 0 : "saturate(.75)" },
+                              style: { width: "106%", maxWidth: "none", marginTop: 2, filter: full ? void 0 : "saturate(.75)" },
                             }),
                           }),
                           badge(full ? "!" : `${e.bossGauge}`, full ? "#e0483e" : "#0d2f63"),
@@ -24141,6 +24173,117 @@ Error generating stack: ` +
                         onClick: () => setChestGame(null),
                         children: chestGame.prizes[chestGame.pick].good ? "받기!" : "아쉽다! 닫기",
                       }),
+                  ],
+                }),
+              }),
+            bossPick &&
+              r.jsx("div", {
+                style: {
+                  position: "fixed",
+                  inset: 0,
+                  zIndex: 9998,
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  padding: "0 20px",
+                  background: "rgba(5,20,45,.56)",
+                },
+                onClick: () => setBossPick(!1),
+                children: r.jsxs("div", {
+                  className: "animate-[pop_.25s_ease-out] font-sans",
+                  onClick: (ev) => ev.stopPropagation(),
+                  style: {
+                    width: "100%",
+                    maxWidth: 340,
+                    borderRadius: 24,
+                    padding: "18px 14px 14px",
+                    background: "linear-gradient(180deg,#fffdf8 0%,#f5ebd4 100%)",
+                    border: "3px solid #f0cb78",
+                    boxShadow: "0 14px 32px rgba(5,15,40,.45)",
+                  },
+                  children: [
+                    r.jsxs("div", {
+                      className: "mb-2.5 flex items-center justify-between px-1",
+                      children: [
+                        r.jsx("div", {
+                          style: { fontSize: 17, fontWeight: 900, color: "#1d3252" },
+                          children: "👑 보스 난이도 선택",
+                        }),
+                        r.jsx("button", {
+                          type: "button",
+                          "aria-label": "닫기",
+                          onClick: () => setBossPick(!1),
+                          className: "flex h-9 w-9 items-center justify-center rounded-full font-bold",
+                          style: {
+                            background: "linear-gradient(180deg,#fffaf0,#f3e6cc)",
+                            border: "1.5px solid #e8c88a",
+                            boxShadow: "0 2px 0 #b8955a",
+                            color: "#2a3c5e",
+                          },
+                          children: "✕",
+                        }),
+                      ],
+                    }),
+                    r.jsx("div", {
+                      style: { display: "flex", flexDirection: "column", gap: 8 },
+                      children: BOSS_TIERS.map((bt) =>
+                        r.jsxs(
+                          "button",
+                          {
+                            type: "button",
+                            onClick: () => startBoss(bt),
+                            style: {
+                              display: "flex",
+                              alignItems: "center",
+                              gap: 10,
+                              width: "100%",
+                              padding: "9px 10px",
+                              borderRadius: 16,
+                              background: "#fff",
+                              border: `2px solid ${bt.tier === 3 ? "#f87171" : bt.tier === 2 ? "#c4b5fd" : "#bbf7d0"}`,
+                              textAlign: "left",
+                              boxShadow: "0 2px 6px rgba(15,23,42,.06)",
+                            },
+                            children: [
+                              r.jsx("img", {
+                                src: bt.angry,
+                                alt: bt.name,
+                                style: { width: 54, height: 54, objectFit: "contain", flexShrink: 0, transform: "scaleX(-1)" },
+                              }),
+                              r.jsxs("div", {
+                                style: { flex: 1, minWidth: 0 },
+                                children: [
+                                  r.jsxs("div", {
+                                    style: { display: "flex", alignItems: "center", gap: 6 },
+                                    children: [
+                                      r.jsx("span", {
+                                        style: { padding: "1px 7px", borderRadius: 999, background: bt.badgeBg, color: "#fff", fontSize: 10, fontWeight: 900 },
+                                        children: bt.label,
+                                      }),
+                                      r.jsx("span", {
+                                        style: { fontSize: 14, fontWeight: 900, color: "#1e293b" },
+                                        children: bt.name,
+                                      }),
+                                    ],
+                                  }),
+                                  r.jsx("div", {
+                                    style: { marginTop: 2, fontSize: 11, fontWeight: 700, color: "#64748b" },
+                                    children: bt.desc,
+                                  }),
+                                  r.jsxs("div", {
+                                    style: { marginTop: 3, fontSize: 11, fontWeight: 800, color: "#b45309" },
+                                    children: [
+                                      `+${Rt(bt.coins(e.lv))}코인 · 특미 ${bt.bait} · 조각 ${bt.pieces} · 점수 +${bt.pts}`,
+                                    ],
+                                  }),
+                                ],
+                              }),
+                            ],
+                          },
+                          bt.key,
+                        ),
+                      ),
+                    }),
                   ],
                 }),
               }),
@@ -26922,6 +27065,7 @@ Error generating stack: ` +
       { id: "frame_silver", name: "은빛 비늘", cond: "도감 160종 이상", ok: adm || dex >= 160, prog: [Math.min(dex, 160), 160] },
       { id: "frame_combo", name: "불꽃 콤보", cond: "최고 콤보 40 이상", ok: adm || combo >= 40, prog: [Math.min(combo, 40), 40] },
       { id: "frame_boss", name: "보스 헌터", cond: "보스 60번 처치", ok: adm || boss >= 60, prog: [Math.min(boss, 60), 60] },
+      { id: "frame_emperor", name: "진·대왕", cond: "상급 보스 지옥 물고기대마왕 1% 확률 드랍", ok: adm || !!t?.emperorFrame },
       { id: "frame_gold", name: "황금", cond: "누적 판매 50만 코인", ok: adm || totalSold >= 500000, prog: [Math.min(totalSold, 500000), 500000] },
       { id: "frame_rainbow", name: "무지개", cond: "마을 5곳 이상 도감 100% 완성", ok: adm || dexClear >= 5, prog: [Math.min(dexClear, 5), 5] },
       { id: "frame_myth", name: "신화의 산호", cond: "신화 물고기 6종 이상 획득", ok: adm || myth >= 6, prog: [Math.min(myth, 6), 6] },
@@ -26986,6 +27130,7 @@ Error generating stack: ` +
     frame_silver: { src: "assets/frame/frame_silver.webp?v=117", cx: 49.9, cy: 50.16, scale: 1.422, glow: "drop-shadow(0 1px 2px rgba(0,0,0,.28))" },
     frame_combo: { src: "assets/frame/frame_combo.webp?v=117", cx: 49.89, cy: 53.3, scale: 1.543, glow: "drop-shadow(0 1px 2px rgba(0,0,0,.28))" },
     frame_boss: { src: "assets/frame/frame_boss.webp?v=117", cx: 49.89, cy: 49.9, scale: 1.422, glow: "drop-shadow(0 1px 2px rgba(0,0,0,.28))" },
+    frame_emperor: { src: "assets/frame/frame_emperor.webp", cx: 50, cy: 50.8, scale: 1.46, glow: "drop-shadow(0 1px 3px rgba(180,30,30,.45))" },
     frame_gold: { src: "assets/frame/frame_gold.webp?v=117", cx: 49.9, cy: 49.73, scale: 1.528, glow: "drop-shadow(0 1px 2px rgba(0,0,0,.28))" },
     frame_rainbow: { src: "assets/frame/frame_rainbow.webp?v=117", cx: 49.9, cy: 50.04, scale: 1.535, glow: "drop-shadow(0 1px 2px rgba(0,0,0,.28))" },
     frame_myth: { src: "assets/frame/frame_myth.webp?v=117", cx: 49.87, cy: 48.2, scale: 1.422, glow: "drop-shadow(0 1px 2px rgba(0,0,0,.28))" },
@@ -27798,7 +27943,7 @@ Error generating stack: ` +
                 children: [
                   r.jsxs("div", {
                     className: "flex items-center gap-2 font-black text-slate-800",
-                    children: [r.jsx(rg, { size: 30, purple: !0 }), " 특수 미끼 2개 = 10,000코인"],
+                    children: [r.jsx(rg, { size: 34, purple: !0 }), " 특수 미끼 2개 = 10,000코인"],
                   }),
                   r.jsx("div", {
                     className: "text-[12px] font-bold text-slate-500",
@@ -28513,7 +28658,7 @@ Error generating stack: ` +
    * ============================================================ */
   var RANK_TABS = [
     ["lv", "레벨"],
-    ["catches", "물고기"],
+    ["boss_score", "보스"],
     ["combo", "최고 콤보"],
     ["dex", "도감"],
   ];
@@ -29149,8 +29294,8 @@ Error generating stack: ` +
     }, [me?.rank, sort]);
     let delta = rankDelta[sort] ?? 0,
       value = (p) =>
-        sort === "catches"
-          ? `${Rt(p.catches)}마리`
+        sort === "boss_score"
+          ? `${Rt(p.boss_score ?? 0)}점`
           : sort === "combo"
             ? `${p.best_combo}콤보`
             : sort === "dex"

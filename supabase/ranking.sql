@@ -15,6 +15,7 @@ returns table (
   title text,
   lv int,
   catches int,
+  boss_score int,
   best_combo int,
   dex int,
   is_admin boolean,
@@ -39,6 +40,7 @@ as $$
         select sum((e.value->>'catches')::int)
         from jsonb_each(case when jsonb_typeof(s.data->'perChar') = 'object' then s.data->'perChar' else '{}'::jsonb end) e
       ), 0)::int as catches,
+      coalesce((s.data->>'bossScore')::int, 0) as boss_score,
       coalesce((s.data->>'bestCombo')::int, 0) as best_combo,
       coalesce(case when jsonb_typeof(s.data->'dex') = 'array' then jsonb_array_length(s.data->'dex') end, 0) as dex,
       -- 랭킹 팝업용: 그 캐릭터가 지금 입은 것만 (아이템·코디·슈트 id). 돈·가방 등 다른 저장 정보는 넘기지 않는다
@@ -78,6 +80,7 @@ as $$
       row_number() over (
         order by
           case sort_by
+            when 'boss_score' then boss_score
             when 'catches' then catches
             when 'combo' then best_combo
             when 'dex' then dex
@@ -88,7 +91,7 @@ as $$
       ) as rank
     from r2 r
   )
-  select id, rank, nickname, "char", title, lv, catches, best_combo, dex, is_admin, id = auth.uid(), look
+  select id, rank, nickname, "char", title, lv, catches, boss_score, best_combo, dex, is_admin, id = auth.uid(), look
   from ranked
   where rank <= 50 or id = auth.uid()
   order by rank;
