@@ -28454,7 +28454,11 @@ Error generating stack: ` +
               selected = pickedIdx === realIdx,
               aq = Array.isArray(t.aquarium) ? t.aquarium : [],
               cap = aquariumCap(t.house),
-              dup = aq.some((x) => x.fishId === i.fishId);
+              aqIdx = aq.findIndex((x) => x.fishId === i.fishId),
+              aqMatch = aqIdx >= 0 ? aq[aqIdx] : null,
+              dup = aqIdx >= 0,
+              betterThanAq = !!aqMatch && (i.price ?? 0) > (aqMatch.price ?? 0),
+              priceDiff = betterThanAq ? (i.price ?? 0) - (aqMatch.price ?? 0) : 0;
             if (!s) return null;
             return r.jsxs(
               "div",
@@ -28490,6 +28494,11 @@ Error generating stack: ` +
                             style: { color: ss[s.grade] },
                             children: s.grade,
                           }),
+                          betterThanAq &&
+                            r.jsx("span", {
+                              className: "ml-1.5 inline-block rounded-full bg-emerald-100 px-1.5 py-px align-middle text-[10px] font-black text-emerald-700",
+                              children: `수족관보다 +${Rt(priceDiff)}↑`,
+                            }),
                           r.jsxs("div", {
                             className: "text-[12px] font-bold text-slate-500",
                             children: [i.cm, "cm · 수족관 +", Rt(aquaDailyCoin(i.fishId, i.price)), "/일"],
@@ -28512,25 +28521,40 @@ Error generating stack: ` +
                   }),
                   selected &&
                     r.jsx(Qt, {
-                      ariaLabel: `${s.name} 수족관 보내기`,
-                      disabled: dup || aq.length >= cap,
+                      ariaLabel: betterThanAq ? `${s.name} 수족관 교체하기` : `${s.name} 수족관 보내기`,
+                      disabled: (dup && !betterThanAq) || (!dup && aq.length >= cap),
                       className: "w-full py-1.5 text-[12px]",
                       onClick: () => {
-                        if (dup) return say?.("이미 같은 어종이 수족관에 있어요!");
-                        if (aq.length >= cap) return say?.(`수족관이 가득 찼어요! (최대 ${cap}마리)`);
+                        if (dup && !betterThanAq) return say?.("이미 같거나 더 높은 가격의 어종이 수족관에 있어요!");
+                        if (!dup && aq.length >= cap) return say?.(`수족관이 가득 찼어요! (최대 ${cap}마리)`);
                         Snd("reward");
                         up?.((v) => {
                           let b = [...(v.bag ?? [])],
+                            nextAq = [...(v.aquarium ?? [])],
+                            curIdx = nextAq.findIndex((x) => x.fishId === i.fishId),
                             [moved] = b.splice(realIdx, 1);
                           if (!moved) return v;
+                          if (curIdx >= 0) {
+                            let oldAq = nextAq[curIdx];
+                            nextAq[curIdx] = { ...moved, placedAt: Date.now() };
+                            b.splice(realIdx, 0, { fishId: oldAq.fishId, cm: oldAq.cm, price: oldAq.price, by: oldAq.by });
+                          } else {
+                            nextAq.push({ ...moved, placedAt: Date.now() });
+                          }
                           v.bag = b;
-                          v.aquarium = [...(v.aquarium ?? []), { ...moved, placedAt: Date.now() }];
+                          v.aquarium = nextAq;
                           return v;
                         });
                         setPickedIdx(null);
-                        say?.(`🐠 ${s.name}을(를) 수족관으로 보냈어요!`);
+                        say?.(betterThanAq ? `🔄 수족관의 ${s.name}을(를) 더 높은 가격으로 교체했어요!` : `🐠 ${s.name}을(를) 수족관으로 보냈어요!`);
                       },
-                      children: dup ? "이미 수족관에 있는 어종이에요" : aq.length >= cap ? `수족관 가득 참 (${aq.length}/${cap})` : "🐠 수족관 보내기",
+                      children: betterThanAq
+                        ? `🔄 수족관 교체 (+${Rt(priceDiff)}코인↑)`
+                        : dup
+                          ? "이미 수족관에 있는 어종이에요"
+                          : aq.length >= cap
+                            ? `수족관 가득 참 (${aq.length}/${cap})`
+                            : "🐠 수족관 보내기",
                     }),
                 ],
               },
