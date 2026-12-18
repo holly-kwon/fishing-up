@@ -26198,8 +26198,8 @@ Error generating stack: ` +
                   ref: cmtListRef,
                   className: "aqua-scroll",
                   style: { maxHeight: cmtExpanded ? 270 : "none", overflowY: cmtExpanded ? "auto" : "visible", display: "flex", flexDirection: "column", gap: 6, paddingRight: cmtExpanded ? 8 : 0 },
-                  children: (cmtExpanded ? social.comments : social.comments.slice(0, 4)).length
-                    ? [...(cmtExpanded ? social.comments : social.comments.slice(0, 4))].reverse().map((c2) => {
+                  children: (cmtExpanded ? social.comments : social.comments.slice(0, 2)).length
+                    ? [...(cmtExpanded ? social.comments : social.comments.slice(0, 2))].reverse().map((c2) => {
                         let isMine = c2.author_id && c2.author_id === myId,
                           tId = c2.author_title ?? rankTitles[c2.author_id] ?? (isMine ? myTitle : null),
                           tIcon = tId ? titleIcon(tId) : "";
