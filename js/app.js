@@ -20659,6 +20659,9 @@ Error generating stack: ` +
       house: 1,
       bossGauge: 0,
       bossScore: 0,
+      weeklyBossScore: 0,
+      weeklyCombo: 0,
+      weeklyRankWeek: currentRankWeek(),
       emperorFrame: !1,
       combo: 0,
       bestCombo: 0,
@@ -21417,20 +21420,28 @@ Error generating stack: ` +
           ).length
         : 0,
       rankQ = Ys({
-        queryKey: ["ranking", "lv"],
-        queryFn: () => pr.getRanking({ sort: "lv" }),
+        queryKey: ["ranking", "boss_score"],
+        queryFn: () => pr.getRanking({ sort: "boss_score" }),
         enabled: !!window.FOnline?.user,
         staleTime: 45000,
       }),
       curLvRank = rankQ.data?.players?.find((p) => p.is_me)?.rank ?? null,
       [rankChanged, setRankChanged] = H.useState(!1);
     H.useEffect(() => {
+      if (e) {
+        let wk = currentRankWeek();
+        if (e.weeklyRankWeek !== wk) {
+          Dt((Z) => ((Z.weeklyRankWeek = wk), (Z.weeklyBossScore = 0), (Z.weeklyCombo = 0), Z));
+        }
+      }
+    }, [e?.weeklyRankWeek]);
+    H.useEffect(() => {
       if (!curLvRank) return;
       try {
         let seen = JSON.parse(window.localStorage.getItem("pisingeobce2-rank-seen-v1") || "{}"),
-          prev = seen.lv;
+          prev = seen.boss_score;
         if (!prev) {
-          seen.lv = curLvRank;
+          seen.boss_score = curLvRank;
           window.localStorage.setItem("pisingeobce2-rank-seen-v1", JSON.stringify(seen));
         } else if (prev !== curLvRank) {
           setRankChanged(l !== "rank");
@@ -21455,11 +21466,11 @@ Error generating stack: ` +
             Z.rankLastLvPos = curLvRank;
             return Z;
           });
-          if (settledWin) Se(`🏆 주간 레벨 랭킹 ${e.rankLastLvPos}위 정산! 랭킹 왕관 프레임 획득!`);
-          if (settledLose && e.rankCrown) Se("👑 레벨 랭킹 4위 이하로 밀려 랭킹 왕관 프레임이 잠겼어요");
+          if (settledWin) Se(`🏆 주간 보스 랭킹 ${e.rankLastLvPos}위 정산! 랭킹 왕관 프레임 획득!`);
+          if (settledLose && e.rankCrown) Se("👑 보스 랭킹 4위 이하로 밀려 랭킹 왕관 프레임이 잠겼어요");
         }
       }
-    }, [curLvRank, l, e?.lv]);
+    }, [curLvRank, l, e?.weeklyBossScore]);
     let Kg = e ? Math.max(0, e.dex.length + e.junkDex.length - e.dexSeen) : 0,
       Vg =
         e &&
@@ -21841,7 +21852,9 @@ Error generating stack: ` +
           if (!(Z.dexNew ?? []).includes(v.id)) Z.dexNew = [...(Z.dexNew ?? []), v.id];
         }
         /* 콤보는 Perfect 연속일 때만 쌓이고, Good 이면 끊김. 자동 보조 계정(autoAssist)은 콤보를 세지 않음 */
-        if (K && !autoAssist()) ((Z.combo += 1), (Z.bestCombo = Math.max(Z.bestCombo, Z.combo)));
+        let curWk = currentRankWeek();
+        if (Z.weeklyRankWeek !== curWk) ((Z.weeklyRankWeek = curWk), (Z.weeklyBossScore = 0), (Z.weeklyCombo = 0));
+        if (K && !autoAssist()) ((Z.combo += 1), (Z.bestCombo = Math.max(Z.bestCombo, Z.combo)), (Z.weeklyCombo = Math.max(Z.weeklyCombo ?? 0, Z.combo)));
         else Z.combo = 0;
         /* 콤보 보너스: 5연속마다 코인 (연속 수 × 10, 최대 300) */
         if (K && Z.combo % 5 === 0) Z.coins += Math.min(300, Z.combo * 10);
@@ -22106,17 +22119,22 @@ Error generating stack: ` +
         gotChest = Math.random() < (bt.chestRate ?? 0),
         gotEmperor = bt.tier === 3 && !e.emperorFrame && Math.random() < (bt.frameRate ?? 0.01);
       (Dt(
-        (yt) => (
-          (yt.bossGauge = isLocalTest ? 20 : 0),
-          (yt.bossKills = (yt.bossKills ?? 0) + 1),
-          (yt.bossScore = (yt.bossScore ?? 0) + bt.pts),
-          (yt.coins += K),
-          (yt.specialBait += bt.bait),
-          (yt.pieces += bt.pieces),
-          gotEmperor && (yt.emperorFrame = !0),
-          Yr(yt, bt.exp),
-          yt
-        ),
+        (yt) => {
+          let curWk = currentRankWeek();
+          if (yt.weeklyRankWeek !== curWk) ((yt.weeklyRankWeek = curWk), (yt.weeklyBossScore = 0), (yt.weeklyCombo = 0));
+          return (
+            (yt.bossGauge = isLocalTest ? 20 : 0),
+            (yt.bossKills = (yt.bossKills ?? 0) + 1),
+            (yt.bossScore = (yt.bossScore ?? 0) + bt.pts),
+            (yt.weeklyBossScore = (yt.weeklyBossScore ?? 0) + bt.pts),
+            (yt.coins += K),
+            (yt.specialBait += bt.bait),
+            (yt.pieces += bt.pieces),
+            gotEmperor && (yt.emperorFrame = !0),
+            Yr(yt, bt.exp),
+            yt
+          );
+        },
       ),
         T({
           icon: r.jsx("img", {
@@ -25052,10 +25070,30 @@ Error generating stack: ` +
               boxShadow: "inset 0 1px 0 rgba(255,255,255,.2)",
             },
             children: [
-              r.jsx("h2", {
-                className: "font-display text-[22px] font-bold",
-                style: { color: "#fff4e2", textShadow: "0 2px 0 rgba(10,15,40,.5)" },
-                children: t,
+              r.jsxs("div", {
+                style: { display: "flex", alignItems: "center", gap: 8, minWidth: 0, flex: 1 },
+                children: [
+                  r.jsx("h2", {
+                    className: "font-display text-[22px] font-bold shrink-0",
+                    style: { color: "#fff4e2", textShadow: "0 2px 0 rgba(10,15,40,.5)" },
+                    children: t,
+                  }),
+                  t === "랭킹" &&
+                    r.jsx("span", {
+                      style: {
+                        fontSize: 10.5,
+                        fontWeight: 700,
+                        lineHeight: 1.25,
+                        color: "#e0f2fe",
+                        background: "rgba(13,34,74,.72)",
+                        border: "1px solid rgba(186,230,253,.28)",
+                        borderRadius: 10,
+                        padding: "3px 8px",
+                        wordBreak: "keep-all",
+                      },
+                      children: "매주 월 09:00 초기화 · 보스 1~3위 👑프레임",
+                    }),
+                ],
               }),
               r.jsx("button", {
                 "aria-label": "닫기",
@@ -27129,7 +27167,7 @@ Error generating stack: ` +
       { id: "frame_space", name: "우주의 별", cond: "우주마을 신화 꿀떡이 낚기", ok: adm || (t?.dex ?? []).includes("s30"), prog: [(t?.dex ?? []).includes("s30") ? 1 : 0, 1] },
       { id: "frame_ghost", name: "유령의 등불", cond: "유령마을 신화 고스트플래티 낚기", ok: adm || (t?.dex ?? []).includes("g30"), prog: [(t?.dex ?? []).includes("g30") ? 1 : 0, 1] },
       { id: "frame_toy", name: "브릭 마스터", cond: "토이마을 신화 레고등어 낚기", ok: adm || (t?.dex ?? []).includes("t30"), prog: [(t?.dex ?? []).includes("t30") ? 1 : 0, 1] },
-      { id: "frame_crown", name: "랭킹 왕관", cond: "매주 월 9시 정산 · 레벨 1~3위", ok: adm || (!!t?.rankCrown && t?.rankCrownWeek === currentRankWeek()) },
+      { id: "frame_crown", name: "랭킹 왕관", cond: "매주 월 9시 정산 · 주간 보스 1~3위", ok: adm || (!!t?.rankCrown && t?.rankCrownWeek === currentRankWeek()) },
       (() => {
         let x = santaInfo(),
           n = santaBoxes(t);
@@ -28741,10 +28779,8 @@ Error generating stack: ` +
    * 온라인 랭킹 화면 — 모든 유저 비교 (DB 함수 get_ranking)
    * ============================================================ */
   var RANK_TABS = [
-    ["lv", "레벨"],
-    ["boss_score", "보스"],
-    ["combo", "최고 콤보"],
-    ["dex", "도감"],
+    ["boss_score", "주간 보스"],
+    ["combo", "주간 콤보"],
   ];
   /* 랭킹에서 다른 플레이어를 누르면 뜨는 정보 팝업: 지금 코디한 모습 + 기본 기록 */
   /* 그림에서 낚싯대 끝 고리(오른쪽 위 첫 불투명 픽셀) 찾기 — 게임 화면과 같은 계산 */
@@ -29374,7 +29410,7 @@ Error generating stack: ` +
   }
   function Z3({ s: t, openMyAquarium }) {
     let isGuest = !!window.FOnline?.isGuest,
-      [sort, setSort] = H.useState("lv"),
+      [sort, setSort] = H.useState("boss_score"),
       [pick, setPick] = H.useState(null),
       [rankDelta, setRankDelta] = H.useState({}),
       q = Ys({
@@ -29384,7 +29420,19 @@ Error generating stack: ` +
         staleTime: 30000,
         retry: 1,
       }),
-      list = q.data?.players ?? [],
+      localMock = H.useMemo(() => {
+        if (!isGuest || !isLocalTest) return [];
+        let rows = [
+          { id: "m1", nickname: "하영", char: "hayoung", title: "보스 사냥꾼", lv: 19, boss_score: 48, best_combo: 32, is_me: !1, look: { frame: "frame_emperor" } },
+          { id: "m2", nickname: "미피", char: "yeri", title: "피버 마스터", lv: 16, boss_score: 36, best_combo: 25, is_me: !1, look: { frame: "frame_crown" } },
+          { id: "m3", nickname: "꼬봉", char: "jaeyong", title: "부자 낚시꾼", lv: 14, boss_score: 21, best_combo: 19, is_me: !1, look: { frame: "frame_gold" } },
+          { id: "m4", nickname: "예돌", char: "yeri", title: "초보 낚시꾼", lv: 11, boss_score: 12, best_combo: 14, is_me: !1, look: { frame: "frame_wave" } },
+          { id: "me", nickname: window.FOnline?.profile?.nickname || "체험 낚시꾼", char: t?.char ?? "hayoung", title: t?.titleOverride ?? t?.title ?? null, lv: t?.lv ?? 1, boss_score: t?.weeklyBossScore ?? 0, best_combo: t?.weeklyCombo ?? 0, is_me: !0, look: { frame: t?.frame ?? "frame_basic" } },
+        ];
+        rows.sort((a2, b2) => (sort === "combo" ? b2.best_combo - a2.best_combo : b2.boss_score - a2.boss_score) || b2.lv - a2.lv);
+        return rows.map((x2, idx2) => ({ ...x2, rank: idx2 + 1 }));
+      }, [isGuest, sort, t?.lv, t?.weeklyBossScore, t?.weeklyCombo, t?.char, t?.frame, t?.titleOverride, t?.title]),
+      list = isGuest && isLocalTest ? localMock : (q.data?.players ?? []),
       top = list.filter((p) => p.rank <= 50),
       me = list.find((p) => p.is_me);
     H.useEffect(() => {
@@ -29401,13 +29449,9 @@ Error generating stack: ` +
     }, [me?.rank, sort]);
     let delta = rankDelta[sort] ?? 0,
       value = (p) =>
-        sort === "boss_score"
-          ? `${Rt(p.boss_score ?? 0)}점`
-          : sort === "combo"
-            ? `${p.best_combo}콤보`
-            : sort === "dex"
-              ? `${p.dex}종`
-              : `Lv.${p.lv}`,
+        sort === "combo"
+          ? `${p.best_combo}콤보`
+          : `${Rt(p.boss_score ?? 0)}점`,
       row = (p, pinned) =>
         r.jsxs(
           "div",
@@ -29441,6 +29485,10 @@ Error generating stack: ` +
                     className: "truncate font-black text-slate-800",
                     children: [
                       p.nickname,
+                      r.jsx("span", {
+                        style: { marginLeft: 5, fontSize: 11, fontWeight: 700, color: "#94a3b8" },
+                        children: `Lv.${p.lv}`,
+                      }),
                       p.is_me &&
                         r.jsx("span", {
                           className:
@@ -29474,7 +29522,7 @@ Error generating stack: ` +
           },
           (pinned ? "me-" : "") + p.rank,
         );
-    if (isGuest) {
+    if (isGuest && !isLocalTest) {
       return r.jsxs("div", {
         className: "flex flex-col items-center rounded-2xl bg-white text-center ds-card",
         style: { padding: "28px 20px", gap: 10 },
