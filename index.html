@@ -36,12 +36,30 @@
         /* 아이폰 웹앱(홈 화면): 키보드가 닫힌 뒤 화면이 위로 밀린 채 남으면, 보이는 자리와 눌리는 자리가 어긋난다
            (설정 누르면 특수 미끼가 켜지는 식). 키보드가 닫히거나 앱으로 돌아올 때마다 스크롤을 0으로 되돌린다 */
         function unshift() {
-          var a = document.activeElement, t = a && a.tagName;
-          if (t === "INPUT" || t === "TEXTAREA") return; /* 입력 중(키보드 열림)에는 건드리지 않음 */
+          var a = document.activeElement, t = a && a.tagName, kv = a && a.dataset && a.dataset.keepViewport === "1";
+          if ((t === "INPUT" || t === "TEXTAREA") && !kv) return; /* 일반 입력 중에는 건드리지 않음 (전체채팅은 상단 고정) */
           if (window.scrollX || window.scrollY) window.scrollTo(0, 0);
+          if (document.documentElement.scrollTop) document.documentElement.scrollTop = 0;
+          if (document.body && document.body.scrollTop) document.body.scrollTop = 0;
         }
+        document.addEventListener("focusin", function () {
+          var a = document.activeElement;
+          if (a && a.dataset && a.dataset.keepViewport === "1") {
+            unshift();
+            setTimeout(unshift, 50);
+            setTimeout(unshift, 150);
+            setTimeout(unshift, 320);
+          }
+        });
+        window.addEventListener("scroll", function () {
+          var a = document.activeElement;
+          if (a && a.dataset && a.dataset.keepViewport === "1") unshift();
+        }, { passive: true });
         document.addEventListener("focusout", function () { setTimeout(unshift, 60); setTimeout(unshift, 400); });
-        if (window.visualViewport) window.visualViewport.addEventListener("resize", unshift);
+        if (window.visualViewport) {
+          window.visualViewport.addEventListener("resize", unshift);
+          window.visualViewport.addEventListener("scroll", unshift);
+        }
         window.addEventListener("pageshow", unshift);
         document.addEventListener("visibilitychange", function () { if (!document.hidden) unshift(); });
       })();

@@ -28738,6 +28738,7 @@ Error generating stack: ` +
             children: [
               r.jsx("input", {
                 type: "text",
+                "data-keep-viewport": "1",
                 maxLength: 80,
                 value: txt,
                 onChange: (ev) => setTxt(ev.target.value),
