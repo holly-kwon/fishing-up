@@ -20716,6 +20716,7 @@ Error generating stack: ` +
       [santaPop, setSantaPop] = H.useState(!1),
       [aquaNewCmt, setAquaNewCmt] = H.useState(!1),
       [topMenu, setTopMenu] = H.useState(!1),
+      [chatMode, setChatMode] = H.useState(1),
       [chatPick, setChatPick] = H.useState(null),
       /* 산타 선물상자 획득 팝업 { n: 모은 개수 } */
       [giftPop, setGiftPop] = H.useState(null),
@@ -22661,6 +22662,8 @@ Error generating stack: ` +
                     r.jsx(GlobalChatBox, {
                         s: e,
                         say: Se,
+                        chatMode,
+                        setChatMode,
                         forceClosed: n !== "idle" || !!l || topMenu,
                         onPickAuthor: async (c2) => {
                           let myId = window.FOnline?.user?.id || "guest",
@@ -23770,7 +23773,7 @@ Error generating stack: ` +
                 }),
               }),
             g &&
-              n !== "idle" &&
+              (n !== "idle" || chatMode === 0) &&
               n !== "reel" &&
               n !== "boss" &&
               n !== "result" &&
@@ -28571,7 +28574,7 @@ Error generating stack: ` +
     if (f in rules && !rules[f]) return "frame_basic";
     return f;
   }
-  function GlobalChatBox({ s: t, say, onPickAuthor, forceClosed = !1 }) {
+  function GlobalChatBox({ s: t, say, onPickAuthor, forceClosed = !1, chatMode = 1, setChatMode }) {
     let [rows, setRows] = H.useState(() => {
         try {
           return JSON.parse(localStorage.getItem("fup_global_chat_v1") || "[]");
@@ -28579,7 +28582,6 @@ Error generating stack: ` +
           return [];
         }
       }),
-      [chatMode, setChatMode] = H.useState(1), /* 0: 닫힘(헤더만), 1: 기본(2줄), 2: 펼침(스크롤+입력) */
       viewMode = forceClosed ? 0 : chatMode,
       [txt, setTxt] = H.useState(""),
       [busy, setBusy] = H.useState(!1),
