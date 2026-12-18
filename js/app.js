@@ -22096,6 +22096,7 @@ Error generating stack: ` +
             e.zone === SANTA_Z && r.jsx(SantaSnow, {}),
             r.jsxs("div", {
               className: "hud-top absolute inset-x-0 top-0 z-[8]",
+              style: { zIndex: topMenu ? 25 : void 0 },
               children: [
                 /* 상단 바: 얼굴(레벨 배지) · 닉네임+경험치 · 미끼 · 코인 */
                 r.jsxs("div", {
@@ -22656,9 +22657,8 @@ Error generating stack: ` +
                         }),
                       ],
                     }),
-                    /* 홈 화면 전체채팅 (우측메뉴 중에는 숨김 · 낚시·결과창 중에는 닫힌 상태로 노출 후 원래 상태로 복귀) */
-                    !topMenu &&
-                      r.jsx(GlobalChatBox, {
+                    /* 홈 화면 전체채팅 (낚시·결과창 중에는 닫힌 상태로 노출 후 원래 상태로 복귀) */
+                    r.jsx(GlobalChatBox, {
                         s: e,
                         say: Se,
                         forceClosed: n !== "idle" || !!l,
