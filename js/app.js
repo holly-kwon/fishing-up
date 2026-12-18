@@ -21874,6 +21874,21 @@ Error generating stack: ` +
         }
         return (Yr(Z, v.exp), Z);
       }),
+        v.grade === "신화" &&
+          (() => {
+            let nick = window.FOnline?.profile?.nickname || "낚시꾼",
+              msg = `🎉 ${nick}님이 신화 [${v.name}] (${yt}cm)을(를) 낚았습니다!`;
+            if (window.FOnline?.sendGlobalChat && !window.FOnline?.isGuest) {
+              window.FOnline.sendGlobalChat(msg).then(() => window.dispatchEvent(new Event("fup-chat-refresh"))).catch(() => {});
+            } else {
+              try {
+                let prev = JSON.parse(localStorage.getItem("fup_global_chat_v1") || "[]"),
+                  next = [{ id: Date.now(), author_id: window.FOnline?.user?.id || "guest", author_name: nick, author_title: e.titleOverride ?? e.title ?? null, body: msg }, ...prev].slice(0, 30);
+                localStorage.setItem("fup_global_chat_v1", JSON.stringify(next));
+                window.dispatchEvent(new Event("fup-chat-refresh"));
+              } catch {}
+            }
+          })(),
         T({
           icon: r.jsx("img", {
             src: xr[v.id],
@@ -25363,8 +25378,8 @@ Error generating stack: ` +
     let f = rs.find((x) => x.id === fishId),
       g = f?.grade ?? "일반",
       p = price ?? f?.price ?? 0;
-    if (g === "신화") return Math.min(1500, Math.round(p * 0.05));
-    if (g === "전설") return Math.min(1200, Math.round(p * 0.08));
+    if (g === "신화") return 1500;
+    if (g === "전설") return 1200;
     if (g === "에픽") return Math.round(p * 0.15);
     if (g === "레어") return Math.round(p * 0.25);
     return Math.round(p * 0.5);
@@ -25954,7 +25969,7 @@ Error generating stack: ` +
             style: {
               position: "relative",
               zIndex: 5,
-              padding: "calc(env(safe-area-inset-top) + 26px) 12px 0",
+              padding: "calc(env(safe-area-inset-top) + 16px) 12px 0",
               display: "flex",
               flexDirection: "column",
               gap: 7,
@@ -26026,7 +26041,7 @@ Error generating stack: ` +
                     lineHeight: 1.4,
                     wordBreak: "keep-all",
                   },
-                  children: "💡 배치 후 24시간 동안 물고기 판매가 비례 코인이 쌓여요 (교체 시 누적분+판매가 지급) · 일반/고급 50% · 레어 25% · 에픽 15% · 전설 8%(최대1,200) · 신화 5%(최대1,500)",
+                  children: "💡 배치 후 24시간 동안 물고기 판매가 비례 코인이 쌓여요 (교체 시 누적분+판매가 지급) · 일반/고급 50% · 레어 25% · 에픽 15% · 전설 1,200코인 고정 · 신화 1,500코인 고정",
                 }),
               /* 설명글 바로 아래: 일일 수족관 코인 정산하기 + 목록/가방 버튼 (본인 수족관만 노출) */
               !readOnly &&
@@ -26237,8 +26252,10 @@ Error generating stack: ` +
                                 aqIdx = aq.findIndex((x) => x.fishId === it.fishId),
                                 aqMatch = aqIdx >= 0 ? aq[aqIdx] : null,
                                 dup = aqIdx >= 0,
-                                betterThanAq = !!aqMatch && (it.price ?? 0) > (aqMatch.price ?? 0),
-                                priceDiff = betterThanAq ? (it.price ?? 0) - (aqMatch.price ?? 0) : 0,
+                                isSizeTier = f?.grade === "전설" || f?.grade === "신화",
+                                cmDiff = aqMatch ? +(Number(it.cm ?? 0) - Number(aqMatch.cm ?? 0)).toFixed(1) : 0,
+                                priceDiff = aqMatch ? (it.price ?? 0) - (aqMatch.price ?? 0) : 0,
+                                betterThanAq = !!aqMatch && (isSizeTier ? cmDiff > 0 : priceDiff > 0),
                                 full = aq.length >= cap;
                               if (!f) return null;
                               return r.jsxs(
@@ -26268,7 +26285,7 @@ Error generating stack: ` +
                                             betterThanAq &&
                                               r.jsx("span", {
                                                 style: { marginLeft: 4, fontWeight: 800, color: "#059669" },
-                                                children: `+${Rt(priceDiff)}`,
+                                                children: isSizeTier ? `+${cmDiff}cm` : `+${Rt(priceDiff)}`,
                                               }),
                                           ],
                                         }),
@@ -26415,7 +26432,7 @@ Error generating stack: ` +
                                         maxLength: 80,
                                         value: editCmtText,
                                         onChange: (ev) => setEditCmtText(ev.target.value),
-                                        style: { flex: 1, minWidth: 0, borderRadius: 10, border: "1px solid #cbd5e1", background: "#fff", padding: "3px 8px", fontSize: 11, color: "#1e293b" },
+                                        style: { flex: 1, minWidth: 0, borderRadius: 10, border: "1px solid #cbd5e1", background: "#fff", padding: "3px 8px", fontSize: 13, color: "#1e293b" },
                                       }),
                                       r.jsx("button", { type: "submit", disabled: busy || !editCmtText.trim(), style: { fontSize: 10, fontWeight: 700, color: "#0284c7", padding: "2px 4px" }, children: "저장" }),
                                       r.jsx("button", { type: "button", onClick: () => setEditCmtId(null), style: { fontSize: 10, fontWeight: 700, color: "#64748b", padding: "2px 4px" }, children: "취소" }),
@@ -26497,7 +26514,7 @@ Error generating stack: ` +
                         value: cmtText,
                         onChange: (ev) => setCmtText(ev.target.value),
                         placeholder: "댓글 남기기…",
-                        style: { flex: 1, minWidth: 0, height: 26, borderRadius: 8, border: "1px solid #cbd5e1", background: "#fff", padding: "0 8px", fontSize: 11, fontWeight: 500, color: "#1e293b" },
+                        style: { flex: 1, minWidth: 0, height: 28, borderRadius: 8, border: "1px solid #cbd5e1", background: "#fff", padding: "0 8px", fontSize: 13, fontWeight: 500, color: "#1e293b" },
                       }),
                       r.jsx("button", {
                         type: "submit",
@@ -28480,8 +28497,10 @@ Error generating stack: ` +
               aqIdx = aq.findIndex((x) => x.fishId === i.fishId),
               aqMatch = aqIdx >= 0 ? aq[aqIdx] : null,
               dup = aqIdx >= 0,
-              betterThanAq = !!aqMatch && (i.price ?? 0) > (aqMatch.price ?? 0),
-              priceDiff = betterThanAq ? (i.price ?? 0) - (aqMatch.price ?? 0) : 0;
+              isSizeTier = s.grade === "전설" || s.grade === "신화",
+              cmDiff = aqMatch ? +(Number(i.cm ?? 0) - Number(aqMatch.cm ?? 0)).toFixed(1) : 0,
+              priceDiff = aqMatch ? (i.price ?? 0) - (aqMatch.price ?? 0) : 0,
+              betterThanAq = !!aqMatch && (isSizeTier ? cmDiff > 0 : priceDiff > 0);
             if (!s) return null;
             return r.jsxs(
               "div",
@@ -28520,7 +28539,7 @@ Error generating stack: ` +
                           betterThanAq &&
                             r.jsx("span", {
                               className: "ml-1.5 text-[11px] font-extrabold text-emerald-600",
-                              children: `+${Rt(priceDiff)}`,
+                              children: isSizeTier ? `+${cmDiff}cm` : `+${Rt(priceDiff)}`,
                             }),
                           r.jsxs("div", {
                             className: "text-[12px] font-bold text-slate-500",
@@ -28572,7 +28591,7 @@ Error generating stack: ` +
                         say?.(betterThanAq ? `🔄 수족관의 ${s.name}을(를) 교체했어요!` : `🐠 ${s.name}을(를) 수족관으로 보냈어요!`);
                       },
                       children: betterThanAq
-                        ? `🔄 수족관 교체 (+${Rt(priceDiff)})`
+                        ? `🔄 수족관 교체 (${isSizeTier ? `+${cmDiff}cm` : `+${Rt(priceDiff)}`})`
                         : dup
                           ? "이미 수족관에 있는 어종이에요"
                           : aq.length >= cap
@@ -28817,9 +28836,11 @@ Error generating stack: ` +
         };
       load();
       let tid = setInterval(load, 10000);
+      window.addEventListener("fup-chat-refresh", load);
       return () => {
         alive = !1;
         clearInterval(tid);
+        window.removeEventListener("fup-chat-refresh", load);
       };
     }, []);
 
@@ -28979,9 +29000,30 @@ Error generating stack: ` +
             style: { flex: 1, minHeight: 0, overflowY: viewMode === 2 ? "auto" : "visible", display: "flex", flexDirection: "column", gap: 3, paddingRight: viewMode === 2 ? 4 : 0 },
             children: shown.length
               ? shown.map((c2) => {
-                  let isMine = c2.author_id && c2.author_id === myId,
+                  let isSys = typeof c2.body === "string" && c2.body.startsWith("🎉 "),
+                    isMine = c2.author_id && c2.author_id === myId,
                     tId = c2.author_title ?? (isMine ? myTitle : null),
                     tIcon = tId ? titleIcon(tId) : "";
+                  if (isSys) {
+                    return r.jsx(
+                      "div",
+                      {
+                        style: {
+                          fontSize: 12,
+                          lineHeight: 1.35,
+                          fontWeight: 800,
+                          color: "#fde047",
+                          background: "rgba(250,204,21,.16)",
+                          border: "1px solid rgba(250,204,21,.34)",
+                          borderRadius: 8,
+                          padding: "2px 6px",
+                          wordBreak: "break-word",
+                        },
+                        children: c2.body,
+                      },
+                      c2.id,
+                    );
+                  }
                   return r.jsxs(
                     "div",
                     {
