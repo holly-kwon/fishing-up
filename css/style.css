@@ -2506,3 +2506,9 @@ button {
 /* 물결·물보라 링: 알약 모양이 아니라 진짜 타원 */
 .rounded-\[50\%\] { border-radius: 50%; }
 
+
+/* dvh 를 모르는 구형 크롬(갤럭시 S8 등): 창 최대 높이가 통째로 무시돼 가방·창 안 스크롤이 안 먹던 것 → vh 로 대신 */
+@supports not (height: 1dvh) {
+  .max-h-\[82dvh\] { max-height: 82vh; }
+  .h-dvh { height: 100vh; }
+}
