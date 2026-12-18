@@ -18249,7 +18249,7 @@ Error generating stack: ` +
       h05: "assets/fish/fish_hayoung_05.webp",
       f11: "assets/fish/fish_hayoung_06.webp",
       h07: "assets/fish/fish_hayoung_07.webp",
-      h08: "assets/fish/fish_hayoung_08.webp",
+      h08: "assets/fish/fish_hayoung_08.webp?v=2",
       h09: "assets/fish/fish_hayoung_09.webp",
       f12: "assets/fish/fish_hayoung_10.webp",
       h11: "assets/fish/fish_hayoung_11.webp",
@@ -25954,7 +25954,7 @@ Error generating stack: ` +
             style: {
               position: "relative",
               zIndex: 5,
-              padding: "calc(env(safe-area-inset-top) + 10px) 12px 0",
+              padding: "calc(env(safe-area-inset-top) + 26px) 12px 0",
               display: "flex",
               flexDirection: "column",
               gap: 7,
