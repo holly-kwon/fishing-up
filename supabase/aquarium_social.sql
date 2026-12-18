@@ -46,7 +46,7 @@ begin
         'id', c.id,
         'author_id', c.author_id,
         'author_name', c.author_name,
-        'author_title', sv.data->>'title',
+        'author_title', coalesce(nullif(sv.data->>'titleOverride', ''), sv.data->>'title'),
         'body', c.body,
         'created_at', c.created_at
       ) order by c.created_at desc)

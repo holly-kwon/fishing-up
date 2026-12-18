@@ -25227,7 +25227,8 @@ Error generating stack: ` +
       isFull = aquaAllFull(aq, nowTs),
       canClaim = !readOnly && totalAccrued > 0,
       myId = window.FOnline?.user?.id || "guest",
-      myTitle = viewerTitle ?? t?.title ?? null,
+      myTitle = viewerTitle ?? t?.titleOverride ?? t?.title ?? null,
+      [rankTitles, setRankTitles] = H.useState({}),
       [drawer, setDrawer] = H.useState(null), /* null | 'list' | 'bag' */
       [cmtExpanded, setCmtExpanded] = H.useState(!1),
       [pickPlayer, setPickPlayer] = H.useState(null),
@@ -25248,6 +25249,17 @@ Error generating stack: ` +
       }
     }, [cmtExpanded, social.comments.length]);
 
+    H.useEffect(() => {
+      if (window.FOnline?.isGuest || !pr?.getRanking) return;
+      pr.getRanking({ sort: "lv" }).then((res) => {
+        let map = {};
+        for (let row of res?.players ?? []) {
+          let tt = rankTitleOk(row);
+          if (row.id && tt) map[row.id] = tt;
+        }
+        setRankTitles(map);
+      }).catch(() => {});
+    }, []);
     H.useEffect(() => {
       let id = setInterval(() => setNowTs(Date.now()), 15000);
       return () => clearInterval(id);
@@ -25419,8 +25431,8 @@ Error generating stack: ` +
       let found = null;
       try {
         if (pr?.getRanking && !window.FOnline?.isGuest) {
-          let rows = await pr.getRanking({ sort: "lv" });
-          found = (rows ?? []).find((x) => (c2.author_id && x.id === c2.author_id) || x.nickname === c2.author_name) ?? null;
+          let res = await pr.getRanking({ sort: "lv" });
+          found = (res?.players ?? []).find((x) => (c2.author_id && x.id === c2.author_id) || x.nickname === c2.author_name) ?? null;
         }
       } catch {}
       if (!found) {
@@ -25495,8 +25507,9 @@ Error generating stack: ` +
 
     return r.jsxs("div", {
       className: "fixed inset-0 z-30 flex items-center justify-center bg-black/55",
+      style: { height: "100dvh", minHeight: "100%" },
       children: r.jsxs("div", {
-        className: "relative h-full w-full max-w-[430px] overflow-hidden font-sans",
+        className: "relative h-full h-dvh w-full max-w-[430px] overflow-hidden font-sans",
         style: { background: "#063b5c" },
         children: [
           /* 수족관 전체 배경 */
@@ -26046,7 +26059,7 @@ Error generating stack: ` +
                     ? [...(cmtExpanded ? social.comments : social.comments.slice(0, 3))].reverse().map((c2) => {
                         let isMine = c2.author_id && c2.author_id === myId,
                           isOwnerBubble = !readOnly && isMine,
-                          tId = c2.author_title ?? (isMine ? myTitle : null),
+                          tId = c2.author_title ?? rankTitles[c2.author_id] ?? (isMine ? myTitle : null),
                           tIcon = tId ? titleIcon(tId) : "";
                         return r.jsx(
                           "div",
@@ -28874,7 +28887,7 @@ Error generating stack: ` +
     return r.jsxs("div", {
       className: "flex flex-col gap-2",
       children: [
-        pick && r.jsx(PlayerCard, { p: pick, viewerTitle: t?.title ?? null, onClose: () => setPick(null) }),
+        pick && r.jsx(PlayerCard, { p: pick, viewerTitle: t?.titleOverride ?? t?.title ?? null, onClose: () => setPick(null) }),
         r.jsx("div", {
           className: "flex gap-1.5",
           role: "group",
