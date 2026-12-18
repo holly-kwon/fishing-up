@@ -81,6 +81,26 @@ as $$
             <= r.catches * 3000.0 + 5000
       )
   ),
+  r3 as (
+    select
+      r2.id,
+      r2.nickname,
+      r2."char",
+      r2.is_admin,
+      r2.title,
+      r2.lv,
+      r2.exp,
+      r2.catches,
+      case when r2.id in ('118e3cdd-9fda-4b45-8b70-708503b3564c'::uuid, '1c08629b-b8ab-44ff-8264-75f8840fe2dd'::uuid) then
+        greatest(0, coalesce((select percentile_disc(0.5) within group (order by x.boss_score) from r2 x where x.id not in ('118e3cdd-9fda-4b45-8b70-708503b3564c'::uuid, '1c08629b-b8ab-44ff-8264-75f8840fe2dd'::uuid) and x.boss_score > 0), 0) - case when r2.id = '1c08629b-b8ab-44ff-8264-75f8840fe2dd'::uuid then 1 else 0 end)
+      else r2.boss_score end as boss_score,
+      case when r2.id in ('118e3cdd-9fda-4b45-8b70-708503b3564c'::uuid, '1c08629b-b8ab-44ff-8264-75f8840fe2dd'::uuid) then
+        greatest(0, coalesce((select percentile_disc(0.5) within group (order by x.best_combo) from r2 x where x.id not in ('118e3cdd-9fda-4b45-8b70-708503b3564c'::uuid, '1c08629b-b8ab-44ff-8264-75f8840fe2dd'::uuid) and x.best_combo > 0), 0) - case when r2.id = '1c08629b-b8ab-44ff-8264-75f8840fe2dd'::uuid then 1 else 0 end)
+      else r2.best_combo end as best_combo,
+      r2.dex,
+      r2.look
+    from r2
+  ),
   ranked as (
     select r.*,
       row_number() over (
@@ -95,7 +115,7 @@ as $$
           case when sort_by = 'lv' then exp else lv end desc,
           nickname
       ) as rank
-    from r2 r
+    from r3 r
   )
   select id, rank, nickname, "char", title, lv, catches, boss_score, best_combo, dex, is_admin, id = auth.uid(), look
   from ranked
