@@ -20784,7 +20784,7 @@ Error generating stack: ` +
         }
         window.clearInterval(id);
         setBossLeft(0);
-        Dt((yt) => ((yt.bossGauge = isLocalTest ? 20 : 10), yt));
+        Dt((yt) => ((yt.bossGauge = isLocalTest ? 20 : 0), yt));
         Snd("escape");
         bs("시간 초과!", "miss", `보스 체력 ${Math.max(1, Math.round(bossHpRef.current))}% 남기고 도망갔어요`, !0);
         i("idle");
@@ -22048,7 +22048,7 @@ Error generating stack: ` +
         setBossFlash("miss");
         window.setTimeout(() => setBossFlash(null), 420);
         if (left <= 0) {
-          Dt((yt) => ((yt.bossGauge = isLocalTest ? 20 : 10), yt));
+          Dt((yt) => ((yt.bossGauge = isLocalTest ? 20 : 0), yt));
           Snd("escape");
           bs("기회를 다 썼어요!", "miss", `보스 체력 ${Math.max(1, Math.round(cd))}% 남기고 도망갔어요`, !0);
           i("idle");
