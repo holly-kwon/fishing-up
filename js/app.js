@@ -24635,7 +24635,7 @@ Error generating stack: ` +
               l === "bag" && r.jsx(G3, { s: e, update: Dt, say: Se, bagCap: ws, sellAll: () => cb(!0), quote: (() => { let v = sellMult(); return Math.round(e.bag.reduce((X, B) => X + B.price * v(B), 0)); })() }),
               l === "mail" && r.jsx(MailModal, { s: e, update: Dt, say: Se }),
               l === "quest" && r.jsx(X3, { s: e, update: Dt, say: Se }),
-              l === "rank" && r.jsx(Z3, { s: e }),
+              l === "rank" && r.jsx(Z3, { s: e, openMyAquarium: () => { Dt((v) => ((v.aquariumSeen = !0), (v.aquariumCommentSeenAt = Date.now()), v)); setAquaNewCmt(!1); s("aquarium"); } }),
               l === "settings" &&
                 r.jsx(K3, {
                   update: Dt,
@@ -28461,7 +28461,7 @@ Error generating stack: ` +
     if (f in rules && !rules[f]) return "frame_basic";
     return f;
   }
-  function PlayerCard({ p, viewerTitle = null, onClose }) {
+  function PlayerCard({ p, viewerTitle = null, openMyAquarium, onClose }) {
     let stageRef = H.useRef(null),
       charRef = H.useRef(null),
       [realTip, setRealTip] = H.useState(null);
@@ -28740,8 +28740,16 @@ Error generating stack: ` +
             children: r.jsx(Qt, {
               ariaLabel: `${p.nickname}님 수족관 구경가기`,
               className: "py-2 px-5 text-[13px]",
-              onClick: () => setVisitAq((v) => !v),
-              children: "🐠 수족관 구경가기",
+              onClick: () => {
+                let isMe = !!(p.is_me || (window.FOnline?.user?.id && p.id === window.FOnline.user.id));
+                if (isMe && openMyAquarium) {
+                  onClose();
+                  openMyAquarium();
+                  return;
+                }
+                setVisitAq((v) => !v);
+              },
+              children: p.is_me || (window.FOnline?.user?.id && p.id === window.FOnline.user.id) ? "🐠 내 수족관 가기" : "🐠 수족관 구경가기",
             }),
           }),
           visitAq &&
@@ -28757,7 +28765,7 @@ Error generating stack: ` +
       }),
     });
   }
-  function Z3({ s: t }) {
+  function Z3({ s: t, openMyAquarium }) {
     let isGuest = !!window.FOnline?.isGuest,
       [sort, setSort] = H.useState("lv"),
       [pick, setPick] = H.useState(null),
@@ -28887,7 +28895,7 @@ Error generating stack: ` +
     return r.jsxs("div", {
       className: "flex flex-col gap-2",
       children: [
-        pick && r.jsx(PlayerCard, { p: pick, viewerTitle: t?.titleOverride ?? t?.title ?? null, onClose: () => setPick(null) }),
+        pick && r.jsx(PlayerCard, { p: pick, viewerTitle: t?.titleOverride ?? t?.title ?? null, openMyAquarium, onClose: () => setPick(null) }),
         r.jsx("div", {
           className: "flex gap-1.5",
           role: "group",
