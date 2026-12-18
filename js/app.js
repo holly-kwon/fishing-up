@@ -22656,13 +22656,12 @@ Error generating stack: ` +
                         }),
                       ],
                     }),
-                    /* 홈 화면 전체채팅 (idle에서만 표시 · 낚시·결과창·우측메뉴 중에는 숨김) */
-                    n === "idle" &&
-                      !l &&
-                      !topMenu &&
+                    /* 홈 화면 전체채팅 (우측메뉴 중에는 숨김 · 낚시·결과창 중에는 닫힌 상태로 노출 후 원래 상태로 복귀) */
+                    !topMenu &&
                       r.jsx(GlobalChatBox, {
                         s: e,
                         say: Se,
+                        forceClosed: n !== "idle" || !!l,
                         onPickAuthor: async (c2) => {
                           let myId = window.FOnline?.user?.id || "guest",
                             myTitle = e.titleOverride ?? e.title ?? null,
@@ -28561,7 +28560,7 @@ Error generating stack: ` +
     if (f in rules && !rules[f]) return "frame_basic";
     return f;
   }
-  function GlobalChatBox({ s: t, say, onPickAuthor }) {
+  function GlobalChatBox({ s: t, say, onPickAuthor, forceClosed = !1 }) {
     let [rows, setRows] = H.useState(() => {
         try {
           return JSON.parse(localStorage.getItem("fup_global_chat_v1") || "[]");
@@ -28570,6 +28569,7 @@ Error generating stack: ` +
         }
       }),
       [chatMode, setChatMode] = H.useState(1), /* 0: 닫힘(헤더만), 1: 기본(2줄), 2: 펼침(스크롤+입력) */
+      viewMode = forceClosed ? 0 : chatMode,
       [txt, setTxt] = H.useState(""),
       [busy, setBusy] = H.useState(!1),
       listRef = H.useRef(null),
@@ -28598,8 +28598,8 @@ Error generating stack: ` +
     }, []);
 
     H.useEffect(() => {
-      if (chatMode === 2 && listRef.current) listRef.current.scrollTop = listRef.current.scrollHeight;
-    }, [chatMode, rows.length]);
+      if (viewMode === 2 && listRef.current) listRef.current.scrollTop = listRef.current.scrollHeight;
+    }, [viewMode, rows.length]);
 
     async function handleSend(ev) {
       ev?.preventDefault?.();
@@ -28648,7 +28648,7 @@ Error generating stack: ` +
       }
     }
 
-    let shown = [...(chatMode === 2 ? rows : rows.slice(0, 2))].reverse();
+    let shown = [...(viewMode === 2 ? rows : rows.slice(0, 2))].reverse();
     return r.jsxs("div", {
       onClick: (ev) => ev.stopPropagation(),
       onPointerDown: (ev) => ev.stopPropagation(),
@@ -28656,9 +28656,9 @@ Error generating stack: ` +
       style: {
         position: "absolute",
         left: 10,
-        width: chatMode === 0 ? "auto" : "80%",
+        width: viewMode === 0 ? "auto" : "80%",
         top: 66,
-        maxHeight: chatMode === 2 ? "34dvh" : "none",
+        maxHeight: viewMode === 2 ? "34dvh" : "none",
         zIndex: 18,
         borderRadius: 12,
         ...na,
@@ -28675,11 +28675,11 @@ Error generating stack: ` +
             r.jsxs("div", {
               style: { display: "flex", alignItems: "center", gap: 6 },
               children: [
-                chatMode === 0
+                viewMode === 0
                   ? r.jsx("button", {
                       type: "button",
-                      onClick: () => setChatMode(1),
-                      style: { minHeight: 0, padding: "1px 4px", background: "transparent", border: "none", fontSize: 11.5, fontWeight: 700, color: "#cbd5e1" },
+                      onClick: () => !forceClosed && setChatMode(1),
+                      style: { minHeight: 0, padding: "1px 4px", background: "transparent", border: "none", fontSize: 11.5, fontWeight: 700, color: "#cbd5e1", opacity: forceClosed ? 0.55 : 1 },
                       children: "열기 ▾",
                     })
                   : r.jsxs(r.Fragment, {
@@ -28688,7 +28688,7 @@ Error generating stack: ` +
                           type: "button",
                           onClick: () => setChatMode((m2) => (m2 === 2 ? 1 : 2)),
                           style: { minHeight: 0, padding: "1px 4px", background: "transparent", border: "none", fontSize: 11.5, fontWeight: 700, color: "#cbd5e1" },
-                          children: chatMode === 2 ? "접기 ▴" : "펼치기 ▾",
+                          children: viewMode === 2 ? "접기 ▴" : "펼치기 ▾",
                         }),
                         r.jsx("button", {
                           type: "button",
@@ -28702,11 +28702,11 @@ Error generating stack: ` +
             }),
           ],
         }),
-        chatMode > 0 &&
+        viewMode > 0 &&
           r.jsx("div", {
             ref: listRef,
             className: "chat-scroll",
-            style: { flex: 1, minHeight: 0, overflowY: chatMode === 2 ? "auto" : "visible", display: "flex", flexDirection: "column", gap: 3, paddingRight: chatMode === 2 ? 4 : 0 },
+            style: { flex: 1, minHeight: 0, overflowY: viewMode === 2 ? "auto" : "visible", display: "flex", flexDirection: "column", gap: 3, paddingRight: viewMode === 2 ? 4 : 0 },
             children: shown.length
               ? shown.map((c2) => {
                   let isMine = c2.author_id && c2.author_id === myId,
@@ -28731,7 +28731,7 @@ Error generating stack: ` +
                 })
               : r.jsx("div", { style: { fontSize: 12, fontWeight: 500, color: "#cbd5e1" }, children: "첫 전체채팅을 남겨보세요!" }),
           }),
-        chatMode === 2 &&
+        viewMode === 2 &&
           r.jsxs("form", {
             onSubmit: handleSend,
             style: { display: "flex", gap: 4, alignItems: "center", marginTop: 1, flexShrink: 0 },
