@@ -26106,7 +26106,7 @@ Error generating stack: ` +
                 r.jsx("div", {
                   ref: cmtListRef,
                   className: "aqua-scroll",
-                  style: { maxHeight: cmtExpanded ? 180 : "none", overflowY: cmtExpanded ? "auto" : "visible", display: "flex", flexDirection: "column", gap: 3, paddingRight: 8 },
+                  style: { maxHeight: cmtExpanded ? 180 : "none", overflowY: cmtExpanded ? "auto" : "visible", display: "flex", flexDirection: "column", gap: 6, paddingRight: 8 },
                   children: (cmtExpanded ? social.comments : social.comments.slice(0, 3)).length
                     ? [...(cmtExpanded ? social.comments : social.comments.slice(0, 3))].reverse().map((c2) => {
                         let isMine = c2.author_id && c2.author_id === myId,
@@ -26115,7 +26115,7 @@ Error generating stack: ` +
                         return r.jsx(
                           "div",
                           {
-                            style: { display: "flex", alignItems: "center", justifyContent: "flex-start", gap: 5, fontSize: 11, lineHeight: 1.35 },
+                            style: { display: "flex", alignItems: "center", justifyContent: "flex-start", gap: 10, fontSize: 13, lineHeight: 1.35 },
                             children:
                               editCmtId === c2.id
                                 ? r.jsxs("form", {
@@ -26143,18 +26143,18 @@ Error generating stack: ` +
                                       }),
                                       r.jsx("div", {
                                         style: {
-                                          maxWidth: "74%",
+                                          maxWidth: "70%",
                                           wordBreak: "break-word",
                                           borderRadius: "12px 12px 12px 3px",
                                           background: "#fff",
-                                          padding: "4px 9px",
+                                          padding: "4px 10px",
                                           boxShadow: "0 1px 2px rgba(0,0,0,.08)",
                                         },
                                         children: r.jsx("span", { style: { fontWeight: 500, color: "#334155" }, children: c2.body }),
                                       }),
                                       isMine &&
                                           r.jsxs("div", {
-                                            style: { display: "flex", alignItems: "center", gap: 2, flexShrink: 0 },
+                                            style: { display: "flex", alignItems: "center", gap: 2, flexShrink: 0, height: 18 },
                                             children: [
                                               r.jsx("button", {
                                                 type: "button",
