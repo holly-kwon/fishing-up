@@ -24467,20 +24467,20 @@ Error generating stack: ` +
                       className: "mt-2 text-[13px] font-bold leading-snug text-slate-500",
                       style: { wordBreak: "keep-all" },
                       /* 재도전은 코인만 냄 — 특수 미끼로 낚던 물고기여도 특미는 안 씀, 횟수 제한 없음 */
-                      children: "50,000코인을 내면 놓친 물고기에 바로 다시 도전할 수 있어요",
+                      children: "20,000코인을 내면 놓친 물고기에 바로 다시 도전할 수 있어요",
                     }),
                     r.jsxs("div", {
                       className: "mt-4 flex gap-2",
                       children: [
                         r.jsx(Qt, {
-                          ariaLabel: "50,000코인으로 재도전",
-                          disabled: e.coins < 50000,
+                          ariaLabel: "20,000코인으로 재도전",
+                          disabled: e.coins < 20000,
                           className: "flex-1 py-2.5 text-[15px]",
                           onClick: () => {
-                            if (e.coins < 50000) return;
+                            if (e.coins < 20000) return;
                             Snd("buy");
                             Dt((Z) => {
-                              Z.coins -= 50000;
+                              Z.coins -= 20000;
                               Z.combo = retryFish.combo;
                               return Z;
                             });
@@ -24490,7 +24490,7 @@ Error generating stack: ` +
                             i("reel");
                             m("재도전! 초록 칸에서 터치!");
                           },
-                          children: e.coins >= 50000 ? "재도전" : "코인 부족",
+                          children: e.coins >= 20000 ? "재도전" : "코인 부족",
                         }),
                         r.jsx(Qt, {
                           tone: "light",
