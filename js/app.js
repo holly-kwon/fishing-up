@@ -26058,13 +26058,12 @@ Error generating stack: ` +
                   children: (cmtExpanded ? social.comments : social.comments.slice(0, 3)).length
                     ? [...(cmtExpanded ? social.comments : social.comments.slice(0, 3))].reverse().map((c2) => {
                         let isMine = c2.author_id && c2.author_id === myId,
-                          isOwnerBubble = !readOnly && isMine,
                           tId = c2.author_title ?? rankTitles[c2.author_id] ?? (isMine ? myTitle : null),
                           tIcon = tId ? titleIcon(tId) : "";
                         return r.jsx(
                           "div",
                           {
-                            style: { display: "flex", alignItems: "center", justifyContent: isOwnerBubble ? "flex-end" : "flex-start", gap: 5, fontSize: 11, lineHeight: 1.35 },
+                            style: { display: "flex", alignItems: "center", justifyContent: "flex-start", gap: 5, fontSize: 11, lineHeight: 1.35 },
                             children:
                               editCmtId === c2.id
                                 ? r.jsxs("form", {
@@ -26082,74 +26081,26 @@ Error generating stack: ` +
                                       r.jsx("button", { type: "button", onClick: () => setEditCmtId(null), style: { fontSize: 10, fontWeight: 700, color: "#64748b", padding: "2px 4px" }, children: "취소" }),
                                     ],
                                   })
-                                : isOwnerBubble
-                                  ? r.jsxs(r.Fragment, {
-                                      children: [
-                                        r.jsxs("div", {
-                                          style: { display: "flex", alignItems: "center", gap: 2, flexShrink: 0 },
-                                          children: [
-                                            r.jsx("button", {
-                                              type: "button",
-                                              "aria-label": "댓글 수정",
-                                              onClick: () => {
-                                                setEditCmtId(c2.id);
-                                                setEditCmtText(c2.body);
-                                              },
-                                              style: { display: "flex", alignItems: "center", padding: "2px", color: "#64748b", background: "transparent", border: "none", lineHeight: 1 },
-                                              children: r.jsx("svg", {
-                                                width: 11,
-                                                height: 11,
-                                                viewBox: "0 0 24 24",
-                                                fill: "none",
-                                                stroke: "currentColor",
-                                                strokeWidth: 2.2,
-                                                strokeLinecap: "round",
-                                                strokeLinejoin: "round",
-                                                children: r.jsx("path", { d: "M12 20h9M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z" }),
-                                              }),
-                                            }),
-                                            r.jsx("button", {
-                                              type: "button",
-                                              "aria-label": "댓글 삭제",
-                                              onClick: () => setDelConfirmId(c2.id),
-                                              style: { fontSize: 11, fontWeight: 700, color: "#64748b", padding: "0 2px", lineHeight: 1, background: "transparent", border: "none" },
-                                              children: "✕",
-                                            }),
-                                          ],
-                                        }),
-                                        r.jsx("div", {
-                                          style: {
-                                            maxWidth: "84%",
-                                            wordBreak: "break-word",
-                                            borderRadius: "12px 12px 3px 12px",
-                                            background: "#0ea5e9",
-                                            padding: "4px 9px",
-                                            boxShadow: "0 1px 2px rgba(0,0,0,.08)",
-                                          },
-                                          children: r.jsx("span", { style: { fontWeight: 500, color: "#fff" }, children: c2.body }),
-                                        }),
-                                      ],
-                                    })
-                                  : r.jsxs(r.Fragment, {
-                                      children: [
-                                        r.jsx("button", {
-                                          type: "button",
-                                          onClick: () => openAuthorCard(c2),
-                                          style: { fontWeight: 700, color: "#0f172a", flexShrink: 0, background: "transparent", border: "none", padding: 0, lineHeight: 1.2, cursor: "pointer" },
-                                          children: tIcon ? `${tIcon} ${c2.author_name}` : c2.author_name,
-                                        }),
-                                        r.jsx("div", {
-                                          style: {
-                                            maxWidth: "74%",
-                                            wordBreak: "break-word",
-                                            borderRadius: "12px 12px 12px 3px",
-                                            background: "#fff",
-                                            padding: "4px 9px",
-                                            boxShadow: "0 1px 2px rgba(0,0,0,.08)",
-                                          },
-                                          children: r.jsx("span", { style: { fontWeight: 500, color: "#334155" }, children: c2.body }),
-                                        }),
-                                        isMine &&
+                                : r.jsxs(r.Fragment, {
+                                    children: [
+                                      r.jsx("button", {
+                                        type: "button",
+                                        onClick: () => openAuthorCard(c2),
+                                        style: { fontWeight: 700, color: "#0f172a", flexShrink: 0, background: "transparent", border: "none", padding: 0, lineHeight: 1.2, cursor: "pointer" },
+                                        children: tIcon ? `${tIcon} ${c2.author_name}` : c2.author_name,
+                                      }),
+                                      r.jsx("div", {
+                                        style: {
+                                          maxWidth: "74%",
+                                          wordBreak: "break-word",
+                                          borderRadius: "12px 12px 12px 3px",
+                                          background: "#fff",
+                                          padding: "4px 9px",
+                                          boxShadow: "0 1px 2px rgba(0,0,0,.08)",
+                                        },
+                                        children: r.jsx("span", { style: { fontWeight: 500, color: "#334155" }, children: c2.body }),
+                                      }),
+                                      isMine &&
                                           r.jsxs("div", {
                                             style: { display: "flex", alignItems: "center", gap: 2, flexShrink: 0 },
                                             children: [
