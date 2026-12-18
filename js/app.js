@@ -23064,9 +23064,9 @@ Error generating stack: ` +
               r.jsxs("div", {
                 className: "pointer-events-none absolute text-center",
                 style: {
-                  zIndex: 3,
+                  zIndex: 7,
                   left: "76%",
-                  top: "calc(77% - 178px)",
+                  top: "max(37dvh, calc(77% - 178px))",
                   width: 174,
                   transform: "translateX(-50%)",
                 },
@@ -23082,10 +23082,11 @@ Error generating stack: ` +
                       }),
                       r.jsx("div", {
                         className:
-                          "mt-1 h-3 overflow-hidden rounded-full border-2 border-white bg-red-900",
+                          "mt-1 h-3 overflow-hidden rounded-full border-2 border-white",
+                        style: { background: "#7f1d1d", boxShadow: "0 2px 5px rgba(0,0,0,.35)" },
                         children: r.jsx("div", {
-                          className: "h-full bg-[#e0483e] transition-all",
-                          style: { width: `${cd}%` },
+                          className: "h-full transition-all",
+                          style: { width: `${Math.max(0, Math.min(100, cd))}%`, background: "linear-gradient(180deg,#ff6b5e 0%,#e0483e 100%)" },
                         }),
                       }),
                       /* 보스 체력 숫자: 막대만으로는 얼마 남았는지 헷갈려서 */
