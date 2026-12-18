@@ -22416,7 +22416,7 @@ Error generating stack: ` +
                   children: [
                     /* 왼쪽: 낚시터 칩 (보스 게이지는 낚시하기 버튼 왼쪽 링으로 옮김) */
                     r.jsxs("div", {
-                      className: `ml-2.5 flex min-w-0 flex-col items-start transition-opacity duration-200 ${n === "reel" || n === "boss" ? "pointer-events-none opacity-0" : "opacity-100"}`,
+                      className: `ml-2.5 flex min-w-0 flex-col items-start transition-opacity duration-200 ${n === "reel" ? "pointer-events-none opacity-0" : "opacity-100"}`,
                       style: { position: "relative", zIndex: 10, gap: 2, maxWidth: 144 },
                       children: [
                         r.jsxs("button", {
@@ -22519,7 +22519,7 @@ Error generating stack: ` +
                     }),
                     /* 오른쪽: 우편함·가방·일일 퀘스트·랭킹·설정 아이콘 가로 줄(우측 정렬) */
                     r.jsxs("div", {
-                      className: `relative mr-2.5 flex shrink-0 items-start transition-opacity duration-200 ${n === "reel" || n === "boss" ? "pointer-events-none opacity-0" : "opacity-100"}`,
+                      className: `relative mr-2.5 flex shrink-0 items-start transition-opacity duration-200 ${n === "reel" ? "pointer-events-none opacity-0" : "opacity-100"}`,
                       style: { zIndex: topMenu ? 25 : 5, gap: "clamp(3px, 1.3vw, 6px)" },
                       children: [
                         /* 산타마을 이벤트 버튼: 설정 아이콘 아래 고정, 깜빡임 */
