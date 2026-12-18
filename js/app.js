@@ -28678,11 +28678,11 @@ Error generating stack: ` +
         r.jsxs("div", {
           style: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 6 },
           children: [
-            r.jsx("span", { style: { fontSize: 11, fontWeight: 800, color: "#e2e8f0" }, children: "💬 전체채팅" }),
+            r.jsx("span", { style: { fontSize: 12.5, fontWeight: 800, color: "#e2e8f0" }, children: "💬 전체채팅" }),
             r.jsx("button", {
               type: "button",
               onClick: () => setExpanded((v) => !v),
-              style: { minHeight: 0, padding: "1px 4px", background: "transparent", border: "none", fontSize: 10, fontWeight: 700, color: "#cbd5e1" },
+              style: { minHeight: 0, padding: "1px 4px", background: "transparent", border: "none", fontSize: 11.5, fontWeight: 700, color: "#cbd5e1" },
               children: expanded ? "접기 ▴" : "펼치기 ▾",
             }),
           ],
@@ -28690,7 +28690,7 @@ Error generating stack: ` +
         r.jsx("div", {
           ref: listRef,
           className: "chat-scroll",
-          style: { maxHeight: expanded ? 140 : "none", overflowY: expanded ? "auto" : "visible", display: "flex", flexDirection: "column", gap: 2, paddingRight: expanded ? 4 : 0 },
+          style: { maxHeight: expanded ? 160 : "none", overflowY: expanded ? "auto" : "visible", display: "flex", flexDirection: "column", gap: 3, paddingRight: expanded ? 4 : 0 },
           children: shown.length
             ? shown.map((c2) => {
                 let isMine = c2.author_id && c2.author_id === myId,
@@ -28699,7 +28699,7 @@ Error generating stack: ` +
                 return r.jsxs(
                   "div",
                   {
-                    style: { display: "flex", alignItems: "baseline", gap: 6, fontSize: 11.5, lineHeight: 1.35, color: "#f8fafc" },
+                    style: { display: "flex", alignItems: "baseline", gap: 6, fontSize: 13, lineHeight: 1.35, color: "#f8fafc" },
                     children: [
                       r.jsx("button", {
                         type: "button",
@@ -28713,7 +28713,7 @@ Error generating stack: ` +
                   c2.id,
                 );
               })
-            : r.jsx("div", { style: { fontSize: 11, fontWeight: 500, color: "#cbd5e1" }, children: "첫 전체채팅을 남겨보세요!" }),
+            : r.jsx("div", { style: { fontSize: 12.5, fontWeight: 500, color: "#cbd5e1" }, children: "첫 전체채팅을 남겨보세요!" }),
         }),
         expanded &&
           r.jsxs("form", {
@@ -28726,12 +28726,12 @@ Error generating stack: ` +
                 value: txt,
                 onChange: (ev) => setTxt(ev.target.value),
                 placeholder: "채팅 입력…",
-                style: { flex: 1, minWidth: 0, minHeight: 0, height: 24, boxSizing: "border-box", borderRadius: 6, border: "1px solid #cbd5e1", outline: "none", background: "rgba(255,255,255,.92)", padding: "0 7px", fontSize: 11, lineHeight: "22px", color: "#0f172a" },
+                style: { flex: 1, minWidth: 0, minHeight: 0, height: 26, boxSizing: "border-box", borderRadius: 6, border: "1px solid #cbd5e1", outline: "none", background: "rgba(255,255,255,.92)", padding: "0 8px", fontSize: 12, lineHeight: "24px", color: "#0f172a" },
               }),
               r.jsx("button", {
                 type: "submit",
                 disabled: busy || !txt.trim(),
-                style: { minHeight: 0, height: 24, boxSizing: "border-box", border: "1px solid transparent", padding: "0 8px", borderRadius: 6, background: busy || !txt.trim() ? "rgba(148,163,184,.55)" : "#0ea5e9", color: "#fff", fontSize: 11, lineHeight: "22px", fontWeight: 700, flexShrink: 0 },
+                style: { minHeight: 0, height: 26, boxSizing: "border-box", border: "1px solid transparent", padding: "0 9px", borderRadius: 6, background: busy || !txt.trim() ? "rgba(148,163,184,.55)" : "#0ea5e9", color: "#fff", fontSize: 12, lineHeight: "24px", fontWeight: 700, flexShrink: 0 },
                 children: "전송",
               }),
             ],
