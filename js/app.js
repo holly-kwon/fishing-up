@@ -28678,7 +28678,7 @@ Error generating stack: ` +
         left: 10,
         width: chatMode === 0 ? "auto" : "80%",
         top: 66,
-        maxHeight: chatMode === 2 ? "calc((100% - 166px) * 0.55)" : "none",
+        maxHeight: chatMode === 2 ? "34dvh" : "none",
         zIndex: 18,
         borderRadius: 12,
         ...na,
