@@ -22410,6 +22410,7 @@ Error generating stack: ` +
                 r.jsxs("div", {
                   className:
                     "hud-spot relative mt-2.5 flex items-start justify-between gap-2",
+                  style: { zIndex: topMenu ? 25 : void 0 },
                   children: [
                     /* 왼쪽: 낚시터 칩 (보스 게이지는 낚시하기 버튼 왼쪽 링으로 옮김) */
                     r.jsxs("div", {
@@ -22655,9 +22656,10 @@ Error generating stack: ` +
                         }),
                       ],
                     }),
-                    /* 홈 화면 전체채팅 (idle에서만 표시 · 낚시·결과창 중에는 숨김) */
+                    /* 홈 화면 전체채팅 (idle에서만 표시 · 낚시·결과창·우측메뉴 중에는 숨김) */
                     n === "idle" &&
                       !l &&
+                      !topMenu &&
                       r.jsx(GlobalChatBox, {
                         s: e,
                         say: Se,
@@ -27484,28 +27486,6 @@ Error generating stack: ` +
     return r.jsxs("div", {
       style: { minHeight: "calc(82dvh - 86px)" },
       children: [
-        mythToast &&
-          r.jsx("div", {
-            style: {
-              position: "fixed",
-              top: "calc(env(safe-area-inset-top) + 18px)",
-              left: "50%",
-              transform: "translateX(-50%)",
-              zIndex: 50,
-              pointerEvents: "none",
-              maxWidth: "90vw",
-              borderRadius: 999,
-              background: "rgba(15,23,42,.92)",
-              border: "1.5px solid #f0cb78",
-              padding: "7px 14px",
-              fontSize: 12,
-              fontWeight: 700,
-              color: "#fff",
-              whiteSpace: "nowrap",
-              boxShadow: "0 6px 18px rgba(0,0,0,.35)",
-            },
-            children: mythToast,
-          }),
         r.jsxs("div", {
           className: "mb-2 flex flex-wrap items-center gap-1.5",
           children: [
