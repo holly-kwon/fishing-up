@@ -24070,7 +24070,7 @@ Error generating stack: ` +
                                 style: { position: "relative", height: 78 },
                                 children: [
                                   r.jsx("img", {
-                                    src: N3,
+                                    src: "assets/chest_box.png",
                                     alt: "",
                                     draggable: !1,
                                     style: {
@@ -24090,11 +24090,21 @@ Error generating stack: ` +
                                         left: "50%",
                                         top: -6,
                                         transform: "translateX(-50%)",
+                                        display: "flex",
+                                        alignItems: "center",
+                                        justifyContent: "center",
                                         fontSize: mine ? 34 : 26,
                                         lineHeight: 1,
                                         filter: "drop-shadow(0 2px 2px rgba(0,0,0,.3))",
                                       },
-                                      children: g.icon,
+                                      children:
+                                        g.kind === "coins" && g.good > 0
+                                          ? r.jsx("img", { src: Ot.coin, alt: "", style: { width: mine ? 32 : 24, height: mine ? 32 : 24, objectFit: "contain" } })
+                                          : g.kind === "bait"
+                                            ? r.jsx(rg, { zone: e.zone, size: mine ? 32 : 24 })
+                                            : g.kind === "specialBait"
+                                              ? r.jsx(rg, { purple: !0, size: mine ? 32 : 24 })
+                                              : g.icon,
                                     }),
                                 ],
                               }),
