@@ -15093,7 +15093,7 @@ Error generating stack: ` +
       {
         id: 7,
         name: "토이마을",
-        desc: "태엽 돌아가는 장난감 부두",
+        desc: "알록달록 장난감 부두",
         minLv: 30,
         emoji: "\uD83E\uDDF8",
       },
@@ -22847,6 +22847,7 @@ Error generating stack: ` +
                               catches: 0,
                               best_combo: 0,
                               dex: 0,
+                              is_admin: isMe ? isAdmin() : !1,
                               look: isMe
                                 ? { frame: e.frame ?? "frame_basic", title: myTitle, zone: e.zone ?? 1, house: e.house ?? 1, aquarium: e.aquarium ?? [], coordiEquip: e.coordiEquip, rod: e.rod ?? 1 }
                                 : { frame: "frame_basic", title: c2.author_title ?? null, zone: 1, house: 1, aquarium: [] },
@@ -28921,9 +28922,19 @@ Error generating stack: ` +
       setUnread(idx === -1 ? rows.length : idx);
     }, [rows, viewMode]);
 
+    function scrollChatBottom() {
+      if (listRef.current) listRef.current.scrollTop = listRef.current.scrollHeight;
+    }
     H.useEffect(() => {
-      if (viewMode === 2 && listRef.current) listRef.current.scrollTop = listRef.current.scrollHeight;
-    }, [viewMode, rows.length]);
+      if (viewMode !== 2) return;
+      scrollChatBottom();
+      let raf = requestAnimationFrame(scrollChatBottom),
+        tid = setTimeout(scrollChatBottom, 60);
+      return () => {
+        cancelAnimationFrame(raf);
+        clearTimeout(tid);
+      };
+    }, [viewMode, rows.length, rows[0]?.id]);
 
     async function handleSend(ev) {
       ev?.preventDefault?.();
@@ -29110,6 +29121,10 @@ Error generating stack: ` +
                 maxLength: 80,
                 value: txt,
                 onChange: (ev) => setTxt(ev.target.value),
+                onFocus: () => {
+                  requestAnimationFrame(scrollChatBottom);
+                  setTimeout(scrollChatBottom, 180);
+                },
                 placeholder: "채팅 입력…",
                 style: { flex: 1, minWidth: 0, minHeight: 0, height: 26, boxSizing: "border-box", borderRadius: 6, border: "1px solid #cbd5e1", outline: "none", background: "rgba(255,255,255,.92)", padding: "0 8px", fontSize: 12, lineHeight: "24px", color: "#0f172a" },
               }),
@@ -29409,7 +29424,11 @@ Error generating stack: ` +
           }),
           r.jsx("div", {
             className: "mt-0.5 text-center text-[11.5px] font-bold text-slate-500",
-            children: `🐟 ${Rt(p.catches ?? 0)}마리 · 📖 ${Rt(p.dex ?? 0)}/${rs.length}종`,
+            children: (() => {
+              let dexTotal = p.is_admin ? rs.filter((f) => f.zone <= topZone(p.lv)).length : rs.length,
+                dexVal = p.is_admin ? Math.min(p.dex ?? 0, dexTotal) : (p.dex ?? 0);
+              return `🐟 ${Rt(p.catches ?? 0)}마리 · 📖 ${Rt(dexVal)}/${dexTotal}종`;
+            })(),
           }),
           r.jsx("div", {
             className: "mt-2 flex justify-center",
@@ -29460,7 +29479,7 @@ Error generating stack: ` +
           { id: "m2", nickname: "미피", char: "yeri", title: "피버 마스터", lv: 16, catches: 340, dex: 142, boss_score: 36, best_combo: 25, is_me: !1, look: { frame: "frame_crown" } },
           { id: "m3", nickname: "꼬봉", char: "jaeyong", title: "부자 낚시꾼", lv: 14, catches: 265, dex: 118, boss_score: 21, best_combo: 19, is_me: !1, look: { frame: "frame_gold" } },
           { id: "m4", nickname: "예돌", char: "yeri", title: "초보 낚시꾼", lv: 11, catches: 158, dex: 89, boss_score: 12, best_combo: 14, is_me: !1, look: { frame: "frame_wave" } },
-          { id: "me", nickname: window.FOnline?.profile?.nickname || "체험 낚시꾼", char: t?.char ?? "hayoung", title: t?.titleOverride ?? t?.title ?? null, lv: t?.lv ?? 1, catches: Object.values(t?.perChar ?? {}).reduce((a2, c2) => a2 + (c2?.catches ?? 0), 0), dex: (t?.dex ?? []).length, boss_score: t?.weeklyBossScore ?? 0, best_combo: t?.weeklyCombo ?? 0, is_me: !0, look: { frame: t?.frame ?? "frame_basic" } },
+          { id: "me", nickname: window.FOnline?.profile?.nickname || "체험 낚시꾼", char: t?.char ?? "hayoung", title: t?.titleOverride ?? t?.title ?? null, lv: t?.lv ?? 1, catches: Object.values(t?.perChar ?? {}).reduce((a2, c2) => a2 + (c2?.catches ?? 0), 0), dex: (t?.dex ?? []).length, is_admin: isAdmin(), boss_score: t?.weeklyBossScore ?? 0, best_combo: t?.weeklyCombo ?? 0, is_me: !0, look: { frame: t?.frame ?? "frame_basic" } },
         ];
         rows.sort((a2, b2) => (sort === "combo" ? b2.best_combo - a2.best_combo : b2.boss_score - a2.boss_score) || b2.lv - a2.lv);
         return rows.map((x2, idx2) => ({ ...x2, rank: idx2 + 1 }));
