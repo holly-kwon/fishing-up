@@ -21875,7 +21875,7 @@ Error generating stack: ` +
         }
         let hn = Xf.indexOf(v.grade);
         if (
-          ((Z.bossGauge = Math.min(20, Z.bossGauge + (hn >= 2 ? 2 : 1))),
+          ((Z.bossGauge = Math.min(20, Z.bossGauge + 1)),
           (Z.perChar[Z.char].catches += 1),
           (Z.perChar[Z.char].bestCombo = Math.max(
             Z.perChar[Z.char].bestCombo ?? 0,
@@ -21900,7 +21900,7 @@ Error generating stack: ` +
         v.grade === "신화" &&
           (() => {
             let nick = window.FOnline?.profile?.nickname || "낚시꾼",
-              msg = `🎉 ${nick}님이 신화 [${v.name}] (${yt}cm)을(를) 낚았습니다!`;
+              msg = `🎉 ${nick}님이 신화 [${v.name}] (${yt}cm)${jo(v.name, "을", "를").slice(v.name.length)} 낚았습니다!`;
             if (window.FOnline?.sendGlobalChat && !window.FOnline?.isGuest) {
               window.FOnline.sendGlobalChat(msg).then(() => window.dispatchEvent(new Event("fup-chat-refresh"))).catch(() => {});
             } else {
@@ -29054,6 +29054,7 @@ Error generating stack: ` +
                     tId = c2.author_title ?? (isMine ? myTitle : null),
                     tIcon = tId ? titleIcon(tId) : "";
                   if (isSys) {
+                    let sysBody = c2.body.replace(/\[([^\]]+)\](\s*\([^)]+\))을\(를\)/g, (_, nm, cm) => `[${nm}]${cm}${jo(nm, "을", "를").slice(nm.length)}`);
                     return r.jsx(
                       "div",
                       {
@@ -29068,7 +29069,7 @@ Error generating stack: ` +
                           padding: "2px 6px",
                           wordBreak: "break-word",
                         },
-                        children: c2.body,
+                        children: sysBody,
                       },
                       c2.id,
                     );
