@@ -24936,23 +24936,25 @@ Error generating stack: ` +
           r.jsx("div", {
             style: {
               position: "fixed",
-              top: "calc(env(safe-area-inset-top) + 18px)",
-              left: "50%",
-              transform: "translateX(-50%)",
-              zIndex: 50,
+              top: mythToast.top,
+              left: mythToast.left,
+              transform: mythToast.below ? "translate(-50%, 0)" : "translate(-50%, -100%)",
+              zIndex: 60,
               pointerEvents: "none",
-              maxWidth: "90vw",
-              borderRadius: 999,
-              background: "rgba(15,23,42,.92)",
+              width: "max-content",
+              maxWidth: "min(86vw, 320px)",
+              borderRadius: 14,
+              background: "rgba(15,23,42,.94)",
               border: "1.5px solid #f0cb78",
-              padding: "7px 14px",
+              padding: "7px 12px",
               fontSize: 12,
               fontWeight: 700,
+              lineHeight: 1.35,
+              textAlign: "center",
               color: "#fff",
-              whiteSpace: "nowrap",
-              boxShadow: "0 6px 18px rgba(0,0,0,.35)",
+              boxShadow: "0 6px 18px rgba(0,0,0,.38)",
             },
-            children: mythToast,
+            children: mythToast.msg,
           }),
         r.jsxs("div", {
           className: "mb-2 flex items-center gap-2",
@@ -25065,10 +25067,19 @@ Error generating stack: ` +
                                     outline: `2px solid ${o ? ss[s.grade] : "#e2e8f0"}`,
                                   },
                                   onClick: canHint
-                                    ? () => {
+                                    ? (ev) => {
                                         Snd("tap");
-                                        let msg = `✨ ${s.name} 획득 조건: ${s.hint}`;
-                                        setMythToast(msg);
+                                        let rect = ev.currentTarget.getBoundingClientRect(),
+                                          below = rect.top < 84,
+                                          cx = rect.left + rect.width / 2,
+                                          pad = Math.min(140, window.innerWidth * 0.42),
+                                          msg = `✨ ${s.name} 획득 조건: ${s.hint}`;
+                                        setMythToast({
+                                          msg,
+                                          top: below ? rect.bottom + 6 : rect.top - 6,
+                                          left: Math.min(window.innerWidth - pad, Math.max(pad, cx)),
+                                          below,
+                                        });
                                         window.clearTimeout(mythTimerRef.current);
                                         mythTimerRef.current = window.setTimeout(() => setMythToast(null), 2600);
                                         say?.(msg);
