@@ -3,6 +3,7 @@
    사용법: node agent/rod.mjs <명령> [--dry]
      chat     15분마다: 전체채팅. 짧게 끊어 치고, 답이 오면 몇 번 받아침
      play8    8시간마다: 실제 게임 화면에서 낚시 + 수족관 하트·방명록
+     plan     시간표(agent/schedule.mjs)를 보고 지금 할 일(chat·play8·none)을 고름. 로그인 안 함
      play     낚시만      aquarium  수족관만
      whoami   로그인 확인(user id·닉네임)
      check    로그인 없이 점검(말 고르기·게임 화면 열기). 아무것도 안 보냄
@@ -16,6 +17,7 @@ import path from "node:path";
 import { createRequire } from "node:module";
 import { execSync } from "node:child_process";
 import * as L from "./lines.mjs";
+import { SCHEDULE } from "./schedule.mjs";
 
 const SUPA = "https://bdulkfvrtscuskeyibpq.supabase.co";
 const KEY = "sb_publishable_8hCf7BmZWjKzl9UaZvWUBQ_AkTWHDTx"; // 공개 키(js/online.js 와 같음)
@@ -121,7 +123,7 @@ function comebackFor(st, c) {
 /* ---------- 채팅: 들어와서 말 걸고, 답 오면 받아침 ---------- */
 async function doChat(st) {
   const h = kstHour();
-  if (!DRY && h >= 2 && h < 7) return log("chat: 새벽이라 쉼");
+  if (!DRY && inQuiet(h, SCHEDULE.chatQuiet)) return log("chat: 쉬는 시간이라 쉼");
   if (!DRY && Math.random() < 0.15) return log("chat: 이번엔 안 들어옴(랜덤)");
   if (!DRY) await sleep(rnd(5, 120) * 1000); // 정각에 딱 맞춰 들어오지 않게
 
@@ -330,24 +332,46 @@ async function doCheck(st) {
   await browser.close();
 }
 
+/* ---------- 시간표 ---------- */
+// [a, b]: a시 이상 b시 미만이면 쉬는 시간 (a > b 면 자정을 넘김, a == b 면 없음)
+function inQuiet(h, q) {
+  const [a, b] = q || [0, 0];
+  if (a === b) return false;
+  return a < b ? h >= a && h < b : h >= a || h < b;
+}
+// GitHub 이 몇 분 늦게 깨워도 건너뛰지 않게 3분(낚시는 10분) 여유
+function planTask(st) {
+  const now = Date.now(), h = kstHour();
+  const since = (iso) => (iso ? now - new Date(iso).getTime() : Infinity);
+  if (!inQuiet(h, SCHEDULE.playQuiet) && since(st.lastPlayAt) >= SCHEDULE.playEveryHours * 3600e3 - 10 * 60e3) return "play8";
+  if (since(st.lastChatAt) >= Math.max(5, SCHEDULE.chatEveryMin) * 60e3 - 3 * 60e3) return "chat";
+  return "none";
+}
+
 /* ---------- 실행 ---------- */
 (async () => {
   const st = loadState();
   try {
     if (cmd === "help") return console.log(fs.readFileSync(new URL(import.meta.url), "utf8").split("*/")[0]);
+    if (cmd === "plan") {
+      const t = planTask(st);
+      log(`plan: ${t} (채팅 ${st.lastChatAt || "-"} · 낚시 ${st.lastPlayAt || "-"})`);
+      if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, `task=${t}\n`);
+      return;
+    }
     if (cmd === "check") return await doCheck(st);
     if (DRY) await login().catch(() => log("(--dry: 로그인 없이 진행)"));
     else await login();
     if (cmd === "whoami") log(`user id ${session.user.id}`);
-    else if (cmd === "chat") await doChat(st);
+    else if (cmd === "chat") { if (!DRY) st.lastChatAt = new Date().toISOString(); await doChat(st); }
     else if (cmd === "aquarium") await doAquarium(st);
     else if (cmd === "play") await doPlay();
-    else if (cmd === "play8") { await doAquarium(st); await doPlay(); }
+    else if (cmd === "play8") { if (!DRY) st.lastPlayAt = new Date().toISOString(); await doAquarium(st); await doPlay(); }
     else throw new Error("모르는 명령: " + cmd);
   } catch (e) {
     log("오류:", e.message);
     process.exitCode = 1;
   } finally {
-    if (cmd !== "help" && cmd !== "check") saveState(st);
+    if (cmd !== "help" && cmd !== "check" && cmd !== "plan") saveState(st);
   }
 })();
