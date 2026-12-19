@@ -16142,6 +16142,17 @@ Error generating stack: ` +
     },
     /* 레벨로 열린 가장 높은 마을 (퀘스트 미끼 보상은 서 있는 곳이 아니라 이 마을 미끼로 줌) */
     topZone = (lv) => os.filter((z) => (lv ?? 1) >= z.minLv).reduce((a, z) => Math.max(a, z.id), 1),
+    /* 마을 도감 100% (그 마을 어종 전부 잡음) */
+    zoneDexDone = (s, z) => rs.filter((f) => f.zone === z).every((f) => (s?.dex ?? []).includes(f.id)),
+    /* 도감으로 열린 가장 높은 마을: 1번부터 빈틈없이 채운 마을 바로 다음까지 (건너뛰기 없음) */
+    dexTopZone = (s) => {
+      let k = 1;
+      while (k < os.length && zoneDexDone(s, k)) k++;
+      return k;
+    },
+    /* 이 마을에 갈 수 있나: 요구 레벨을 채웠거나, 앞 마을 도감을 모두 채웠거나 */
+    zoneOpen = (s, id) => zoneUnlocked() || (s?.lv ?? 1) >= (os.find((o) => o.id === id)?.minLv ?? 1) || id <= dexTopZone(s),
+    openTopZone = (s) => (zoneUnlocked() ? os.length : Math.max(topZone(s?.lv), dexTopZone(s))),
     baitOf = (s, z) => s?.baits?.[z] ?? 0,
     /* 새싹 미끼를 지금 쓸 수 있나: Lv.4 이하 + 초보마을 */
     starterOk = (s) => (s?.lv ?? 1) <= STARTER_MAX_LV && s?.zone === 1,
@@ -21661,7 +21672,7 @@ Error generating stack: ` +
         cyc = Math.floor(now / 1200000),
         pos = now % 1200000,
         on = pos >= 900000,
-        open = zoneUnlocked() ? os.length : topZone(e.lv),
+        open = openTopZone(e),
         zone = 1 + (cyc % open),
         type = Math.floor(cyc / 4) % 2 === 0 ? "rare" : "sell";
       return {
@@ -27599,7 +27610,9 @@ Error generating stack: ` +
     return r.jsx("div", {
       className: "flex flex-col gap-2",
       children: os.map((i) => {
-        let l = t.lv < i.minLv && !zoneUnlocked(),
+        let l = !zoneOpen(t, i.id),
+          /* 아직 못 채운 앞 마을 도감 (잠긴 마을 누를 때 안내) */
+          needDex = os.filter((o) => o.id < i.id && !zoneDexDone(t, o.id)).map((o) => o.name),
           isHot = h && h.zone === i.id,
           s = rs
             .filter((o) => o.zone === i.id)
@@ -27657,15 +27670,17 @@ Error generating stack: ` +
               }),
               r.jsx(Qt, {
                 ariaLabel: `${jo(i.name, "으로", "로")} 이동`,
-                disabled: l || t.zone === i.id,
+                disabled: t.zone === i.id,
+                tone: l ? "light" : "blue",
                 onClick: () => {
+                  if (l) return a(`${needDex.join("·")} 도감을 채우거나 Lv.${i.minLv} 달성하면 갈 수 있어요`);
                   (e((o) => ((o.zone = i.id), o)), a(`${i.name} 도착!`), n());
                 },
                 children:
                   t.zone === i.id
                     ? "현재 위치"
                     : l
-                      ? `Lv.${i.minLv} 필요`
+                      ? `🔒 Lv.${i.minLv}`
                       : "이동",
               }),
             ],
@@ -28058,7 +28073,7 @@ Error generating stack: ` +
                     let isSanta = z === SANTA_Z,
                       b = isSanta ? { ...BAIT[SANTA_Z], price: santaBaitPrice(t) } : BAIT[z],
                       zn = isSanta ? SANTA_ZONE : os.find((o) => o.id === z),
-                      locked = !isSanta && t.lv < (zn?.minLv ?? 1) && !zoneUnlocked(),
+                      locked = !isSanta && !zoneOpen(t, z),
                       here = z === t.zone && !(z === 1 && starterOk(t) && (t.starterBait ?? 0) > 0);
                     return r.jsxs(
                       "div",

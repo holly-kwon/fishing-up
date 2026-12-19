@@ -10,7 +10,10 @@
    --dry     보내지 않고 무엇을 할지 출력만
    로그인: 환경변수 ROD_ID(게임 아이디), ROD_PW(비밀번호). Actions 에서는 저장소 Secrets 로 들어옴.
    이 파일은 공개 저장소에 있으니 비밀번호·키를 절대 여기 쓰지 말 것. 로그에도 찍지 않는다.
-   상태(최근 쓴 말·읽은 채팅·오늘 하트 수): ROD_STATE 경로(JSON), Actions 캐시로 이어 씀. */
+   상태(최근 쓴 말·읽은 채팅·오늘 하트 수): ROD_STATE 경로(JSON), Actions 캐시로 이어 씀.
+   동시 접속: 로드 계정만 게임에서 동시 접속을 허용한다(js/online.js MULTI_LOGIN_IDS). 그래서 사람이 로드로
+     접속해 있어도 play8 이 튕기지 않고, 사람 쪽도 "다른 창에서 접속되었어요" 화면이 안 뜬다.
+     주의: 두 곳에서 동시에 낚시하면 저장이 서로 덮어써질 수 있다. 나중에 저장한 쪽 기록만 남는다. */
 
 import fs from "node:fs";
 import path from "node:path";
