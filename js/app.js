@@ -25022,8 +25022,7 @@ Error generating stack: ` +
         @keyframes wiggle { 0%,100%{transform:rotate(-1deg)} 50%{transform:rotate(1deg)} }
         @keyframes cast { 0%{transform:rotate(-5deg) translateY(2px)} 55%{transform:rotate(3deg) translateY(-1px)} 100%{transform:rotate(0)} }
         @keyframes needle { from{left:0%} to{left:100%} }
-        /* 팝업 등장: 크기만 커짐 (반투명으로 시작하지 않음 — 뒤가 비쳐 보여서) */
-        @keyframes pop { 0%{transform:scale(.7)} 100%{transform:scale(1)} }
+        @keyframes pop { 0%{transform:scale(.7);opacity:0} 100%{transform:scale(1);opacity:1} }
         @keyframes petGiftBob { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-6px)} }
         /* 펫 선물상자: 잠깐 쉬었다가 좌우로 덜덜 흔들림 */
         @keyframes petGiftShake { 0%,55%,100%{transform:translateX(0) rotate(0)} 61%{transform:translateX(-3px) rotate(-14deg)} 68%{transform:translateX(3px) rotate(12deg)} 75%{transform:translateX(-3px) rotate(-10deg)} 82%{transform:translateX(2px) rotate(8deg)} 89%{transform:translateX(-1px) rotate(-4deg)} }
