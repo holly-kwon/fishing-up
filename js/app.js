@@ -27614,8 +27614,8 @@ Error generating stack: ` +
           "div",
           {
             className: "rounded-xl px-3 py-2 text-[12px] font-bold leading-snug",
-            style: { background: "rgba(255,248,230,.95)", color: "#7a5310", border: "1px solid #f0d9a8" },
-            children: "📖 앞 마을 도감을 모두 채우면 레벨이 모자라도 다음 마을로 갈 수 있어요 (마을 건너뛰기는 안 돼요)",
+            style: { background: "rgba(255,248,230,.95)", color: "#7a5310", border: "1px solid #f0d9a8", wordBreak: "keep-all" },
+            children: ["📖 앞 마을 도감을 모두 채우면 레벨이 모자라도 다음 마을로 갈 수 있어요", r.jsx("div", { className: "mt-0.5 text-[11px] font-semibold", style: { color: "#a07a3a", whiteSpace: "nowrap" }, children: "(마을 건너뛰기는 안 돼요)" })],
           },
           "dex-tip",
         ),
@@ -27632,7 +27632,7 @@ Error generating stack: ` +
           "div",
           {
             className:
-              "flex items-center gap-2 rounded-2xl bg-white px-2.5 py-1.5 ds-card",
+              "flex items-center gap-2.5 rounded-2xl bg-white px-3 py-2.5 ds-card",
             style: {
               border:
                 t.zone === i.id
@@ -27649,7 +27649,7 @@ Error generating stack: ` +
                 className: "min-w-0 flex-1",
                 children: [
                   r.jsxs("div", {
-                    className: "flex flex-wrap items-center gap-1.5 font-black text-slate-800",
+                    className: "flex flex-wrap items-center gap-1.5 font-black leading-tight text-slate-800",
                     children: [
                       i.name,
                       r.jsxs("span", {
@@ -27672,7 +27672,7 @@ Error generating stack: ` +
                     ],
                   }),
                   r.jsx("div", {
-                    className: "text-[12px] font-bold text-slate-500",
+                    className: "mt-0.5 text-[12px] font-bold leading-tight text-slate-500",
                     children: i.desc,
                   }),
                   /* 출현 어종 목록은 도감에서 보므로 낚시터 카드에서는 뺌 (칸 절약) */
@@ -28103,7 +28103,7 @@ Error generating stack: ` +
                               }),
                               r.jsx("div", {
                                 className: "text-[12px] font-bold text-slate-500",
-                                children: locked ? `🔒 Lv.${zn?.minLv} ${zn?.name} 열리면 살 수 있어요` : `${zn?.name} 전용 · 보유 ${baitOf(t, z)}개`,
+                                children: locked ? `🔒 ${zn?.name} 개방 시 살 수 있어요` : `${zn?.name} 전용 · 보유 ${baitOf(t, z)}개`,
                               }),
                             ],
                           }),
