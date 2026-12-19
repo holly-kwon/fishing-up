@@ -20667,6 +20667,7 @@ Error generating stack: ` +
       bossGauge: 0,
       bossScore: 0,
       weeklyBossScore: 0,
+      weeklyBossAt: null,
       weeklyCombo: 0,
       weeklyRankWeek: currentRankWeek(),
       emperorFrame: !1,
@@ -22149,6 +22150,8 @@ Error generating stack: ` +
             (yt.bossKills = (yt.bossKills ?? 0) + 1),
             (yt.bossScore = (yt.bossScore ?? 0) + bt.pts),
             (yt.weeklyBossScore = (yt.weeklyBossScore ?? 0) + bt.pts),
+            /* 주간 보스 점수 달성 시각: 랭킹 동점이면 먼저 달성한 사람이 앞 (supabase/ranking.sql) */
+            bt.pts > 0 && (yt.weeklyBossAt = Date.now()),
             (yt.coins += K),
             (yt.specialBait += bt.bait),
             (yt.pieces += bt.pieces),
@@ -22190,6 +22193,23 @@ Error generating stack: ` +
       let base = 1 + _s.sell + titleBonus.sell,
         hotSell = e.zone === hotZone.zone && hotZone.type === "sell";
       return (B) => base + (hotSell && rs.find((f) => f.id === B.fishId)?.zone === hotZone.zone ? 0.2 : 0);
+    }
+    /* 가방 한 마리 판매 (전체 팔기와 같은 버프 적용) */
+    function sellOne(idx) {
+      let B0 = e.bag[idx];
+      if (!B0) return;
+      let v = sellMult(),
+        M = Math.round(B0.price * v(B0)),
+        nm = rs.find((f) => f.id === B0.fishId)?.name ?? "물고기";
+      Dt((X) => {
+        let [B] = X.bag.splice(idx, 1);
+        if (!B) return X;
+        ((X.coins += M), (X.quest.sold += M));
+        X.perChar[B.by] && (X.perChar[B.by].coins += M);
+        return X;
+      });
+      Snd("coins");
+      return `${nm} 판매! +${Rt(M)}코인`;
     }
     function cb(quiet) {
       if (!e.bag.length) return;
@@ -24947,7 +24967,7 @@ Error generating stack: ` +
               l === "frame" && r.jsx(FrameModal, { s: e, update: Dt, say: Se }),
               l === "shop" &&
                 r.jsx(L3, { s: e, update: Dt, say: Se, tab: o, setTab: c }),
-              l === "bag" && r.jsx(G3, { s: e, update: Dt, say: Se, bagCap: ws, sellAll: () => cb(!0), quote: (() => { let v = sellMult(); return Math.round(e.bag.reduce((X, B) => X + B.price * v(B), 0)); })() }),
+              l === "bag" && r.jsx(G3, { s: e, update: Dt, say: Se, bagCap: ws, sellAll: () => cb(!0), sellOne: sellOne, quote: (() => { let v = sellMult(); return Math.round(e.bag.reduce((X, B) => X + B.price * v(B), 0)); })() }),
               l === "mail" && r.jsx(MailModal, { s: e, update: Dt, say: Se }),
               l === "quest" && r.jsx(X3, { s: e, update: Dt, say: Se }),
               l === "rank" && r.jsx(Z3, { s: e, openMyAquarium: () => { Dt((v) => ((v.aquariumSeen = !0), (v.aquariumCommentSeenAt = Date.now()), v)); setAquaNewCmt(!1); s("aquarium"); } }),
@@ -27261,7 +27281,7 @@ Error generating stack: ` +
     frame_space: { src: "assets/frame/frame_space_v2.png", cx: 49.8, cy: 49.71, scale: 1.422, glow: "drop-shadow(0 1px 2px rgba(0,0,0,.28))" },
     frame_ghost: { src: "assets/frame/frame_ghost.png", cx: 49.8, cy: 51.76, scale: 1.422, glow: "drop-shadow(0 1px 2px rgba(0,0,0,.28))" },
     frame_toy: { src: "assets/frame/frame_toy.png", cx: 49.87, cy: 49.74, scale: 1.603, glow: "drop-shadow(0 1px 2px rgba(0,0,0,.28))" },
-    frame_crown: { src: "assets/frame/frame_crown.webp?v=117", cx: 49.89, cy: 52.95, scale: 1.595, glow: "drop-shadow(0 1px 2px rgba(0,0,0,.28))" },
+    frame_crown: { src: "assets/frame/frame_crown_v2.webp", cx: 49.9, cy: 50.48, scale: 1.415, glow: "drop-shadow(0 1px 2px rgba(0,0,0,.28))" },
     frame_xmas: { src: "assets/frame/frame_xmas.webp?v=117", cx: 49.9, cy: 50.87, scale: 1.422, glow: "drop-shadow(0 1px 2px rgba(0,0,0,.28))" },
   };
   /* 프레임 씌운 동그란 얼굴. size = 바깥 지름(px) */
@@ -28465,7 +28485,7 @@ Error generating stack: ` +
   /* ============================================================
    * 가방 화면
    * ============================================================ */
-  function G3({ s: t, update: up, say, bagCap: e, sellAll: a, quote }) {
+  function G3({ s: t, update: up, say, bagCap: e, sellAll: a, sellOne, quote }) {
     let n = t.bag.reduce((i, l) => i + l.price, 0),
       /* 실제로 받는 금액(버프 포함)과 그중 버프로 더 받는 금액 */
       q = quote ?? n,
@@ -28628,11 +28648,28 @@ Error generating stack: ` +
                       }),
                     ],
                   }),
+                  /* 고른 물고기: [판매] [수족관 보내기] 나란히 */
                   selected &&
+                    r.jsxs("div", {
+                      style: { display: "flex", gap: 6 },
+                      children: [
+                    r.jsx(Qt, {
+                      ariaLabel: `${s.name} 판매`,
+                      tone: "amber",
+                      className: "py-1.5 text-[12px]",
+                      style: { flex: "0 0 34%" },
+                      onClick: () => {
+                        let m = sellOne?.(realIdx);
+                        setPickedIdx(null);
+                        m && setSellMsg(m);
+                      },
+                      children: "💰 판매",
+                    }),
                     r.jsx(Qt, {
                       ariaLabel: betterThanAq ? `${s.name} 수족관 교체하기` : `${s.name} 수족관 보내기`,
                       disabled: (dup && !betterThanAq) || (!dup && aq.length >= cap),
-                      className: "w-full py-1.5 text-[12px]",
+                      className: "py-1.5 text-[12px]",
+                      style: { flex: 1 },
                       onClick: () => {
                         if (dup && !betterThanAq) return say?.("수족관에 더 높은(또는 같은) 가격의 어종이 있어요!");
                         if (!dup && aq.length >= cap) return say?.(`수족관이 가득 찼어요! (최대 ${cap}마리)`);
@@ -28664,6 +28701,8 @@ Error generating stack: ` +
                           : aq.length >= cap
                             ? `수족관 가득 참 (${aq.length}/${cap})`
                             : "🐠 수족관 보내기",
+                    }),
+                      ],
                     }),
                 ],
               },

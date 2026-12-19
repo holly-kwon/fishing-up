@@ -44,6 +44,8 @@ as $$
         then greatest(coalesce((s.data->>'weeklyBossScore')::int, 0), coalesce((s.data->>'bossScore')::int, 0))
         when (s.data->>'weeklyRankWeek')::int = floor((extract(epoch from now()) + 259200) / 604800)::int
         then coalesce((s.data->>'weeklyBossScore')::int, 0) else 0 end as boss_score,
+      -- 주간 보스 점수를 마지막으로 올린 시각(ms). 동점이면 먼저 달성한 사람이 앞 (값 없으면 맨 뒤)
+      coalesce((s.data->>'weeklyBossAt')::bigint, 9000000000000000) as boss_at,
       case when coalesce((s.data->>'weeklyMig1')::boolean, false) = false
         then greatest(coalesce((s.data->>'weeklyCombo')::int, 0), coalesce((s.data->>'bestCombo')::int, 0))
         when (s.data->>'weeklyRankWeek')::int = floor((extract(epoch from now()) + 259200) / 604800)::int
@@ -98,6 +100,7 @@ as $$
         greatest(0, coalesce((select percentile_disc(0.5) within group (order by x.best_combo) from r2 x where x.id not in ('118e3cdd-9fda-4b45-8b70-708503b3564c'::uuid, '1c08629b-b8ab-44ff-8264-75f8840fe2dd'::uuid) and x.best_combo > 0), 0) - case when r2.id = '1c08629b-b8ab-44ff-8264-75f8840fe2dd'::uuid then 1 else 0 end)
       else r2.best_combo end as best_combo,
       r2.dex,
+      r2.boss_at,
       r2.look
     from r2
   ),
@@ -112,6 +115,7 @@ as $$
             when 'dex' then dex
             else lv
           end desc,
+          case when sort_by = 'boss_score' then boss_at end asc,
           case when sort_by = 'lv' then exp else lv end desc,
           nickname
       ) as rank
