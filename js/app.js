@@ -27608,7 +27608,7 @@ Error generating stack: ` +
    * ============================================================ */
   function Q3({ s: t, hot: h, update: e, say: a, close: n }) {
     return r.jsx("div", {
-      className: "flex flex-col gap-2",
+      className: "flex flex-col gap-1.5",
       children: os.map((i) => {
         let l = !zoneOpen(t, i.id),
           /* 아직 못 채운 앞 마을 도감 (잠긴 마을 누를 때 안내) */
@@ -27622,7 +27622,7 @@ Error generating stack: ` +
           "div",
           {
             className:
-              "flex items-center gap-3 rounded-2xl bg-white p-2.5 ds-card",
+              "flex items-center gap-2 rounded-2xl bg-white px-2.5 py-1.5 ds-card",
             style: {
               border:
                 t.zone === i.id
@@ -27633,7 +27633,7 @@ Error generating stack: ` +
               r.jsx("img", {
                 src: od[i.id],
                 alt: `${i.name} 배경`,
-                className: "h-14 w-14 shrink-0 rounded-xl object-cover object-center",
+                className: "h-10 w-10 shrink-0 rounded-lg object-cover object-center",
               }),
               r.jsxs("div", {
                 className: "min-w-0 flex-1",
