@@ -30,7 +30,7 @@
   `window.FSound.startTick(5)` / `stopTick()`만 부른다. 효과음 이름 목록은 sound.js의 `SFX` 객체.
 - 배경음악: mp3 파일을 반복 재생한다(sound.js의 `BGM_FILES`). 파일이 없으면 조용하다. 보스전은 `assets/bgm/boss.mp3`(Suno "Golden Snail Showdown" 원곡 38.4~59.2초(13마디) + 38.4초부터 4.2초를 마디에 맞춰 이어 붙인 25초, 보스 시간제한과 같은 길이, 끝 1.4초 페이드아웃. 원곡 60초는 휴지통 '피싱업체-원본음악'). 합성 곡(`SONGS`)은 이제 쓰이지 않는다(BGM_FILES에 boss가 있으면 파일만 튼다).
   - 파일 이름은 마을 번호: `assets/bgm/village-1.mp3`(초보마을) ~ `village-7.mp3`(토이마을), `village-9.mp3`(산타마을 이벤트), `title.mp3`(시작 음악), `aquarium.mp3`(수족관), `boss.mp3`(보스전 25초). 곡 이름은 sound.js `BGM_FILES` 주석에.
-  - 2026-12-19 Suno 새 버전으로 교체(초보마을만 예전 곡). 같은 이름으로 파일을 바꾸면 `BGM_FILES` 주소의 `?v=` 를 올린다(브라우저 캐시).
+  - 2026-12-19 Suno 새 버전으로 교체. 같은 이름으로 파일을 바꾸면 `BGM_FILES` 주소의 `?v=` 를 올린다(브라우저 캐시).
   - 효과음은 파일 없이 js/sound.js에서 합성. 재료: pluck(마림바)·chime(맑은 풍경)·bell·drop/bubbles(물방울)·coin·soft(깎은 사각파), 전체에 살짝 울림(리버브 0.22). 거친 날 사각파는 쓰지 않는다. 가짜 입질은 "nibble".
   - 곡은 처음 틀 때 받는다(첫 접속 데이터 절약). mp3는 96kbps로 줄여 둠(원본은 휴지통 '피싱업체-원본음악').
   - 보스전은 합성 곡.
