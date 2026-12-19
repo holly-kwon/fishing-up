@@ -25466,9 +25466,9 @@ Error generating stack: ` +
       g = f?.grade ?? "일반",
       p = price ?? f?.price ?? 0;
     if (g === "신화") return 1500;
-    if (g === "전설") return 1200;
-    /* 판매가 비율: 일반 50% · 고급 40% · 레어 35% · 에픽 30% → 모든 마을에서 일반 < 고급 < 레어 < 에픽 */
-    if (g === "에픽") return Math.round(p * 0.3);
+    if (g === "전설") return 1000;
+    /* 판매가 비율: 일반 50% · 고급 40% · 레어 35% · 에픽 25% → 모든 마을에서 일반 < 고급 < 레어 < 에픽 (에픽 최대 하루 800원대), 전설 1,000·신화 1,500 고정 */
+    if (g === "에픽") return Math.round(p * 0.25);
     if (g === "레어") return Math.round(p * 0.35);
     if (g === "고급") return Math.round(p * 0.4);
     return Math.round(p * 0.5);
@@ -26131,8 +26131,8 @@ Error generating stack: ` +
                     wordBreak: "keep-all",
                   },
                   children: [
-                    "💡 배치 후 24시간 동안 물고기 판매가 비례 코인이 쌓여요 (교체 시 누적분+판매가 지급) · 일반 50% · 고급 40% · 레어 35% · 에픽 30% · 전설 ",
-                    r.jsx("span", { style: { whiteSpace: "nowrap" }, children: "1,200코인" }),
+                    "💡 배치 후 24시간 동안 물고기 판매가 비례 코인이 쌓여요 (교체 시 누적분+판매가 지급) · 일반 50% · 고급 40% · 레어 35% · 에픽 25% · 전설 ",
+                    r.jsx("span", { style: { whiteSpace: "nowrap" }, children: "1,000코인" }),
                     " 고정 · 신화 ",
                     r.jsx("span", { style: { whiteSpace: "nowrap" }, children: "1,500코인" }),
                     " 고정",
