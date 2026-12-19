@@ -27608,8 +27608,18 @@ Error generating stack: ` +
    * ============================================================ */
   function Q3({ s: t, hot: h, update: e, say: a, close: n }) {
     return r.jsx("div", {
-      className: "flex flex-col gap-1.5",
-      children: os.map((i) => {
+      className: "flex flex-col gap-3",
+      children: [
+        r.jsx(
+          "div",
+          {
+            className: "rounded-xl px-3 py-2 text-[12px] font-bold leading-snug",
+            style: { background: "rgba(255,248,230,.95)", color: "#7a5310", border: "1px solid #f0d9a8" },
+            children: "📖 앞 마을 도감을 모두 채우면 레벨이 모자라도 다음 마을로 갈 수 있어요 (마을 건너뛰기는 안 돼요)",
+          },
+          "dex-tip",
+        ),
+        ...os.map((i) => {
         let l = !zoneOpen(t, i.id),
           /* 아직 못 채운 앞 마을 도감 (잠긴 마을 누를 때 안내) */
           needDex = os.filter((o) => o.id < i.id && !zoneDexDone(t, o.id)).map((o) => o.name),
@@ -27688,6 +27698,7 @@ Error generating stack: ` +
           i.id,
         );
       }),
+      ],
     });
   }
 
