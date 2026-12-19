@@ -578,17 +578,18 @@
   /* 파일 배경음악 — 여기 등록된 곡은 합성 대신 mp3 파일을 반복 재생한다.
    * 파일이 등록된 곡은 합성 곡을 쓰지 않는다(파일이 없으면 조용). 합성 곡은 보스전만. */
   var BGM_FILES = {
-    title: "assets/bgm/title.mp3", // 시작 음악: 로그인·회원가입·캐릭터 만들기 (Suno: The Music Box Waltz)
-    1: "assets/bgm/Sunlit Harbor Morning.mp3", // 초보마을 (Sunlit Harbor Morning)
-    2: "assets/bgm/Sunlit Valley Stream.mp3", // 재용이네 (Sunlit Valley Stream)
-    3: "assets/bgm/village-hayoung.mp3", // 하영이네
-    4: "assets/bgm/Sunlit Lagoon.mp3", // 예리마을 (Sunlit Lagoon)
-    5: "assets/bgm/Sleek Minor Motion.mp3", // 우주마을 (Sleek Minor Motion)
-    6: "assets/bgm/Spooky Town Loop.mp3", // 유령마을 (Spooky Town Loop)
-    7: "assets/bgm/Neon Toy Factory.mp3", // 토이마을 (Neon Toy Factory)
-    9: "assets/bgm/Sleigh Bells and Bouncy Toys.mp3", // 산타마을 이벤트 (Sleigh Bells and Bouncy Toys)
-    aquarium: "assets/bgm/aquarium.mp3", // 수족관 하우스 (Whispers of Twilight 1:56~)
-    boss: "assets/bgm/boss.mp3", // 보스전 (Suno "Golden Snail Showdown" 하이라이트 25초)
+    // 파일 이름 = 마을 번호 (village-N). 2026-12-19 Suno 새 버전으로 교체(초보마을 village-1 은 예전 곡 그대로). 이름이 그대로인 곡은 ?v= 를 올려 예전 캐시를 피한다
+    title: "assets/bgm/title.mp3?v=2", // 시작 음악: 로그인·회원가입·캐릭터 만들기 (Suno: The Music Box Waltz)
+    1: "assets/bgm/village-1.mp3", // 초보마을 (Sunlit Harbor Morning)
+    2: "assets/bgm/village-2.mp3", // 재용이네 (Sunlit Valley Stream)
+    3: "assets/bgm/village-3.mp3", // 하영이네
+    4: "assets/bgm/village-4.mp3", // 예리마을 (Sunlit Lagoon)
+    5: "assets/bgm/village-5.mp3", // 우주마을 (Sleek Minor Motion)
+    6: "assets/bgm/village-6.mp3", // 유령마을 (Spooky Town Loop)
+    7: "assets/bgm/village-7.mp3", // 토이마을 (Neon Toy Factory)
+    9: "assets/bgm/village-9.mp3", // 산타마을 이벤트 (Sleigh Bells and Bouncy Toys)
+    aquarium: "assets/bgm/aquarium.mp3?v=2", // 수족관 하우스 (Whispers of Twilight 1:56~)
+    boss: "assets/bgm/boss.mp3?v=2", // 보스전 (Suno "Golden Snail Showdown" 하이라이트 25초)
   };
   var BGM_FILE_VOLUME = 0.55;
   var fileAudio = null; // Web Audio AudioBufferSourceNode (iOS 잠금화면 미디어 위젯 미표시)
