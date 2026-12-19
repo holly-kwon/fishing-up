@@ -44,7 +44,10 @@
 
   var tabSid = Math.random().toString(36).slice(2) + Date.now().toString(36);
   var sessionKicked = false;
+  // 로드(자동 낚시 보조 계정)만 동시 접속 허용: 에이전트와 사람이 같이 켜 둘 수 있게
+  var MULTI_LOGIN_IDS = ["e86440a3-ee59-4106-9983-3c3dd08f9c87"];
   function kickDuplicate() {
+    if (api.user && MULTI_LOGIN_IDS.indexOf(api.user.id) >= 0) return;
     if (sessionKicked) return;
     sessionKicked = true;
     if (document.getElementById("fup-dup-kick")) return;

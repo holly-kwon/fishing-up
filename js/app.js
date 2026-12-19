@@ -28959,12 +28959,14 @@ Error generating stack: ` +
       hadRowsRef = H.useRef(rows.length > 0),
       listRef = H.useRef(null),
       myId = window.FOnline?.user?.id || "guest",
-      myTitle = t?.titleOverride ?? t?.title ?? null;
+      myTitle = t?.titleOverride ?? t?.title ?? null,
+      guestLock = !!window.FOnline?.isGuest && location.hostname !== "localhost" && location.hostname !== "127.0.0.1";
 
     H.useEffect(() => {
       let alive = !0,
         load = () => {
-          if (window.FOnline?.getGlobalChat && !window.FOnline?.isGuest) {
+          /* 게스트도 채팅은 볼 수 있다 (get_global_chat 은 anon 허용). 입력만 막는다 */
+          if (window.FOnline?.getGlobalChat) {
             window.FOnline.getGlobalChat().then((res) => {
               if (alive && Array.isArray(res)) setRows(res);
             });
@@ -29210,12 +29212,13 @@ Error generating stack: ` +
                   requestAnimationFrame(scrollChatBottom);
                   setTimeout(scrollChatBottom, 180);
                 },
-                placeholder: "채팅 입력…",
+                disabled: guestLock,
+                placeholder: guestLock ? "로그인하고 채팅에 참여하세요" : "채팅 입력…",
                 style: { flex: 1, minWidth: 0, minHeight: 0, height: 26, boxSizing: "border-box", borderRadius: 6, border: "1px solid #cbd5e1", outline: "none", background: "rgba(255,255,255,.92)", padding: "0 8px", fontSize: 12, lineHeight: "24px", color: "#0f172a" },
               }),
               r.jsx("button", {
                 type: "submit",
-                disabled: busy || !txt.trim(),
+                disabled: guestLock || busy || !txt.trim(),
                 style: { minHeight: 0, height: 26, boxSizing: "border-box", border: "1px solid transparent", padding: "0 9px", borderRadius: 6, background: busy || !txt.trim() ? "rgba(148,163,184,.55)" : "#0ea5e9", color: "#fff", fontSize: 12, lineHeight: "24px", fontWeight: 700, flexShrink: 0 },
                 children: "전송",
               }),
