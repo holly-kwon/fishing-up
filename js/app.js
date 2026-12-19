@@ -15065,14 +15065,14 @@ Error generating stack: ` +
       },
       {
         id: 2,
-        name: "재용이네",
+        name: "재용마을",
         desc: "맑은 여울물",
         minLv: 5,
         emoji: "\uD83C\uDF0A",
       },
       {
         id: 3,
-        name: "하영이네",
+        name: "하영마을",
         desc: "신비로운 밤바다",
         minLv: 10,
         emoji: "\uD83C\uDF19",
@@ -19410,7 +19410,7 @@ Error generating stack: ` +
                 "aria-label": "배경 바꾸기",
                 children: [
                   ["white", "흰색"],
-                  ["jaeyong", "재용이네 배경"],
+                  ["jaeyong", "재용마을 배경"],
                 ].map(([d, b]) =>
                   x.jsx(
                     "button",
@@ -20250,7 +20250,7 @@ Error generating stack: ` +
                 "aria-label": "배경 바꾸기",
                 children: [
                   ["white", "흰색"],
-                  ["jaeyong", "재용이네 배경"],
+                  ["jaeyong", "재용마을 배경"],
                 ].map(([n, i]) =>
                   F.jsx(
                     "button",
@@ -21215,7 +21215,7 @@ Error generating stack: ` +
                   let lines = [
                     "펫 입양하고 싶다…",
                     "플래티는 말도 한다던데?!",
-                    "하영이네 마을 브금이 그렇게 좋대!",
+                    "하영마을 브금이 그렇게 좋대!",
                     "일일 퀘스트 놓치지 마!",
                     "5콤보부터 피버 타임이 열린대!",
                     "핫타임 낚시터로 가볼까?",
@@ -27633,7 +27633,7 @@ Error generating stack: ` +
               r.jsx("img", {
                 src: od[i.id],
                 alt: `${i.name} 배경`,
-                className: "h-10 w-10 shrink-0 rounded-lg object-cover object-center",
+                className: "h-10 w-10 shrink-0 rounded-full object-cover object-center",
               }),
               r.jsxs("div", {
                 className: "min-w-0 flex-1",
@@ -29307,7 +29307,7 @@ Error generating stack: ` +
       fxx = lk.fx && typeof lk.fx === "object" ? lk.fx : {},
       bobFx = on(fxx.bobber),
       lineFx = on(fxx.line),
-      /* 배경효과(반딧불이·눈송이·벚꽃 등). 밤 낚시터(하영이네·예리마을)는 게임처럼 더 밝게 */
+      /* 배경효과(반딧불이·눈송이·벚꽃 등). 밤 낚시터(하영마을·예리마을)는 게임처럼 더 밝게 */
       ambFx = on(fxx.ambiance),
       ambNight = (lk.zone >= 3 && lk.zone !== SANTA_Z) || (!lk.zone && (ch === "hayoung" || ch === "yeri")),
       ambRise = ambFx && (ambFx.id === "fx_amb_bubble" || ambFx.id === "fx_amb_firefly"),

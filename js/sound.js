@@ -489,7 +489,7 @@
       seed: 11,
       density: 0.7,
     },
-    // 재용이네: 계곡·강 — 경쾌한 기타 느낌
+    // 재용마을: 계곡·강 — 경쾌한 기타 느낌
     2: {
       bpm: 112,
       chords: [[67, "maj"], [62, "maj"], [64, "min"], [60, "maj"], [67, "maj"], [62, "maj"], [60, "maj"], [62, "sus"]],
@@ -499,7 +499,7 @@
       seed: 23,
       density: 0.75,
     },
-    // 하영이네: 신비로운 밤바다 — 느리고 몽환적
+    // 하영마을: 신비로운 밤바다 — 느리고 몽환적
     3: {
       bpm: 76,
       chords: [[57, "min7"], [53, "maj7"], [55, "maj"], [52, "min7"], [57, "min7"], [53, "maj7"], [50, "min7"], [52, "sus"]],
@@ -581,8 +581,8 @@
     // 파일 이름 = 마을 번호 (village-N). 2026-12-19 Suno 새 버전으로 교체. 이름이 그대로인 곡은 ?v= 를 올려 예전 캐시를 피한다
     title: "assets/bgm/title.mp3?v=2", // 시작 음악: 로그인·회원가입·캐릭터 만들기 (Suno: The Music Box Waltz)
     1: "assets/bgm/village-1.mp3?v=2", // 초보마을 (Sunlit Harbor Morning)
-    2: "assets/bgm/village-2.mp3", // 재용이네 (Sunlit Valley Stream)
-    3: "assets/bgm/village-3.mp3", // 하영이네
+    2: "assets/bgm/village-2.mp3", // 재용마을 (Sunlit Valley Stream)
+    3: "assets/bgm/village-3.mp3", // 하영마을
     4: "assets/bgm/village-4.mp3", // 예리마을 (Sunlit Lagoon)
     5: "assets/bgm/village-5.mp3", // 우주마을 (Sleek Minor Motion)
     6: "assets/bgm/village-6.mp3", // 유령마을 (Spooky Town Loop)
