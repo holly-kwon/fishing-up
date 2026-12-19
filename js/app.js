@@ -21707,8 +21707,9 @@ Error generating stack: ` +
         bobberRare(v.bobberLv) +
         (v.zone === hotZone.zone && hotZone.type === "rare" ? 1.0 : 0);
       /* 신화(gi 5)에는 보너스를 곱하지 않음; AI 계정은 0.35배 + 하루 1마리 상한 */
-      let aiMythToday = autoAssist() ? (v.aiMythDate === ms() ? (v.aiMythCnt ?? 0) : 0) : 0;
-      odds = odds.map((x, gi) => (gi >= 2 && gi < 5 ? x * (1 + bonus) : gi === 5 && autoAssist() ? (aiMythToday >= 1 ? 0 : x * 0.35) : x));
+      let aiMythToday = autoAssist() ? (v.aiMythDate === ms() ? (v.aiMythCnt ?? 0) : 0) : 0,
+        aiLegFull = autoAssist() && v.aiLegDate === ms() && (v.aiLegCnt ?? 0) >= 2;
+      odds = odds.map((x, gi) => (gi === 4 && aiLegFull ? 0 : gi >= 2 && gi < 5 ? x * (1 + bonus) : gi === 5 && autoAssist() ? (aiMythToday >= 1 ? 0 : x * 0.35) : x));
       /* 이 낚시터에 없는 등급은 빼고 다시 나눔 */
       let G = Xf.map((g, gi) => ({ list: O.filter((K) => K.grade === g), w: odds[gi] })).filter((x) => x.list.length),
         B = Math.random() * G.reduce((a, x) => a + x.w, 0),
@@ -21881,6 +21882,12 @@ Error generating stack: ` +
           let td = ms();
           Z.aiMythCnt = (Z.aiMythDate === td ? (Z.aiMythCnt ?? 0) : 0) + 1;
           Z.aiMythDate = td;
+        }
+        /* AI 계정 전설: 하루 2마리 상한 (전 마을 합산) */
+        if (v.grade === "전설" && autoAssist()) {
+          let td = ms();
+          Z.aiLegCnt = (Z.aiLegDate === td ? (Z.aiLegCnt ?? 0) : 0) + 1;
+          Z.aiLegDate = td;
         }
         let hn = Xf.indexOf(v.grade);
         if (
