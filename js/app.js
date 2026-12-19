@@ -20668,6 +20668,7 @@ Error generating stack: ` +
       bossScore: 0,
       weeklyBossScore: 0,
       weeklyBossAt: null,
+      rankMail: null,
       weeklyCombo: 0,
       weeklyRankWeek: currentRankWeek(),
       emperorFrame: !1,
@@ -21471,8 +21472,8 @@ Error generating stack: ` +
             settledLose = e.rankLastWeek != null && e.rankLastWeek < wk && !(e.rankLastLvPos >= 1 && e.rankLastLvPos <= 3);
           Dt((Z) => {
             if (settledWin) {
-              Z.rankCrown = !0;
-              Z.rankCrownWeek = wk;
+              /* 왕관 프레임은 우편으로 지급: 우편함에서 받으면 이번 주 동안 사용 */
+              Z.rankMail = { week: wk, pos: e.rankLastLvPos };
             } else if (settledLose) {
               Z.rankCrown = !1;
               if (Z.frame === "frame_crown") Z.frame = "frame_basic";
@@ -21481,7 +21482,7 @@ Error generating stack: ` +
             Z.rankLastLvPos = curLvRank;
             return Z;
           });
-          if (settledWin) Se(`🏆 주간 보스 랭킹 ${e.rankLastLvPos}위 정산! 랭킹 왕관 프레임 획득!`);
+          if (settledWin) Se(`🏆 주간 보스 랭킹 ${e.rankLastLvPos}위! 우편함에서 랭킹 왕관 프레임을 받아요`);
           if (settledLose && e.rankCrown) Se("👑 보스 랭킹 4위 이하로 밀려 랭킹 왕관 프레임이 잠겼어요");
         }
       }
@@ -26928,16 +26929,29 @@ Error generating stack: ` +
       if (!a.includes(id)) localStorage.setItem(localMailKey(), JSON.stringify([...a, id]));
     } catch {}
   }
-  function activeMails() {
-    let md = new Date(Date.now() + 32400000).toISOString().slice(5, 10);
-    return MAIL_LIST.filter((m) => md >= m.from && md <= m.until);
+  /* 주간 보스 랭킹 1~3위 개인 우편 (정산된 주에만 보임). wk = 정산된 이번 주 번호 */
+  function rankCrownMail(rm) {
+    let wkStart = rm.week * 604800000 - 3 * 86400000,
+      md = (ms2) => { let d = new Date(ms2 + 32400000); return `${d.getUTCMonth() + 1}월 ${d.getUTCDate()}일`; };
+    return {
+      id: "rank_crown_" + rm.week,
+      title: `🏆 주간 보스 랭킹 ${rm.pos}위 달성!`,
+      desc: `지난주(${md(wkStart - 7 * 86400000)}~${md(wkStart - 86400000).replace(/^\d+월 /, "")}) 주간 보스 랭킹 ${rm.pos}위를 달성했어요.\n축하 선물로 랭킹 왕관 프레임을 보내드려요.`,
+      untilLabel: `${md(wkStart + 6 * 86400000)}(일)까지`,
+      crownWeek: rm.week,
+    };
+  }
+  function activeMails(t) {
+    let md = new Date(Date.now() + 32400000).toISOString().slice(5, 10),
+      l = MAIL_LIST.filter((m) => md >= m.from && md <= m.until);
+    return t?.rankMail && t.rankMail.week === currentRankWeek() ? [rankCrownMail(t.rankMail), ...l] : l;
   }
   function unclaimedMailCount(t) {
     let got = new Set([...(t?.mailClaimed ?? []), ...readLocalClaimedMails()]);
-    return activeMails().filter((m) => !got.has(m.id)).length;
+    return activeMails(t).filter((m) => !got.has(m.id)).length;
   }
   function MailModal({ s: t, update, say }) {
-    let list = activeMails(),
+    let list = activeMails(t),
       got = [...new Set([...(t?.mailClaimed ?? []), ...readLocalClaimedMails()])],
       unclaimed = list.filter((m) => !got.includes(m.id)).length,
       [picked, setPicked] = H.useState(null),
@@ -27033,6 +27047,11 @@ Error generating stack: ` +
                           "코인",
                         ],
                       }),
+                    picked.crownWeek &&
+                      r.jsx("span", {
+                        className: "inline-flex items-center gap-1 rounded-full bg-violet-100 px-3 py-1 text-violet-700",
+                        children: "👑 랭킹 왕관 프레임 (이번 주 일요일까지 사용)",
+                      }),
                     picked.santaBait > 0 &&
                       r.jsxs("span", {
                         className: "inline-flex items-center gap-1 rounded-full bg-red-100 px-3 py-1 text-red-700",
@@ -27057,6 +27076,7 @@ Error generating stack: ` +
                       if ((v.mailClaimed ?? []).includes(picked.id)) return v;
                       v.mailClaimed = [...(v.mailClaimed ?? []), picked.id];
                       if (picked.coins) v.coins = (v.coins ?? 0) + picked.coins;
+                      if (picked.crownWeek) ((v.rankCrown = !0), (v.rankCrownWeek = picked.crownWeek));
                       if (picked.santaBait) {
                         if (!v.baits) v.baits = {};
                         v.baits[SANTA_Z] = baitOf(v, SANTA_Z) + picked.santaBait;
@@ -27064,7 +27084,11 @@ Error generating stack: ` +
                       if (window.FOnline?.user) window.FOnline.putSave(JSON.stringify(v));
                       return v;
                     });
-                    say("🎁 우편 선물을 받았어요! (+10,000코인 · 산타 미끼 20개)");
+                    say(
+                      picked.crownWeek
+                        ? "👑 랭킹 왕관 프레임을 받았어요! 프로필 프레임에서 착용해요"
+                        : `🎁 우편 선물을 받았어요! (${[picked.coins && `+${picked.coins.toLocaleString()}코인`, picked.santaBait && `산타 미끼 ${picked.santaBait}개`].filter(Boolean).join(" · ")})`,
+                    );
                     setPicked(null);
                   },
                   children: pickedClaimed ? "수령 완료 ✓" : "선물 받기",
@@ -27223,7 +27247,7 @@ Error generating stack: ` +
       { id: "frame_space", name: "우주의 별", cond: "우주마을 신화 꿀떡이 낚기", ok: adm || (t?.dex ?? []).includes("s30"), prog: [(t?.dex ?? []).includes("s30") ? 1 : 0, 1] },
       { id: "frame_ghost", name: "유령의 등불", cond: "유령마을 신화 고스트플래티 낚기", ok: adm || (t?.dex ?? []).includes("g30"), prog: [(t?.dex ?? []).includes("g30") ? 1 : 0, 1] },
       { id: "frame_toy", name: "브릭 마스터", cond: "토이마을 신화 레고등어 낚기", ok: adm || (t?.dex ?? []).includes("t30"), prog: [(t?.dex ?? []).includes("t30") ? 1 : 0, 1] },
-      { id: "frame_crown", name: "랭킹 왕관", cond: "매주 월 9시 정산 · 주간 보스 1~3위", ok: adm || (!!t?.rankCrown && t?.rankCrownWeek === currentRankWeek()) },
+      { id: "frame_crown", name: "랭킹 왕관", cond: "주간 보스 1~3위 · 매주 월 9시 우편 지급", ok: adm || (!!t?.rankCrown && t?.rankCrownWeek === currentRankWeek()) },
       (() => {
         let x = santaInfo(),
           n = santaBoxes(t);
