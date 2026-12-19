@@ -588,7 +588,7 @@
     6: "assets/bgm/village-6.mp3", // 유령마을 (Spooky Town Loop)
     7: "assets/bgm/village-7.mp3", // 토이마을 (Neon Toy Factory)
     9: "assets/bgm/village-9.mp3", // 산타마을 이벤트 (Sleigh Bells and Bouncy Toys)
-    aquarium: "assets/bgm/aquarium.mp3?v=2", // 수족관 하우스 (Whispers of Twilight 1:56~)
+    aquarium: "assets/bgm/aquarium.mp3?v=3", // 수족관 하우스 (Whispers of Twilight 재연주 Cover, 2분 20초)
     boss: "assets/bgm/boss.mp3?v=2", // 보스전 (Suno "Golden Snail Showdown" 하이라이트 25초)
   };
   var BGM_FILE_VOLUME = 0.55;
