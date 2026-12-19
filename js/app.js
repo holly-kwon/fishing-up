@@ -27615,7 +27615,7 @@ Error generating stack: ` +
           {
             className: "rounded-xl px-3 py-2 text-[12px] font-bold leading-snug",
             style: { background: "rgba(255,248,230,.95)", color: "#7a5310", border: "1px solid #f0d9a8", wordBreak: "keep-all" },
-            children: ["📖 앞 마을 도감을 모두 채우면 레벨이 모자라도 다음 마을로 갈 수 있어요", r.jsx("div", { className: "mt-0.5 text-[11px] font-semibold", style: { color: "#a07a3a", whiteSpace: "nowrap" }, children: "(마을 건너뛰기는 안 돼요)" })],
+            children: ["📖 앞 마을 도감을 모두 채우면 레벨이 모자라도 다음 마을로 갈 수 있어요 ", r.jsx("span", { style: { whiteSpace: "nowrap" }, children: "(마을 건너뛰기는 안 돼요)" })],
           },
           "dex-tip",
         ),
