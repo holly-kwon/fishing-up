@@ -27241,7 +27241,7 @@ Error generating stack: ` +
       { id: "frame_silver", name: "은빛 비늘", cond: "도감 160종 이상", ok: adm || dex >= 160, prog: [Math.min(dex, 160), 160] },
       { id: "frame_combo", name: "불꽃 콤보", cond: "최고 콤보 40 이상", ok: adm || combo >= 40, prog: [Math.min(combo, 40), 40] },
       { id: "frame_boss", name: "보스 헌터", cond: "보스 60번 처치", ok: adm || boss >= 60, prog: [Math.min(boss, 60), 60] },
-      { id: "frame_emperor", name: "대마왕", cond: "상급 보스 지옥 물고기대마왕 1% 확률 드랍", ok: adm || !!t?.emperorFrame },
+      { id: "frame_emperor", name: "물고기 대마왕", cond: "상급 보스 지옥 물고기대마왕 1% 확률 드랍", ok: adm || !!t?.emperorFrame },
       { id: "frame_gold", name: "황금", cond: "누적 판매 50만 코인", ok: adm || totalSold >= 500000, prog: [Math.min(totalSold, 500000), 500000] },
       { id: "frame_rainbow", name: "무지개", cond: "마을 5곳 이상 도감 100% 완성", ok: adm || dexClear >= 5, prog: [Math.min(dexClear, 5), 5] },
       { id: "frame_myth", name: "신화의 산호", cond: "신화 물고기 6종 이상 획득", ok: adm || myth >= 6, prog: [Math.min(myth, 6), 6] },
@@ -27437,7 +27437,8 @@ Error generating stack: ` +
                         children: "🎨",
                       })
                     : r.jsxs("div", {
-                        style: { position: "relative", filter: can ? "none" : "grayscale(1)", opacity: can ? 1 : 0.55 },
+                        /* 아이폰 사파리는 filter 걸린 상자 밖으로 나간 프레임 장식(왕관 아래 리본 등)을 잘라서, 위아래로 상자를 넓히고 margin 으로 되돌림 */
+                        style: { position: "relative", filter: can ? "none" : "grayscale(1)", opacity: can ? 1 : 0.55, padding: "12px 10px", margin: "-12px -10px" },
                         children: [
                           /* 잠긴 프레임은 얼굴 없이 회색 테두리 + 자물쇠만 */
                           r.jsx(FrameAvatar, { frame: f.id, size: 60, children: can ? r.jsx(FaceImg, { char: t.char }) : r.jsx("div", { style: { position: "absolute", inset: 0, background: "#eef2f6" } }) }),
