@@ -396,21 +396,21 @@
   };
 
   var SFX_FILES = {
-    tap: "assets/sfx/tap.wav",
-    cast: "assets/sfx/cast.wav",
-    splash: "assets/sfx/splash.wav?v=2",
-    bite: "assets/sfx/bite.wav",
-    reel: "assets/sfx/reel.wav",
-    perfect: "assets/sfx/perfect.wav",
-    good: "assets/sfx/good.wav",
-    miss: "assets/sfx/miss.wav",
-    catch: "assets/sfx/catch.wav",
-    catchRare: "assets/sfx/catchRare.wav",
-    catchLegend: "assets/sfx/catchLegend.wav",
-    coins: "assets/sfx/coins.wav",
-    bossHit: "assets/sfx/bossHit.wav?v=2",
-    bossCritical: "assets/sfx/bossCritical.wav?v=2",
-    bossDefeat: "assets/sfx/bossDefeat.wav",
+    tap: "assets/sfx/tap.mp3",
+    cast: "assets/sfx/cast.mp3",
+    splash: "assets/sfx/splash.mp3?v=2",
+    bite: "assets/sfx/bite.mp3",
+    reel: "assets/sfx/reel.mp3",
+    perfect: "assets/sfx/perfect.mp3",
+    good: "assets/sfx/good.mp3",
+    miss: "assets/sfx/miss.mp3",
+    catch: "assets/sfx/catch.mp3",
+    catchRare: "assets/sfx/catchRare.mp3",
+    catchLegend: "assets/sfx/catchLegend.mp3",
+    coins: "assets/sfx/coins.mp3",
+    bossHit: "assets/sfx/bossHit.mp3?v=2",
+    bossCritical: "assets/sfx/bossCritical.mp3?v=2",
+    bossDefeat: "assets/sfx/bossDefeat.mp3",
   };
   var sfxBuffers = {};
   var sfxPreloaded = false;
