@@ -14932,9 +14932,9 @@ Error generating stack: ` +
   var Snd = (n) => window.FSound?.play(n);
   /* 마스터(관리자) 계정 여부 — Supabase profiles.is_admin (js/online.js) */
   var isAdmin = () => !!window.FOnline?.isAdmin;
-  /* 자동 낚시 보조: AI가 하는 두 계정(꼬봉·미피)만. 화면을 보고 누르는 지연 때문에 계속 Miss가 나서,
+  /* 자동 낚시 보조: AI가 하는 계정(꼬봉·미피·로드)만. 화면을 보고 누르는 지연 때문에 계속 Miss가 나서,
      입질이 오면 알아서 당기고 게이지는 초록 칸 가운데에서 알아서 멈춘다(보스 공격 포함). 다른 계정은 그대로. */
-  var AUTO_IDS = ["118e3cdd-9fda-4b45-8b70-708503b3564c", "1c08629b-b8ab-44ff-8264-75f8840fe2dd"],
+  var AUTO_IDS = ["118e3cdd-9fda-4b45-8b70-708503b3564c", "1c08629b-b8ab-44ff-8264-75f8840fe2dd", "e86440a3-ee59-4106-9983-3c3dd08f9c87"],
     autoAssist = () => AUTO_IDS.includes(window.FOnline?.user?.id),
     ZONE_UNLOCK_IDS = ["043215c2-cbe5-4b05-ae36-c4346f6fea45"],
     zoneUnlocked = () => isAdmin() || ZONE_UNLOCK_IDS.includes(window.FOnline?.user?.id);
