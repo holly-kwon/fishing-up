@@ -83,6 +83,31 @@ as $$
             <= r.catches * 3000.0 + 5000
       )
   ),
+  -- AI 계정(AUTO_IDS 3명) 콤보: 실제 값을 쓰되 3위보다 위로는 못 올라간다.
+  --   상한 = 사람(AI 제외) 중 2위 콤보 - 1 (사람이 2명 미만이면 10)
+  --   실제 콤보 높은 AI부터 상한 -0 / -2 / -4, 그리고 AI끼리는 앞 AI보다 최소 1 낮게(같은 숫자 금지)
+  ai as (
+    select r2.id, r2.best_combo as a,
+      (row_number() over (order by r2.best_combo desc, r2.id) - 1)::int as k
+    from r2
+    where r2.id in ('118e3cdd-9fda-4b45-8b70-708503b3564c'::uuid, '1c08629b-b8ab-44ff-8264-75f8840fe2dd'::uuid, 'e86440a3-ee59-4106-9983-3c3dd08f9c87'::uuid)
+  ),
+  ai_cap as (
+    select coalesce((
+      select x.best_combo - 1 from r2 x
+      where x.id not in ('118e3cdd-9fda-4b45-8b70-708503b3564c'::uuid, '1c08629b-b8ab-44ff-8264-75f8840fe2dd'::uuid, 'e86440a3-ee59-4106-9983-3c3dd08f9c87'::uuid)
+        and x.best_combo > 0
+      order by x.best_combo desc
+      offset 1 limit 1
+    ), 10) as cap
+  ),
+  aiv as (
+    select a1.id, greatest(0, min(least(a2.a, c.cap - 2 * a2.k) - (a1.k - a2.k)))::int as v
+    from ai a1
+    join ai a2 on a2.k <= a1.k
+    cross join ai_cap c
+    group by a1.id
+  ),
   r3 as (
     select
       r2.id,
@@ -96,13 +121,12 @@ as $$
       case when r2.id in ('118e3cdd-9fda-4b45-8b70-708503b3564c'::uuid, '1c08629b-b8ab-44ff-8264-75f8840fe2dd'::uuid) then
         greatest(0, coalesce((select percentile_disc(0.5) within group (order by x.boss_score) from r2 x where x.id not in ('118e3cdd-9fda-4b45-8b70-708503b3564c'::uuid, '1c08629b-b8ab-44ff-8264-75f8840fe2dd'::uuid) and x.boss_score > 0), 0) - case when r2.id = '1c08629b-b8ab-44ff-8264-75f8840fe2dd'::uuid then 1 else 0 end)
       else r2.boss_score end as boss_score,
-      case when r2.id in ('118e3cdd-9fda-4b45-8b70-708503b3564c'::uuid, '1c08629b-b8ab-44ff-8264-75f8840fe2dd'::uuid) then
-        greatest(0, coalesce((select percentile_disc(0.5) within group (order by x.best_combo) from r2 x where x.id not in ('118e3cdd-9fda-4b45-8b70-708503b3564c'::uuid, '1c08629b-b8ab-44ff-8264-75f8840fe2dd'::uuid) and x.best_combo > 0), 0) - case when r2.id = '1c08629b-b8ab-44ff-8264-75f8840fe2dd'::uuid then 1 else 0 end)
-      else r2.best_combo end as best_combo,
+      coalesce(aiv.v, r2.best_combo) as best_combo,
       r2.dex,
       r2.boss_at,
       r2.look
     from r2
+    left join aiv on aiv.id = r2.id
   ),
   ranked as (
     select r.*,
