@@ -27799,7 +27799,7 @@ Error generating stack: ` +
                 className: "min-w-0 flex-1 text-left",
                 children: [
                   r.jsx("div", { className: "text-[13px] font-black", style: { color: `${evConf().th.deep}` }, children: `${BAIT[SANTA_Z].name} 20개` }),
-                  r.jsx("div", { className: "text-[11px] font-bold text-slate-500", children: `보유 ${baitOf(t, SANTA_Z)}개 · ${ec.zone} 전용` }),
+                  r.jsxs("div", { className: "text-[11px] font-bold text-slate-500", children: [`보유 ${baitOf(t, SANTA_Z)}개`, r.jsx("br", {}), `· ${ec.zone} 전용`] }),
                 ],
               }),
               r.jsx(Qt, {
