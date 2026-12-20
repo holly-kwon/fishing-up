@@ -29580,7 +29580,7 @@ Error generating stack: ` +
               textAlign: "center",
               wordBreak: "keep-all",
             },
-            children: "🎉 12월 20일 문지빵닝 생일 축하해요! 🎂🎉",
+            children: "🎉 12월 20일 문지빵님 생일 축하해요! 🎂🎉",
           }),
         viewMode > 0 &&
           r.jsx("div", {
