@@ -16041,7 +16041,7 @@ Error generating stack: ` +
         name: "빨강이 (빨강 미키마우스플래티)",
         emoji: "\uD83D\uDC1F",
         color: "#ef4444",
-        cost: 15000,
+        cost: 23000,
         bonus: "어획 경험치 +5%",
         expBonus: 0.05,
         sellBonus: 0,
@@ -16052,7 +16052,7 @@ Error generating stack: ` +
         name: "주황이 (주황 미키마우스플래티)",
         emoji: "\uD83D\uDC20",
         color: "#f97316",
-        cost: 30000,
+        cost: 45000,
         bonus: "판매 금액 +3% · 경험치 +5%",
         expBonus: 0.05,
         sellBonus: 0.03,
@@ -16063,7 +16063,7 @@ Error generating stack: ` +
         name: "하양이 (하얀 미키마우스플래티 · 최고)",
         emoji: "\uD83E\uDD0D",
         color: "#e2e8f0",
-        cost: 60000,
+        cost: 90000,
         bonus: "레어 가중치 +15% · 판매 금액 +5% · 경험치 +10%",
         expBonus: 0.1,
         sellBonus: 0.05,
@@ -16184,6 +16184,8 @@ Error generating stack: ` +
     /* 칭호 경험치 상한: Lv.10부터 +5% (레벨업이 도감보다 너무 빨라서, 2026-12-20). 그 전엔 +20% */
     expCap = (t) => (earlyCoin(t) ? 0.2 : 0.05),
     perfSell = (t) => (earlyCoin(t) ? 1.3 : 1.2),
+    /* 높은 마을 물고기 판매가 하향 (2026-12-20, v2.39): 열심히 하는 사람(하루 약 400마리) 순수익을 Lv.12 이상 하루 약 3.5만으로 맞춤 (시뮬레이션) */
+    ZONE_SELL = { 5: 0.92, 6: 0.9, 7: 0.88, 8: 0.78 },
     comboCoin = (t, c) => (earlyCoin(t) ? Math.min(300, c * 10) : Math.min(100, c * 5));
 
   /* ============================================================
@@ -17919,7 +17921,7 @@ Error generating stack: ` +
         cat: "trail",
         name: "거품 궤적",
         desc: "보글보글 거품 꼬리 · 착수하면 거품 고리가 퍼져요",
-        cost: 10000,
+        cost: 15000,
         color: "#bae6fd",
         particle: "assets/wing/particle_bubble.webp",
         splash: "assets/fx/splash_bubble.webp?v=104",
@@ -17930,7 +17932,7 @@ Error generating stack: ` +
         cat: "trail",
         name: "별빛 궤적",
         desc: "반짝이는 별 꼬리 · 착수하면 별가루가 퍼져요",
-        cost: 12000,
+        cost: 18000,
         color: "#ffd23e",
         particle: "assets/fx/sparkle_gold.webp",
         splash: "assets/fx/splash_star.webp?v=104",
@@ -17941,7 +17943,7 @@ Error generating stack: ` +
         cat: "trail",
         name: "물방울 궤적",
         desc: "투명한 물방울 꼬리 · 착수하면 큰 물보라가 튀어요",
-        cost: 16000,
+        cost: 24000,
         color: "#7dd3fc",
         particle: "assets/fx/droplet.webp",
         splash: "assets/fx/splash_water.webp?v=104",
@@ -17952,7 +17954,7 @@ Error generating stack: ` +
         cat: "trail",
         name: "벚꽃 궤적",
         desc: "꽃잎 꼬리 · 착수하면 꽃잎이 수면에 퍼져요",
-        cost: 18000,
+        cost: 27000,
         color: "#f9a8d4",
         particle: "assets/fx/petal.webp",
         splash: "assets/fx/splash_petal.webp?v=104",
@@ -17963,7 +17965,7 @@ Error generating stack: ` +
         cat: "trail",
         name: "불꽃 궤적",
         desc: "불씨 꼬리 · 착수하면 불꽃 고리가 터져요",
-        cost: 24000,
+        cost: 36000,
         color: "#fb923c",
         particle: "assets/wing/particle_ember.webp",
         splash: "assets/fx/splash_flame.webp?v=104",
@@ -17974,7 +17976,7 @@ Error generating stack: ` +
         cat: "trail",
         name: "무지개 궤적",
         desc: "무지개 리본 꼬리 · 착수하면 무지개 동심원이 번져요",
-        cost: 30000,
+        cost: 45000,
         color: "#c084fc",
         particle: "assets/fx/rainbow_ribbon.webp",
         splash: "assets/fx/splash_rainbow.webp?v=104",
@@ -17985,7 +17987,7 @@ Error generating stack: ` +
         cat: "bobber",
         name: "황금 찌",
         desc: "금속 광택과 반사가 번쩍이는 찌",
-        cost: 16000,
+        cost: 24000,
         color: "#f7c948",
         particle: "assets/fx/sparkle_gold.webp",
         bobberImg: "assets/fx/bobber_gold.webp",
@@ -17999,7 +18001,7 @@ Error generating stack: ` +
         cat: "bobber",
         name: "별 찌",
         desc: "노란 별 모양 · 은은하게 빛나요",
-        cost: 12000,
+        cost: 18000,
         color: "#ffd23e",
         particle: "assets/fx/sparkle_gold.webp",
         bobberImg: "assets/fx/bobber_star.webp",
@@ -18013,7 +18015,7 @@ Error generating stack: ` +
         cat: "bobber",
         name: "플래티 찌",
         desc: "흰 몸에 검은 꼬리 무늬, 플래티 모양 찌",
-        cost: 25000,
+        cost: 38000,
         color: "#bae6fd",
         particle: "assets/wing/particle_bubble.webp",
         bobberImg: "assets/fx/bobber_platy.webp",
@@ -18026,7 +18028,7 @@ Error generating stack: ` +
         cat: "bobber",
         name: "오리 찌",
         desc: "노란 고무 오리 · 말랑한 광택",
-        cost: 10000,
+        cost: 15000,
         color: "#fde047",
         particle: "assets/fx/droplet.webp",
         bobberImg: "assets/fx/bobber_duck.webp",
@@ -18039,7 +18041,7 @@ Error generating stack: ` +
         cat: "bobber",
         name: "수박 찌",
         desc: "초록 줄무늬 수박 · 시원한 광택",
-        cost: 10000,
+        cost: 15000,
         color: "#4ade80",
         particle: "assets/fx/droplet.webp",
         bobberImg: "assets/fx/bobber_melon.webp",
@@ -18052,7 +18054,7 @@ Error generating stack: ` +
         cat: "bobber",
         name: "닭다리 찌",
         desc: "바삭한 황금빛 닭다리",
-        cost: 10000,
+        cost: 15000,
         color: "#f0a040",
         particle: "assets/fx/sparkle_gold.webp",
         bobberImg: "assets/fx/bobber_drumstick.webp",
@@ -18065,7 +18067,7 @@ Error generating stack: ` +
         cat: "line",
         name: "민트 줄",
         desc: "민트색 줄 · 물방울이 가끔 흘러요",
-        cost: 10000,
+        cost: 15000,
         color: "#5eead4",
         particle: "assets/fx/droplet.webp",
         lineColor: "#5eead4",
@@ -18076,7 +18078,7 @@ Error generating stack: ` +
         cat: "line",
         name: "노을 줄",
         desc: "주황빛 줄 · 작은 불씨가 흘러요",
-        cost: 10000,
+        cost: 15000,
         color: "#fb923c",
         particle: "assets/wing/particle_ember.webp",
         lineColor: "#fb923c",
@@ -18087,7 +18089,7 @@ Error generating stack: ` +
         cat: "line",
         name: "금실",
         desc: "금색 줄 · 반짝임이 줄을 따라 흘러요",
-        cost: 16000,
+        cost: 24000,
         color: "#f7c948",
         particle: "assets/fx/sparkle_gold.webp",
         lineColor: "#f5c542",
@@ -18099,7 +18101,7 @@ Error generating stack: ` +
         cat: "line",
         name: "별빛 줄",
         desc: "하늘색 발광 · 작은 별가루가 흘러요",
-        cost: 20000,
+        cost: 30000,
         color: "#7dd3fc",
         particle: "assets/wing/particle_star.webp",
         lineColor: "#8fd8ff",
@@ -18111,7 +18113,7 @@ Error generating stack: ` +
         cat: "line",
         name: "하트 줄",
         desc: "분홍 줄 · 작은 하트가 가끔 떠올라요",
-        cost: 18000,
+        cost: 27000,
         color: "#f9a8d4",
         particle: "assets/fx/heart.webp",
         lineColor: "#f9a8d4",
@@ -18122,7 +18124,7 @@ Error generating stack: ` +
         cat: "line",
         name: "무지개 줄",
         desc: "줄 색이 천천히 무지개로 변해요",
-        cost: 28000,
+        cost: 42000,
         color: "#c084fc",
         particle: "assets/fx/rainbow_ribbon.webp",
         lineColor: "#ff8fab",
@@ -18134,7 +18136,7 @@ Error generating stack: ` +
         cat: "ambiance",
         name: "벚꽃 흩날림",
         desc: "분홍 꽃잎이 바람에 흩날려요",
-        cost: 20000,
+        cost: 30000,
         color: "#f9a8d4",
         particle: "assets/fx/petal.webp",
         ready: !0,
@@ -18144,7 +18146,7 @@ Error generating stack: ` +
         cat: "ambiance",
         name: "반딧불이",
         desc: "따뜻한 빛이 둥실둥실 떠다녀요",
-        cost: 25000,
+        cost: 38000,
         color: "#d9f99d",
         particle: "assets/fx/firefly.webp",
         ready: !0,
@@ -18154,7 +18156,7 @@ Error generating stack: ` +
         cat: "ambiance",
         name: "눈송이",
         desc: "하얀 눈송이가 살랑살랑 내려요",
-        cost: 18000,
+        cost: 27000,
         color: "#e0f2fe",
         particle: "assets/wing/particle_snow.webp",
         ready: !0,
@@ -18164,7 +18166,7 @@ Error generating stack: ` +
         cat: "ambiance",
         name: "비눗방울",
         desc: "투명한 방울이 위로 떠올라요",
-        cost: 16000,
+        cost: 24000,
         color: "#bae6fd",
         particle: "assets/wing/particle_bubble.webp",
         ready: !0,
@@ -19262,7 +19264,7 @@ Error generating stack: ` +
         desc: "산타 코트 + 산타 벨벳바지 + 산타 부츠",
         hatName: "산타 모자",
         items: ["h_santa", "t_santa", "b_santa"],
-        price: 45000,
+        price: 68000,
         ready: !0,
       },
       {
@@ -19272,7 +19274,7 @@ Error generating stack: ` +
         desc: "흰 선장 제복 + 금장 견장 (하영·예리: 흰 주름치마, 재용: 베이지 바지) + 검정 구두",
         hatName: "선장 모자",
         items: ["h_captain", "t_captain", "b_cotton"],
-        price: 35000,
+        price: 53000,
         ready: !0,
       },
       {
@@ -19282,7 +19284,7 @@ Error generating stack: ` +
         desc: "낚시 조끼 + 방수 낚시바지 + 장갑 (장화 포함)",
         hatName: "선글라스 낚시 캡",
         items: ["t_vest", "b_wader"],
-        price: 18000,
+        price: 27000,
         ready: !0,
       },
       {
@@ -19292,7 +19294,7 @@ Error generating stack: ` +
         desc: "세일러복 + 네이비 주름치마 (재용: 네이비 반바지) + 로퍼",
         hatName: "세일러 모자 (하영: 닻 리본 머리띠)",
         items: ["h_bunny", "t_sailor", "b_skirt"],
-        price: 25000,
+        price: 38000,
         ready: !0,
       },
       {
@@ -19320,7 +19322,7 @@ Error generating stack: ` +
         desc: "블랙 라이더 + 화이트 티 + 그레이 조거팬츠 + 운동화",
         hatName: "블랙 반다나 (재용: 블랙 캡)",
         items: ["t_leather", "b_jogger"],
-        price: 22000,
+        price: 33000,
         ready: !0,
       },
       {
@@ -19330,7 +19332,7 @@ Error generating stack: ` +
         desc: "크림 카디건 + 체크 스커트 (재용: 체크 바지) + 로퍼",
         hatName: "와인 베레모",
         items: ["h_beret", "t_sweat", "b_check"],
-        price: 20000,
+        price: 30000,
         ready: !0,
       },
       {
@@ -19349,7 +19351,7 @@ Error generating stack: ` +
         desc: "고양이 맨투맨 + 테니스 스커트 (재용: 화이트 반바지) + 운동화",
         hatName: "데이지 밀짚모자",
         items: ["h_flower", "t_kitty", "b_tennis"],
-        price: 28000,
+        price: 42000,
         ready: !0,
       },
       {
@@ -19359,7 +19361,7 @@ Error generating stack: ` +
         desc: "남보라·금색 마법사 의상 (하영: 망토 + 치마, 재용: 망토 재킷 + 바지, 예리: 원피스) + 검정 부츠",
         hatName: "별빛 마법모자",
         items: ["h_wizard"],
-        price: 40000,
+        price: 60000,
         ready: !0,
       },
       {
@@ -19369,7 +19371,7 @@ Error generating stack: ` +
         desc: "남색·금색 왕실 제복 (하영·예리: 원피스·치마, 재용: 재킷 + 바지) + 망토 + 남색 부츠",
         hatName: "황금 왕관",
         items: ["h_crown", "t_gold", "b_gold"],
-        price: 40000,
+        price: 60000,
         ready: !0,
       },
       {
@@ -19397,7 +19399,7 @@ Error generating stack: ` +
         desc: "흰색 로브형 원피스 + 금색 테두리 장식 (재용: 흰 튜닉 + 흰 바지) + 흰 샌들",
         hatName: "금빛 천사 링",
         items: ["h_halo"],
-        price: 60000,
+        price: 90000,
         ready: !0,
       },
       {
@@ -19407,7 +19409,7 @@ Error generating stack: ` +
         desc: "검정·와인레드 의상 (하영·예리: 원피스, 재용: 재킷 + 바지) + 검정 부츠 + 작은 악마 꼬리",
         hatName: "작은 뿔 머리띠",
         items: ["h_horns"],
-        price: 60000,
+        price: 90000,
         ready: !0,
       },
     ],
@@ -20701,8 +20703,10 @@ Error generating stack: ` +
         dmgMult: 1.25,
         pts: 1,
         coins: (lv) => 600 + lv * 50,
-        bait: 1,
-        pieces: 1,
+        /* 보스 보상 확률 (2026-12-20 확정 → 확률, 각 1개): 특수 미끼 · 의상 조각 · 도감 미끼 */
+        bait: 0.1,
+        pieces: 0.07,
+        dexBait: 0.05,
         exp: 350,
         chestRate: 0.2,
         angry: "assets/boss1_angry.webp",
@@ -20723,8 +20727,10 @@ Error generating stack: ` +
         dmgMult: 0.95,
         pts: 2,
         coins: (lv) => 1200 + lv * 80,
-        bait: 2,
-        pieces: 2,
+        /* 보스 보상 확률 (2026-12-20 확정 → 확률, 각 1개): 특수 미끼 · 의상 조각 · 도감 미끼 */
+        bait: 0.2,
+        pieces: 0.13,
+        dexBait: 0.1,
         exp: 700,
         chestRate: 0.35,
         angry: "assets/boss2_angry.webp",
@@ -20745,8 +20751,10 @@ Error generating stack: ` +
         dmgMult: 0.85,
         pts: 3,
         coins: (lv) => 2200 + lv * 120,
-        bait: 3,
-        pieces: 3,
+        /* 보스 보상 확률 (2026-12-20 확정 → 확률, 각 1개): 특수 미끼 · 의상 조각 · 도감 미끼 */
+        bait: 0.3,
+        pieces: 0.2,
+        dexBait: 0.15,
         exp: 1200,
         chestRate: 0.5,
         frameRate: 0.01,
@@ -22213,7 +22221,7 @@ Error generating stack: ` +
         Ji = 0.7 + 0.6 * ((yt - v.minCm) / Math.max(1, v.maxCm - v.minCm)),
         /* 판매가 등급 계수: 일반 1 · 고급 0.65 · 레어 0.45 · 에픽 0.35 · 전설·신화 0.3
            (예전엔 레어 이상만 0.35배라 고급이 레어보다 비쌌음 → 등급 순서대로 비싸게) */
-        ce = Math.round(v.price * 0.7 * ({ 고급: 0.65, 레어: 0.45, 에픽: 0.35, 전설: 0.3, 신화: 0.3 }[v.grade] ?? 1) * Ji * (K ? perfSell(e) : 1)) /* 퍼펙트 판매가 Lv.10부터 ×1.3 → ×1.2 (2026-12-20) */,
+        ce = Math.round(v.price * 0.7 * ({ 고급: 0.65, 레어: 0.45, 에픽: 0.35, 전설: 0.3, 신화: 0.3 }[v.grade] ?? 1) * Ji * (K ? perfSell(e) : 1) * (ZONE_SELL[v.zone] ?? 1)) /* 퍼펙트 판매가 Lv.10부터 ×1.3 → ×1.2 (2026-12-20) */,
         visit = visitOnly(e),
         ue = !visit && !e.dex.includes(v.id),
         /* 크기 기록: 이 물고기 내 최고 길이를 넘으면 신기록, 크기 범위 상위 10%면 월척 */
@@ -22519,7 +22527,10 @@ Error generating stack: ` +
       let bt = bossTier ?? BOSS_TIERS[1],
         K = bt.coins(e.lv),
         gotChest = Math.random() < (bt.chestRate ?? 0),
-        gotEmperor = bt.tier === 3 && !e.emperorFrame && Math.random() < (bt.frameRate ?? 0.01);
+        gotEmperor = bt.tier === 3 && !e.emperorFrame && Math.random() < (bt.frameRate ?? 0.01),
+        gotBait = Math.random() < bt.bait,
+        gotPiece = Math.random() < bt.pieces,
+        gotDex = Math.random() < (bt.dexBait ?? 0);
       (Dt(
         (yt) => {
           let curWk = currentRankWeek();
@@ -22535,8 +22546,9 @@ Error generating stack: ` +
             /* 주간 보스 점수 달성 시각: 랭킹 동점이면 먼저 달성한 사람이 앞 (supabase/ranking.sql) */
             bt.pts > 0 && (yt.weeklyBossAt = Date.now()),
             (yt.coins += K),
-            (yt.specialBait += bt.bait),
-            (yt.pieces += bt.pieces),
+            gotBait && (yt.specialBait += 1),
+            gotPiece && (yt.pieces += 1),
+            gotDex && (yt.dexBait = (yt.dexBait ?? 0) + 1),
             gotEmperor && (yt.emperorFrame = !0),
             Yr(yt, bt.exp),
             yt
@@ -22560,9 +22572,9 @@ Error generating stack: ` +
           title: `${bt.name} 처치!`,
           lines: [
             `코인 +${Rt(K)} · 보스 점수 +${bt.pts}점`,
-            `특수 미끼 +${bt.bait} · 의상 조각 +${bt.pieces}`,
+            [gotBait && "특수 미끼 +1", gotPiece && "의상 조각 +1", gotDex && "도감 미끼 +1"].filter(Boolean).join(" · "),
             `경험치 +${bt.exp}${gotEmperor ? " · 👑 대마왕 프레임 획득!" : ""}`,
-          ],
+          ].filter(Boolean),
         }),
         gotEmperor && setTitlePop({ kind: "frame", id: "frame_emperor", name: "대마왕 프레임", cond: "상급 보스 1% 확률 드랍" }),
         gotChest && window.setTimeout(startChestGame, 450),
@@ -24806,7 +24818,9 @@ Error generating stack: ` +
                                   r.jsxs("div", {
                                     style: { marginTop: 3, fontSize: 11, fontWeight: 800, color: "#b45309" },
                                     children: [
-                                      `+${Rt(bt.coins(e.lv))}코인 · 특미 ${bt.bait} · 조각 ${bt.pieces} · 점수 +${bt.pts}`,
+                                      `+${Rt(bt.coins(e.lv))}코인 · 점수 +${bt.pts}`,
+                                      r.jsx("br", {}),
+                                      `특미 ${Math.round(bt.bait * 100)}% · 조각 ${Math.round(bt.pieces * 100)}% · 도미 ${Math.round(bt.dexBait * 100)}%`,
                                     ],
                                   }),
                                 ],
@@ -28348,7 +28362,8 @@ Error generating stack: ` +
       j = (y) =>
         c ||
         t.coordiOwned.includes(y.id) ||
-        y.items.some((z) => t.owned.includes(z));
+        /* 코디 옷을 전부 가져야 보유 (예전엔 하나만 겹쳐도 보유로 떠서 바캉스 사면 비 오는 날도 보유됐음) */
+        y.items.every((z) => t.owned.includes(z));
     function h(y, z, G) {
       if (z === "wing") delete y.aura;
       y[z] = G;
@@ -28760,7 +28775,7 @@ Error generating stack: ` +
                 ];
               })(),
               /* 상점 무료 미끼는 뺌: 출석 퀘스트(초보 미끼 +5)와 겹침 */
-              /* 특수 미끼 판매: 2개 = 10,000코인. 보너스를 다 쌓고 4번 낚시터에서 조건까지 맞춰도 한 번에 더 버는 코인이 약 4,900이라,
+              /* 특수 미끼 판매: 2개 = 15,000코인 (2026-12-20 10,000→15,000). 보너스를 다 쌓고 4번 낚시터에서 조건까지 맞춰도 한 번에 더 버는 코인이 약 4,900이라,
                  사서 쓰면 코인은 늘 손해(신화 확률을 사는 아이템) */
               /* 특수 미끼 · 도감 미끼 나란히 (도감 미끼 10개 15,000 = 1개 1,500: 일반 미끼보다 비싸게 해서 남는 코인을 쓰는 용도) */
               r.jsxs("div", {
@@ -28775,14 +28790,14 @@ Error generating stack: ` +
                       r.jsx("div", { style: { flex: 1 } }),
                       r.jsx(Qt, {
                         ariaLabel: "특수 미끼 2개 사기",
-                        disabled: t.coins < 10000,
+                        disabled: t.coins < 15000,
                         className: "mt-2 w-full py-2 text-[12.5px]",
                         onClick: () => {
-                          if (t.coins < 10000) return;
-                          (e((y) => ((y.coins -= 10000), (y.specialBait = (y.specialBait ?? 0) + 2), y)),
+                          if (t.coins < 15000) return;
+                          (e((y) => ((y.coins -= 15000), (y.specialBait = (y.specialBait ?? 0) + 2), y)),
                             a(`특수 미끼 2개 구매! (보유 ${(t.specialBait ?? 0) + 2}개)`));
                         },
-                        children: "2개 10,000",
+                        children: "2개 15,000",
                       }),
                     ],
                   }),
