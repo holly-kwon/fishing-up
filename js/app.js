@@ -16292,7 +16292,9 @@ Error generating stack: ` +
       2: { name: "재용 미끼", price: 2500, c: { ol: "#14451c", fill: "#6fd36a", hi: "#c9f5c1", seg: "#2f9a3a" } },
       3: { name: "하영 미끼", price: 5000, c: { ol: "#2a0845", fill: "#c28cff", hi: "#ecdcff", seg: "#7d3fd0" } },
       4: { name: "예리 미끼", price: 7000, c: { ol: "#5a3a00", fill: "#ffd23f", hi: "#fff1b0", seg: "#d19a00" } },
-      9: { get name() { return santaInfo().kind === "ny" ? "새해 미끼" : "산타 미끼"; }, price: 1000, c: { ol: "#2b1418", fill: "#ffffff", hi: "#ffffff", seg: "#e8445c" } },
+      /* 이벤트 마을 번호 (2026-12-21): 낚시 마을은 1~89, 이벤트는 91(산타)·92(새해)… */
+      91: { name: "산타 미끼", price: 1000, c: { ol: "#2b1418", fill: "#ffffff", hi: "#ffffff", seg: "#e8445c" } },
+      92: { name: "새해 미끼", price: 1000, c: { ol: "#2b1418", fill: "#ffffff", hi: "#ffffff", seg: "#e8445c" } },
       5: { name: "우주 미끼", price: 11000, c: { ol: "#1c2a44", fill: "#b9c6d8", hi: "#eef4ff", seg: "#36d6ff" } },
       6: { name: "유령 미끼", price: 13000, c: { ol: "#2a2340", fill: "#e9e6ff", hi: "#ffffff", seg: "#8fe3d0" } },
       8: { name: "요리 미끼", price: 16000, c: { ol: "#7a3e0a", fill: "#f5b85a", hi: "#ffe7b0", seg: "#e8578a" } },
@@ -16314,7 +16316,7 @@ Error generating stack: ` +
        (갈 수 있고 낚을 수 있지만 미끼 안 듦 · 도감·기록·경험치·코인 안 쌓임) — 2026-12-20 */
     earnedZone = (s, id) => (s?.lv ?? 1) >= (os.find((o) => o.id === id)?.minLv ?? 1) || id <= dexTopZone(s),
     /* 구경 낚시는 마스터만. 꿀떡(체리) 계정은 예전처럼 모든 마을에서 정상 낚시 (2026-12-20) */
-    visitOnly = (s) => isAdmin() && (s?.zone === SANTA_Z ? !!santaInfo().preview : !earnedZone(s, s?.zone ?? 1)),
+    visitOnly = (s) => isAdmin() && (isEvZ(s?.zone) ? !!santaInfo(evKindAt(s.zone)).preview : !earnedZone(s, s?.zone ?? 1)),
     openTopZone = (s) => Math.max(topZone(s?.lv), dexTopZone(s)) /* 핫타임도 직접 연 마을 안에서만 (마스터 포함) */,
     baitOf = (s, z) => s?.baits?.[z] ?? 0,
     /* 새싹 미끼를 지금 쓸 수 있나: Lv.4 이하 + 초보마을 */
@@ -16327,8 +16329,8 @@ Error generating stack: ` +
     baitPack = (s) =>
       starterOk(s)
         ? { key: 0, ...BAIT[0] }
-        : s.zone === SANTA_Z
-          ? { key: SANTA_Z, ...BAIT[SANTA_Z], price: baitCost(santaBaitPrice(s)) }
+        : isEvZ(s.zone)
+          ? { key: s.zone, ...BAIT[s.zone], price: baitCost(santaBaitPrice(s)) }
           : { key: s.zone, ...BAIT[s.zone], price: baitCost(BAIT[s.zone].price) },
     buyPack = (y, k) => (k === 0 ? (y.starterBait = (y.starterBait ?? 0) + 20) : (y.baits[k] = baitOf(y, k) + 20));
   var BAIT_IMGS = {
@@ -16342,7 +16344,8 @@ Error generating stack: ` +
     7: "assets/bait/bait_7.webp",
     8: "assets/bait/bait_8.webp",
     /* 이벤트 미끼: 1/1~1/14 새해 미끼(붉은 양), 그 밖엔 산타 미끼 */
-    get 9() { return santaInfo().kind === "ny" ? "assets/bait/bait_ny.webp" : "assets/bait/bait_9.webp"; },
+    91: "assets/bait/bait_9.webp",
+    92: "assets/bait/bait_ny.webp",
   };
   function rg({ size: t = 22, className: e, purple: pu, zone: zn = 1, style: st }) {
     let imgSrc = pu === "dex" ? "assets/bait/bait_dex.webp" : pu ? "assets/bait/bait_special.webp?v=2" : BAIT_IMGS[zn];
@@ -16370,9 +16373,9 @@ Error generating stack: ` +
     /* 토이 미끼(zone 7, 태엽 장난감)는 토이 블루 몸통 + 노란 브릭 돌기 + 등 위 금색 태엽 */
     let toy = zn === 7 && !pu;
     /* 산타 미끼(zone 9)는 빨강·흰색 사탕 줄무늬 + 산타 모자 */
-    let santa = zn === 9 && !pu,
-      /* 새해마을 기간: 빨강·금색 줄무늬, 산타 모자 없음 */
-      nyB = santa && santaInfo().kind === "ny";
+    let santa = (zn === 91 || zn === 92) && !pu,
+      /* 새해 미끼(92): 빨강·금색 줄무늬, 산타 모자 없음 */
+      nyB = santa && zn === 92;
     return pt.jsxs("svg", {
       ...br(t, e),
       children: [
@@ -20798,7 +20801,7 @@ Error generating stack: ` +
     O3 = "assets/jaeyong-face.webp",
     j3 = "assets/hayoung-face.webp",
     q3 = "assets/yeri-face.webp",
-    od = { 1: M3, 2: T3, 3: C3, 4: z3, 5: bgSpace, 6: bgGhost, 7: bgToy, 8: bgFood, get 9() { return santaInfo().kind === "ny" ? bgNewYear : bgSanta; } },
+    od = { 1: M3, 2: T3, 3: C3, 4: z3, 5: bgSpace, 6: bgGhost, 7: bgToy, 8: bgFood, 91: bgSanta, 92: bgNewYear, 9: bgSanta /* 예전 저장(이벤트 9) 표시용 */ },
     /* 캐릭터 발 위치 — 4개 배경 모두 선착장 위치가 같아서 하나로 통일. x: 화면 가로 %, bottomPct: 화면 아래에서 % */
     Dg = {
       1: { x: 28, bottomPct: 21 },
@@ -20810,6 +20813,8 @@ Error generating stack: ` +
       7: { x: 28, bottomPct: 21 },
       8: { x: 28, bottomPct: 21 },
       9: { x: 28, bottomPct: 21 },
+      91: { x: 28, bottomPct: 21 },
+      92: { x: 28, bottomPct: 21 },
     };
   /* 상점 썸네일용 측정값 — [얼굴 가운데 x, 발끝 y, 그림 너비, 그림 높이], 모두 "눈~발끝 거리"를 1로 잡은 값.
    * 그림이 바뀌면 다시 재서 넣어야 함 (눈 두 개 가운데·발끝을 기준으로 맞춤) */
@@ -21061,6 +21066,8 @@ Error generating stack: ` +
   function Bg() {
     let t = Ys({ queryKey: ["save"], queryFn: () => pr.getSave({}) }),
       [e, a] = H.useState(null),
+      /* 지금 서 있는 이벤트 마을(91 산타·92 새해)에 맞춰 이벤트 이름·그림을 고르게 */
+      _evCur = (EV_CUR = e?.zone ?? 0),
       [n, i] = H.useState("idle"),
       [l, s] = H.useState(null),
       [o, c] = H.useState("coordi"),
@@ -21188,6 +21195,9 @@ Error generating stack: ` +
             v.baits[topZone(v.lv)] = M.bait ?? 0;
             v.bait = 0;
           }
+          /* 이벤트 마을 번호 분리 (2026-12-21): 예전 이벤트 마을 9 → 산타 91 (새해 미끼는 아직 받은 사람 없음) */
+          if (v.baits && v.baits[9] != null) ((v.baits[91] = (v.baits[91] ?? 0) + (v.baits[9] ?? 0)), delete v.baits[9]);
+          if (v.zone === 9) v.zone = 91;
           /* 강화 한도: 예전에 최대치를 넘겨 올린 단계는 최대 단계로 맞춤 */
           for (let k of Object.keys(UPG_MAX)) if ((v[k] ?? 1) > UPG_MAX[k]) v[k] = UPG_MAX[k];
           /* 분위기 효과는 세 캐릭터 공용: 예전에 한 캐릭터에만 낀 것이 있으면 (지금 캐릭터 것 우선) 나머지에도 끼운다 */
@@ -21278,8 +21288,8 @@ Error generating stack: ` +
     H.useEffect(() => {
       if (!e) return;
       let si = santaInfo();
-      if (e.zone === SANTA_Z && !si.on) {
-        Dt((v) => (v.zone === SANTA_Z && (v.zone = topZone(v.lv)), v));
+      if (isEvZ(e.zone) && !santaInfo(evKindAt(e.zone)).on) {
+        Dt((v) => (isEvZ(v.zone) && (v.zone = topZone(v.lv)), v));
         return;
       }
       /* "오늘 하루 열지 않기"를 누른 날이 아니면 접속할 때마다 띄움 */
@@ -21295,7 +21305,7 @@ Error generating stack: ` +
       if (!e || !isAdmin()) return;
       let top = topZone(e.lv);
       while (top < os.length && rs.filter((f) => f.zone === top).every((f) => e.dex.includes(f.id))) top++;
-      let bad = new Set(rs.filter((f) => f.zone > top && f.zone !== SANTA_Z).map((f) => f.id));
+      let bad = new Set(rs.filter((f) => f.zone > top && !isEvZ(f.zone)).map((f) => f.id));
       if (!e.dex.some((id) => bad.has(id)) && !(e.dexRewards ?? []).some((z) => z > top)) return;
       Dt((v) => {
         v.dex = v.dex.filter((id) => !bad.has(id));
@@ -21347,11 +21357,12 @@ Error generating stack: ` +
       };
     }, [!!e, e?.aquariumCommentSeenAt]);
     /* 산타마을로 이동 (우상단 버튼·이벤트 창 공용) */
-    function goSanta() {
+    function goSanta(kind) {
       if (n !== "idle" && n !== "result") return Se("낚시가 끝난 뒤에 이동할 수 있어요");
-      Dt((o) => ((o.zone = SANTA_Z), o));
+      let k = kind ?? santaInfo().kind;
+      Dt((o) => ((o.zone = EV_Z[k]), o));
       setSantaPop(!1);
-      Se(`${evConf().zone} 도착! 해금된 마을의 모든 물고기가 나와요`);
+      Se(`${EV_CONF[k].zone} 도착! 해금된 마을의 모든 물고기가 나와요`);
     }
     /* 크리스마스 프레임을 얻는 순간 축하 카드 */
     /* (새해마을 기간엔 붉은 양 프레임) */
@@ -21979,7 +21990,7 @@ Error generating stack: ` +
       dn = on(Ns.bobber),
       la = on(Ns.line),
       /* 산타마을에서는 내 배경 이펙트를 끄고 동글동글한 눈(SantaSnow)이 내림 */
-      zd = e.zone === SANTA_Z ? null : on(Ns.ambiance),
+      zd = isEvZ(e.zone) ? null : on(Ns.ambiance),
       Ar = dn?.bobberImg ?? E3,
       /* 그림 찌(상점 찌 스킨): 높이 30px로 통일하고 그림 비율대로 폭을 정한다. 꼭지(tipX)가 줄 끝에 오게 옆으로 맞추고,
          그림이 커진 만큼 물결·비침을 bobD만큼 아래로 내린다 */
@@ -22039,8 +22050,8 @@ Error generating stack: ` +
     }
     function ab(v, M, dexB) {
       /* 산타마을: 해금된 모든 마을의 물고기가 섞여 나옴 (신화 조건 보너스는 없음) */
-      let O = v.zone === SANTA_Z ? rs.filter((K) => K.zone <= topZone(v.lv)) : rs.filter((K) => K.zone === v.zone),
-        myth = v.zone === SANTA_Z ? null : O.find((K) => K.grade === "신화"),
+      let O = isEvZ(v.zone) ? rs.filter((K) => K.zone <= topZone(v.lv)) : rs.filter((K) => K.zone === v.zone),
+        myth = isEvZ(v.zone) ? null : O.find((K) => K.grade === "신화"),
         cond = myth ? mythCond(myth.id, v, M) : !1,
         odds = (cond && M ? GRADE_ODDS.condSpecial : M ? GRADE_ODDS.special : v.combo >= 5 ? GRADE_ODDS.combo : GRADE_ODDS.base).slice();
       /* 조건만 맞추고 특수 미끼는 없을 때: 신화 1.2%, 나머지는 비율대로 줄임 */
@@ -22051,7 +22062,7 @@ Error generating stack: ` +
       }
       /* 도감 미끼: 이 마을에 안 잡은 전설·신화가 남아 있으면 그 등급도 올림 (2026-12-20)
          전설 ×1.2 · 신화: 특수+도감 = 조건+특수와 같은 표(신화 4%), 조건+특수+도감 = 신화 5%, 도감만 = ×1.5 (최대 5%) */
-      if (dexB && v.zone !== SANTA_Z) {
+      if (dexB && !isEvZ(v.zone)) {
         let mythLeft = myth && !v.dex.includes(myth.id),
           legLeft = O.some((K) => K.grade === "전설" && !v.dex.includes(K.id));
         if (mythLeft) {
@@ -22212,7 +22223,7 @@ Error generating stack: ` +
         return;
       }
       /* 산타 선물상자: 2%(Perfect 3%), 60마리째에는 확정 (25개를 1시간 만에 다 모아서 낮춤) */
-      let santaHere = e.zone === SANTA_Z && santaInfo().on,
+      let santaHere = isEvZ(e.zone) && santaInfo().on,
         gotBox = santaHere && (!!santaInfo().preview /* 마스터 미리보기: 낚을 때마다 나옴(개수는 저장 안 함) */ || Math.random() < (K ? 0.08 : 0.05) || santaPity(e) + 1 >= SANTA_PITY),
         boxN = santaBoxes(e) + (gotBox && !santaInfo().preview ? 1 : 0);
       let yt =
@@ -22278,7 +22289,7 @@ Error generating stack: ` +
         if (v.grade === "에픽") Z.quest.epic = (Z.quest.epic ?? 0) + 1;
         if (v.id === Z.quest.target) Z.quest.targetCaught = 1;
         /* 산타마을 이벤트: 선물상자·확정 카운트 */
-        if (santaHere) {
+        if (santaHere && !santaInfo().preview) {
           let yr = santaInfo().year;
           if (Z.santaYear !== yr) ((Z.santaYear = yr), (Z.santaBoxes = 0), (Z.santaPity = 0));
           if (gotBox) ((Z.santaBoxes = (Z.santaBoxes ?? 0) + 1), (Z.santaPity = 0));
@@ -22692,8 +22703,8 @@ Error generating stack: ` +
                         : "radial-gradient(ellipse 110% 85% at 50% 48%, rgba(0,0,0,0) 60%, rgba(45,10,55,0.26) 100%)",
                 },
               }),
-            zd && r.jsx(_g, { item: zd, night: e.zone >= 3 && e.zone !== SANTA_Z }),
-            e.zone === SANTA_Z && r.jsx(SantaSnow, {}),
+            zd && r.jsx(_g, { item: zd, night: e.zone >= 3 && !isEvZ(e.zone) }),
+            isEvZ(e.zone) && r.jsx(SantaSnow, {}),
             r.jsxs("div", {
               className: "hud-top absolute inset-x-0 top-0 z-[8]",
               style: { zIndex: topMenu ? 25 : void 0 },
@@ -23136,31 +23147,34 @@ Error generating stack: ` +
                       className: "relative mr-2.5 flex shrink-0 items-start",
                       style: { zIndex: topMenu ? 25 : 5, gap: "clamp(3px, 1.3vw, 6px)" },
                       children: [
-                        /* 산타마을 이벤트 버튼: 설정 아이콘 아래 고정, 깜빡임 */
-                        santaInfo().on &&
-                          r.jsxs("button", {
+                        /* 이벤트 버튼: 설정 아이콘 아래 고정, 깜빡임. 열린 이벤트마다 하나씩 아래로 (마스터 미리보기 중엔 산타 아래 새해) */
+                        ...evKindsOn().map((k, ki) => {
+                          let ec = EV_CONF[k],
+                            here = e.zone === EV_Z[k];
+                          return r.jsxs("button", {
                             type: "button",
-                            "aria-label": e.zone === SANTA_Z ? `${evConf().zone} 이벤트` : `${evConf().zone}로 가기`,
-                            /* 산타마을 밖: 바로 이동 / 산타마을 안: 이벤트 창 */
-                            onClick: () => (e.zone === SANTA_Z ? setSantaPop(!0) : goSanta()),
+                            "aria-label": here ? `${ec.zone} 이벤트` : `${ec.zone}로 가기`,
+                            /* 그 마을 밖: 바로 이동 / 안: 이벤트 창 */
+                            onClick: () => (here ? setSantaPop(!0) : goSanta(k)),
                             className: "absolute flex flex-col items-center",
                             /* 너비는 글씨에 맞추고 오른쪽 끝을 설정 아이콘과 맞춤 */
                             /* 깜빡임(확대)은 안쪽 그림·글씨에만: 버튼 자체를 움직이면 아이폰 사파리(화면 zoom)에서 누른 자리가 어긋나 설정이 눌림 */
-                            style: { right: 0, top: 58, zIndex: 5, minHeight: 0, padding: 0, background: "none", border: 0 },
+                            style: { right: 0, top: 58 + ki * 60, zIndex: 5, minHeight: 0, padding: 0, background: "none", border: 0 },
                             /* 그림+글씨를 한 덩어리로 같이 깜빡임(가운데 기준) — 따로 움직이면 서로 어긋나 보임 */
                             children: r.jsxs("div", {
                               className: "flex flex-col items-center",
-                              style: { pointerEvents: "none", transformOrigin: "center center", animation: e[evConf().flag] ? "none" : "santaBlink 1.1s ease-in-out infinite" },
+                              style: { pointerEvents: "none", transformOrigin: "center center", animation: e[ec.flag] ? "none" : "santaBlink 1.1s ease-in-out infinite" },
                               children: [
-                              r.jsx("img", { src: evConf().icon, alt: "", style: { width: 40, height: 40, objectFit: "contain", pointerEvents: "none" } }),
+                              r.jsx("img", { src: ec.icon, alt: "", style: { width: 40, height: 40, objectFit: "contain", pointerEvents: "none" } }),
                               r.jsx("span", {
                                 className: "font-sans",
-                                style: { marginTop: -4, padding: "1px 6px", borderRadius: 999, background: evConf().th.main, border: "1.5px solid #fff", color: "#fff", fontSize: 10, fontWeight: 900, lineHeight: "14px", whiteSpace: "nowrap", pointerEvents: "none" },
-                                children: e[evConf().flag] ? `${evConf().tag} 완료` : e.zone === SANTA_Z ? `${evConf().tag} ${santaBoxes(e)}/${XMAS_GOAL}` : `${evConf().zone} GO`,
+                                style: { marginTop: -4, padding: "1px 6px", borderRadius: 999, background: ec.th.main, border: "1.5px solid #fff", color: "#fff", fontSize: 10, fontWeight: 900, lineHeight: "14px", whiteSpace: "nowrap", pointerEvents: "none" },
+                                children: e[ec.flag] ? `${ec.tag} 완료` : here ? `${ec.tag} ${santaBoxes(e)}/${XMAS_GOAL}` : `${ec.zone} GO`,
                               }),
                               ],
                             }),
-                          }),
+                          }, "ev-" + k);
+                        }),
                         r.jsxs("button", {
                           "aria-label": `가방 ${e.bag.length}/${ws}`,
                           onClick: () => (setTopMenu(!1), s("bag")),
@@ -23320,7 +23334,7 @@ Error generating stack: ` +
                         style: {
                           right: 12,
                           /* 산타 이벤트 중엔 우상단 선물상자 버튼 아래 */
-                          top: santaInfo().on ? 122 : 62,
+                          top: 62 + evKindsOn().length * 60,
                           padding: "4px 12px",
                           borderRadius: 999,
                           background: "linear-gradient(180deg,#ff8c28 0%,#e03a1e 100%)",
@@ -24520,7 +24534,7 @@ Error generating stack: ` +
                                   ] }),
                                 ],
                               }, it.key);
-                            }))(e.zone !== SANTA_Z && zoneDexDone(e, e.zone)),
+                            }))(!isEvZ(e.zone) && zoneDexDone(e, e.zone)),
                           ],
                         }),
                         r.jsxs("button", {
@@ -24902,11 +24916,11 @@ Error generating stack: ` +
                       style: { minHeight: 0 },
                       onClick: () => {
                         setBaitAsk(!1);
-                        if (e.zone === SANTA_Z) return setSantaPop(!0);
+                        if (isEvZ(e.zone)) return setSantaPop(!0);
                         c("bait");
                         s("shop");
                       },
-                      children: e.zone === SANTA_Z ? "이벤트 창에서 보기" : "상점에서 보기",
+                      children: isEvZ(e.zone) ? "이벤트 창에서 보기" : "상점에서 보기",
                     }),
                   ],
                 }),
@@ -27390,38 +27404,44 @@ Error generating stack: ` +
      선물상자 30개 = 크리스마스 프레임 교환 (약 350~400마리) */
   /* 새해마을 이벤트(붉은 양 프레임): 한국 시간 1/1~1/14. 산타마을과 같은 자리(zone 9)·같은 규칙에 이름·배경·음악·아이템·프레임만 바꿔 씀.
      모은 개수(santaBoxes)는 이벤트마다 따로: santaYear 가 산타는 "2026", 새해는 "ny2027" 처럼 달라서 새 이벤트가 열리면 0부터 */
+  /* 이벤트 마을 번호 (2026-12-21): 낚시 마을은 1~89를 이어서 쓰고, 이벤트는 91 산타 · 92 새해 · 93… 로 따로.
+     예전엔 산타·새해가 같은 9번을 나눠 써서 마스터 미리보기 중엔 산타마을이 안 보였음 */
+  let EV_CUR = 0;
   const XMAS_GOAL = 30,
-    SANTA_Z = 9,
+    EV_Z = { xmas: 91, ny: 92 },
+    SANTA_Z = 91,
+    isEvZ = (z) => z === 91 || z === 92,
+    evKindAt = (z) => (z === 92 ? "ny" : "xmas"),
     SANTA_PITY = 25,
     EV_CONF = {
       xmas: { zone: "산타마을", desc: "눈 내리는 산타 부두", emoji: "\uD83C\uDF85", tag: "\uD83C\uDF81", item: "선물상자", itemLong: "산타 선물상자", icon: "assets/santa_gift.webp?v=2", th: { main: "#e0283a", deep: "#7a1020", soft: "#fecaca", bg1: "#fffaf3", bg2: "#ffe4e4", title: "#b91c1c", track: "#fde2e2", bar1: "#f87171", rib1: "#ff6b7a", shadow: "#9b1626" }, flag: "xmasFrame", frameId: "frame_xmas", frameName: "크리스마스 프레임", period: "12월 17일 ~ 12월 31일" },
       ny: { zone: "새해마을", desc: "눈 덮인 설날 부두", emoji: "\uD83D\uDC11", tag: "\uD83D\uDC11", item: "복주머니", itemLong: "복주머니", icon: "assets/ny_pouch.webp", th: { main: "#d99a0b", deep: "#5c3d00", soft: "#f3d98f", bg1: "#fffdf4", bg2: "#fdefc4", title: "#9a6500", track: "#fbe9b7", bar1: "#fcd34d", rib1: "#f8c33c", shadow: "#8a5a00" }, flag: "nyFrame", frameId: "frame_ny", frameName: "붉은 양 프레임", period: "1월 1일 ~ 1월 14일" },
     },
-    SANTA_ZONE = {
-      id: 9,
-      minLv: 1,
-      get name() { return evConf().zone; },
-      get desc() { return evConf().desc; },
-      get emoji() { return evConf().emoji; },
-    };
-  function santaInfo() {
+    /* 이벤트 마을 정보 (낚시터 이름·설명·이모지) */
+    evZoneOf = (k) => ({ id: EV_Z[k], minLv: 1, name: EV_CONF[k].zone, desc: EV_CONF[k].desc, emoji: EV_CONF[k].emoji });
+  /* 이벤트 기간 (한국 시간). kind 를 안 주면: 이벤트 마을에 있으면 그 마을, 아니면 지금 열린(또는 다음) 이벤트 */
+  function santaInfo(kindArg) {
     let d = new Date(Date.now() + 32400000).toISOString(),
       md = d.slice(5, 10),
       hr = Number(d.slice(11, 13)),
+      xmasOn = md >= "12-17" && md <= "12-31",
       /* 새해마을 정식 오픈: 1/1 오전 9시 ~ 1/14 */
       nyOpen = (md === "01-01" && hr >= 9) || (md >= "01-02" && md <= "01-14"),
-      kind = md >= "12-17" && md <= "12-31" ? "xmas" : nyOpen ? "ny" : null,
       /* 마스터 미리보기: 12/17 ~ 1/1 오전 9시 전까지 마스터 계정만 새해마을이 열림 (구경 낚시라 기록·복주머니 개수 저장 안 함) */
-      preview = isAdmin() && (kind === "xmas" || (md === "01-01" && hr < 9));
-    if (preview) return { year: "nypreview", day: d.slice(0, 10), on: !0, kind: "ny", preview: !0, before: !1 };
+      nyPreview = isAdmin() && (xmasOn || (md === "01-01" && hr < 9)),
+      kind = kindArg ?? (isEvZ(EV_CUR) ? evKindAt(EV_CUR) : xmasOn ? "xmas" : nyOpen ? "ny" : md >= "07" ? "xmas" : "ny");
+    if (kind === "ny" && nyPreview && !nyOpen) return { year: "nypreview", day: d.slice(0, 10), on: !0, kind: "ny", preview: !0, before: !1 };
     return {
       year: kind === "ny" ? "ny" + d.slice(0, 4) : d.slice(0, 4),
       day: d.slice(0, 10),
-      on: !!kind,
-      /* 이벤트가 없는 날은 다음에 올 이벤트 쪽 이름을 씀 */
-      kind: kind ?? (md >= "07" ? "xmas" : "ny"),
+      on: kind === "ny" ? nyOpen : xmasOn,
+      kind,
       before: md < "12-17",
     };
+  }
+  /* 지금 열려 있는 이벤트들 (버튼 순서: 산타 → 새해) */
+  function evKindsOn() {
+    return ["xmas", "ny"].filter((k) => santaInfo(k).on);
   }
   /* 지금(또는 다음) 이벤트의 이름·그림·프레임 */
   function evConf() {
@@ -27430,8 +27450,8 @@ Error generating stack: ` +
   /* sound.js 가 이벤트 마을 음악(산타/새해)을 고를 때 씀 */
   window.FEvKind = () => santaInfo().kind;
   /* 이번 해 이벤트에서 모은 선물상자 수 */
-  function santaBoxes(t) {
-    return t?.santaYear === santaInfo().year ? (t.santaBoxes ?? 0) : 0;
+  function santaBoxes(t, k) {
+    return t?.santaYear === santaInfo(k).year ? (t.santaBoxes ?? 0) : 0;
   }
   function santaPity(t) {
     return t?.santaYear === santaInfo().year ? (t.santaPity ?? 0) : 0;
@@ -27442,10 +27462,10 @@ Error generating stack: ` +
   }
   /* 산타마을은 해금된 가장 높은 마을 기준으로 코인·보스 세기를 계산 */
   function effZone(t) {
-    return t?.zone === SANTA_Z ? topZone(t?.lv) : (t?.zone ?? 1);
+    return isEvZ(t?.zone) ? topZone(t?.lv) : (t?.zone ?? 1);
   }
   function zoneInfo(z) {
-    return z === SANTA_Z ? SANTA_ZONE : (os.find((v) => v.id === z) ?? os[0]);
+    return isEvZ(z) ? evZoneOf(evKindAt(z)) : (os.find((v) => v.id === z) ?? os[0]);
   }
   /* 산타마을 눈: 상점 '눈송이'(눈 결정 그림)와 다른, 부드러운 동그란 눈 */
   const SNOW_DOTS = Array.from({ length: 56 }, (t, i) => ({
@@ -27505,6 +27525,7 @@ Error generating stack: ` +
       untilLabel: "1월 14일까지",
       coins: 10000,
       santaBait: 20,
+      evZ: 92 /* 새해 미끼 */,
     },
     {
       id: "santa_open_1217",
@@ -27663,8 +27684,8 @@ Error generating stack: ` +
                       r.jsxs("span", {
                         className: "inline-flex items-center gap-1 rounded-full bg-red-100 px-3 py-1 text-red-700",
                         children: [
-                          r.jsx(rg, { size: 18, zone: SANTA_Z }),
-                          ` ${BAIT[SANTA_Z].name} `,
+                          r.jsx(rg, { size: 18, zone: picked.evZ ?? 91 }),
+                          ` ${BAIT[picked.evZ ?? 91].name} `,
                           picked.santaBait,
                           "개",
                         ],
@@ -27686,7 +27707,7 @@ Error generating stack: ` +
                       if (picked.crownWeek) ((v.rankCrown = !0), (v.rankCrownWeek = picked.crownWeek));
                       if (picked.santaBait) {
                         if (!v.baits) v.baits = {};
-                        v.baits[SANTA_Z] = baitOf(v, SANTA_Z) + picked.santaBait;
+                        v.baits[picked.evZ ?? 91] = baitOf(v, picked.evZ ?? 91) + picked.santaBait;
                       }
                       if (window.FOnline?.user) window.FOnline.putSave(JSON.stringify(v));
                       return v;
@@ -27694,7 +27715,7 @@ Error generating stack: ` +
                     say(
                       picked.crownWeek
                         ? "👑 랭킹 왕관 프레임을 받았어요! 프로필 프레임에서 착용해요"
-                        : `🎁 우편 선물을 받았어요! (${[picked.coins && `+${picked.coins.toLocaleString()}코인`, picked.santaBait && `${BAIT[SANTA_Z].name} ${picked.santaBait}개`].filter(Boolean).join(" · ")})`,
+                        : `🎁 우편 선물을 받았어요! (${[picked.coins && `+${picked.coins.toLocaleString()}코인`, picked.santaBait && `${BAIT[picked.evZ ?? 91].name} ${picked.santaBait}개`].filter(Boolean).join(" · ")})`,
                     );
                     setPicked(null);
                   },
@@ -27718,7 +27739,7 @@ Error generating stack: ` +
       full = days.length >= NY_ATT.length,
       th = evConf().th,
       label = (rw) => (rw.c ? `${(rw.c / 1000).toLocaleString()}천` : rw.b ? `미끼 ${rw.b}` : `${rw.box}개`),
-      icon = (rw) => (rw.c ? r.jsx("img", { src: "assets/design/icon_coin.webp", alt: "", style: { width: 22, height: 22, objectFit: "contain" } }) : rw.b ? r.jsx(rg, { size: 22, zone: SANTA_Z }) : r.jsx("img", { src: "assets/ny_pouch.webp", alt: "", style: { width: 24, height: 24, objectFit: "contain" } }));
+      icon = (rw) => (rw.c ? r.jsx("img", { src: "assets/design/icon_coin.webp", alt: "", style: { width: 22, height: 22, objectFit: "contain" } }) : rw.b ? r.jsx(rg, { size: 22, zone: EV_Z.ny }) : r.jsx("img", { src: "assets/ny_pouch.webp", alt: "", style: { width: 24, height: 24, objectFit: "contain" } }));
     return r.jsxs("div", {
       className: "rounded-2xl px-2 py-2",
       style: { marginTop: 4, background: "#fff", border: `2px solid ${th.soft}` },
@@ -27755,7 +27776,7 @@ Error generating stack: ` +
               if (d.includes(si.day) || d.length >= NY_ATT.length) return v;
               v.nyAtt = { y: si.year, d: [...d, si.day] };
               if (rw.c) v.coins += rw.c;
-              if (rw.b) v.baits = { ...v.baits, [SANTA_Z]: baitOf(v, SANTA_Z) + rw.b };
+              if (rw.b) v.baits = { ...v.baits, [EV_Z.ny]: baitOf(v, EV_Z.ny) + rw.b };
               if (rw.box) {
                 if (v.santaYear !== si.year) ((v.santaYear = si.year), (v.santaBoxes = 0), (v.santaPity = 0));
                 v.santaBoxes = (v.santaBoxes ?? 0) + rw.box;
@@ -27763,7 +27784,7 @@ Error generating stack: ` +
               return v;
             });
             Snd("coins");
-            say(rw.c ? `출석 선물 ${rw.c.toLocaleString()}코인!` : rw.b ? `출석 선물 ${BAIT[SANTA_Z].name} ${rw.b}개!` : `출석 선물 복주머니 ${rw.box}개!`);
+            say(rw.c ? `출석 선물 ${rw.c.toLocaleString()}코인!` : rw.b ? `출석 선물 ${BAIT[EV_Z.ny].name} ${rw.b}개!` : `출석 선물 복주머니 ${rw.box}개!`);
           },
           children: si.preview ? "1월 1일 오전 9시부터 출석할 수 있어요" : full ? "출석 완료! 🎉" : today ? "오늘 출석 완료 · 내일 또 와요" : `${days.length + 1}일째 출석 도장 찍기`,
         }),
@@ -27777,7 +27798,8 @@ Error generating stack: ` +
       owned = !!t[ec.flag],
       shownN = owned ? XMAS_GOAL : n,
       price = baitCost(santaBaitPrice(t)),
-      here = t.zone === SANTA_Z,
+      ez = EV_Z[si.kind] /* 이 창의 이벤트 마을 번호 */,
+      here = t.zone === ez,
       line = (txt) => r.jsx("div", { className: "font-sans text-[12px] font-bold", style: { color: "#1d3252", lineHeight: 1.45 }, children: txt });
     return r.jsx("div", {
       className: "fixed inset-0 flex items-center justify-center p-5 font-sans",
@@ -27855,22 +27877,22 @@ Error generating stack: ` +
             className: "flex items-center gap-2 rounded-2xl px-3 py-2",
             style: { marginTop: 4, background: "#fff", border: `2px solid ${evConf().th.soft}` },
             children: [
-              r.jsx(rg, { size: 34, zone: SANTA_Z }),
+              r.jsx(rg, { size: 34, zone: ez }),
               r.jsxs("div", {
                 className: "min-w-0 flex-1 text-left",
                 children: [
-                  r.jsx("div", { className: "text-[13px] font-black", style: { color: `${evConf().th.deep}` }, children: `${BAIT[SANTA_Z].name} 20개` }),
-                  r.jsxs("div", { className: "text-[11px] font-bold text-slate-500", children: [`보유 ${baitOf(t, SANTA_Z)}개`, r.jsx("br", {}), `· ${ec.zone} 전용`] }),
+                  r.jsx("div", { className: "text-[13px] font-black", style: { color: `${evConf().th.deep}` }, children: `${BAIT[ez].name} 20개` }),
+                  r.jsxs("div", { className: "text-[11px] font-bold text-slate-500", children: [`보유 ${baitOf(t, ez)}개`, r.jsx("br", {}), `· ${ec.zone} 전용`] }),
                 ],
               }),
               r.jsx(Qt, {
-                ariaLabel: `${BAIT[SANTA_Z].name} 20개 사기`,
+                ariaLabel: `${BAIT[ez].name} 20개 사기`,
                 className: "shrink-0 px-3 py-1.5 text-[13px]",
                 disabled: t.coins < price || !si.on,
                 onClick: () => {
-                  update((v) => (v.coins < price ? v : ((v.coins -= price), buyPack(v, SANTA_Z), v)));
+                  update((v) => (v.coins < price ? v : ((v.coins -= price), buyPack(v, ez), v)));
                   Snd("coins");
-                  say(`${BAIT[SANTA_Z].name} 20개 구매!`);
+                  say(`${BAIT[ez].name} 20개 구매!`);
                 },
                 children: `${price.toLocaleString()}코인`,
               }),
@@ -27924,8 +27946,8 @@ Error generating stack: ` +
       { id: "frame_food", name: "한 그릇 뚝딱", cond: "요리마을 신화 고래밥 낚기", ok: adm || (t?.dex ?? []).includes("k50"), prog: [(t?.dex ?? []).includes("k50") ? 1 : 0, 1] },
       { id: "frame_crown", name: "랭킹 왕관", cond: "주간 보스 1~3위 · 매주 월 9시 우편 지급", ok: adm || (!!t?.rankCrown && t?.rankCrownWeek === currentRankWeek()) },
       (() => {
-        let x = santaInfo(),
-          n = santaBoxes(t);
+        let x = santaInfo("xmas"),
+          n = santaBoxes(t, "xmas");
         return {
           id: "frame_xmas",
           name: "크리스마스",
@@ -27935,9 +27957,9 @@ Error generating stack: ` +
         };
       })(),
       (() => {
-        let x = santaInfo(),
-          n = santaBoxes(t),
-          live = x.on && x.kind === "ny";
+        let x = santaInfo("ny"),
+          n = santaBoxes(t, "ny"),
+          live = x.on && !x.preview;
         return {
           id: "frame_ny",
           name: "붉은 양",
@@ -28757,13 +28779,13 @@ Error generating stack: ` +
               /* 현재 마을 미끼만 상단에 강조 노출 (산타마을일 때는 산타 미끼), 나머지 마을 미끼는 토글로 펼쳐서 구매 */
               ...(() => {
                 let allZones = [1, 2, 3, 4, 5, 6, 7, 8],
-                  inSanta = t.zone === SANTA_Z && santaInfo().on,
-                  curZone = inSanta ? SANTA_Z : allZones.includes(t.zone) ? t.zone : topZone(t.lv),
+                  inSanta = isEvZ(t.zone) && santaInfo().on,
+                  curZone = inSanta ? t.zone : allZones.includes(t.zone) ? t.zone : topZone(t.lv),
                   restZones = allZones.filter((z) => z !== curZone),
                   renderBaitCard = (z) => {
-                    let isSanta = z === SANTA_Z,
-                      b = isSanta ? { ...BAIT[SANTA_Z], price: baitCost(santaBaitPrice(t)) } : { ...BAIT[z], price: baitCost(BAIT[z].price) },
-                      zn = isSanta ? SANTA_ZONE : os.find((o) => o.id === z),
+                    let isSanta = isEvZ(z),
+                      b = isSanta ? { ...BAIT[z], price: baitCost(santaBaitPrice(t)) } : { ...BAIT[z], price: baitCost(BAIT[z].price) },
+                      zn = isSanta ? zoneInfo(z) : os.find((o) => o.id === z),
                       locked = !isSanta && !zoneOpen(t, z),
                       here = z === t.zone && !(z === 1 && starterOk(t) && (t.starterBait ?? 0) > 0);
                     return r.jsxs(
@@ -30039,7 +30061,7 @@ Error generating stack: ` +
       lineFx = on(fxx.line),
       /* 배경효과(반딧불이·눈송이·벚꽃 등). 밤 낚시터(하영마을·예리마을)는 게임처럼 더 밝게 */
       ambFx = on(fxx.ambiance),
-      ambNight = (lk.zone >= 3 && lk.zone !== SANTA_Z) || (!lk.zone && (ch === "hayoung" || ch === "yeri")),
+      ambNight = (lk.zone >= 3 && lk.zone !== 9 && !isEvZ(lk.zone)) || (!lk.zone && (ch === "hayoung" || ch === "yeri")),
       ambRise = ambFx && (ambFx.id === "fx_amb_bubble" || ambFx.id === "fx_amb_firefly"),
       bobSrc = bobFx?.bobberImg ?? E3,
       bobW2 = bobFx?.bobberImg ? Math.round(26 * (bobFx.bobberAspect ?? 1)) : 20,
