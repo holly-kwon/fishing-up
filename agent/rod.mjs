@@ -91,6 +91,9 @@ function remember(st, body) {
 }
 async function say(st, line) {
   const body = line.slice(0, 80);
+  /* 같은 말 반복 금지: 최근 채팅(30줄)에 로드가 이미 한 똑같은 말이면 건너뜀 (Duet 쪽 로드 말 포함) */
+  const norm = (x) => String(x).replace(/\s+/g, "");
+  if (!DRY && (await getChat().catch(() => [])).some((c) => mine(c) && norm(c.body) === norm(body))) return log("  (이미 한 말이라 건너뜀)", body);
   log("  >", body);
   if (!DRY) { await rpc("send_global_chat", { chat_body: body }); remember(st, body); }
 }
