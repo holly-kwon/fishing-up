@@ -23134,14 +23134,19 @@ Error generating stack: ` +
                             /* 너비는 글씨에 맞추고 오른쪽 끝을 설정 아이콘과 맞춤 */
                             /* 깜빡임(확대)은 안쪽 그림·글씨에만: 버튼 자체를 움직이면 아이폰 사파리(화면 zoom)에서 누른 자리가 어긋나 설정이 눌림 */
                             style: { right: 0, top: 58, zIndex: 5, minHeight: 0, padding: 0, background: "none", border: 0 },
-                            children: [
-                              r.jsx("img", { src: evConf().icon, alt: "", style: { width: 40, height: 40, objectFit: "contain", pointerEvents: "none", animation: e[evConf().flag] ? "none" : "santaBlink 1.1s ease-in-out infinite" } }),
+                            /* 그림+글씨를 한 덩어리로 같이 깜빡임(가운데 기준) — 따로 움직이면 서로 어긋나 보임 */
+                            children: r.jsxs("div", {
+                              className: "flex flex-col items-center",
+                              style: { pointerEvents: "none", transformOrigin: "center center", animation: e[evConf().flag] ? "none" : "santaBlink 1.1s ease-in-out infinite" },
+                              children: [
+                              r.jsx("img", { src: evConf().icon, alt: "", style: { width: 40, height: 40, objectFit: "contain", pointerEvents: "none" } }),
                               r.jsx("span", {
                                 className: "font-sans",
-                                style: { marginTop: -4, padding: "1px 6px", borderRadius: 999, background: evConf().th.main, border: "1.5px solid #fff", color: "#fff", fontSize: 10, fontWeight: 900, lineHeight: "14px", whiteSpace: "nowrap", pointerEvents: "none", transformOrigin: "right center", animation: e[evConf().flag] ? "none" : "santaBlink 1.1s ease-in-out infinite" },
+                                style: { marginTop: -4, padding: "1px 6px", borderRadius: 999, background: evConf().th.main, border: "1.5px solid #fff", color: "#fff", fontSize: 10, fontWeight: 900, lineHeight: "14px", whiteSpace: "nowrap", pointerEvents: "none" },
                                 children: e[evConf().flag] ? `${evConf().tag} 완료` : e.zone === SANTA_Z ? `${evConf().tag} ${santaBoxes(e)}/${XMAS_GOAL}` : `${evConf().zone} GO`,
                               }),
-                            ],
+                              ],
+                            }),
                           }),
                         r.jsxs("button", {
                           "aria-label": `가방 ${e.bag.length}/${ws}`,
