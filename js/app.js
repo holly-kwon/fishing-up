@@ -25877,10 +25877,10 @@ Error generating stack: ` +
                                         right: 4,
                                         fontSize: 9,
                                         fontWeight: 900,
-                                        color: "#a855f7",
+                                        color: "#ec4899",
                                         lineHeight: 1,
                                       },
-                                      children: "희귀",
+                                      children: "희귀종",
                                     }),
                                   r.jsx("img", {
                                     src: xr[s.id],
