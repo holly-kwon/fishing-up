@@ -366,7 +366,7 @@ async function doPlay() {
   const shot = (n) => page.screenshot({ path: path.join(SHOTS, `play-${n}.png`) }).catch(() => {});
   try {
     await closePopups(page);
-    const minutes = traveling() ? rnd(5, 10) : rnd(15, 30); // 여행 중엔 잠깐씩만
+    const minutes = rnd(15, 30);
     const end = Date.now() + minutes * 60 * 1000;
     let casts = 0, catches = 0, misses = 0, stuck = 0, bought = 0;
     log(`play: 시작, 약 ${Math.round(minutes)}분`);
