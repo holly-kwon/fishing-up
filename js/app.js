@@ -27656,7 +27656,7 @@ Error generating stack: ` +
       today = days.includes(si.day),
       full = days.length >= NY_ATT.length,
       th = evConf().th,
-      label = (rw) => (rw.c ? `${(rw.c / 1000).toLocaleString()}천` : rw.b ? `미끼 ${rw.b}` : `🐑×${rw.box}`),
+      label = (rw) => (rw.c ? `${(rw.c / 1000).toLocaleString()}천` : rw.b ? `미끼 ${rw.b}` : `${rw.box}개`),
       icon = (rw) => (rw.c ? r.jsx("img", { src: "assets/design/icon_coin.webp", alt: "", style: { width: 22, height: 22, objectFit: "contain" } }) : rw.b ? r.jsx(rg, { size: 22, zone: SANTA_Z }) : r.jsx("img", { src: "assets/ny_pouch.webp", alt: "", style: { width: 24, height: 24, objectFit: "contain" } }));
     return r.jsxs("div", {
       className: "rounded-2xl px-2 py-2",
@@ -27755,7 +27755,6 @@ Error generating stack: ` +
               line(`· 낚을 때마다 ${ec.itemLong}가 나올 수 있어요`),
               line(`· ${SANTA_PITY}마리 동안 안 나오면 다음 ${ec.item}는 확정!`),
               line(`· ${ec.item} ${XMAS_GOAL}개 = ${ec.frameName}`),
-              si.preview && line("👀 마스터 미리보기: 물고기·복주머니 개수가 저장되지 않아요 (1월 1일 오전 9시 정식 오픈)"),
             ],
           }),
           r.jsxs("div", {
