@@ -165,6 +165,9 @@ function travelFor(st, c) {
   const k = askKind(c.body);
   if (k) return choose(st, "tv" + k, T[k]);
   if (isThanks(c.body)) return choose(st, "tvth", T.THANKS);
+  // 그날 여행 얘기를 먼저 (60%), 없으면 사람별 답
+  const today = T.DAYS[kstDay()];
+  if (today && Math.random() < 0.6) return choose(st, "tvd" + kstDay(), today);
   if (c.author_name === L.MIPI) return choose(st, "tvmp", T.TO_MIPI);
   if (c.author_name === L.KKO) return choose(st, "tvkb", T.TO_KKO);
   if (c.author_name === L.OP) return choose(st, "tvop", T.TO_OP);
@@ -304,7 +307,8 @@ async function doAquarium(st) {
     let p = null;
     for (const q of order.slice(0, 6)) { if (!(await wroteToday(q))) { p = q; break; } log(`aquarium: ${q.nickname} 방명록엔 오늘 이미 씀 → 넘김`); }
     if (!p) return log("aquarium: 오늘 쓸 방명록 없음");
-    const body = pick(L.GUEST[p.nickname] || L.GUEST.other);
+    const tg = traveling() && L.TRAVEL.GUEST[day];
+    const body = pick(tg || L.GUEST[p.nickname] || L.GUEST.other);
     log(`aquarium: 방명록 → ${p.nickname}: ${body}`);
     if (!DRY) { try { await rpc("comment_aquarium", { target_id: p.id, comment_body: body }); } catch (e) { log("  ", e.message); } }
     st.aqCommented++;
