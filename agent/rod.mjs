@@ -156,7 +156,22 @@ function replyFor(st, c) {
   if (n === L.OP) return choose(st, "op", L.TO_OP);
   return fill(choose(st, "ot", L.TO_OTHER), n);
 }
+/* 여행 중이면 먼저 말 안 걸고 부를 때만 대꾸 */
+const traveling = () => SCHEDULE.travelUntil && Date.now() < new Date(SCHEDULE.travelUntil).getTime();
+function travelFor(st, c) {
+  if (isNotice(c)) return null;
+  const T = L.TRAVEL;
+  if (isHuh(c.body)) return choose(st, "tvq", T.HUH);
+  const k = askKind(c.body);
+  if (k) return choose(st, "tv" + k, T[k]);
+  if (isThanks(c.body)) return choose(st, "tvth", T.THANKS);
+  if (c.author_name === L.MIPI) return choose(st, "tvmp", T.TO_MIPI);
+  if (c.author_name === L.KKO) return choose(st, "tvkb", T.TO_KKO);
+  if (c.author_name === L.OP) return choose(st, "tvop", T.TO_OP);
+  return choose(st, "tvc", T.CALLED);
+}
 function comebackFor(st, c) {
+  if (traveling()) return travelFor(st, c);
   if (isNotice(c)) return replyFor(st, c);
   // 되물음("?", "뭐가?")에는 맞장구 대신 되물음 답
   if (isHuh(c.body)) return choose(st, "qb", L.QUESTION_BACK);
@@ -170,6 +185,8 @@ function comebackFor(st, c) {
 }
 /* 흐름을 보고 답할지 정함. null = 답 안 함 */
 function answerFor(st, chat, c) {
+  // 여행 중: 로드를 이름으로 부른 말에만 대꾸
+  if (traveling()) return !isNotice(c) && callsRod(c.body) ? travelFor(st, c) : null;
   if (isNotice(c)) return replyFor(st, c);
   if (toSomeoneElse(chat, c)) return null; // 남들끼리 하는 말엔 안 끼어듦
   const prev = before(chat, c);
@@ -200,7 +217,7 @@ async function doChat(st) {
 
   // 답할 상대: 공지 먼저, 그다음 사람별 최신 한 마디(최대 2명)
   const groups = [];
-  const notice = fresh.find(isNotice);
+  const notice = traveling() ? null : fresh.find(isNotice);
   if (notice) { const r = replyFor(st, notice); if (r) groups.push(r); }
   const seenAuthor = new Set();
   let skipped = 0;
@@ -212,6 +229,7 @@ async function doChat(st) {
   }
   // 남들 대화가 이어지는 중이면 새 말 꺼내지 않고 조용히
   if (!groups.length && skipped) { st.lastSeen = new Date().toISOString(); return log(`chat: 새 말 ${fresh.length}개, 끼어들 말이 없어서 쉼`); }
+  if (!groups.length && traveling()) { st.lastSeen = new Date().toISOString(); return log("chat: 여행 중 — 부른 사람 없어서 조용히"); }
   if (!groups.length) {
     let pool = L.OPEN, key = "op_";
     if (h >= 7 && h < 10 && Math.random() < 0.5) (pool = L.MORNING), (key = "mo");
