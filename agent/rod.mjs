@@ -183,6 +183,7 @@ function answerFor(st, chat, c) {
 /* ---------- 채팅: 들어와서 말 걸고, 답 오면 받아침 ---------- */
 async function doChat(st) {
   const h = kstHour();
+  if (!DRY && SCHEDULE.chatOn === false) return log("chat: 자동 채팅 꺼짐 (schedule.mjs chatOn)");
   if (!DRY && inQuiet(h, SCHEDULE.chatQuiet)) return log("chat: 쉬는 시간이라 쉼");
   if (!DRY && Math.random() < 0.15) return log("chat: 이번엔 안 들어옴(랜덤)");
   if (!DRY) await sleep(rnd(5, 120) * 1000); // 정각에 딱 맞춰 들어오지 않게
@@ -415,7 +416,7 @@ function planTask(st) {
   const now = Date.now(), h = kstHour();
   const since = (iso) => (iso ? now - new Date(iso).getTime() : Infinity);
   if (!inQuiet(h, SCHEDULE.playQuiet) && since(st.lastPlayAt) >= SCHEDULE.playEveryHours * 3600e3 - 10 * 60e3) return "play8";
-  if (since(st.lastChatAt) >= Math.max(5, SCHEDULE.chatEveryMin) * 60e3 - 3 * 60e3) return "chat";
+  if (SCHEDULE.chatOn !== false && since(st.lastChatAt) >= Math.max(5, SCHEDULE.chatEveryMin) * 60e3 - 3 * 60e3) return "chat";
   return "none";
 }
 
