@@ -27807,7 +27807,7 @@ Error generating stack: ` +
     frame_space: { src: "assets/frame/frame_space_v2.webp", cx: 49.8, cy: 49.71, scale: 1.422, glow: "drop-shadow(0 1px 2px rgba(0,0,0,.28))" },
     frame_ghost: { src: "assets/frame/frame_ghost.webp", cx: 49.8, cy: 51.76, scale: 1.422, glow: "drop-shadow(0 1px 2px rgba(0,0,0,.28))" },
     frame_toy: { src: "assets/frame/frame_toy.webp", cx: 49.87, cy: 49.74, scale: 1.603, glow: "drop-shadow(0 1px 2px rgba(0,0,0,.28))" },
-    frame_food: { src: "assets/frame/frame_food.webp", cx: 49.8, cy: 50.5, scale: 1.4, glow: "drop-shadow(0 1px 2px rgba(0,0,0,.28))" },
+    frame_food: { src: "assets/frame/frame_food.webp?v=2", cx: 49.9, cy: 49.9, scale: 1.422, glow: "drop-shadow(0 1px 2px rgba(0,0,0,.28))" },
     frame_crown: { src: "assets/frame/frame_crown_v2.webp", cx: 49.9, cy: 50.48, scale: 1.415, glow: "drop-shadow(0 1px 2px rgba(0,0,0,.28))" },
     frame_xmas: { src: "assets/frame/frame_xmas.webp?v=117", cx: 49.9, cy: 50.87, scale: 1.422, glow: "drop-shadow(0 1px 2px rgba(0,0,0,.28))" },
   };
