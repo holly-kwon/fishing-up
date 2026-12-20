@@ -16172,11 +16172,17 @@ Error generating stack: ` +
       b.raw = { exp: b.exp, rare: b.rare, sell: b.sell, gauge: b.gauge };
       b.exp = Math.min(b.exp, TITLE_CAP.exp);
       b.rare = Math.min(b.rare, TITLE_CAP.rare);
-      b.sell = Math.min(b.sell, TITLE_CAP.sell);
+      b.sell = Math.min(b.sell, sellCap(t));
       b.gauge = Math.min(b.gauge, TITLE_CAP.gauge);
       return b;
     },
-    TITLE_CAP = { exp: 0.2, rare: 0.1, sell: 0.15, gauge: 2 };
+    TITLE_CAP = { exp: 0.2, rare: 0.1, sell: 0.05, gauge: 2 }, /* 판매 상한 15% → 5% (2026-12-20 코인 과잉 조정) */
+    /* 초반(Lv.10 미만 = 초보·재용마을)은 코인이 넉넉하게 예전 수치 그대로 (2026-12-20) */
+    EARLY_COIN_LV = 10,
+    earlyCoin = (t) => (t?.lv ?? 1) < EARLY_COIN_LV,
+    sellCap = (t) => (earlyCoin(t) ? 0.15 : TITLE_CAP.sell),
+    perfSell = (t) => (earlyCoin(t) ? 1.3 : 1.2),
+    comboCoin = (t, c) => (earlyCoin(t) ? Math.min(300, c * 10) : Math.min(100, c * 5));
 
   /* ============================================================
    * 아이콘·공통 UI 부품 — 버튼, 칩, 패널 등
@@ -22186,7 +22192,7 @@ Error generating stack: ` +
         Ji = 0.7 + 0.6 * ((yt - v.minCm) / Math.max(1, v.maxCm - v.minCm)),
         /* 판매가 등급 계수: 일반 1 · 고급 0.65 · 레어 0.45 · 에픽 0.35 · 전설·신화 0.3
            (예전엔 레어 이상만 0.35배라 고급이 레어보다 비쌌음 → 등급 순서대로 비싸게) */
-        ce = Math.round(v.price * 0.7 * ({ 고급: 0.65, 레어: 0.45, 에픽: 0.35, 전설: 0.3, 신화: 0.3 }[v.grade] ?? 1) * Ji * (K ? 1.3 : 1)),
+        ce = Math.round(v.price * 0.7 * ({ 고급: 0.65, 레어: 0.45, 에픽: 0.35, 전설: 0.3, 신화: 0.3 }[v.grade] ?? 1) * Ji * (K ? perfSell(e) : 1)) /* 퍼펙트 판매가 Lv.10부터 ×1.3 → ×1.2 (2026-12-20) */,
         visit = visitOnly(e),
         ue = !visit && !e.dex.includes(v.id),
         /* 크기 기록: 이 물고기 내 최고 길이를 넘으면 신기록, 크기 범위 상위 10%면 월척 */
@@ -22215,8 +22221,8 @@ Error generating stack: ` +
         }
         if (K && !autoAssist()) ((Z.combo += 1), (Z.bestCombo = Math.max(Z.bestCombo, Z.combo)), (Z.weeklyCombo = Math.max(Z.weeklyCombo ?? 0, Z.combo)));
         else Z.combo = 0;
-        /* 콤보 보너스: 5연속마다 코인 (연속 수 × 10, 최대 300) */
-        if (K && Z.combo % 5 === 0) Z.coins += Math.min(300, Z.combo * 10);
+        /* 콤보 보너스: 5연속마다 코인 (Lv.10부터 연속 수 × 5·최대 100, 그 전엔 × 10·최대 300) */
+        if (K && Z.combo % 5 === 0) Z.coins += comboCoin(Z, Z.combo);
         if (v.grade === "신화" && autoAssist()) {
           let td = ms();
           Z.aiMythCnt = (Z.aiMythDate === td ? (Z.aiMythCnt ?? 0) : 0) + 1;
@@ -22287,7 +22293,7 @@ Error generating stack: ` +
             isRecord && `🏆 신기록! 이전 최고 ${prevCm}cm`,
             K &&
               e.combo + 1 >= 2 &&
-              `콤보 ${e.combo + 1}연속!${(e.combo + 1) % 5 === 0 ? ` 보너스 +${Math.min(300, (e.combo + 1) * 10)}코인` : ""}`,
+              `콤보 ${e.combo + 1}연속!${(e.combo + 1) % 5 === 0 ? ` 보너스 +${comboCoin(e, e.combo + 1)}코인` : ""}`,
             Mr.current.special && "✨ 특수 미끼 효과 (레어 확률↑ · 신화 등장↑)",
             Mr.current.dexBait && "🔮 도감 미끼 효과 (안 잡은 물고기↑)",
             gotBox && `🎁 산타 선물상자 +1 (${boxN}/${XMAS_GOAL})`,
@@ -22377,7 +22383,7 @@ Error generating stack: ` +
             ((perf && !autoAssist()
               ? ((B.combo += 1),
                 (B.bestCombo = Math.max(B.bestCombo, B.combo)),
-                B.combo % 5 === 0 && (B.coins += Math.min(300, B.combo * 10)))
+                B.combo % 5 === 0 && (B.coins += comboCoin(B, B.combo)))
               : (B.combo = 0)),
             (B.quest.catches += 1),
             M.id === "junk_chest")
@@ -22410,7 +22416,7 @@ Error generating stack: ` +
           ...X,
           perf &&
             e.combo + 1 >= 2 &&
-            `콤보 ${e.combo + 1}연속!${(e.combo + 1) % 5 === 0 ? ` 보너스 +${Math.min(300, (e.combo + 1) * 10)}코인` : ""}`,
+            `콤보 ${e.combo + 1}연속!${(e.combo + 1) % 5 === 0 ? ` 보너스 +${comboCoin(e, e.combo + 1)}코인` : ""}`,
         ].filter(Boolean),
       }),
         window.setTimeout(
@@ -22545,7 +22551,8 @@ Error generating stack: ` +
     }
     /* 판매 배율: 펫·칭호·집 + 핫타임 판매 +20%(핫타임 마을에서 팔 때, 그 마을 어종에만 붙음 — 다른 마을에서 잡아 온 물고기는 제외) */
     function sellMult() {
-      let base = 1 + _s.sell + titleBonus.sell + (bdayBuff ? 0.2 : 0),
+      /* Lv.10 미만은 칭호가 없어서 초보 지원으로 판매가 +40% (2026-12-20) */
+      let base = 1 + _s.sell + titleBonus.sell + (bdayBuff ? 0.2 : 0) + (earlyCoin(e) ? 0.4 : 0),
         hotSell = e.zone === hotZone.zone && hotZone.type === "sell";
       return (B) => base + (hotSell && rs.find((f) => f.id === B.fishId)?.zone === hotZone.zone ? 0.2 : 0);
     }
@@ -25978,7 +25985,7 @@ Error generating stack: ` +
     let b = upgLv("bobberLv", lv);
     return b <= 10 ? (b - 1) * 0.03 : 0.27 + (b - 10) * 0.015;
   }
-  /* 수족관 하우스: 판매가 20단계 최대 +7% (판매 버프 최대: 칭호 15% + 펫 8% + 집 7% = 30%, 핫타임 별도) */
+  /* 수족관 하우스: 판매가 20단계 최대 +7% (판매 버프 최대: 칭호 5%(Lv.10 미만 15%) + 펫 8% + 집 7%, 핫타임 별도) */
   function houseSell(lv) {
     return ((upgLv("house", lv) - 1) * 0.07) / 19;
   }
@@ -27957,7 +27964,7 @@ Error generating stack: ` +
       bonus = calcTitleBonus(t),
       cur = t.titleOverride && !isCostumeTitle(t.titleOverride) ? t.titleOverride : null,
       parts = [];
-    let capTag = (k) => (bonus.raw?.[k] > TITLE_CAP[k] ? "(최대)" : "");
+    let capTag = (k) => (bonus.raw?.[k] > (k === "sell" ? sellCap(t) : TITLE_CAP[k]) ? "(최대)" : "");
     if (bonus.exp) parts.push(`경험치 +${Math.round(bonus.exp * 100)}%${capTag("exp")}`);
     if (bonus.rare) parts.push(`대어 +${Math.round(bonus.rare * 100)}%${capTag("rare")}`);
     if (bonus.sell) parts.push(`판매가 +${Math.round(bonus.sell * 100)}%${capTag("sell")}`);
