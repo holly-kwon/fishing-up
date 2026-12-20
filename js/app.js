@@ -20967,6 +20967,9 @@ Error generating stack: ` +
       /* 보물상자 미니게임: 상자 3개 중 하나 고르기 { prizes:[...3], pick:null|0..2 } */
       [chestGame, setChestGame] = H.useState(null),
       [santaPop, setSantaPop] = H.useState(!1),
+      [bdayPop, setBdayPop] = H.useState(!1),
+      /* 생일 버프: 지정한 유저만, 한국 시간 그날 하루 판매가 +20% · 경험치 +30% */
+      bdayBuff = window.FOnline?.user?.id === "3b92fe58-64e6-4824-9da0-e87389dc545f" && new Date(Date.now() + 32400000).toISOString().slice(5, 10) === "12-20",
       [aquaNewCmt, setAquaNewCmt] = H.useState(!1),
       [topMenu, setTopMenu] = H.useState(!1),
       [chatMode, setChatMode] = H.useState(1),
@@ -21119,6 +21122,10 @@ Error generating stack: ` +
       /* "오늘 하루 열지 않기"를 누른 날이 아니면 접속할 때마다 띄움 */
       if (si.on && e.santaPopDay !== si.day) setSantaPop(!0);
     }, [!!e]);
+    /* 생일 버프 안내: 그날 처음 접속할 때 한 번 */
+    H.useEffect(() => {
+      if (e && bdayBuff && e.bdayPopDay !== "2026-12-20") setBdayPop(!0);
+    }, [!!e, bdayBuff]);
     /* 수족관 신규 댓글 실시간 확인 + 읽음 동기화 (하트는 뱃지 알림 제외) */
     H.useEffect(() => {
       if (!e) return;
@@ -21795,7 +21802,7 @@ Error generating stack: ` +
         Li.find((v) => v.id === e.activePet),
       titleBonus = calcTitleBonus(e);
     function Yr(v, M) {
-      v.exp += Math.round(M * (1 + _s.exp + titleBonus.exp));
+      v.exp += Math.round(M * (1 + _s.exp + titleBonus.exp + (bdayBuff ? 0.3 : 0)));
       while (v.exp >= gr(v.lv)) ((v.exp -= gr(v.lv)), (v.lv += 1));
     }
     function getHotZone() {
@@ -22346,7 +22353,7 @@ Error generating stack: ` +
     }
     /* 판매 배율: 펫·칭호·집 + 핫타임 판매 +20%(핫타임 마을에서 팔 때, 그 마을 어종에만 붙음 — 다른 마을에서 잡아 온 물고기는 제외) */
     function sellMult() {
-      let base = 1 + _s.sell + titleBonus.sell,
+      let base = 1 + _s.sell + titleBonus.sell + (bdayBuff ? 0.2 : 0),
         hotSell = e.zone === hotZone.zone && hotZone.type === "sell";
       return (B) => base + (hotSell && rs.find((f) => f.id === B.fishId)?.zone === hotZone.zone ? 0.2 : 0);
     }
@@ -22764,9 +22771,12 @@ Error generating stack: ` +
                     /* 왼쪽: 낚시터 칩 (보스 게이지는 낚시하기 버튼 왼쪽 링으로 옮김) */
                     r.jsxs("div", {
                       className: "ml-2.5 flex min-w-0 flex-col items-start",
-                      style: { position: "relative", zIndex: 10, gap: 2, maxWidth: 144 },
+                      style: { position: "relative", zIndex: 10, gap: 2, maxWidth: bdayBuff ? 182 : 144 },
                       children: [
-                        r.jsxs("button", {
+                        r.jsxs("div", {
+                          className: "flex items-center gap-1.5",
+                          children: [
+                            r.jsxs("button", {
                           "aria-label": "낚시터 이동",
                           onClick: () => s("spot"),
                           className:
@@ -22796,6 +22806,18 @@ Error generating stack: ` +
                               className: "shrink-0 font-sans text-[10px] font-bold",
                               children: "▼",
                             }),
+                          ],
+                        }),
+                            /* 생일 버프 유저: 낚시터 칩 옆 깜빡이는 케이크 → 누르면 버프 설명 */
+                            bdayBuff &&
+                              r.jsx("button", {
+                                type: "button",
+                                "aria-label": "생일 버프 보기",
+                                onClick: () => setBdayPop(!0),
+                                className: "flex min-h-0 shrink-0 items-center justify-center rounded-full",
+                                style: { ...na, width: 32, height: 32, fontSize: 18, lineHeight: 1, animation: "pulse 1s ease-in-out infinite" },
+                                children: "🎂",
+                              }),
                           ],
                         }),
                         e.zone !== hotZone.zone &&
@@ -24688,6 +24710,45 @@ Error generating stack: ` +
                   setSantaPop(!1);
                 },
                 go: goSanta,
+              }),
+            bdayPop &&
+              r.jsx("div", {
+                className: "fixed inset-0 flex items-center justify-center p-6 font-sans",
+                style: { zIndex: 41, background: "rgba(5,15,35,.5)" },
+                children: r.jsxs("div", {
+                  role: "dialog",
+                  "aria-label": "생일 축하 버프",
+                  className: "relative w-full animate-[pop_.35s_ease-out] rounded-[26px] text-center",
+                  style: {
+                    maxWidth: 290,
+                    padding: "22px 16px 16px",
+                    background: "linear-gradient(180deg, #fff7fb 0%, #fbd5e8 100%)",
+                    border: "3px solid #ec4899",
+                    boxShadow: "inset 0 2px 0 rgba(255,255,255,.9), 0 0 0 2px #831843, 0 10px 26px rgba(10,20,50,.45)",
+                    color: "#4a0d2a",
+                  },
+                  children: [
+                    r.jsx("div", { style: { fontSize: 46, lineHeight: 1.1 }, children: "🎂" }),
+                    r.jsx("div", { className: "mt-1 font-black", style: { fontSize: 19, color: "#831843", wordBreak: "keep-all" }, children: "생일 축하해요! 🎉" }),
+                    r.jsx("div", { className: "mt-1 text-[12.5px] font-bold", style: { color: "#9d174d", wordBreak: "keep-all" }, children: "오늘 하루 생일 버프를 드려요" }),
+                    r.jsx("div", {
+                      className: "mx-auto mt-3 w-max rounded-2xl px-4 py-2 text-[14px] font-black",
+                      style: { background: "#fff", color: "#be185d", border: "1.5px solid #f9a8d4", lineHeight: 1.5 },
+                      children: ["💰 판매가 +20%", r.jsx("br", {}), "⭐ 경험치 +30%"],
+                    }),
+                    r.jsx("div", { className: "mt-2 text-[11px] font-bold text-slate-500", children: "12월 20일 하루 동안 적용돼요" }),
+                    r.jsx("button", {
+                      onClick: () => {
+                        Snd("tap");
+                        Dt((v) => ((v.bdayPopDay = "2026-12-20"), v));
+                        setBdayPop(!1);
+                      },
+                      className: "mt-4 w-full rounded-2xl py-2.5 text-[15px] font-black text-white",
+                      style: { background: "linear-gradient(180deg,#f472b6,#db2777)", boxShadow: "0 3px 0 #9d174d" },
+                      children: "고마워요!",
+                    }),
+                  ],
+                }),
               }),
             titlePop &&
               (n === "idle" || n === "result") &&
