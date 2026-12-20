@@ -16334,7 +16334,7 @@ Error generating stack: ` +
     9: "assets/bait/bait_9.webp",
   };
   function rg({ size: t = 22, className: e, purple: pu, zone: zn = 1, style: st }) {
-    let imgSrc = pu ? "assets/bait/bait_special.webp" : BAIT_IMGS[zn];
+    let imgSrc = pu === "dex" ? "assets/bait/bait_dex.webp" : pu ? "assets/bait/bait_special.webp?v=2" : BAIT_IMGS[zn];
     if (imgSrc) {
       let sc = pu || zn === 0 ? "scale(1.08)" : void 0;
       return pt.jsx("img", {
@@ -21066,6 +21066,9 @@ Error generating stack: ` +
       C = H.useRef(null),
       [A, y] = H.useState(null),
       [z, G] = H.useState(!1),
+      /* 도감 미끼(도감 미끼): 켜면 아직 도감에 없는 물고기가 같은 등급 안에서 3배 잘 나옴 (신화 제외) */
+      [dexBaitOn, setRb] = H.useState(!1),
+      [baitMenu, setBaitMenu] = H.useState(!1),
       [q, at] = H.useState(null),
       [jt, rd] = H.useState(null),
       /* 놓침 안내(sub 있음)가 뜨면 남아 있던 말풍선("입질! 당기세요!" 등)도 끔 */
@@ -21501,6 +21504,9 @@ Error generating stack: ` +
     H.useEffect(() => {
       if (z && e && (e.specialBait ?? 0) <= 0) G(!1);
     }, [z, e?.specialBait]);
+    H.useEffect(() => {
+      if (dexBaitOn && e && (e.dexBait ?? 0) <= 0) setRb(!1);
+    }, [dexBaitOn, e?.dexBait]);
     let xs = H.useRef(""),
       wd = H.useRef(!0),
       hasPetRef = H.useRef(!1);
@@ -22009,7 +22015,7 @@ Error generating stack: ` +
       if (id === "g30" || id === "t30" || id === "k50") return M && v.combo >= 15;
       return !1;
     }
-    function ab(v, M) {
+    function ab(v, M, dexB) {
       /* 산타마을: 해금된 모든 마을의 물고기가 섞여 나옴 (신화 조건 보너스는 없음) */
       let O = v.zone === SANTA_Z ? rs.filter((K) => K.zone <= topZone(v.lv)) : rs.filter((K) => K.zone === v.zone),
         myth = v.zone === SANTA_Z ? null : O.find((K) => K.grade === "신화"),
@@ -22037,8 +22043,10 @@ Error generating stack: ` +
         pick = G[G.length - 1];
       for (let x of G) if (((B -= x.w), B <= 0)) { pick = x; break; }
       let L = pick.list,
-        C = Math.random() * L.reduce((a, K) => a + K.w, 0);
-      for (let K of L) if (((C -= K.w), C <= 0)) return K;
+        /* 도감 미끼: 안 잡은 물고기 가중치 ×3 (신화는 조건 그대로) */
+        wOf = (K) => K.w * (dexB && K.grade !== "신화" && !v.dex.includes(K.id) ? 3 : 1),
+        C = Math.random() * L.reduce((a, K) => a + wOf(K), 0);
+      for (let K of L) if (((C -= wOf(K)), C <= 0)) return K;
       return L[0];
     }
     function nb() {
@@ -22048,16 +22056,20 @@ Error generating stack: ` +
         return;
       }
       /* 특수 미끼를 켜고 있으면 일반 미끼가 0개여도 던질 수 있음 */
-      if (!visitOnly(e) && baitHere(e) <= 0 && !(z && e.specialBait > 0)) {
+      if (!visitOnly(e) && baitHere(e) <= 0 && !(z && e.specialBait > 0) && !(dexBaitOn && (e.dexBait ?? 0) > 0)) {
         /* 이 마을 미끼가 없을 때: 코인이 있으면 그 자리에서 바로 사게 묻고, 없으면 상점 미끼 칸으로 */
         if (e.coins >= baitPack(e).price) setBaitAsk(!0);
         else (Se("미끼가 다 떨어졌어요! 코인이 부족해요."), c("bait"), s("shop"));
         return;
       }
-      let v = !visitOnly(e) && z && e.specialBait > 0;
+      let v = !visitOnly(e) && z && e.specialBait > 0,
+        rbOn = !visitOnly(e) && dexBaitOn && (e.dexBait ?? 0) > 0;
       (Dt((M) => {
         /* 구경 낚시(마스터 미해금 마을)는 미끼를 안 씀 */
         if (visitOnly(M)) return M;
+        /* 도감 미끼도 특수 미끼처럼 일반 미끼 대신 1개 씀 (둘 다 켜면 둘 다 1개씩) */
+        if (rbOn) M.dexBait = (M.dexBait ?? 0) - 1;
+        if (rbOn && !v) return M;
         /* 특수 미끼를 쓰면 특수 미끼만 1개 (일반 미끼는 그대로) */
         if (v) M.specialBait -= 1;
         /* 초보마을 Lv.4 이하는 새싹 미끼부터 씀 */
@@ -22095,9 +22107,10 @@ Error generating stack: ` +
               /* 특수 미끼를 쓰면 잡동사니가 안 걸림 */
               let M = !v && Math.random() < 0.1;
               ((Mr.current = {
-                fish: M ? null : ab(e, v),
+                fish: M ? null : ab(e, v, rbOn),
                 junkId: M ? ib() : null,
                 special: v,
+                dexBait: rbOn,
               }),
                 i("bite"),
                 Snd("bite"),
@@ -22276,6 +22289,7 @@ Error generating stack: ` +
               e.combo + 1 >= 2 &&
               `콤보 ${e.combo + 1}연속!${(e.combo + 1) % 5 === 0 ? ` 보너스 +${Math.min(300, (e.combo + 1) * 10)}코인` : ""}`,
             Mr.current.special && "✨ 특수 미끼 효과 (레어 확률↑ · 신화 등장↑)",
+            Mr.current.dexBait && "🔮 도감 미끼 효과 (안 잡은 물고기↑)",
             gotBox && `🎁 산타 선물상자 +1 (${boxN}/${XMAS_GOAL})`,
             `경험치 +${Math.round(v.exp * (1 + _s.exp))}`,
           ].filter(Boolean),
@@ -24401,68 +24415,110 @@ Error generating stack: ` +
                   baitBtn =
                     /* 특수 미끼가 0개여도 버튼은 항상 보임(0으로 표기). 0개면 켤 수 없고 안내만 */
                     side
-                      ? r.jsxs("button", {
-                          "aria-label": `특수 미끼 ${z ? "끄기" : "켜기"} (${e.specialBait}개)`,
-                          "aria-pressed": !!z,
-                          onClick: () =>
-                            e.specialBait > 0 || z ? G(!z) : (Snd("tap"), c("bait"), s("shop")),
+                      ? r.jsxs("div", { style: { position: "relative" }, children: [
+                        /* 미끼 고르기 창: 특수 미끼(보라) · 도감 미끼(파랑) */
+                        baitMenu && r.jsx("div", { onClick: () => setBaitMenu(!1), style: { position: "fixed", inset: 0, zIndex: 40 } }),
+                        baitMenu && r.jsx("style", { children: "@keyframes baitPop{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}" }),
+                        /* 미끼 선택창: 특수 / 도감 / 특수+도감 중 하나 고르면 바로 적용되고 창 닫힘. 켜진 걸 다시 누르면 둘 다 OFF */
+                        baitMenu && r.jsx("div", { onClick: () => setBaitMenu(!1), style: { position: "fixed", inset: 0, zIndex: 40 } }),
+                        baitMenu && r.jsxs("div", {
+                          className: "font-sans",
+                          style: { position: "absolute", right: -2, bottom: "calc(100% + 10px)", zIndex: 41, width: 176, padding: 5, borderRadius: 14, background: "rgba(13,30,62,.94)", border: "1.5px solid rgba(147,197,253,.35)", boxShadow: "0 8px 22px rgba(0,10,30,.5)", display: "flex", flexDirection: "column", gap: 4, animation: "baitPop .16s ease-out both" },
+                          children: [
+                            ...((dexDone) => [
+                              { key: "special", name: "특수 미끼", sp: !0, dx: !1, need: [["특수", e.specialBait ?? 0]], img: r.jsx(rg, { size: 26, purple: !0 }), color: "#a855f7", soft: "rgba(168,85,247,.22)" },
+                              { key: "dex", name: "도감 미끼", sp: !1, dx: !0, need: [["도감", e.dexBait ?? 0]], img: r.jsx(rg, { size: 26, purple: "dex" }), color: "#3b82f6", soft: "rgba(59,130,246,.22)" },
+                              { key: "both", name: "특수+도감", sp: !0, dx: !0, need: [["특수", e.specialBait ?? 0], ["도감", e.dexBait ?? 0]],
+                                img: r.jsxs("span", { style: { display: "flex" }, children: [r.jsx(rg, { size: 18, purple: !0 }), r.jsx("span", { style: { display: "block", transform: "scaleX(-1)" }, children: r.jsx(rg, { size: 18, purple: "dex" }) })] }),
+                                color: "#8b5cf6", soft: "linear-gradient(90deg, rgba(168,85,247,.22), rgba(59,130,246,.22))" },
+                            ].map((it) => {
+                              let on = !!z === it.sp && !!dexBaitOn === it.dx,
+                                empty = it.need.some(([, n]) => n <= 0),
+                                done = it.dx && dexDone;
+                              return r.jsxs("button", {
+                                type: "button",
+                                "aria-label": `${it.name} ${on ? "끄기" : "고르기"} (${it.need.map(([a, n]) => `${a} ${n}개`).join(" · ")})`,
+                                "aria-pressed": on,
+                                onClick: () => {
+                                  Snd("tap");
+                                  if (on) return (G(!1), setRb(!1), setBaitMenu(!1));
+                                  /* 도감을 다 채운 마을: 도감 미끼는 효과가 없어서 못 켬 */
+                                  if (done) return Se("이 마을 도감은 완성! 도감 미끼는 효과가 없어요");
+                                  if (empty) return (setBaitMenu(!1), c("bait"), s("shop"));
+                                  G(it.sp);
+                                  setRb(it.dx);
+                                  setBaitMenu(!1);
+                                },
+                                style: { display: "flex", alignItems: "center", gap: 5, padding: "3px 7px 3px 4px", borderRadius: 10, border: `1.5px solid ${on ? it.color : "rgba(148,163,184,.28)"}`, background: on ? it.soft : "rgba(30,58,100,.55)", textAlign: "left", opacity: done && !on ? 0.6 : 1 },
+                                children: [
+                                  r.jsx("span", { style: { flexShrink: 0, width: 36, display: "flex", justifyContent: "center", filter: empty && !on ? "grayscale(.8) opacity(.6)" : void 0 }, children: it.img }),
+                                  r.jsxs("span", { style: { flex: 1, minWidth: 0, whiteSpace: "nowrap" }, children: [
+                                    r.jsx("span", { style: { fontSize: 12, fontWeight: 700, color: "#fff" }, children: it.name }),
+                                    it.need.length === 1 && r.jsxs("span", { style: { marginLeft: 4, fontSize: 10.5, fontWeight: 600, color: "#93c5fd" }, children: [it.need[0][1], "개"] }),
+                                  ] }),
+                                  r.jsxs("span", { style: { flexShrink: 0, display: "flex", alignItems: "center", gap: 3, fontSize: 10.5, fontWeight: 700, color: on ? "#fff" : "#cbd5e1" }, children: [
+                                    r.jsx("span", { style: { width: 13, height: 13, borderRadius: 999, border: `1.5px solid ${on ? it.color : "#94a3b8"}`, background: on ? it.color : "transparent", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 8, color: "#fff", lineHeight: 1 }, children: on ? "✓" : "" }),
+                                    done && !on ? "완성" : empty && !on ? "사기" : on ? "ON" : "선택",
+                                  ] }),
+                                ],
+                              }, it.key);
+                            }))(e.zone !== SANTA_Z && zoneDexDone(e, e.zone)),
+                          ],
+                        }),
+                        r.jsxs("button", {
+                          "aria-label": `미끼 고르기 (특수 ${e.specialBait}개 · 도감 ${e.dexBait ?? 0}개)`,
+                          "aria-expanded": baitMenu,
+                          /* 켜져 있으면 누르는 즉시 둘 다 OFF, 꺼져 있으면 선택창 열기 */
+                          onClick: () => (Snd("tap"), z || dexBaitOn ? (G(!1), setRb(!1), setBaitMenu(!1)) : setBaitMenu(!baitMenu)),
                           style: {
                             ...round,
-                            background: z ? "conic-gradient(#e879f9, #a855f7, #e879f9)" : "#f3dfc0",
-                            boxShadow: z
+                            /* 특수 미끼 ON = 보라 · 도감 미끼 ON = 파랑 · 둘 다 = 왼쪽 특수(보라) → 오른쪽 도감(파랑) 그래디언트 (선택창 순서와 같게) */
+                            background: z && dexBaitOn ? "linear-gradient(90deg, #e879f9, #a855f7 25%, #3b82f6 75%, #60a5fa)" : z ? "conic-gradient(#e879f9, #a855f7, #e879f9)" : dexBaitOn ? "conic-gradient(#93c5fd, #3b82f6, #93c5fd)" : "#f3dfc0",
+                            boxShadow: z && dexBaitOn
+                              ? "-6px 0 12px rgba(217,70,239,.8), 6px 0 12px rgba(59,130,246,.8), 0 3px 0 #082248"
+                              : z
                               ? "0 0 14px rgba(217,70,239,.85), 0 3px 0 #082248"
-                              : "0 3px 0 #082248, 0 4px 8px rgba(0,20,50,.3)",
+                              : dexBaitOn
+                                ? "0 0 14px rgba(59,130,246,.85), 0 3px 0 #082248"
+                                : "0 3px 0 #082248, 0 4px 8px rgba(0,20,50,.3)",
                           },
                           children: [
                             r.jsx("div", {
                               style: hole(
-                                z ? "linear-gradient(180deg,#7e22ce,#4c1d95)" : "linear-gradient(180deg,#1d4f8f,#0d2f63)",
+                                z && dexBaitOn ? "linear-gradient(90deg,#7e22ce,#5b3fd0 50%,#1d4ed8)" : z ? "linear-gradient(180deg,#7e22ce,#4c1d95)" : dexBaitOn ? "linear-gradient(180deg,#1d4ed8,#1e3a8a)" : "linear-gradient(180deg,#1d4f8f,#0d2f63)",
                                 void 0,
                               ),
                               children: [
-                                r.jsx("span", {
-                                  style: { display: "block", marginTop: 8, filter: e.specialBait > 0 ? void 0 : "grayscale(.7) opacity(.6)" },
-                                  children: r.jsx(rg, { size: 40, purple: !0 }),
-                                }),
-                                /* 버튼 안 작은 글씨 */
-                                r.jsx("span", {
-                                  className: "font-sans",
-                                  style: {
-                                    position: "absolute",
-                                    top: 8,
-                                    left: "50%",
-                                    transform: "translateX(-50%)",
-                                    fontSize: 9,
-                                    fontWeight: 900,
-                                    color: "#fff",
-                                    textShadow: olShadow(1, "rgba(20,10,40,.7)"),
-                                    whiteSpace: "nowrap",
-                                    lineHeight: 1,
-                                    pointerEvents: "none",
-                                  },
-                                  children: "특수",
-                                }),
+                                /* 원형 버튼은 글자 없이 미끼 그림만 */
+                                z && dexBaitOn
+                                  ? [
+                                      /* 한 개일 때와 같은 크기(40). 특수(왼쪽)·도감(오른쪽, 좌우 반전)이 마주 봄. 꼬리는 원형 구멍(overflow hidden) 밖으로 나가 잘림 */
+                                      r.jsx("span", { style: { position: "absolute", left: "50%", top: "50%", width: 40, height: 40, display: "flex", alignItems: "center", justifyContent: "center", transform: "translate(calc(-50% - 19px), calc(-50% + 5px))" }, children: r.jsx(rg, { size: 40, purple: !0 }) }, "fs"),
+                                      r.jsx("span", { style: { position: "absolute", left: "50%", top: "50%", width: 40, height: 40, display: "flex", alignItems: "center", justifyContent: "center", transform: "translate(calc(-50% + 19px), calc(-50% + 5px)) scaleX(-1)" }, children: r.jsx(rg, { size: 40, purple: "dex" }) }, "fd"),
+                                    ]
+                                  : z || dexBaitOn
+                                    ? r.jsx("span", { style: { display: "block" }, children: r.jsx(rg, { size: 40, purple: dexBaitOn ? "dex" : !0 }) })
+                                    : /* OFF: 미끼 그림 없이 글자만 */
+                                      r.jsx("span", { className: "font-sans", style: { fontSize: 9, fontWeight: 700, color: "#fff", whiteSpace: "nowrap", letterSpacing: -0.3, textShadow: "0 1px 2px rgba(0,0,0,.4)" }, children: "특수/도감" }),
                               ],
                             }),
-                            badge(e.specialBait > 99 ? "99+" : `${e.specialBait}`, z ? "#a21caf" : "#0d2f63"),
+                            /* 개수 뱃지: 항상 버튼 위 가운데 (flex 정렬). 특수만 = 보라, 도감만 = 파랑, 둘 다 켜거나 둘 다 꺼지면 "특수/도감" */
+                            ((cnt) =>
+                              r.jsx("span", {
+                                style: { position: "absolute", left: 0, right: 0, top: -4, display: "flex", justifyContent: "center", pointerEvents: "none" },
+                                children: r.jsx("span", {
+                                  className: "font-sans font-bold text-white",
+                                  style: { display: "inline-flex", alignItems: "center", justifyContent: "center", minWidth: 20, height: 20, padding: "0 6px", borderRadius: 999, background: z && dexBaitOn ? "linear-gradient(90deg,#a21caf,#1d4ed8)" : z ? "#a21caf" : dexBaitOn ? "#1d4ed8" : "#0d2f63", border: "2px solid #fff", fontSize: 11, lineHeight: 1, whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums" },
+                                  children: !!z === !!dexBaitOn ? `${cnt(e.specialBait)}/${cnt(e.dexBait ?? 0)}` : cnt(z ? e.specialBait : e.dexBait ?? 0),
+                                }),
+                              }))((n) => (n > 99 ? "99+" : `${n}`)),
                             r.jsx("span", {
                               className: "font-sans font-bold",
-                              style: {
-                                position: "absolute",
-                                left: "50%",
-                                bottom: -8,
-                                transform: "translateX(-50%)",
-                                padding: "1px 6px",
-                                borderRadius: 999,
-                                fontSize: 10,
-                                color: "#fff",
-                                background: z ? "#a21caf" : "#0d2f63",
-                                whiteSpace: "nowrap",
-                              },
-                              children: z ? "ON" : "OFF",
+                              style: { position: "absolute", left: "50%", bottom: -8, transform: "translateX(-50%)", padding: "1px 6px", borderRadius: 999, fontSize: 10, color: "#fff", background: z && dexBaitOn ? "linear-gradient(90deg,#a21caf,#1d4ed8)" : z ? "#a21caf" : dexBaitOn ? "#1d4ed8" : "#0d2f63", whiteSpace: "nowrap" },
+                              children: z || dexBaitOn ? "ON" : "OFF",
                             }),
                           ],
-                        })
+                        })] })
                       : spacer;
                 return [
                   bossBtn,
@@ -28549,27 +28605,49 @@ Error generating stack: ` +
               /* 상점 무료 미끼는 뺌: 출석 퀘스트(초보 미끼 +5)와 겹침 */
               /* 특수 미끼 판매: 2개 = 10,000코인. 보너스를 다 쌓고 4번 낚시터에서 조건까지 맞춰도 한 번에 더 버는 코인이 약 4,900이라,
                  사서 쓰면 코인은 늘 손해(신화 확률을 사는 아이템) */
+              /* 특수 미끼 · 도감 미끼 나란히 (도감 미끼 10개 15,000 = 1개 1,500: 일반 미끼보다 비싸게 해서 남는 코인을 쓰는 용도) */
               r.jsxs("div", {
-                className: "rounded-2xl bg-white p-3 ds-card",
+                className: "grid grid-cols-2 gap-2",
                 children: [
                   r.jsxs("div", {
-                    className: "flex items-center gap-2 font-black text-slate-800",
-                    children: [r.jsx(rg, { size: 34, purple: !0 }), " 특수 미끼 2개 = 10,000코인"],
+                    className: "flex flex-col rounded-2xl bg-white p-3 ds-card",
+                    children: [
+                      r.jsxs("div", { className: "flex items-center gap-1.5 font-black text-slate-800 text-[14px]", children: [r.jsx(rg, { size: 30, purple: !0 }), "특수 미끼"] }),
+                      r.jsx("div", { className: "mt-1 text-[11.5px] font-bold text-slate-500", style: { wordBreak: "keep-all" }, children: "레어 확률↑ · 신화 물고기 등장↑" }),
+                      r.jsxs("div", { className: "mt-1 text-[11px] font-bold text-slate-400", children: ["보유 ", t.specialBait ?? 0, "개"] }),
+                      r.jsx("div", { style: { flex: 1 } }),
+                      r.jsx(Qt, {
+                        ariaLabel: "특수 미끼 2개 사기",
+                        disabled: t.coins < 10000,
+                        className: "mt-2 w-full py-2 text-[12.5px]",
+                        onClick: () => {
+                          if (t.coins < 10000) return;
+                          (e((y) => ((y.coins -= 10000), (y.specialBait = (y.specialBait ?? 0) + 2), y)),
+                            a(`특수 미끼 2개 구매! (보유 ${(t.specialBait ?? 0) + 2}개)`));
+                        },
+                        children: "2개 10,000",
+                      }),
+                    ],
                   }),
-                  r.jsx("div", {
-                    className: "text-[12px] font-bold text-slate-500",
-                    children: "레어 확률↑ · 신화 물고기 등장↑",
-                  }),
-                  r.jsx(Qt, {
-                    ariaLabel: "특수 미끼 2개 사기",
-                    disabled: t.coins < 10000,
-                    className: "mt-2 w-full py-2.5 text-[14px]",
-                    onClick: () => {
-                      if (t.coins < 10000) return;
-                      (e((y) => ((y.coins -= 10000), (y.specialBait = (y.specialBait ?? 0) + 2), y)),
-                        a(`특수 미끼 2개 구매! (보유 ${(t.specialBait ?? 0) + 2}개)`));
-                    },
-                    children: "특수 미끼 2개 사기 (10,000코인)",
+                  r.jsxs("div", {
+                    className: "flex flex-col rounded-2xl bg-white p-3 ds-card",
+                    children: [
+                      r.jsxs("div", { className: "flex items-center gap-1.5 font-black text-slate-800 text-[14px]", children: [r.jsx(rg, { size: 30, purple: "dex" }), "도감 미끼"] }),
+                      r.jsx("div", { className: "mt-1 text-[11.5px] font-bold text-slate-500", style: { wordBreak: "keep-all" }, children: "아직 안 잡은 물고기 등장↑" }),
+                      r.jsxs("div", { className: "mt-1 text-[11px] font-bold text-slate-400", children: ["보유 ", t.dexBait ?? 0, "개"] }),
+                      r.jsx("div", { style: { flex: 1 } }),
+                      r.jsx(Qt, {
+                        ariaLabel: "도감 미끼 10개 사기",
+                        disabled: t.coins < 15000,
+                        className: "mt-2 w-full py-2 text-[12.5px]",
+                        onClick: () => {
+                          if (t.coins < 15000) return;
+                          (e((y) => ((y.coins -= 15000), (y.dexBait = (y.dexBait ?? 0) + 10), y)),
+                            a(`도감 미끼 10개 구매! (보유 ${(t.dexBait ?? 0) + 10}개)`));
+                        },
+                        children: "10개 15,000",
+                      }),
+                    ],
                   }),
                 ],
               }),
