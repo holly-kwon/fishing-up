@@ -16170,7 +16170,7 @@ Error generating stack: ` +
       }
       /* 칭호가 계속 늘어나도 밸런스가 안 깨지게 종류별 합계 상한 (2026-12-20) */
       b.raw = { exp: b.exp, rare: b.rare, sell: b.sell, gauge: b.gauge };
-      b.exp = Math.min(b.exp, TITLE_CAP.exp);
+      b.exp = Math.min(b.exp, expCap(t));
       b.rare = Math.min(b.rare, TITLE_CAP.rare);
       b.sell = Math.min(b.sell, sellCap(t));
       b.gauge = Math.min(b.gauge, TITLE_CAP.gauge);
@@ -16181,6 +16181,8 @@ Error generating stack: ` +
     EARLY_COIN_LV = 10,
     earlyCoin = (t) => (t?.lv ?? 1) < EARLY_COIN_LV,
     sellCap = (t) => (earlyCoin(t) ? 0.15 : TITLE_CAP.sell),
+    /* 칭호 경험치 상한: Lv.10부터 +5% (레벨업이 도감보다 너무 빨라서, 2026-12-20). 그 전엔 +20% */
+    expCap = (t) => (earlyCoin(t) ? 0.2 : 0.05),
     perfSell = (t) => (earlyCoin(t) ? 1.3 : 1.2),
     comboCoin = (t, c) => (earlyCoin(t) ? Math.min(300, c * 10) : Math.min(100, c * 5));
 
@@ -27976,7 +27978,7 @@ Error generating stack: ` +
       bonus = calcTitleBonus(t),
       cur = t.titleOverride && !isCostumeTitle(t.titleOverride) ? t.titleOverride : null,
       parts = [];
-    let capTag = (k) => (bonus.raw?.[k] > (k === "sell" ? sellCap(t) : TITLE_CAP[k]) ? "(최대)" : "");
+    let capTag = (k) => (bonus.raw?.[k] > (k === "sell" ? sellCap(t) : k === "exp" ? expCap(t) : TITLE_CAP[k]) ? "(최대)" : "");
     if (bonus.exp) parts.push(`경험치 +${Math.round(bonus.exp * 100)}%${capTag("exp")}`);
     if (bonus.rare) parts.push(`대어 +${Math.round(bonus.rare * 100)}%${capTag("rare")}`);
     if (bonus.sell) parts.push(`판매가 +${Math.round(bonus.sell * 100)}%${capTag("sell")}`);
