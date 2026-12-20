@@ -24544,7 +24544,7 @@ Error generating stack: ` +
                                   : z || dexBaitOn
                                     ? r.jsx("span", { style: { display: "block" }, children: r.jsx(rg, { size: 40, purple: dexBaitOn ? "dex" : !0 }) })
                                     : /* OFF: 미끼 그림 없이 글자만 */
-                                      r.jsx("span", { className: "font-sans", style: { fontSize: 9, fontWeight: 700, color: "#fff", whiteSpace: "nowrap", letterSpacing: -0.3, textShadow: "0 1px 2px rgba(0,0,0,.4)" }, children: "특수/도감" }),
+                                      r.jsxs("span", { className: "font-sans", style: { display: "block", fontSize: 9, fontWeight: 700, color: "#fff", whiteSpace: "nowrap", letterSpacing: -0.3, lineHeight: 1.2, textAlign: "center", padding: "0 3px", textShadow: "0 1px 2px rgba(0,0,0,.4)" }, children: ["특수", r.jsx("span", { style: { fontSize: "0.75em", margin: "0 2px", opacity: 0.85 }, children: "/" }), "도감", r.jsx("br", {}), "미끼"] }),
                               ],
                             }),
                             /* 개수 뱃지: 항상 버튼 위 가운데 (flex 정렬). 특수만 = 보라, 도감만 = 파랑, 둘 다 켜거나 둘 다 꺼지면 "특수/도감" */
@@ -24554,7 +24554,7 @@ Error generating stack: ` +
                                 children: r.jsx("span", {
                                   className: "font-sans font-bold text-white",
                                   style: { display: "inline-flex", alignItems: "center", justifyContent: "center", minWidth: 20, height: 20, padding: "0 6px", borderRadius: 999, background: z && dexBaitOn ? "linear-gradient(90deg,#a21caf,#1d4ed8)" : z ? "#a21caf" : dexBaitOn ? "#1d4ed8" : "#0d2f63", border: "2px solid #fff", fontSize: 11, lineHeight: 1, whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums" },
-                                  children: !!z === !!dexBaitOn ? `${cnt(e.specialBait)}/${cnt(e.dexBait ?? 0)}` : cnt(z ? e.specialBait : e.dexBait ?? 0),
+                                  children: !!z === !!dexBaitOn ? [cnt(e.specialBait), r.jsx("span", { style: { fontSize: "0.55em", fontWeight: 500, margin: "0 1.5px", opacity: 0.75 }, children: "/" }), cnt(e.dexBait ?? 0)] : cnt(z ? e.specialBait : e.dexBait ?? 0),
                                 }),
                               }))((n) => (n > 99 ? "99+" : `${n}`)),
                             r.jsx("span", {
