@@ -66,21 +66,24 @@ as $$
     left join saves s on s.user_id = p.id
   ),
   -- 이상 수치 걸러내기: 저장은 게임 화면이 쓰므로 조작할 수 있다. 잡은 수로는 도달할 수 없는 레벨,
-  -- 210종을 넘는 도감(우주·유령·토이마을 포함 210종), 잡은 수보다 많은 도감·콤보는 랭킹에서 뺀다(본인 화면에는 그대로 보임, 마스터는 제외 안 함).
-  -- 레벨 lv 까지 필요한 누적 경험치 = 210 × (1.42^(L-1) − 1) / 0.42 (L = min(lv, 20))
-  --   + Lv.20 넘으면 210 × 1.42^19 × (1.12^(lv-20) − 1) / 0.12, 한 마리당 넉넉히 3000 까지 인정 (app.js gr 과 같은 곡선)
+  -- 270종을 넘는 도감(초보~예리 30종씩 + 우주·유령·토이 50종씩 = 270종), 잡은 수보다 많은 도감·콤보는 랭킹에서 뺀다(본인 화면에는 그대로 보임, 마스터는 제외 안 함).
+  -- 레벨 lv 까지 필요한 누적 경험치 = 레벨 1칸 경험치(app.js LV_EXP 와 같은 표)를 1 ~ lv-1 까지 더한 값, 한 마리당 넉넉히 3000 까지 인정
   r2 as (
     select r.* from r
     where r.is_admin
       or r.id = auth.uid()
       or (
         r.lv between 1 and 500
-        and r.dex <= 210
+        and r.dex <= 270
         and r.dex <= r.catches
         and r.best_combo <= r.catches
-        and 210 * (power(1.42::float8, least(r.lv, 20) - 1) - 1) / 0.42
-            + 210 * power(1.42::float8, 19) * (power(1.12::float8, greatest(least(r.lv, 500) - 20, 0)) - 1) / 0.12
-            <= r.catches * 3000.0 + 5000
+        and (
+          select coalesce(sum(
+            case when l < 5 then 1660 when l < 10 then 4940 when l < 15 then 11410 when l < 20 then 20020
+                 when l < 25 then 65640 when l < 30 then 114520 when l < 35 then 189590
+                 else 189590 * power(1.05::float8, l - 34) end), 0)
+          from generate_series(1, least(r.lv, 500) - 1) as l
+        ) <= r.catches * 3000.0 + 5000
       )
   ),
   -- AI 계정(AUTO_IDS 3명) 콤보: 실제 값을 쓰되 3위보다 위로는 못 올라간다.
