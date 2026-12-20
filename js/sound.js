@@ -588,7 +588,13 @@
     6: "assets/bgm/village-6.mp3", // 유령마을 (Spooky Town Loop)
     7: "assets/bgm/village-7.mp3", // 토이마을 (Neon Toy Factory)
     8: "assets/bgm/village-8.mp3", // 요리마을 (Hyper-Bright Groove)
-    9: "assets/bgm/village-9.mp3", // 산타마을 이벤트 (Sleigh Bells and Bouncy Toys)
+    // 이벤트 마을(9): 한국 시간 1/1~1/14 는 새해마을(새해이벤트), 그 밖엔 산타마을 (Sleigh Bells and Bouncy Toys)
+    get 9() {
+      // app.js 의 FEvKind: 날짜 + 마스터 미리보기까지 반영. 없으면 날짜로만
+      var md = new Date(Date.now() + 32400000).toISOString().slice(5, 10);
+      var ny = window.FEvKind ? window.FEvKind() === "ny" : md >= "01-02" && md <= "01-14";
+      return ny ? "assets/bgm/newyear.mp3" : "assets/bgm/village-9.mp3";
+    },
     aquarium: "assets/bgm/aquarium.mp3?v=3", // 수족관 하우스 (Whispers of Twilight 재연주 Cover, 2분 20초)
     boss: "assets/bgm/boss.mp3?v=2", // 보스전 (Suno "Golden Snail Showdown" 하이라이트 25초)
   };
