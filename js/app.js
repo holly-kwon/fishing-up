@@ -25771,7 +25771,7 @@ Error generating stack: ` +
                             r.jsx("img", {
                               src: od[n.id],
                               alt: "",
-                              className: "h-8 w-8 rounded-lg object-cover",
+                              className: "h-8 w-8 shrink-0 rounded-full object-cover object-center" /* 낚시터 목록과 같은 원형 */,
                             }),
                             " ",
                             n.name,
