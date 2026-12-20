@@ -16312,12 +16312,14 @@ Error generating stack: ` +
     /* 지금 마을에서 던질 수 있는 미끼 수 (초보마을 Lv.4 이하는 새싹 미끼 포함) */
     baitHere = (s) => baitOf(s, s?.zone) + (starterOk(s) ? (s?.starterBait ?? 0) : 0),
     /* 미끼가 떨어졌을 때 바로 살 묶음: Lv.4 이하 초보마을은 스타터팩, 그 밖에는 그 마을 미끼 */
+    /* 꿀떡(체리) 계정은 마을 미끼값 10% (2026-12-20) */
+    baitCost = (p) => (ZONE_UNLOCK_IDS.includes(window.FOnline?.user?.id) ? Math.max(1, Math.round(p * 0.1)) : p),
     baitPack = (s) =>
       starterOk(s)
         ? { key: 0, ...BAIT[0] }
         : s.zone === SANTA_Z
-          ? { key: SANTA_Z, ...BAIT[SANTA_Z], price: santaBaitPrice(s) }
-          : { key: s.zone, ...BAIT[s.zone] },
+          ? { key: SANTA_Z, ...BAIT[SANTA_Z], price: baitCost(santaBaitPrice(s)) }
+          : { key: s.zone, ...BAIT[s.zone], price: baitCost(BAIT[s.zone].price) },
     buyPack = (y, k) => (k === 0 ? (y.starterBait = (y.starterBait ?? 0) + 20) : (y.baits[k] = baitOf(y, k) + 20));
   var BAIT_IMGS = {
     0: "assets/bait/bait_0.webp",
@@ -27520,7 +27522,7 @@ Error generating stack: ` +
       n = santaBoxes(t),
       owned = !!t.xmasFrame,
       shownN = owned ? XMAS_GOAL : n,
-      price = santaBaitPrice(t),
+      price = baitCost(santaBaitPrice(t)),
       here = t.zone === SANTA_Z,
       line = (txt) => r.jsx("div", { className: "font-sans text-[12px] font-bold", style: { color: "#1d3252", lineHeight: 1.45 }, children: txt });
     return r.jsx("div", {
@@ -28485,7 +28487,7 @@ Error generating stack: ` +
                   restZones = allZones.filter((z) => z !== curZone),
                   renderBaitCard = (z) => {
                     let isSanta = z === SANTA_Z,
-                      b = isSanta ? { ...BAIT[SANTA_Z], price: santaBaitPrice(t) } : BAIT[z],
+                      b = isSanta ? { ...BAIT[SANTA_Z], price: baitCost(santaBaitPrice(t)) } : { ...BAIT[z], price: baitCost(BAIT[z].price) },
                       zn = isSanta ? SANTA_ZONE : os.find((o) => o.id === z),
                       locked = !isSanta && !zoneOpen(t, z),
                       here = z === t.zone && !(z === 1 && starterOk(t) && (t.starterBait ?? 0) > 0);
