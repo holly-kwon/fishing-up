@@ -29334,6 +29334,23 @@ Error generating stack: ` +
             }),
           ],
         }),
+        /* 채팅 상단 고정 공지 (KST 날짜가 맞는 날만) */
+        new Date(Date.now() + 32400000).toISOString().slice(5, 10) === "12-20" &&
+          r.jsx("div", {
+            style: {
+              flexShrink: 0,
+              padding: "3px 8px",
+              borderRadius: 8,
+              background: "rgba(236, 72, 153, 0.32)",
+              border: "1px solid rgba(249, 168, 212, 0.75)",
+              color: "#fff",
+              fontSize: 11.5,
+              fontWeight: 800,
+              textAlign: "center",
+              wordBreak: "keep-all",
+            },
+            children: "🎉 12월 20일 문지빵닝 생일 축하해요! 🎂🎉",
+          }),
         viewMode > 0 &&
           r.jsx("div", {
             ref: listRef,
