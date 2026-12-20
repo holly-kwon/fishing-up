@@ -278,7 +278,14 @@ async function doAquarium(st) {
     st.aqLiked.push(p.id); n--;
   }
   if (st.aqCommented < 3 && Math.random() < 0.6 && order.length) {
-    const p = order[0];
+    /* 그 방명록에 로드가 쓴 오늘(한국 날짜) 글이 이미 있으면 건너뜀 — Duet 쪽 로드가 쓴 글 포함 (2026-12-21) */
+    const wroteToday = async (q) => {
+      const soc = await rpc("get_aquarium_social", { target_id: q.id }).catch(() => null);
+      return (soc?.comments || []).some((c) => c.author_id === myId() && c.created_at && new Date(c.created_at).toLocaleDateString("sv-SE", { timeZone: "Asia/Seoul" }) === day);
+    };
+    let p = null;
+    for (const q of order.slice(0, 6)) { if (!(await wroteToday(q))) { p = q; break; } log(`aquarium: ${q.nickname} 방명록엔 오늘 이미 씀 → 넘김`); }
+    if (!p) return log("aquarium: 오늘 쓸 방명록 없음");
     const body = pick(L.GUEST[p.nickname] || L.GUEST.other);
     log(`aquarium: 방명록 → ${p.nickname}: ${body}`);
     if (!DRY) { try { await rpc("comment_aquarium", { target_id: p.id, comment_body: body }); } catch (e) { log("  ", e.message); } }
@@ -341,7 +348,11 @@ async function doPlay() {
     const end = Date.now() + minutes * 60 * 1000;
     let casts = 0, catches = 0, misses = 0, stuck = 0, bought = 0;
     log(`play: 시작, 약 ${Math.round(minutes)}분`);
+    let errs = 0;
     while (Date.now() < end) {
+     try {
+      /* 다른 곳(Duet 쪽 로드)에서 같은 계정으로 들어오면 게임이 이 창을 막음 → 다투지 않고 끝 */
+      if (await page.$("#fup-dup-kick")) { log("play: 다른 곳에서 로드 접속 중(중복 접속 창) → 끝"); break; }
       await mute(page);
       // 미끼 떨어짐 창: 아껴 쓰기 — 판당 최대 2팩, 돈 모자라면 먼저 팔고, 그래도 없으면 끝
       const buy = await page.$('button[aria-label$=" 20개 사기"]');
@@ -383,6 +394,14 @@ async function doPlay() {
       if (result === "catch") catches++; else if (result === "miss") misses++; else casts--;
       await sleep(rnd(1.5, 3.5) * 1000);
       await closePopups(page);
+      errs = 0;
+     } catch (e) {
+      /* 한 판 도중 오류(창 새로고침·중복 접속 등): 3번까지 다시 해 보고, 중복 접속이면 끝 */
+      if (await page.$("#fup-dup-kick").catch(() => null)) { log("play: 다른 곳에서 로드 접속 중(중복 접속 창) → 끝"); break; }
+      log("play: 오류, 다시 시도 —", e.message.split("\n")[0]);
+      if (++errs >= 3) throw e;
+      await sleep(5000);
+     }
     }
     log(`play: 끝 — 던짐 ${casts} · 잡음 ${catches} · 놓침 ${misses} · 미끼 ${bought}팩`);
     await shot("last");
