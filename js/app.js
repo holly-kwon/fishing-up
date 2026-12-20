@@ -20786,7 +20786,7 @@ Error generating stack: ` +
     bgToy = "assets/bg-toy.webp",
     bgFood = "assets/bg-food.webp?v=2",
     bgSanta = "assets/bg-santa.webp",
-    bgNewYear = "assets/bg-newyear.webp",
+    bgNewYear = "assets/bg-newyear.webp?v=2",
     O3 = "assets/jaeyong-face.webp",
     j3 = "assets/hayoung-face.webp",
     q3 = "assets/yeri-face.webp",
@@ -22206,7 +22206,7 @@ Error generating stack: ` +
       }
       /* 산타 선물상자: 2%(Perfect 3%), 60마리째에는 확정 (25개를 1시간 만에 다 모아서 낮춤) */
       let santaHere = e.zone === SANTA_Z && santaInfo().on,
-        gotBox = santaHere && (Math.random() < (K ? 0.08 : 0.05) || santaPity(e) + 1 >= SANTA_PITY),
+        gotBox = santaHere && (!!santaInfo().preview /* 마스터 미리보기: 낚을 때마다 나옴(개수는 저장 안 함) */ || Math.random() < (K ? 0.08 : 0.05) || santaPity(e) + 1 >= SANTA_PITY),
         boxN = santaBoxes(e) + (gotBox && !santaInfo().preview ? 1 : 0);
       let yt =
           Math.round((v.minCm + Math.random() * (v.maxCm - v.minCm)) * 10) / 10,
@@ -27646,6 +27646,69 @@ Error generating stack: ` +
     });
   }
   /* 산타마을 이벤트 창: 선물상자 수·프레임 교환·산타 미끼 구입·산타마을 바로가기 */
+  /* 새해 출석 도장판 (1/1 9시 ~ 1/14, 하루 1칸, 7칸). 보상 값은 임시안 — 확정 전 */
+  var NY_ATT = [{ c: 2000 }, { b: 5 }, { c: 2000 }, { b: 5 }, { c: 2000 }, { b: 5 }, { box: 3 }];
+  function nyAttDays(t, si) {
+    return t.nyAtt?.y === si.year ? t.nyAtt.d : [];
+  }
+  function NyAttendBoard({ t, si, update, say }) {
+    let days = nyAttDays(t, si),
+      today = days.includes(si.day),
+      full = days.length >= NY_ATT.length,
+      th = evConf().th,
+      label = (rw) => (rw.c ? `${(rw.c / 1000).toLocaleString()}천` : rw.b ? `미끼 ${rw.b}` : `🐑×${rw.box}`),
+      icon = (rw) => (rw.c ? r.jsx("img", { src: "assets/design/icon_coin.webp", alt: "", style: { width: 22, height: 22, objectFit: "contain" } }) : rw.b ? r.jsx(rg, { size: 22, zone: SANTA_Z }) : r.jsx("img", { src: "assets/ny_pouch.webp", alt: "", style: { width: 24, height: 24, objectFit: "contain" } }));
+    return r.jsxs("div", {
+      className: "rounded-2xl px-2 py-2",
+      style: { marginTop: 4, background: "#fff", border: `2px solid ${th.soft}` },
+      children: [
+        r.jsx("div", { className: "text-[13px] font-black", style: { color: th.deep }, children: `📅 새해 출석 도장 ${days.length}/${NY_ATT.length}` }),
+        r.jsx("div", {
+          className: "mt-1.5 grid gap-1",
+          style: { gridTemplateColumns: "repeat(7, minmax(0,1fr))" },
+          children: NY_ATT.map((rw, i) =>
+            r.jsxs(
+              "div",
+              {
+                className: "relative flex flex-col items-center justify-center rounded-xl",
+                style: { height: 58, background: i < days.length ? th.bg2 : i === 6 ? "#fff7e0" : "#f8fafc", border: `1.5px solid ${i === 6 ? th.main : th.soft}` },
+                children: [
+                  r.jsx("div", { className: "text-[9px] font-black text-slate-500", children: `${i + 1}일` }),
+                  icon(rw),
+                  r.jsx("div", { className: "text-[9px] font-black", style: { color: th.deep }, children: label(rw) }),
+                  i < days.length && r.jsx("div", { className: "absolute inset-0 flex items-center justify-center text-[26px]", style: { color: th.main, opacity: 0.85 }, children: "✔" }),
+                ],
+              },
+              i,
+            ),
+          ),
+        }),
+        r.jsx(Qt, {
+          ariaLabel: "오늘 출석 도장 찍기",
+          className: "mt-2 w-full py-1.5 text-[13px]",
+          disabled: !!si.preview || !si.on || today || full,
+          onClick: () => {
+            let rw = NY_ATT[days.length];
+            update((v) => {
+              let d = nyAttDays(v, si);
+              if (d.includes(si.day) || d.length >= NY_ATT.length) return v;
+              v.nyAtt = { y: si.year, d: [...d, si.day] };
+              if (rw.c) v.coins += rw.c;
+              if (rw.b) v.baits = { ...v.baits, [SANTA_Z]: baitOf(v, SANTA_Z) + rw.b };
+              if (rw.box) {
+                if (v.santaYear !== si.year) ((v.santaYear = si.year), (v.santaBoxes = 0), (v.santaPity = 0));
+                v.santaBoxes = (v.santaBoxes ?? 0) + rw.box;
+              }
+              return v;
+            });
+            Snd("coins");
+            say(rw.c ? `출석 선물 ${rw.c.toLocaleString()}코인!` : rw.b ? `출석 선물 ${BAIT[SANTA_Z].name} ${rw.b}개!` : `출석 선물 복주머니 ${rw.box}개!`);
+          },
+          children: si.preview ? "1월 1일 오전 9시부터 출석할 수 있어요" : full ? "출석 완료! 🎉" : today ? "오늘 출석 완료 · 내일 또 와요" : `${days.length + 1}일째 출석 도장 찍기`,
+        }),
+      ],
+    });
+  }
   function SantaEvent({ s: t, update, say, close, go, hideToday }) {
     let si = santaInfo(),
       ec = evConf(),
@@ -27666,6 +27729,8 @@ Error generating stack: ` +
         className: "relative w-full animate-[pop_.3s_ease-out] rounded-[26px] text-center",
         style: {
           maxWidth: 310,
+          maxHeight: "calc(100dvh - 40px)",
+          overflowY: "auto",
           padding: "18px 16px 14px",
           background: `linear-gradient(180deg, ${evConf().th.bg1} 0%, ${evConf().th.bg2} 100%)`,
           border: `3px solid ${evConf().th.main}`,
@@ -27751,6 +27816,7 @@ Error generating stack: ` +
               }),
             ],
           }),
+          si.kind === "ny" && r.jsx(NyAttendBoard, { t, si, update, say }),
           r.jsx(Qt, {
             ariaLabel: `${ec.zone}로 가기`,
             className: "w-full py-2.5 text-[15px]",
