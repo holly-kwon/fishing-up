@@ -26314,7 +26314,7 @@ Error generating stack: ` +
           let all = JSON.parse(localStorage.getItem("fup_aqua_social_v1") || "{}"),
             row = all[ownerId] ?? { likes: 0, likeMap: {}, comments: [] },
             nick = window.FOnline?.profile?.nickname || "나";
-          row.comments = [{ id: Date.now(), author_id: myId, author_name: nick, author_title: myTitle, body: txt }, ...(row.comments ?? [])].slice(0, 30);
+          row.comments = [{ id: Date.now(), author_id: myId, author_name: nick, author_title: myTitle, body: txt, created_at: new Date().toISOString() }, ...(row.comments ?? [])].slice(0, 30);
           all[ownerId] = row;
           localStorage.setItem("fup_aqua_social_v1", JSON.stringify(all));
           setSocial(loadLocalSocial());
@@ -27042,8 +27042,30 @@ Error generating stack: ` +
                     ? [...(cmtExpanded ? social.comments : social.comments.slice(0, 2))].reverse().map((c2) => {
                         let isMine = c2.author_id && c2.author_id === myId,
                           tId = c2.author_title ?? rankTitles[c2.author_id] ?? (isMine ? myTitle : null),
-                          tIcon = tId ? titleIcon(tId) : "";
-                        return r.jsx(
+                          tIcon = tId ? titleIcon(tId) : "",
+                          /* 날짜 알약 (카톡처럼): 그날 첫 댓글 위에만. 바로 앞(더 오래된) 댓글과 한국 날짜가 다를 때 */
+                          kDay = (c) => {
+                            let ts = c?.created_at ? Date.parse(c.created_at) : typeof c?.id === "number" && c.id > 1e12 ? c.id : NaN;
+                            return isNaN(ts) ? null : new Date(ts + 9 * 3600e3);
+                          },
+                          d0 = kDay(c2),
+                          older = social.comments[social.comments.indexOf(c2) + 1],
+                          d1 = kDay(older),
+                          showDay = d0 && (!d1 || d0.toISOString().slice(0, 10) !== d1.toISOString().slice(0, 10));
+                        return [
+                          showDay &&
+                            r.jsx(
+                              "div",
+                              {
+                                style: { display: "flex", justifyContent: "center", margin: "2px 0" },
+                                children: r.jsx("span", {
+                                  style: { borderRadius: 999, background: "rgba(100,116,139,.18)", color: "#64748b", fontSize: 10, fontWeight: 600, padding: "2px 10px", lineHeight: 1.4 },
+                                  children: `${d0.getUTCFullYear()}년 ${d0.getUTCMonth() + 1}월 ${d0.getUTCDate()}일 ${"일월화수목금토"[d0.getUTCDay()]}요일`,
+                                }),
+                              },
+                              "day-" + c2.id,
+                            ),
+                          r.jsx(
                           "div",
                           {
                             style: { display: "flex", alignItems: "center", justifyContent: "flex-start", gap: 10, fontSize: 13, lineHeight: 1.35 },
@@ -27125,7 +27147,7 @@ Error generating stack: ` +
                                     }),
                           },
                           c2.id,
-                        );
+                        )];
                       })
                     : r.jsx("div", { style: { textAlign: "center", padding: "6px 0", fontSize: 11, fontWeight: 600, color: "#94a3b8" }, children: socialReady ? "첫 방명록 댓글을 남겨보세요!" : "방명록 불러오는 중…" }),
                 }),
