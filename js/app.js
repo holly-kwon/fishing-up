@@ -22033,6 +22033,18 @@ Error generating stack: ` +
           total = rest + odds[5];
         odds = odds.slice(0, 5).map((x) => (x * (total - 1.2)) / rest).concat(1.2);
       }
+      /* 도감 미끼: 이 마을에 안 잡은 전설·신화가 남아 있으면 그 등급도 올림 (2026-12-20)
+         전설 ×1.2 · 신화: 특수+도감 = 조건+특수와 같은 표(신화 4%), 조건+특수+도감 = 신화 5%, 도감만 = ×1.5 (최대 5%) */
+      if (dexB && v.zone !== SANTA_Z) {
+        let mythLeft = myth && !v.dex.includes(myth.id),
+          legLeft = O.some((K) => K.grade === "전설" && !v.dex.includes(K.id));
+        if (mythLeft) {
+          if (M && cond) odds[5] = 5;
+          else if (M) odds = GRADE_ODDS.condSpecial.slice();
+          else odds[5] = Math.min(5, odds[5] * 1.5);
+        }
+        if (legLeft) odds[4] *= 1.2;
+      }
       /* 펫·칭호·찌 강화·핫타임 보너스는 레어 이상 등급을 더 키움 */
       let bonus =
         _s.rare +
