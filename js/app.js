@@ -24825,7 +24825,7 @@ Error generating stack: ` +
                                     children: [
                                       `+${Rt(bt.coins(e.lv))}코인 · 점수 +${bt.pts}`,
                                       r.jsx("br", {}),
-                                      `특미 ${Math.round(bt.bait * 100)}% · 조각 ${Math.round(bt.pieces * 100)}% · 도미 ${Math.round(bt.dexBait * 100)}%`,
+                                      `특수 미끼 ${Math.round(bt.bait * 100)}% · 조각 ${Math.round(bt.pieces * 100)}% · 도감 미끼 ${Math.round(bt.dexBait * 100)}%`,
                                     ],
                                   }),
                                 ],
@@ -25996,8 +25996,15 @@ Error generating stack: ` +
   /* 강화 비용 (lv = 지금 단계, 다음 단계로 올리는 값)
      초반: 낚싯대 1,000 + 단계당 800 · 황금 찌 800 + 단계당 600 · 가방 1,000 + 단계당 1,000 · 수족관 별도 테이블 */
   const UPG_BASE = { rod: 350, bobberLv: 300, bagLv: 400, house: 1500 };
+  /* 후반 강화 비용 인상 (2026-12-20): 코인이 쌓이는데 쓸 곳이 없어서. 낚싯대·찌 15~19단계, 가방 20~29단계 */
+  const UPG_LATE = {
+    rod: { 15: 30000, 16: 40000, 17: 50000, 18: 65000, 19: 80000 },
+    bobberLv: { 15: 30000, 16: 40000, 17: 50000, 18: 65000, 19: 80000 },
+    bagLv: { 20: 35000, 21: 45000, 22: 55000, 23: 65000, 24: 75000, 25: 85000, 26: 95000, 27: 105000, 28: 115000, 29: 125000 },
+  };
   function upgCost(lv, key) {
     if (key === "house") return AQUA_UPG_COSTS[Math.max(1, lv)] ?? 0;
+    if (UPG_LATE[key]?.[lv]) return UPG_LATE[key][lv];
     let n = Math.max(1, lv) - 1,
       base = UPG_BASE[key] ?? 0,
       steep = lv <= 10 ? lv * base : Math.round((lv * base * (1 + (lv - 10) * (key === "bagLv" ? 0.25 : 0.35))) / 10) * 10,
