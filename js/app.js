@@ -16303,7 +16303,8 @@ Error generating stack: ` +
     /* 마스터도 일반 유저처럼: 레벨·도감으로 직접 연 마을만 '내 마을'. 못 연 마을은 구경 낚시
        (갈 수 있고 낚을 수 있지만 미끼 안 듦 · 도감·기록·경험치·코인 안 쌓임) — 2026-12-20 */
     earnedZone = (s, id) => (s?.lv ?? 1) >= (os.find((o) => o.id === id)?.minLv ?? 1) || id <= dexTopZone(s),
-    visitOnly = (s) => zoneUnlocked() && s?.zone !== SANTA_Z && !earnedZone(s, s?.zone ?? 1),
+    /* 구경 낚시는 마스터만. 꿀떡(체리) 계정은 예전처럼 모든 마을에서 정상 낚시 (2026-12-20) */
+    visitOnly = (s) => isAdmin() && s?.zone !== SANTA_Z && !earnedZone(s, s?.zone ?? 1),
     openTopZone = (s) => Math.max(topZone(s?.lv), dexTopZone(s)) /* 핫타임도 직접 연 마을 안에서만 (마스터 포함) */,
     baitOf = (s, z) => s?.baits?.[z] ?? 0,
     /* 새싹 미끼를 지금 쓸 수 있나: Lv.4 이하 + 초보마을 */
@@ -21267,7 +21268,7 @@ Error generating stack: ` +
     /* 마스터 공평 플레이 (2026-12-20): 직접 안 연 마을 물고기의 도감·기록·도감 보상을 지움.
        레벨로 연 마을부터, 도감을 다 채운 마을 바로 다음까지만 인정 (일반 유저와 같은 규칙). */
     H.useEffect(() => {
-      if (!e || !zoneUnlocked()) return;
+      if (!e || !isAdmin()) return;
       let top = topZone(e.lv);
       while (top < os.length && rs.filter((f) => f.zone === top).every((f) => e.dex.includes(f.id))) top++;
       let bad = new Set(rs.filter((f) => f.zone > top && f.zone !== SANTA_Z).map((f) => f.id));
@@ -21280,6 +21281,14 @@ Error generating stack: ` +
         return v;
       });
     }, [!!e, e?.lv, e?.dex?.length, window.FOnline?.isAdmin]);
+    /* 꿀떡(체리) 계정: 랭킹·프로필 도감 수는 레벨·도감으로 연 마을 물고기만 셈 (ranking.sql 이 rankDex 를 우선 사용) */
+    H.useEffect(() => {
+      if (!e || isAdmin() || !ZONE_UNLOCK_IDS.includes(window.FOnline?.user?.id)) return;
+      let top = topZone(e.lv);
+      while (top < os.length && rs.filter((f) => f.zone === top).every((f) => e.dex.includes(f.id))) top++;
+      let n = e.dex.filter((id) => (rs.find((f) => f.id === id)?.zone ?? 1) <= top).length;
+      if (e.rankDex !== n) Dt((v) => ((v.rankDex = n), v));
+    }, [!!e, e?.lv, e?.dex?.length]);
     /* 수족관 신규 댓글 실시간 확인 + 읽음 동기화 (하트는 뱃지 알림 제외) */
     H.useEffect(() => {
       if (!e) return;

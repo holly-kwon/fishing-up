@@ -50,7 +50,9 @@ as $$
         then greatest(coalesce((s.data->>'weeklyCombo')::int, 0), coalesce((s.data->>'bestCombo')::int, 0))
         when (s.data->>'weeklyRankWeek')::int = floor((extract(epoch from now()) + 259200) / 604800)::int
         then coalesce((s.data->>'weeklyCombo')::int, 0) else 0 end as best_combo,
-      coalesce(case when jsonb_typeof(s.data->'dex') = 'array' then jsonb_array_length(s.data->'dex') end, 0) as dex,
+      -- rankDex: 전 마을 입장 계정(꿀떡)은 열린 마을 기준 도감 수를 따로 저장 → 있으면 그걸 씀
+      coalesce(case when jsonb_typeof(s.data->'rankDex') = 'number' then (s.data->>'rankDex')::int end,
+               case when jsonb_typeof(s.data->'dex') = 'array' then jsonb_array_length(s.data->'dex') end, 0) as dex,
       -- 랭킹 팝업용: 그 캐릭터가 지금 입은 것만 (아이템·코디·슈트 id). 돈·가방 등 다른 저장 정보는 넘기지 않는다
       jsonb_build_object(
         'equip', s.data->'equip'->p."char",
