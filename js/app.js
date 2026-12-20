@@ -24544,7 +24544,7 @@ Error generating stack: ` +
                                   : z || dexBaitOn
                                     ? r.jsx("span", { style: { display: "block" }, children: r.jsx(rg, { size: 40, purple: dexBaitOn ? "dex" : !0 }) })
                                     : /* OFF: 미끼 그림 없이 글자만 */
-                                      r.jsxs("span", { className: "font-sans", style: { display: "block", fontSize: 9, fontWeight: 700, color: "#fff", whiteSpace: "nowrap", letterSpacing: -0.3, lineHeight: 1.2, textAlign: "center", padding: "0 3px", textShadow: "0 1px 2px rgba(0,0,0,.4)" }, children: ["특수", r.jsx("span", { style: { fontSize: "0.75em", margin: "0 2px", opacity: 0.85 }, children: "/" }), "도감", r.jsx("br", {}), "미끼"] }),
+                                      r.jsxs("span", { className: "font-sans", style: { display: "block", position: "relative", top: 3, fontSize: 9, fontWeight: 700, color: "#fff", whiteSpace: "nowrap", letterSpacing: -0.3, lineHeight: 1.2, textAlign: "center", padding: "0 3px", textShadow: "0 1px 2px rgba(0,0,0,.4)" }, children: ["특수", r.jsx("span", { style: { fontSize: "0.75em", margin: "0 2px", opacity: 0.85 }, children: "/" }), "도감", r.jsx("br", {}), "미끼"] }),
                               ],
                             }),
                             /* 개수 뱃지: 항상 버튼 위 가운데 (flex 정렬). 특수만 = 보라, 도감만 = 파랑, 둘 다 켜거나 둘 다 꺼지면 "특수/도감" */
