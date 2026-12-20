@@ -21106,8 +21106,7 @@ Error generating stack: ` +
         setBossLeft(0);
         Dt((yt) => ((yt.bossGauge = isLocalTest ? 20 : 0), yt));
         Snd("escape");
-        bs("시간 초과!", "miss", `보스 체력 ${Math.max(1, Math.round(bossHpRef.current))}% 남기고 도망갔어요`, !0);
-        i("idle");
+        bossLoseCard("시간 초과", bossHpRef.current);
       }, 200);
       return () => window.clearInterval(id);
     }, [n]);
@@ -22186,7 +22185,7 @@ Error generating stack: ` +
         X = gaugeHalf(O),
         B = Math.abs(Md(O) - gaugeCenter(O));
       if (B > X) {
-        (bs("Miss", "miss", visitOnly(e) ? "물고기가 도망갔어요" : `물고기가 도망갔어요 · ${Mr.current?.special ? "특수 미끼" : "미끼"} -1`),
+        (bs("Miss", "miss", visitOnly(e) ? "물고기가 도망갔어요" : `물고기가 도망갔어요 · ${Mr.current?.special ? "특수 미끼" : "미끼"} -1`, !0) /* 오래 보여줌(3초): 짧으면 결과 없이 미끼만 사라진 것처럼 보였음 */,
           Snd("miss"),
           vib([25, 30, 25]),
           window.setTimeout(() => Snd("escape"), 250),
@@ -22463,6 +22462,21 @@ Error generating stack: ` +
       }
       setBossPick(!0);
     }
+    /* 보스 패배 결과 카드 (기회를 다 씀 · 시간 초과) — 예전엔 가운데 문구만 잠깐 떠서 결과 없이 끝난 것처럼 보였음 */
+    function bossLoseCard(head, hp) {
+      let bt = bossTier ?? BOSS_TIERS[1];
+      (T({
+        icon: r.jsx("img", { src: bt.angry, alt: bt.name, className: "object-contain", style: { width: 132, height: 126, marginTop: 2, maxWidth: "none" } }),
+        grade: "전설",
+        bossColor: bt.badgeBg,
+        gradeLabel: `BOSS · ${bt.label}`,
+        boss: !0,
+        title: `${jo(bt.name, "이", "가")} 도망갔어요`,
+        lines: [`${head} · 보스 체력 ${Math.max(1, Math.round(hp))}% 남음`, "보상 없음 · 물고기 20마리를 낚으면 다시 도전"],
+      }),
+        S(!1),
+        i("result"));
+    }
     function startBoss(tier) {
       let bt = tier ?? BOSS_TIERS[1];
       setBossTier(bt);
@@ -22493,8 +22507,7 @@ Error generating stack: ` +
         if (left <= 0) {
           Dt((yt) => ((yt.bossGauge = isLocalTest ? 20 : 0), yt));
           Snd("escape");
-          bs("기회를 다 썼어요!", "miss", `보스 체력 ${Math.max(1, Math.round(cd))}% 남기고 도망갔어요`, !0);
-          i("idle");
+          bossLoseCard("기회를 다 썼어요", cd);
           return;
         }
         (Snd("miss"), m(`빗나감! 남은 기회 ${left}번`));
