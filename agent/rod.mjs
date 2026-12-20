@@ -85,10 +85,46 @@ async function rpc(name, body = {}) {
   return j;
 }
 const getChat = async () => (await rpc("get_global_chat")) || [];
-async function say(line) {
-  log("  >", line);
-  if (!DRY) await rpc("send_global_chat", { chat_body: line.slice(0, 80) });
+/* 자동 실행이 보낸 말 기록: 채팅에 로드 말이 있는데 여기 없으면 다른 곳(Duet·사람)에서 로드로 말한 것 */
+function remember(st, body) {
+  st.sent = [...(st.sent || []), { b: body, t: Date.now() }].slice(-60);
 }
+async function say(st, line) {
+  const body = line.slice(0, 80);
+  log("  >", body);
+  if (!DRY) { await rpc("send_global_chat", { chat_body: body }); remember(st, body); }
+}
+
+/* ---------- 채팅 흐름 읽기 ---------- */
+const OTHER_ROD_MIN = 20; // 다른 곳 로드가 이 분 안에 말했으면 자동 채팅은 쉼
+const t = (c) => new Date(c.created_at).getTime();
+const mine = (c) => c.author_id === myId();
+/* 이 로드 말을 자동 실행이 보냈나 (같은 글 + 3분 안) */
+const sentByMe = (st, c) => (st.sent || []).some((x) => x.b === c.body && Math.abs(x.t - t(c)) < 3 * 60e3);
+/* 다른 곳에서 방금 로드로 말했나 */
+function otherRodActive(st, chat) {
+  const recent = chat.filter((c) => mine(c) && Date.now() - t(c) < OTHER_ROD_MIN * 60e3);
+  return recent.some((c) => !sentByMe(st, c));
+}
+/* c 바로 앞 말(시간순). chat 은 최신이 앞 */
+const before = (chat, c) => chat[chat.indexOf(c) + 1];
+/* 말 종류 */
+const isQuestion = (b) => /^[?？!]+$|\?$|뭐가|뭔데|뭔소리|무슨|왜요|왜\?|엥|응\?|진짜\?|그게/.test(b);
+/* 되물음("?", "뭐가?", "무슨 말") — 내 말을 못 알아들었을 때 */
+const isHuh = (b) => /^[?？!.]+$|^(뭐가|뭔데|뭔소리|무슨 ?말|엥|응|네|에)\??$|무슨 소리|무슨 말/.test(b.trim());
+/* 로드에게 묻는 흔한 질문 → 답 묶음 이름 */
+const askKind = (b) =>
+  /축하|ㅊㅋ/.test(b) ? "CONGRATS"
+  : /잘자|굿밤|간다|ㅂㅂ|바이/.test(b) ? "BYE"
+  : !isQuestion(b) ? null
+  : /뭐해|뭐함|뭐하/.test(b) ? "DOING" : /몇|레벨|렙|랭킹/.test(b) ? "SCORE" : /어디|마을/.test(b) ? "WHERE" : null;
+const isGreet = (b) => /안녕|ㅎㅇ|하이|반가|왔어|등장/.test(b);
+const isThanks = (b) => /고마|감사|ㄳ|땡큐/.test(b);
+const callsRod = (b) => /로드|roro/i.test(b);
+/* 다른 사람 이름을 부르고 로드는 안 부름 → 남들끼리 대화 */
+const toSomeoneElse = (chat, c) => !callsRod(c.body) && chat.some((x) => x.author_name && x.author_name !== c.author_name && x.author_name !== NAME && x.author_name.length >= 2 && c.body.includes(x.author_name));
+/* 이 말이 로드에게 한 말인가: 로드를 부르거나, 바로 앞 말이 로드 말 */
+const atRod = (chat, c) => callsRod(c.body) || (before(chat, c) && mine(before(chat, c)));
 
 /* ---------- 말 고르기 ---------- */
 const hasBatchim = (w) => { const c = w.charCodeAt(w.length - 1); return c >= 0xac00 && c <= 0xd7a3 && (c - 0xac00) % 28 > 0; };
@@ -119,8 +155,29 @@ function replyFor(st, c) {
 }
 function comebackFor(st, c) {
   if (isNotice(c)) return replyFor(st, c);
+  // 되물음("?", "뭐가?")에는 맞장구 대신 되물음 답
+  if (isHuh(c.body)) return choose(st, "qb", L.QUESTION_BACK);
+  const k = askKind(c.body);
+  if (k) return choose(st, "ak" + k, L.ASKED[k]);
+  if (isThanks(c.body)) return choose(st, "th", L.THANKS);
+  // 그 밖의 질문은 맞는 답을 모르니 답하지 않음 (엉뚱한 맞장구 방지)
+  if (isQuestion(c.body)) return null;
   const set = L.COMEBACK[c.author_name] || L.COMEBACK.other;
   return choose(st, "cb" + (L.COMEBACK[c.author_name] ? c.author_name : "x"), set);
+}
+/* 흐름을 보고 답할지 정함. null = 답 안 함 */
+function answerFor(st, chat, c) {
+  if (isNotice(c)) return replyFor(st, c);
+  if (toSomeoneElse(chat, c)) return null; // 남들끼리 하는 말엔 안 끼어듦
+  const prev = before(chat, c);
+  // 로드 말에 대한 반응인데 그 로드 말을 자동 실행이 안 보냈으면(다른 곳 로드) 답 안 함
+  if (prev && mine(prev) && !sentByMe(st, prev)) return null;
+  if (atRod(chat, c)) return comebackFor(st, c);
+  if (isGreet(c.body)) return replyFor(st, c);
+  // 로드한테 한 말이 아닌 질문·짧은 말에는 안 끼어듦 (엉뚱한 맞장구 방지)
+  if (isQuestion(c.body) || c.body.length < 4) return null;
+  const named = [L.MIPI, L.KKO, L.OP].includes(c.author_name);
+  return named ? replyFor(st, c) : null;
 }
 
 /* ---------- 채팅: 들어와서 말 걸고, 답 오면 받아침 ---------- */
@@ -131,6 +188,7 @@ async function doChat(st) {
   if (!DRY) await sleep(rnd(5, 120) * 1000); // 정각에 딱 맞춰 들어오지 않게
 
   let chat = await getChat();
+  if (!DRY && otherRodActive(st, chat)) return log(`chat: 다른 곳에서 로드가 ${OTHER_ROD_MIN}분 안에 말해서 쉼`);
   const since = st.lastSeen ? new Date(st.lastSeen).getTime() : Date.now() - 40 * 60 * 1000;
   const fresh = chat.filter((c) => c.author_id !== myId() && new Date(c.created_at).getTime() > Math.max(since, Date.now() - 40 * 60 * 1000));
   // 내 말만 연달아 3개면 혼자 떠드는 중 → 쉼
@@ -141,12 +199,15 @@ async function doChat(st) {
   const notice = fresh.find(isNotice);
   if (notice) { const r = replyFor(st, notice); if (r) groups.push(r); }
   const seenAuthor = new Set();
+  let skipped = 0;
   for (const c of fresh) {
     if (isNotice(c) || seenAuthor.has(c.author_name) || groups.length >= 2) continue;
     seenAuthor.add(c.author_name);
-    const r = replyFor(st, c);
-    if (r) groups.push(r);
+    const r = answerFor(st, chat, c);
+    if (r) groups.push(r); else skipped++;
   }
+  // 남들 대화가 이어지는 중이면 새 말 꺼내지 않고 조용히
+  if (!groups.length && skipped) { st.lastSeen = new Date().toISOString(); return log(`chat: 새 말 ${fresh.length}개, 끼어들 말이 없어서 쉼`); }
   if (!groups.length) {
     let pool = L.OPEN, key = "op_";
     if (h >= 7 && h < 10 && Math.random() < 0.5) (pool = L.MORNING), (key = "mo");
@@ -154,9 +215,12 @@ async function doChat(st) {
     groups.push(choose(st, key, pool));
   }
   log(`chat: 새 말 ${fresh.length}개 → ${groups.length}묶음`);
+  /* 보내기 직전마다 다시 확인: 그 사이 다른 곳 로드가 말하면 멈춤 */
+  const stillOk = async () => DRY || !otherRodActive(st, await getChat());
   for (const [gi, g] of groups.entries()) {
     if (gi) await (DRY ? null : gapPerson());
-    for (const [i, line] of g.entries()) { if (i && !DRY) await gapLine(); await say(line); }
+    if (!(await stillOk())) return log("chat: 다른 곳 로드가 말하기 시작해서 멈춤");
+    for (const [i, line] of g.entries()) { if (i && !DRY) await gapLine(); await say(st, line); }
   }
   let lastMine = Date.now();
 
@@ -166,6 +230,7 @@ async function doChat(st) {
   while (Date.now() < deadline && rounds < 3) {
     await sleep(20000);
     chat = await getChat();
+    if (!DRY && otherRodActive(st, chat)) { log("chat: 다른 곳 로드가 말하는 중이라 받아치기 멈춤"); break; }
     const replies = chat.filter((c) => c.author_id !== myId() && new Date(c.created_at).getTime() > lastMine - 2000);
     if (!replies.length) continue;
     rounds++;
@@ -173,11 +238,14 @@ async function doChat(st) {
     for (const c of replies) if (!byAuthor.some((x) => x.author_name === c.author_name)) byAuthor.push(c);
     await sleep(rnd(6, 25) * 1000); // 읽고 생각하는 척
     for (const [i, c] of byAuthor.slice(0, 2).entries()) {
+      // 내 말에 대한 답이거나 로드를 부른 말만 받아침 (남들끼리 대화·다른 사람 질문엔 안 끼어듦)
+      if (!isNotice(c) && (toSomeoneElse(chat, c) || !atRod(chat, c))) { log(`chat: ${c.author_name} 말은 나한테 한 말이 아니라 넘김`); continue; }
       const lines = comebackFor(st, c);
       if (!lines) continue;
       if (i) await gapPerson();
+      if (!(await stillOk())) { log("chat: 다른 곳 로드가 말해서 멈춤"); break; }
       log(`chat: ${c.author_name} 에게 받아침`);
-      for (const [j, line] of lines.entries()) { if (j) await gapLine(); await say(line); }
+      for (const [j, line] of lines.entries()) { if (j) await gapLine(); await say(st, line); }
     }
     lastMine = Date.now();
   }
@@ -325,8 +393,8 @@ async function doPlay() {
 /* ---------- 점검 ---------- */
 async function doCheck(st) {
   const chat = await getChat().catch((e) => (log("채팅 읽기 실패:", e.message), []));
-  log(`check: 최근 채팅 ${chat.length}개`);
-  for (const c of chat.slice(0, 4)) { const r = replyFor(st, c); log(`  ${c.author_name}: ${String(c.body).slice(0, 30)} → ${r ? r.join(" / ") : "(반응 없음)"}`); }
+  log(`check: 최근 채팅 ${chat.length}개 · 다른 곳 로드 ${otherRodActive(st, chat) ? "말하는 중 → 쉼" : "없음"}`);
+  for (const c of chat.slice(0, 6)) { const r = mine(c) ? null : answerFor(st, chat, c); log(`  ${c.author_name}: ${String(c.body).slice(0, 30)} → ${r ? r.join(" / ") : "(반응 없음)"}`); }
   log("  받아치기 예시:", ["미피", "꼬봉", "미끼"].map((n) => `${n}→${comebackFor(st, { author_name: n, body: "" }).join(" / ")}`).join(" · "));
   const { browser, page, loggedIn } = await openGame({ needLogin: false });
   fs.mkdirSync(SHOTS, { recursive: true });
