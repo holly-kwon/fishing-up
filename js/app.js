@@ -27419,7 +27419,7 @@ Error generating stack: ` +
               className:
                 "flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#e3f0fa]",
               children: r.jsx("img", {
-                src: Ot.pet,
+                src: "assets/design/icon_aquarium_v3.webp" /* 펫·홈 화면 안 수족관 카드만 (하단 메뉴는 Ot.pet 유지) */,
                 alt: "",
                 className: "h-10 w-10 object-contain",
               }),
@@ -27961,6 +27961,28 @@ Error generating stack: ` +
     for (let f of pool) if ((w -= f.w) <= 0) return f;
     return pool[0];
   }
+  /* 20분마다 잡힌 순간 내용물을 정해서 trap.caught 에 저장 (창을 열면 뭐가 잡혔는지 미리 보임) */
+  function trapSync(v) {
+    let tr = v?.trap;
+    if (!tr) return v;
+    let k = trapReady(v),
+      c = Array.isArray(tr.caught) ? tr.caught : [];
+    while (c.length < k) {
+      if (tr.z) {
+        let f = trapFish(tr.z),
+          cm = Math.round((f.minCm + Math.random() * (f.maxCm - f.minCm)) * 10) / 10,
+          Ji = 0.7 + 0.6 * ((cm - f.minCm) / Math.max(1, f.maxCm - f.minCm));
+        c.push({ f: f.id, cm, p: Math.round(f.price * 0.7 * ({ 고급: 0.65, 레어: 0.45, 에픽: 0.35 }[f.grade] ?? 1) * Ji * (ZONE_SELL[f.zone] ?? 1)) });
+      } else {
+        let pool = Dn.filter((j) => j.id !== "junk_chest"),
+          w = Math.random() * pool.reduce((a, j) => a + j.w, 0),
+          j = pool.find((x) => (w -= x.w) <= 0) ?? pool[0];
+        c.push({ j: j.id, c: Math.round(j.min + Math.random() * (j.max - j.min)) });
+      }
+    }
+    tr.caught = c.slice(0, Math.max(k, 0));
+    return v;
+  }
   function TrapPop({ s: t, update, say, close, cap, addExp, sellFn }) {
     let [, tick] = H.useState(0),
       [pick, setPick] = H.useState(0),
@@ -27970,8 +27992,13 @@ Error generating stack: ` +
       let id = setInterval(() => tick((v) => v + 1), 1000);
       return () => clearInterval(id);
     }, []);
+    H.useEffect(() => {
+      if (t.trap && (t.trap.caught?.length ?? 0) < trapReady(t)) update((v) => trapSync(v));
+    });
     let tr = t.trap,
       ready = trapReady(t),
+      caught = tr?.caught ?? [],
+      sellSum = caught.reduce((a, it) => a + (it.f ? Math.round(it.p * sellFn({ fishId: it.f })) : 0), 0),
       zones = os.filter((o) => zoneOpen(t, o.id)).map((o) => o.id),
       owned = (z) => baitOf(t, z),
       maxCnt = pick ? Math.min(TRAP_MAX, owned(pick)) : TRAP_MAX,
@@ -27998,20 +28025,20 @@ Error generating stack: ` +
         update((v) => {
           let k = trapReady(v);
           if (!k) return v;
+          trapSync(v);
           let z = v.trap.z,
             top = topZone(v.lv),
             baseExp = Math.round((rs.filter((f) => f.zone === top && f.grade === "일반").reduce((a, f, _, arr) => a + f.exp / arr.length, 0)) * 0.5),
+            list = v.trap.caught,
             done = 0;
-          for (let i = 0; i < k; i++) {
-            if (z) {
+          for (let it of list) {
+            if (it.f) {
               if (!sell && v.bag.length >= cap) break;
-              let f = trapFish(z),
-                cm = Math.round((f.minCm + Math.random() * (f.maxCm - f.minCm)) * 10) / 10,
-                Ji = 0.7 + 0.6 * ((cm - f.minCm) / Math.max(1, f.maxCm - f.minCm)),
-                price = Math.round(f.price * 0.7 * ({ 고급: 0.65, 레어: 0.45, 에픽: 0.35 }[f.grade] ?? 1) * Ji * (ZONE_SELL[f.zone] ?? 1));
-              let item = { fishId: f.id, cm, price, by: v.char, trap: 1 };
+              let f = rs.find((x) => x.id === it.f);
+              if (!f) { done++; continue; }
+              let item = { fishId: f.id, cm: it.cm, price: it.p, by: v.char, trap: 1 };
               if (sell) {
-                let c = Math.round(price * sellFn(item));
+                let c = Math.round(it.p * sellFn(item));
                 v.coins += c;
                 v.quest.sold += c;
                 if (v.perChar[v.char]) v.perChar[v.char].coins += c;
@@ -28021,24 +28048,21 @@ Error generating stack: ` +
               st.count += 1;
               v.fishStats[f.id] = st;
               if (!v.dex.includes(f.id)) (v.dex.push(f.id), (v.dexNew = [...(v.dexNew ?? []), f.id]));
-              res.fish.push({ id: f.id, cm });
+              res.fish.push({ id: f.id, cm: it.cm });
               addExp(v, f.exp);
               res.exp += f.exp;
             } else {
-              let pool = Dn.filter((j) => j.id !== "junk_chest"),
-                w = Math.random() * pool.reduce((a, j) => a + j.w, 0),
-                j = pool.find((x) => (w -= x.w) <= 0) ?? pool[0],
-                c = Math.round(j.min + Math.random() * (j.max - j.min));
-              v.coins += c;
-              if (!v.junkDex.includes(j.id)) v.junkDex.push(j.id);
-              res.junk.push(j.id);
-              res.coins += c;
+              v.coins += it.c;
+              if (!v.junkDex.includes(it.j)) v.junkDex.push(it.j);
+              res.junk.push(it.j);
+              res.coins += it.c;
               addExp(v, baseExp);
               res.exp += baseExp;
             }
             done++;
           }
           res.kept = k - done;
+          v.trap.caught = list.slice(done);
           if (z) {
             v.trap.n -= done;
             v.trap.at += done * TRAP_STEP;
@@ -28106,6 +28130,23 @@ Error generating stack: ` +
                       children: r.jsx("div", { style: { width: `${Math.min(100, (ready / Math.max(1, left)) * 100)}%`, height: "100%", background: "linear-gradient(90deg,#f0b357,#c2873a)" } }),
                     }),
                     r.jsx("div", { className: "mt-1 text-[11px] font-bold text-slate-500", children: full ? "가득 찼어요! 수확해 주세요" : `다음 수확까지 ${mmss(nextIn)}` }),
+                    /* 지금까지 잡힌 것 미리보기 */
+                    caught.length > 0 &&
+                      r.jsxs("div", {
+                        className: "mt-2 rounded-xl p-1.5",
+                        style: { background: "#fbf6ea", border: "1.5px dashed #e8dcc4" },
+                        children: [
+                          r.jsx("div", { className: "text-[11px] font-black", style: { color: "#7a4a17" }, children: `잡힌 것 ${caught.length}${caught.some((i) => i.f && ["레어", "에픽"].includes(rs.find((x) => x.id === i.f)?.grade)) ? " · ✨ 레어 이상 있음" : ""}` }),
+                          r.jsx("div", {
+                            className: "mt-1 flex flex-wrap justify-center gap-0.5",
+                            children: caught.map((it, i) =>
+                              it.f
+                                ? r.jsx("img", { src: xr[it.f], alt: "", title: `${rs.find((x) => x.id === it.f)?.name} ${it.cm}cm`, style: { width: 34, height: 34, objectFit: "contain", filter: ["레어", "에픽"].includes(rs.find((x) => x.id === it.f)?.grade) ? "drop-shadow(0 0 4px #f5c242)" : void 0 } }, i)
+                                : r.jsx("img", { src: Yg[it.j], alt: "", style: { width: 28, height: 28, objectFit: "contain" } }, i),
+                            ),
+                          }),
+                        ],
+                      }),
                     /* 마을 미끼 통발: 어망으로 옮기기(남은 칸만큼, 넘치면 통발에 남김) / 바로 팔기 */
                     tr.z && ready > 0
                       ? r.jsxs(r.Fragment, {
@@ -28114,7 +28155,7 @@ Error generating stack: ` +
                               className: "mt-2.5 grid grid-cols-2 gap-2",
                               children: [
                                 r.jsx(Qt, { ariaLabel: "어망으로 옮기기", disabled: t.bag.length >= cap, className: "w-full py-2.5 text-[13px]", onClick: () => collect(!1), children: `어망으로 옮기기` }),
-                                r.jsx(Qt, { ariaLabel: "바로 팔기", className: "w-full py-2.5 text-[13px]", onClick: () => collect(!0), children: `바로 팔기 (${ready})` }),
+                                r.jsx(Qt, { ariaLabel: "바로 팔기", className: "w-full py-2.5 text-[13px]", onClick: () => collect(!0), children: `바로 팔기 +${Rt(sellSum)}` }),
                               ],
                             }),
                             r.jsx("div", { className: "mt-1 text-center text-[11px] font-bold", style: { color: t.bag.length >= cap ? "#dc2626" : "#64748b" }, children: t.bag.length >= cap ? "어망이 가득 찼어요! 바로 팔기를 눌러 주세요" : `어망 남은 칸 ${cap - t.bag.length} · 바로 팔아도 도감·경험치는 들어와요` }),
