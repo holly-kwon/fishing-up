@@ -21923,10 +21923,11 @@ Error generating stack: ` +
         return ((v = requestAnimationFrame(M)), () => cancelAnimationFrame(v));
       }, []));
     let ws = e ? 14 + (upgLv("bagLv", e.bagLv) - 1) : 14,
+      /* 받을 퀘스트 보상 수: 일일 + 주간 상자 (홈 메뉴 빨간 점·퀘스트 항목 숫자) */
       Zg = e
         ? ps.filter(
             (v) => v.get(e.quest, e) >= v.goal && !e.quest.claimed.includes(v.id),
-          ).length
+          ).length + wqClaimN(e)
         : 0,
       rankQ = Ys({
         queryKey: ["ranking", "boss_score"],
@@ -30206,6 +30207,7 @@ Error generating stack: ` +
   const wqOf = (t) => (t?.wq && t.wq.wk === currentRankWeek() ? t.wq : { days: [], dq: [], got: [] });
   const wqLevel = (m, w) => m.steps.filter((x) => m.get(w) >= x).length;
   const wqPts = (w) => WQ.reduce((a, m) => a + wqLevel(m, w) * m.pts, 0);
+  function wqClaimN(t) { let w = wqOf(t), p = wqPts(w); return WQ_BOX.filter((b) => p >= b.at && !(w.got ?? []).includes(b.at)).length; }
   const wqCanClaim = (t) => { let w = wqOf(t), p = wqPts(w); return WQ_BOX.some((b) => p >= b.at && !(w.got ?? []).includes(b.at)); };
   function WeeklyQuest({ s: t, update, say }) {
     let w = wqOf(t),
