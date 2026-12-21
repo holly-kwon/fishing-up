@@ -23311,7 +23311,7 @@ Error generating stack: ` +
                           className: "relative flex h-10 w-10 min-h-0 items-center justify-center rounded-full",
                           style: ln,
                           children: [
-                            r.jsx("img", { src: Ot.trap, alt: "", className: "h-6 w-6 object-contain" }),
+                            r.jsx("img", { src: Ot.trap, alt: "", className: "h-6 w-6 object-contain", style: (e.lv ?? 1) < TRAP_LV && !e.trap ? { opacity: 0.45, filter: "grayscale(1)" } : void 0 }),
                             e.trap &&
                               r.jsx("span", {
                                 className: "absolute top-[37px] left-1/2 -translate-x-1/2 rounded-full bg-[#0d2a50] px-1.5 font-sans text-[10px] leading-[14px] font-bold whitespace-nowrap text-white",
@@ -27954,6 +27954,7 @@ Error generating stack: ` +
    * ============================================================ */
   const TRAP_STEP = 1200000,
     TRAP_MAX = 24,
+    TRAP_LV = 5 /* 통발은 Lv.5부터 설치 */,
     TRAP_ODDS = [["일반", 70], ["고급", 22], ["레어", 7], ["에픽", 1]];
   function trapReady(t, now = Date.now()) {
     let tr = t?.trap;
@@ -28020,6 +28021,7 @@ Error generating stack: ` +
       mmss = (ms) => `${Math.floor(ms / 60000)}분 ${String(Math.floor((ms % 60000) / 1000)).padStart(2, "0")}초`,
       card = { marginTop: 8, background: "#fff", border: "2px solid #e8dcc4", borderRadius: 16, padding: 10 },
       install = () => {
+        if ((t.lv ?? 1) < TRAP_LV) return say(`통발은 Lv.${TRAP_LV}부터 설치할 수 있어요`);
         if (pick && owned(pick) < useCnt) return say("미끼가 모자라요");
         update((v) => {
           if (v.trap) return v;
@@ -28264,6 +28266,15 @@ Error generating stack: ` +
                       : r.jsx(Qt, { ariaLabel: "수확하기", disabled: ready <= 0, className: "mt-2.5 w-full py-2.5 text-[14px]", onClick: () => collect(!1), children: ready > 0 ? `수확하기 (${ready})` : "아직 비어 있어요" }),
                   ],
                 })
+              : (t.lv ?? 1) < TRAP_LV
+                ? r.jsxs("div", {
+                    style: { ...card, textAlign: "center" },
+                    children: [
+                      r.jsx("div", { className: "text-[22px]", children: "🔒" }),
+                      r.jsx("div", { className: "text-[14px] font-black", style: { color: "#5b3a12" }, children: `Lv.${TRAP_LV}부터 통발을 설치할 수 있어요` }),
+                      r.jsx("div", { className: "mt-0.5 text-[11px] font-bold text-slate-500", children: `지금 Lv.${t.lv ?? 1} · 낚시로 레벨을 올려 보세요` }),
+                    ],
+                  })
               : r.jsxs("div", {
                   style: card,
                   children: [
