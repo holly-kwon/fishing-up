@@ -28162,14 +28162,20 @@ Error generating stack: ` +
                       children: r.jsx("div", { style: { width: `${Math.min(100, (ready / Math.max(1, left)) * 100)}%`, height: "100%", background: "linear-gradient(90deg,#f0b357,#c2873a)" } }),
                     }),
                     r.jsx("div", { className: "mt-1 text-[11px] font-bold text-slate-500", children: full ? "가득 찼어요! 수확해 주세요" : `다음 수확까지 ${mmss(nextIn)}` }),
+                    /* 미끼 추가: 항상 보이고, 못 넣을 땐 이유 표시 */
                     tr.z > 0 &&
-                      addMax > 0 &&
                       r.jsxs("div", {
                         className: "mt-1.5 flex items-center justify-between gap-2 rounded-xl px-2 py-1",
                         style: { background: "#fff7e6", border: "1.5px solid #f0d9a8" },
                         children: [
-                          r.jsx("span", { className: "text-[11px] font-black", style: { color: "#7a4a17" }, children: `미끼 추가 (보유 ${owned(tr.z)})` }),
                           r.jsxs("div", {
+                            className: "min-w-0 text-left leading-tight",
+                            children: [
+                              r.jsx("div", { className: "text-[11px] font-black", style: { color: "#7a4a17" }, children: `미끼 추가 (보유 ${owned(tr.z)})` }),
+                              addMax <= 0 && r.jsx("div", { className: "text-[10px] font-bold", style: { color: "#b45309" }, children: room <= 0 ? "미끼 24개 꽉 참 · 수확하면 넣을 수 있어요" : "보유 미끼 없음 · 상점에서 사세요" }),
+                            ],
+                          }),
+                          addMax > 0 && r.jsxs("div", {
                             className: "flex items-center gap-1.5 text-[12px] font-black",
                             style: { color: "#5b3a12" },
                             children: [
