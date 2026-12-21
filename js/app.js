@@ -23481,8 +23481,8 @@ Error generating stack: ` +
                               lineHeight: 1,
                             },
                             children: hotZone.on
-                              ? `${hotZone.type === "rare" ? "🔥" : "💰"} 핫타임: ${os.find((z) => z.id === hotZone.zone)?.name ?? ""} (${hotZone.leftTxt})`
-                              : `⏰ 다음 핫타임 ${hotZone.waitTxt} 뒤 · ${os.find((z) => z.id === hotZone.nextZone)?.name ?? ""}`,
+                              ? `${hotZone.type === "rare" ? "🔥" : "💰"} 핫타임: ${os.find((z) => z.id === hotZone.zone)?.name ?? ""}${zoneOpen(e, hotZone.zone) ? "" : "👀"} (${hotZone.leftTxt})`
+                              : `⏰ 다음 핫타임 ${hotZone.waitTxt} 뒤 · ${os.find((z) => z.id === hotZone.nextZone)?.name ?? ""}${zoneOpen(e, hotZone.nextZone) ? "" : "👀"}`, /* 구경 핫타임(못 연 다음 마을)은 마을 이름 뒤에 👀 */
                           }),
                         e.zone === hotZone.zone &&
                           r.jsx("div", {
