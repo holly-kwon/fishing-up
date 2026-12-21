@@ -16383,8 +16383,12 @@ Error generating stack: ` +
     /* 마스터도 일반 유저처럼: 레벨·도감으로 직접 연 마을만 '내 마을'. 못 연 마을은 구경 낚시
        (갈 수 있고 낚을 수 있지만 미끼 안 듦 · 도감·기록·경험치·코인 안 쌓임) — 2026-12-20 */
     earnedZone = (s, id) => (s?.lv ?? 1) >= (os.find((o) => o.id === id)?.minLv ?? 1) || id <= dexTopZone(s),
-    /* 구경 낚시는 마스터만. 꿀떡(체리) 계정은 예전처럼 모든 마을에서 정상 낚시 (2026-12-20) */
-    visitOnly = (s) => isAdmin() && (isEvZ(s?.zone) ? !!santaInfo(evKindAt(s.zone)).preview : !earnedZone(s, s?.zone ?? 1)),
+    /* 구경 낚시: 마스터는 못 연 마을 전부, 일반 유저는 바로 다음 마을 1곳만 (2026-12-21, 레벨업 동기)
+       꿀떡(체리) 계정은 예전처럼 모든 마을에서 정상 낚시 */
+    visitOnly = (s) =>
+      isEvZ(s?.zone) ? isAdmin() && !!santaInfo(evKindAt(s.zone)).preview : isAdmin() ? !earnedZone(s, s?.zone ?? 1) : !zoneOpen(s, s?.zone ?? 1),
+    /* 일반 유저가 구경 갈 수 있는 마을: 내가 연 마을 바로 다음 1곳 */
+    visitNext = (s, id) => !zoneOpen(s, id) && id === openTopZone(s) + 1,
     openTopZone = (s) => Math.max(topZone(s?.lv), dexTopZone(s)) /* 핫타임도 직접 연 마을 안에서만 (마스터 포함) */,
     baitOf = (s, z) => s?.baits?.[z] ?? 0,
     /* 새싹 미끼를 지금 쓸 수 있나: Lv.4 이하 + 초보마을 */
@@ -23260,9 +23264,23 @@ Error generating stack: ` +
                               }),
                           ],
                         }),
-                        /* 핫타임 칩: 알림만 (누르기 없음 — 바로 위 낚시터 칩으로 이동) */
+                        /* 핫타임 칩: 깜빡일 때(핫타임 중)만 누르면 그 마을로 바로 이동. 다음 핫타임 안내는 알림만 */
                         e.zone !== hotZone.zone &&
-                          r.jsx("div", {
+                          r.jsx(hotZone.on ? "button" : "div", {
+                            ...(hotZone.on
+                              ? {
+                                  type: "button",
+                                  "aria-label": "핫타임 마을로 바로 이동",
+                                  onClick: () => {
+                                    let hz = os.find((z) => z.id === hotZone.zone);
+                                    if (!hz) return;
+                                    if (n !== "idle") return Se("낚시가 끝나면 이동할 수 있어요");
+                                    if (!zoneOpen(e, hz.id)) return Se(`${hz.name}은 Lv.${hz.minLv}부터 갈 수 있어요`);
+                                    Dt((o) => ((o.zone = hz.id), o));
+                                    Se(`${hz.name} 도착!`);
+                                  },
+                                }
+                              : {}),
                             className: "font-sans",
                             style: {
                               alignSelf: "flex-start",
@@ -28998,15 +29016,19 @@ Error generating stack: ` +
               r.jsx(Qt, {
                 ariaLabel: `${jo(i.name, "으로", "로")} 이동`,
                 disabled: t.zone === i.id,
-                tone: l ? "light" : "blue",
+                tone: l && !visitNext(t, i.id) ? "light" : "blue",
                 onClick: () => {
+                  /* 바로 다음 마을은 구경 낚시로 들어감 (도감·기록·보상 없음, 미끼 안 듦) */
+                  if (l && visitNext(t, i.id)) return (e((o) => ((o.zone = i.id), o)), a(`👀 ${i.name} 구경 중 · Lv.${i.minLv} 되면 진짜 낚시!`), n());
                   if (l) return a(`${needDex.join("·")} 도감을 채우거나 Lv.${i.minLv} 달성하면 갈 수 있어요`);
                   (e((o) => ((o.zone = i.id), o)), a(`${i.name} 도착!`), n());
                 },
                 children:
                   t.zone === i.id
                     ? "현재 위치"
-                    : l
+                    : l && visitNext(t, i.id)
+                      ? "👀 구경"
+                      : l
                       ? `🔒 Lv.${i.minLv}`
                       : "이동",
               }),
