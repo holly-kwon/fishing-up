@@ -23519,7 +23519,7 @@ Error generating stack: ` +
                             },
                             children:
                               (hotZone.zone > openTopZone(e))
-                                ? `👀 핫타임 다음마을구경중 · ${hotZone.leftTxt}`
+                                ? `👀 핫타임 다음마을 구경중 · ${hotZone.leftTxt}`
                                 : hotZone.type === "rare"
                                 ? `🔥 핫타임 대어 2배 · ${hotZone.leftTxt}`
                                 : `💰 핫타임 판매+20% · ${hotZone.leftTxt}`,
