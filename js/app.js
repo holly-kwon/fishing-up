@@ -25152,7 +25152,7 @@ Error generating stack: ` +
                 }),
               }),
             trapPop &&
-              r.jsx(TrapPop, { s: e, update: Dt, say: Se, close: () => setTrapPop(!1), cap: ws, addExp: Yr, sellAll: () => cb(!0), quote: (() => { let v = sellMult(); return Math.round(e.bag.reduce((X, B) => X + B.price * v(B), 0)); })() }),
+              r.jsx(TrapPop, { s: e, update: Dt, say: Se, close: () => setTrapPop(!1), cap: ws, addExp: Yr, sellFn: sellMult() }),
             santaPop &&
               r.jsx(SantaEvent, {
                 s: e,
@@ -27961,7 +27961,7 @@ Error generating stack: ` +
     for (let f of pool) if ((w -= f.w) <= 0) return f;
     return pool[0];
   }
-  function TrapPop({ s: t, update, say, close, cap, addExp, sellAll, quote }) {
+  function TrapPop({ s: t, update, say, close, cap, addExp, sellFn }) {
     let [, tick] = H.useState(0),
       [pick, setPick] = H.useState(0),
       [cnt, setCnt] = H.useState(20),
@@ -27992,8 +27992,9 @@ Error generating stack: ` +
         Snd("reward");
         say(pick ? `통발 설치! ${zoneInfo(pick).name} 미끼 ${useCnt}개` : "통발 설치! 20분마다 잡동사니가 들어와요");
       },
-      collect = () => {
-        let res = { fish: [], junk: [], coins: 0, exp: 0, kept: 0 };
+      /* sell: 통발 물고기를 어망에 안 넣고 바로 코인으로 (어망 판매와 같은 버프) */
+      collect = (sell) => {
+        let res = { fish: [], junk: [], coins: 0, exp: 0, kept: 0, sold: !!sell };
         update((v) => {
           let k = trapReady(v);
           if (!k) return v;
@@ -28003,12 +28004,19 @@ Error generating stack: ` +
             done = 0;
           for (let i = 0; i < k; i++) {
             if (z) {
-              if (v.bag.length >= cap) break;
+              if (!sell && v.bag.length >= cap) break;
               let f = trapFish(z),
                 cm = Math.round((f.minCm + Math.random() * (f.maxCm - f.minCm)) * 10) / 10,
                 Ji = 0.7 + 0.6 * ((cm - f.minCm) / Math.max(1, f.maxCm - f.minCm)),
                 price = Math.round(f.price * 0.7 * ({ 고급: 0.65, 레어: 0.45, 에픽: 0.35 }[f.grade] ?? 1) * Ji * (ZONE_SELL[f.zone] ?? 1));
-              v.bag.push({ fishId: f.id, cm, price, by: v.char, trap: 1 });
+              let item = { fishId: f.id, cm, price, by: v.char, trap: 1 };
+              if (sell) {
+                let c = Math.round(price * sellFn(item));
+                v.coins += c;
+                v.quest.sold += c;
+                if (v.perChar[v.char]) v.perChar[v.char].coins += c;
+                res.coins += c;
+              } else v.bag.push(item);
               let st = v.fishStats[f.id] ?? { count: 0, maxCm: 0 };
               st.count += 1;
               v.fishStats[f.id] = st;
@@ -28074,9 +28082,9 @@ Error generating stack: ` +
                   }),
                   r.jsx("div", {
                     className: "mt-2 text-center text-[12px] font-bold text-slate-600",
-                    children: [got.fish.length > 0 && `물고기 ${got.fish.length}마리 → 어망`, got.junk.length > 0 && `잡동사니 ${got.junk.length}개 · 코인 +${Rt(got.coins)}`, `경험치 +${Rt(got.exp)}`].filter(Boolean).join(" · "),
+                    children: [got.fish.length > 0 && (got.sold ? `물고기 ${got.fish.length}마리 바로 판매 · 코인 +${Rt(got.coins)}` : `물고기 ${got.fish.length}마리 → 어망`), got.junk.length > 0 && `잡동사니 ${got.junk.length}개 · 코인 +${Rt(got.coins)}`, `경험치 +${Rt(got.exp)}`].filter(Boolean).join(" · "),
                   }),
-                  got.kept > 0 && r.jsx("div", { className: "mt-1 text-center text-[11px] font-bold", style: { color: "#dc2626" }, children: `어망이 가득 차서 ${got.kept}마리는 통발에 남겨 뒀어요` }),
+                  got.kept > 0 && r.jsx("div", { className: "mt-1 text-center text-[11px] font-bold", style: { color: "#dc2626" }, children: `어망이 가득 찼어요! ${got.kept}마리는 통발에 남아 있어요` }),
                   r.jsx(Qt, { ariaLabel: "확인", className: "mt-2.5 w-full py-2 text-[14px]", onClick: () => setGot(null), children: "확인" }),
                 ],
               })
@@ -28098,15 +28106,21 @@ Error generating stack: ` +
                       children: r.jsx("div", { style: { width: `${Math.min(100, (ready / Math.max(1, left)) * 100)}%`, height: "100%", background: "linear-gradient(90deg,#f0b357,#c2873a)" } }),
                     }),
                     r.jsx("div", { className: "mt-1 text-[11px] font-bold text-slate-500", children: full ? "가득 찼어요! 수확해 주세요" : `다음 수확까지 ${mmss(nextIn)}` }),
-                    /* 마을 미끼 통발인데 어망 칸이 모자라면: 어망을 다 팔고 수확 */
-                    tr.z && ready > 0 && cap - t.bag.length < ready && t.bag.length > 0
+                    /* 마을 미끼 통발: 어망으로 옮기기(남은 칸만큼, 넘치면 통발에 남김) / 바로 팔기 */
+                    tr.z && ready > 0
                       ? r.jsxs(r.Fragment, {
                           children: [
-                            r.jsx(Qt, { ariaLabel: "어망 팔고 수확하기", className: "mt-2.5 w-full py-2.5 text-[14px]", onClick: () => (sellAll(), collect()), children: `어망 팔고 수확하기 (${ready})` }),
-                            r.jsx("div", { className: "mt-1 text-center text-[11px] font-bold text-slate-500", children: `어망 ${t.bag.length}마리 판매 +${Rt(quote)}코인 · 남은 칸 ${Math.max(0, cap - t.bag.length)}` }),
+                            r.jsxs("div", {
+                              className: "mt-2.5 grid grid-cols-2 gap-2",
+                              children: [
+                                r.jsx(Qt, { ariaLabel: "어망으로 옮기기", disabled: t.bag.length >= cap, className: "w-full py-2.5 text-[13px]", onClick: () => collect(!1), children: `어망으로 옮기기` }),
+                                r.jsx(Qt, { ariaLabel: "바로 팔기", className: "w-full py-2.5 text-[13px]", onClick: () => collect(!0), children: `바로 팔기 (${ready})` }),
+                              ],
+                            }),
+                            r.jsx("div", { className: "mt-1 text-center text-[11px] font-bold", style: { color: t.bag.length >= cap ? "#dc2626" : "#64748b" }, children: t.bag.length >= cap ? "어망이 가득 찼어요! 바로 팔기를 눌러 주세요" : `어망 남은 칸 ${cap - t.bag.length} · 바로 팔아도 도감·경험치는 들어와요` }),
                           ],
                         })
-                      : r.jsx(Qt, { ariaLabel: "수확하기", disabled: ready <= 0, className: "mt-2.5 w-full py-2.5 text-[14px]", onClick: collect, children: ready > 0 ? `수확하기 (${ready})` : "아직 비어 있어요" }),
+                      : r.jsx(Qt, { ariaLabel: "수확하기", disabled: ready <= 0, className: "mt-2.5 w-full py-2.5 text-[14px]", onClick: () => collect(!1), children: ready > 0 ? `수확하기 (${ready})` : "아직 비어 있어요" }),
                   ],
                 })
               : r.jsxs("div", {
