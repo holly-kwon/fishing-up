@@ -23425,7 +23425,7 @@ Error generating stack: ` +
                                         onClick: () => (setTopMenu(!1), s("quest")),
                                         style: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, padding: "7px 10px", borderRadius: 10, background: "#fff", border: "1px solid #e8dcc4", fontSize: 12, fontWeight: 800, color: "#1d3a5f", whiteSpace: "nowrap" },
                                         children: [
-                                          r.jsxs("span", { style: { display: "inline-flex", alignItems: "center", gap: 6 }, children: [r.jsx("img", { src: Ot.quest, alt: "", style: { width: 18, height: 18, objectFit: "contain" } }), "일일 퀘스트"] }),
+                                          r.jsxs("span", { style: { display: "inline-flex", alignItems: "center", gap: 6 }, children: [r.jsx("img", { src: Ot.quest, alt: "", style: { width: 18, height: 18, objectFit: "contain" } }), "퀘스트"] }),
                                           Zg > 0 &&
                                             r.jsx("span", { style: { minWidth: 17, height: 17, padding: "0 5px", borderRadius: 999, background: "#ef4444", color: "#fff", fontSize: 10, fontWeight: 900, lineHeight: "17px", textAlign: "center" }, children: Zg }),
                                         ],
@@ -24847,7 +24847,7 @@ Error generating stack: ` +
                                 style: { position: "relative", height: 78 },
                                 children: [
                                   r.jsx("img", {
-                                    src: "assets/chest_box.webp?v=2",
+                                    src: "assets/design/chest_wood_v2.webp",
                                     alt: "",
                                     draggable: !1,
                                     style: {
@@ -25765,7 +25765,7 @@ Error generating stack: ` +
       shop: "상점",
       mail: "우편함",
       bag: "어망",
-      quest: "일일 퀘스트",
+      quest: "퀘스트",
       rank: "랭킹",
       settings: "설정",
       titles: "업적 칭호",
@@ -30190,7 +30190,7 @@ Error generating stack: ` +
                     r.jsxs("span", {
                       style: { position: "relative", width: b.at === max ? 30 : 24, height: b.at === max ? 30 : 24, display: "block" },
                       children: [
-                        r.jsx("img", { src: Yg.junk_chest, alt: "", style: { width: "100%", height: "100%", objectFit: "contain", filter: pts >= b.at || got ? (b.at === max && !got ? "drop-shadow(0 0 4px #f5c242)" : void 0) : "grayscale(1) brightness(1.05)" } }),
+                        r.jsx("img", { src: b.at === max ? "assets/design/chest_red_v1.webp" : "assets/design/chest_wood_v2.webp", alt: "", style: { width: "100%", height: "100%", objectFit: "contain", filter: pts >= b.at || got ? (b.at === max && !got ? "drop-shadow(0 0 4px #f5c242)" : void 0) : "grayscale(1) brightness(1.05)" } }),
                         got && r.jsx("span", { style: { position: "absolute", right: -4, bottom: -3, width: 14, height: 14, borderRadius: 999, background: "#16a34a", color: "#fff", fontSize: 9, fontWeight: 900, lineHeight: "14px", textAlign: "center", border: "1.5px solid #fff" }, children: "✓" }),
                       ],
                     }),
@@ -30217,7 +30217,7 @@ Error generating stack: ` +
                     className: "flex items-center gap-1.5",
                     children: [
                       r.jsx("span", { className: "font-black text-slate-800", children: m.name }),
-                      r.jsx("span", { className: "flex gap-0.5", children: [0, 1, 2].map((i) => r.jsx("span", { style: { width: 8, height: 8, borderRadius: 999, background: i < lv ? "#2563eb" : "#dbe3ee" } }, i)) }),
+                      r.jsx("span", { style: { display: "inline-flex", gap: 3, marginLeft: 4 }, children: [0, 1, 2].map((i) => r.jsx("span", { style: { width: 16, height: 16, flexShrink: 0, borderRadius: 999, fontSize: 10, fontWeight: 800, lineHeight: 1, display: "flex", alignItems: "center", justifyContent: "center", paddingTop: 1, background: i < lv ? "#8fb2f2" : "#f8fafc", color: i < lv ? "#fff" : "#b6c2d2", border: i < lv ? "1px solid #8fb2f2" : "1px solid #dde4ee", boxSizing: "border-box" }, children: i + 1 }, i)) }),
                     ],
                   }),
                   r.jsx("div", { className: "text-[12px] font-bold text-slate-500", children: done ? `${Rt(v)}${m.unit} · 3단계 완료` : `${Rt(Math.min(v, goal))} / ${Rt(goal)}${m.unit} · ${lv + 1}단계` }),
