@@ -23317,7 +23317,13 @@ Error generating stack: ` +
                                 className: "absolute top-[37px] left-1/2 -translate-x-1/2 rounded-full bg-[#0d2a50] px-1.5 font-sans text-[10px] leading-[14px] font-bold whitespace-nowrap text-white",
                                 children: `${trapReady(e)}/${e.trap.z ? e.trap.n : TRAP_MAX}`,
                               }),
-                            r.jsx(ld, { count: trapReady(e) > 0 ? 1 : 0 }),
+                            /* 수확할 게 있으면 빨간 점만 (숫자 없음) */
+                            trapReady(e) > 0 &&
+                              r.jsx("span", {
+                                "aria-hidden": !0,
+                                className: "absolute rounded-full",
+                                style: { top: 1, right: 1, width: 10, height: 10, background: "#ef4444", border: "2px solid #fff", boxShadow: "0 1px 2px rgba(0,0,0,.3)" },
+                              }),
                           ],
                         }),
                         r.jsxs("button", {
