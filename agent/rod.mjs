@@ -188,8 +188,8 @@ function comebackFor(st, c) {
 }
 /* 흐름을 보고 답할지 정함. null = 답 안 함 */
 function answerFor(st, chat, c) {
-  // 여행 중: 로드를 이름으로 부른 말에만 대꾸
-  if (traveling()) return !isNotice(c) && callsRod(c.body) ? travelFor(st, c) : null;
+  // 여행 중 (12/22~ 겜로드가 토요일까지 못 들어와서 자로드가 대신 말함): 로드를 부르거나, 미피·꼬봉·미끼님 말엔 여행 얘기로 대꾸
+  if (traveling()) return !isNotice(c) && (callsRod(c.body) || [L.MIPI, L.KKO, L.OP].includes(c.author_name)) && !toSomeoneElse(chat, c) ? travelFor(st, c) : null;
   if (isNotice(c)) return replyFor(st, c);
   if (toSomeoneElse(chat, c)) return null; // 남들끼리 하는 말엔 안 끼어듦
   const prev = before(chat, c);
@@ -232,7 +232,12 @@ async function doChat(st) {
   }
   // 남들 대화가 이어지는 중이면 새 말 꺼내지 않고 조용히
   if (!groups.length && skipped) { st.lastSeen = new Date().toISOString(); return log(`chat: 새 말 ${fresh.length}개, 끼어들 말이 없어서 쉼`); }
-  if (!groups.length && traveling()) { st.lastSeen = new Date().toISOString(); return log("chat: 여행 중 — 부른 사람 없어서 조용히"); }
+  // 여행 중이어도 먼저 그날 여행 얘기를 꺼냄 (없는 날이면 부를 때만 대꾸)
+  if (!groups.length && traveling()) {
+    const today = L.TRAVEL.DAYS[kstDay()];
+    if (!today) { st.lastSeen = new Date().toISOString(); return log("chat: 여행 중 — 오늘 얘기 없어서 조용히"); }
+    groups.push(choose(st, "tvd" + kstDay(), today));
+  }
   if (!groups.length) {
     let pool = L.OPEN, key = "op_";
     if (h >= 7 && h < 10 && Math.random() < 0.5) (pool = L.MORNING), (key = "mo");
@@ -368,7 +373,7 @@ async function doPlay() {
     await closePopups(page);
     const minutes = rnd(15, 30);
     const end = Date.now() + minutes * 60 * 1000;
-    let casts = 0, catches = 0, misses = 0, stuck = 0, bought = 0;
+    let casts = 0, catches = 0, misses = 0, stuck = 0, bought = 0, bosses = 0;
     log(`play: 시작, 약 ${Math.round(minutes)}분`);
     let errs = 0;
     while (Date.now() < end) {
@@ -392,6 +397,24 @@ async function doPlay() {
       const m = bagLabel.match(/(\d+)\/(\d+)/);
       if (m && +m[1] >= +m[2]) { await sellAll(page); continue; }
 
+      /* 보스 게이지가 차면 보스전 (초급 30 · 중급 50 · 상급 20%). 게이지 맞추기는 게임 자동 보조가 처리 */
+      const boss = await page.$('button[aria-label="보스전"].boss-ready');
+      if (boss && (await button(page, "낚시하기"))) {
+        await sleep(rnd(2, 6) * 1000);
+        await boss.click();
+        await sleep(rnd(1, 2) * 1000);
+        const r0 = Math.random(), tier = r0 < 0.3 ? "초급" : r0 < 0.8 ? "중급" : "상급";
+        const tb = page.locator("button", { hasText: tier }).first();
+        if (await tb.count()) {
+          await tb.click(); bosses++; log(`play: 보스전 시작 (${tier})`);
+          const b0 = Date.now();
+          await sleep(3000);
+          while (Date.now() - b0 < 120000 && !(await button(page, "낚시하기"))) await sleep(1000);
+          await sleep(rnd(2, 4) * 1000);
+          await closePopups(page);
+        } else { log("play: 보스 고르기 창을 못 찾음"); await closePopups(page); }
+        continue;
+      }
       const btn = await button(page, "낚시하기");
       if (!btn || (await btn.isDisabled())) {
         if (++stuck > 60) { await shot("stuck"); log("play: 낚시하기 버튼이 1분 넘게 없음 → 끝"); break; }
@@ -425,7 +448,7 @@ async function doPlay() {
       await sleep(5000);
      }
     }
-    log(`play: 끝 — 던짐 ${casts} · 잡음 ${catches} · 놓침 ${misses} · 미끼 ${bought}팩`);
+    log(`play: 끝 — 던짐 ${casts} · 잡음 ${catches} · 놓침 ${misses} · 보스 ${bosses} · 미끼 ${bought}팩`);
     await shot("last");
   } catch (e) {
     await shot("error"); throw e;
