@@ -588,10 +588,10 @@
     6: "assets/bgm/village-6.mp3", // 유령마을 (Spooky Town Loop)
     7: "assets/bgm/village-7.mp3", // 토이마을 (Neon Toy Factory)
     8: "assets/bgm/village-8.mp3", // 요리마을 (Hyper-Bright Groove)
+    9: "assets/bgm/village-9.mp3?v=2", // 보석마을 (Suno: Treasure Cave Sparkle, 2026-12-21)
     // 이벤트 마을 (2026-12-21 번호 분리): 91 산타마을 (Sleigh Bells and Bouncy Toys) · 92 새해마을
-    91: "assets/bgm/village-9.mp3",
+    91: "assets/bgm/santa.mp3",
     92: "assets/bgm/newyear.mp3",
-    9: "assets/bgm/village-9.mp3", // 예전 번호 (저장 옮기기 전 잠깐)
     aquarium: "assets/bgm/aquarium.mp3?v=3", // 수족관 하우스 (Whispers of Twilight 재연주 Cover, 2분 20초)
     boss: "assets/bgm/boss.mp3?v=2", // 보스전 (Suno "Golden Snail Showdown" 하이라이트 25초)
   };
