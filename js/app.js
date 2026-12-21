@@ -21795,12 +21795,14 @@ Error generating stack: ` +
       if (e) {
         let wk = currentRankWeek();
         if (e.weeklyRankWeek !== wk || !e.weeklyMig1) {
-          let isFirstMig = !e.weeklyMig1;
+          /* 예전(v2.22) 첫 이전 때 역대 기록을 이번 주로 옮기던 것은 그 주에만 의미가 있었음.
+             오랜만에 들어온 사람의 역대 콤보·보스 점수가 이번 주 기록으로 들어가지 않게, 주가 다르면 0부터 (2026-12-21) */
+          let sameWk = e.weeklyRankWeek === wk;
           Dt((Z) => (
             (Z.weeklyMig1 = !0),
             (Z.weeklyRankWeek = wk),
-            (Z.weeklyBossScore = isFirstMig ? Math.max(Z.weeklyBossScore ?? 0, Z.bossScore ?? 0) : 0),
-            (Z.weeklyCombo = isFirstMig ? Math.max(Z.weeklyCombo ?? 0, Z.bestCombo ?? 0) : 0),
+            (Z.weeklyBossScore = sameWk ? (Z.weeklyBossScore ?? 0) : 0),
+            (Z.weeklyCombo = sameWk ? (Z.weeklyCombo ?? 0) : 0),
             Z
           ));
         }

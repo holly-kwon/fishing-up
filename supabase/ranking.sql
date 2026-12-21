@@ -40,15 +40,13 @@ as $$
         select sum((e.value->>'catches')::int)
         from jsonb_each(case when jsonb_typeof(s.data->'perChar') = 'object' then s.data->'perChar' else '{}'::jsonb end) e
       ), 0)::int as catches,
-      case when coalesce((s.data->>'weeklyMig1')::boolean, false) = false
-        then greatest(coalesce((s.data->>'weeklyBossScore')::int, 0), coalesce((s.data->>'bossScore')::int, 0))
-        when (s.data->>'weeklyRankWeek')::int = floor((extract(epoch from now()) + 259200) / 604800)::int
+      -- 주간 점수·콤보는 이번 주(weeklyRankWeek)에 기록한 것만. 예전엔 weeklyMig1 이 없는(v2.22 뒤로 안 들어온) 사람의
+      -- 역대 기록을 보여 줘서 이번 주에 안 들어온 사람이 순위에 올라왔음 (2026-12-21 고침)
+      case when (s.data->>'weeklyRankWeek')::int = floor((extract(epoch from now()) + 259200) / 604800)::int
         then coalesce((s.data->>'weeklyBossScore')::int, 0) else 0 end as boss_score,
       -- 주간 보스 점수를 마지막으로 올린 시각(ms). 동점이면 먼저 달성한 사람이 앞 (값 없으면 맨 뒤)
       coalesce((s.data->>'weeklyBossAt')::bigint, 9000000000000000) as boss_at,
-      case when coalesce((s.data->>'weeklyMig1')::boolean, false) = false
-        then greatest(coalesce((s.data->>'weeklyCombo')::int, 0), coalesce((s.data->>'bestCombo')::int, 0))
-        when (s.data->>'weeklyRankWeek')::int = floor((extract(epoch from now()) + 259200) / 604800)::int
+      case when (s.data->>'weeklyRankWeek')::int = floor((extract(epoch from now()) + 259200) / 604800)::int
         then coalesce((s.data->>'weeklyCombo')::int, 0) else 0 end as best_combo,
       -- rankDex: 전 마을 입장 계정(꿀떡)은 열린 마을 기준 도감 수를 따로 저장 → 있으면 그걸 씀
       coalesce(case when jsonb_typeof(s.data->'rankDex') = 'number' then (s.data->>'rankDex')::int end,
