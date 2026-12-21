@@ -20912,7 +20912,7 @@ Error generating stack: ` +
     bgGhost = "assets/bg-ghost.webp",
     bgToy = "assets/bg-toy.webp",
     bgFood = "assets/bg-food.webp?v=2",
-    bgJewel = "assets/bg-jewel.webp",
+    bgJewel = "assets/bg-jewel.webp?v=2",
     bgSanta = "assets/bg-santa.webp",
     bgNewYear = "assets/bg-newyear.webp?v=2",
     O3 = "assets/jaeyong-face.webp",
