@@ -27902,6 +27902,15 @@ Error generating stack: ` +
   /* 우편함 목록: 기간 내 모든 유저에게 노출, 수령 여부는 s.mailClaimed 로 관리 */
   const MAIL_LIST = [
     {
+      id: "update_hell_1221",
+      title: "🔥 새 마을 3곳 & 만렙 Lv.50 대규모 업데이트!",
+      desc: "🗺️ 새 마을 3곳 오픈!\n 🍳 요리마을 (Lv.35) · 💎 보석마을 (Lv.40) · 🔥 지옥마을 (Lv.45)\n 🐟 물고기 대량 추가 (도감 420종) · 잡동사니 12종\n 😈 지옥마을 보스 '지옥돔'을 잡으면 불꽃 링 프레임\n\n🏅 만렙 Lv.50!\n 만렙 이후 경험치가 꽉 차면 🎁 피싱상자\n (특수 미끼 3 · 도감 미끼 3 · 의상 조각 3)\n ⭐ 레벨업 속도 약 30% 빨라짐\n\n🧺 통발 추가 (Lv.5부터)\n 미끼를 넣어 두면 물고기가 알아서 잡혀요\n\n📋 주간 미션 추가 (미션 8개 × 3단계, 보물상자 보상)\n🏆 매주 대어 대회 시작\n📖 도감 미끼 추가: 아직 못 잡은 물고기가 더 잘 나와요\n\n✨ 편의 개선\n ⏰ 핫타임 칩을 누르면 그 마을로 바로 이동\n 👀 다음 마을은 미리 구경 낚시 가능\n 🔴 퀘스트 보상이 생기면 빨간 점으로 알려드려요\n 🎒 가방 → 어망으로 이름 변경, 메뉴 그림 새 단장\n\n⚖️ 밸런스 조정\n 보스 보상 확률제로 변경 · 높은 마을 판매가·상점 가격 조정\n\n업데이트 기념 선물을 보내드려요! 🎣",
+      from: "12-21",
+      until: "12-28",
+      untilLabel: "12월 28일까지",
+      coins: 10000,
+    },
+    {
       id: "update_dex_1220",
       title: "📖 도감 추가 & 마을 이동·레벨업 개선!",
       desc: "🐟 우주·유령·토이마을 물고기 20종씩 추가 (도감 270종)\n🗺️ 앞 마을 도감을 다 채우면 레벨이 모자라도 다음 마을로 이동 가능\n⭐ 레벨업 속도를 도감 채우는 속도에 맞게 조정\n\n업데이트 기념 선물을 보내드려요! 🎣",
@@ -27959,6 +27968,7 @@ Error generating stack: ` +
       title: `🏆 주간 보스 랭킹 ${rm.pos}위 달성!`,
       desc: `지난주(${md(wkStart - 7 * 86400000)}~${md(wkStart - 86400000).replace(/^\d+월 /, "")}) 주간 보스 랭킹 ${rm.pos}위를 달성했어요.\n축하 선물로 랭킹 왕관 프레임을 보내드려요.`,
       untilLabel: `${md(wkStart + 6 * 86400000)}(일)까지`,
+      untilMs: kstDayEnd(wkStart + 6 * 86400000),
       crownWeek: rm.week,
     };
   }
@@ -27973,8 +27983,29 @@ Error generating stack: ` +
       title: `🐟 주간 대어 대회 ${rm.pos}위 달성!`,
       desc: `지난주(${md(wkStart - 7 * 86400000)}~${md(wkStart - 86400000).replace(/^\d+월 /, "")}) 대어 대회(${bf.name})에서 ${rm.pos}위를 했어요.\n축하 선물로 특수 미끼 ${n}개를 보내드려요.`,
       untilLabel: `${md(wkStart + 6 * 86400000)}(일)까지`,
+      untilMs: kstDayEnd(wkStart + 6 * 86400000),
       specialBait: n,
     };
+  }
+  /* 우편 남은 기간 글자 (2026-12-21): 마지막 날 밤 12시(한국 시간)까지 남은 시간 */
+  function kstDayEnd(ms2) {
+    let d = new Date(ms2 + 32400000);
+    return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + 1) - 32400000;
+  }
+  function mailLeft(m) {
+    let now = Date.now(),
+      end = m.untilMs;
+    if (!end && m.until) {
+      let k = new Date(now + 32400000),
+        [mm, dd] = m.until.split("-").map(Number),
+        y = k.getUTCFullYear() + (mm < k.getUTCMonth() + 1 - 6 ? 1 : 0);
+      end = Date.UTC(y, mm - 1, dd + 1) - 32400000;
+    }
+    if (!end) return m.untilLabel ?? "";
+    let left = end - now;
+    if (left <= 3600000) return "곧 마감";
+    if (left < 86400000) return `${Math.floor(left / 3600000)}시간 남음`;
+    return `${Math.floor(left / 86400000)}일 남음`;
   }
   function activeMails(t) {
     let md = new Date(Date.now() + 32400000).toISOString().slice(5, 10),
@@ -28030,7 +28061,7 @@ Error generating stack: ` +
                     r.jsx("div", {
                       className: "mt-0.5 text-[11px] font-bold",
                       style: { color: claimed ? "#64748b" : "#e11d48" },
-                      children: claimed ? "수령 완료 ✓" : `미수령 · ${m.untilLabel}`,
+                      children: claimed ? "수령 완료 ✓" : `미수령 · ${mailLeft(m)}`,
                     }),
                   ],
                 }),
@@ -28066,7 +28097,7 @@ Error generating stack: ` +
                 }),
                 r.jsx("div", { className: "text-[34px] leading-none", children: pickedClaimed ? "📩" : "💌" }),
                 r.jsx("div", { className: "mt-2 text-[16px] font-black text-slate-800", style: { wordBreak: "keep-all" }, children: picked.title }),
-                r.jsx("div", { className: "mt-1 inline-block rounded-full bg-rose-100 px-2.5 py-0.5 text-[11px] font-black text-rose-600", children: picked.untilLabel }),
+                r.jsx("div", { className: "mt-1 inline-block rounded-full bg-rose-100 px-2.5 py-0.5 text-[11px] font-black text-rose-600", children: mailLeft(picked) }),
                 r.jsx("p", {
                   className: "mt-2.5 rounded-2xl bg-white p-3 text-[12.5px] font-bold text-slate-600 leading-relaxed",
                   style: { wordBreak: "keep-all", whiteSpace: "pre-line" },
