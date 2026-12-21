@@ -28085,7 +28085,8 @@ Error generating stack: ` +
               "aria-label": picked.title,
               onClick: (ev) => ev.stopPropagation(),
               className: "relative w-full animate-[pop_.25s_ease-out] rounded-3xl bg-[#eef6fc] p-5 text-center shadow-2xl border-2 border-white",
-              style: { maxWidth: 320 },
+              /* 긴 공지: 창 높이를 넘지 않게, 본문만 스크롤 (2026-12-21) */
+              style: { maxWidth: 320, maxHeight: "calc(100dvh - 40px)", display: "flex", flexDirection: "column" },
               children: [
                 r.jsx("button", {
                   type: "button",
@@ -28100,7 +28101,7 @@ Error generating stack: ` +
                 r.jsx("div", { className: "mt-1 inline-block rounded-full bg-rose-100 px-2.5 py-0.5 text-[11px] font-black text-rose-600", children: mailLeft(picked) }),
                 r.jsx("p", {
                   className: "mt-2.5 rounded-2xl bg-white p-3 text-[12.5px] font-bold text-slate-600 leading-relaxed",
-                  style: { wordBreak: "keep-all", whiteSpace: "pre-line" },
+                  style: { wordBreak: "keep-all", whiteSpace: "pre-line", flex: "1 1 auto", minHeight: 60, overflowY: "auto", WebkitOverflowScrolling: "touch", overscrollBehavior: "contain" },
                   children: picked.desc,
                 }),
                 r.jsxs("div", {
@@ -30645,11 +30646,11 @@ Error generating stack: ` +
     if (!t || isCostumeTitle(t)) return null;
     let lv = p.lv ?? 1, cb = p.best_combo ?? 0, dx = p.dex ?? 0, ct = p.catches ?? 0;
     let rules = {
+      /* 콤보 칭호(타점의 달인·피버 마스터)는 검사 안 함: 랭킹의 best_combo 는 '이번 주' 콤보라
+       * 이번 주 콤보가 낮으면 진짜로 딴 칭호도 숨겨지던 문제 (2026-12-21) */
       "초보 낚시꾼": lv >= 5,
-      "타점의 달인": cb >= 25,
       "숙련 낚시꾼": lv >= 12,
       "베테랑 낚시꾼": lv >= 18,
-      "피버 마스터": cb >= 30,
       "물고기 박사": dx >= 120,
       "전설의 강태공": lv >= 25,
       "천 마리 낚시꾼": ct >= 1000,
