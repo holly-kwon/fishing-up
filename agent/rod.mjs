@@ -350,12 +350,12 @@ async function closePopups(page) {
 }
 const button = (page, l) => page.$(`button[aria-label="${l}"]`);
 async function sellAll(page) {
-  const bag = await page.$('button[aria-label^="가방 "]');
+  const bag = await page.$('button[aria-label^="어망 "], button[aria-label^="가방 "]');
   if (!bag) return false;
   await bag.click();
   await sleep(rnd(1, 2.5) * 1000);
   const sell = await page.$('button[aria-label="전체 팔기"]:not([disabled])');
-  if (sell) { await sell.click(); log("play: 가방 전체 팔기"); await sleep(rnd(1.5, 3) * 1000); }
+  if (sell) { await sell.click(); log("play: 어망 전체 팔기"); await sleep(rnd(1.5, 3) * 1000); }
   await closePopups(page);
   return !!sell;
 }
@@ -388,7 +388,7 @@ async function doPlay() {
         await buy.click(); bought++; log("play: 미끼 20개 삼"); await sleep(rnd(1, 2) * 1000);
         await closePopups(page); continue;
       }
-      const bagLabel = await page.$eval('button[aria-label^="가방 "]', (b) => b.getAttribute("aria-label")).catch(() => "");
+      const bagLabel = await page.$eval('button[aria-label^="어망 "], button[aria-label^="가방 "]', (b) => b.getAttribute("aria-label")).catch(() => "");
       const m = bagLabel.match(/(\d+)\/(\d+)/);
       if (m && +m[1] >= +m[2]) { await sellAll(page); continue; }
 

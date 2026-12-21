@@ -16615,12 +16615,17 @@ Error generating stack: ` +
   var aa = P(_t());
   var Ot = {
       bobber: "assets/design/bobber.webp",
-      dex: "assets/design/icon_dex_v2.webp",
-      gear: "assets/design/icon_gear_v2.webp",
-      pet: "assets/design/icon_pet_v2.webp",
-      spot: "assets/design/icon_spot_v2.webp",
-      shop: "assets/design/icon_shop_v2.webp",
-      bag: "assets/design/icon_bag.webp",
+      /* 상단·하단 메뉴 그림 v3 (2026-12-21) */
+      dex: "assets/design/icon_dex_v3.webp",
+      gear: "assets/design/icon_gear_v3.webp",
+      pet: "assets/design/icon_pet_v3.webp",
+      spot: "assets/design/icon_spot_v3.webp",
+      shop: "assets/design/icon_shop_v3.webp",
+      bag: "assets/design/icon_net_v3.webp",
+      rank: "assets/design/icon_rank_v3.webp",
+      quest: "assets/design/icon_quest_v3.webp",
+      mail: "assets/design/icon_mail_v3.webp",
+      settings: "assets/design/icon_settings_v3.webp",
       coin: "assets/design/icon_coin.webp",
       cog: "assets/design/icon_cog.webp",
       fish: "assets/design/icon_fish.webp",
@@ -20127,7 +20132,7 @@ Error generating stack: ` +
             }),
             x.jsxs(rn, {
               no: 3,
-              title: "흰 칩 — 가방 · 말풍선 · 캐릭터 선택 카드",
+              title: "흰 칩 — 어망 · 말풍선 · 캐릭터 선택 카드",
               children: [
                 x.jsxs("div", {
                   className: "rounded-3xl p-3",
@@ -20169,7 +20174,7 @@ Error generating stack: ` +
                             x.jsx("span", {
                               className: "font-sans text-[14px] font-bold",
                               style: { color: ia },
-                              children: "가방 0/14",
+                              children: "어망 0/14",
                             }),
                           ],
                         }),
@@ -22216,7 +22221,7 @@ Error generating stack: ` +
     function nb() {
       if (n !== "idle" && n !== "result") return;
       if (e.bag.length >= ws) {
-        (Se("가방이 가득 찼어요! 전체 팔기를 눌러주세요."), s("bag"));
+        (Se("어망이 가득 찼어요! 전체 팔기를 눌러주세요."), s("bag"));
         return;
       }
       /* 특수 미끼를 켜고 있으면 일반 미끼가 0개여도 던질 수 있음 */
@@ -22358,7 +22363,7 @@ Error generating stack: ` +
         isRecord = !visit && !ue && yt > prevCm,
         isBig = yt >= v.minCm + (v.maxCm - v.minCm) * 0.9;
       (Dt((Z) => {
-        /* 구경 낚시: 아무것도 저장 안 함 (가방·도감·기록·콤보·경험치) */
+        /* 구경 낚시: 아무것도 저장 안 함 (어망·도감·기록·콤보·경험치) */
         if (visit) return ((Z.combo = 0), Z);
         Z.bag.push({ fishId: v.id, cm: yt, price: ce, by: Z.char });
         let Ne = Z.fishStats[v.id] ?? { count: 0, maxCm: 0 };
@@ -22446,7 +22451,7 @@ Error generating stack: ` +
           record: isRecord,
           lines: visit ? [`${v.grade} · ${yt}cm`, santaHere ? "👀 새해마을 미리보기 · 도감·기록·보상이 없어요" : "👀 구경 낚시 · 아직 안 연 마을이라 도감·기록·보상이 없어요", gotBox && `${evConf().tag} ${evConf().itemLong} 획득 (미리보기라 개수는 안 늘어요)`].filter(Boolean) : [
             `${v.grade} · ${yt}cm`,
-            `🎒 가방에 담았어요 · 팔면 ${Rt(ce)}코인`,
+            `🎣 어망에 담았어요 · 팔면 ${Rt(ce)}코인`,
             ue && "도감에 새로 등록!",
             isRecord && `🏆 신기록! 이전 최고 ${prevCm}cm`,
             K &&
@@ -22732,7 +22737,7 @@ Error generating stack: ` +
         hotSell = e.zone === hotZone.zone && hotZone.type === "sell";
       return (B) => base + (hotSell && rs.find((f) => f.id === B.fishId)?.zone === hotZone.zone ? 0.2 : 0);
     }
-    /* 가방 한 마리 판매 (전체 팔기와 같은 버프 적용) */
+    /* 어망 한 마리 판매 (전체 팔기와 같은 버프 적용) */
     function sellOne(idx) {
       let B0 = e.bag[idx];
       if (!B0) return;
@@ -23261,7 +23266,7 @@ Error generating stack: ` +
                           }),
                       ],
                     }),
-                    /* 오른쪽: 우편함·가방·일일 퀘스트·랭킹·설정 아이콘 가로 줄(우측 정렬) */
+                    /* 오른쪽: 우편함·어망·일일 퀘스트·랭킹·설정 아이콘 가로 줄(우측 정렬) */
                     r.jsxs("div", {
                       className: "relative mr-2.5 flex shrink-0 items-start",
                       style: { zIndex: topMenu ? 25 : 5, gap: "clamp(3px, 1.3vw, 6px)" },
@@ -23295,7 +23300,7 @@ Error generating stack: ` +
                           }, "ev-" + k);
                         }),
                         r.jsxs("button", {
-                          "aria-label": `가방 ${e.bag.length}/${ws}`,
+                          "aria-label": `어망 ${e.bag.length}/${ws}`,
                           onClick: () => (setTopMenu(!1), s("bag")),
                           className:
                             "relative flex h-10 w-10 min-h-0 items-center justify-center rounded-full",
@@ -23321,7 +23326,7 @@ Error generating stack: ` +
                             "relative flex h-10 w-10 min-h-0 items-center justify-center rounded-full",
                           style: ln,
                           children: [
-                            r.jsx(Vf, { size: 20 }),
+                            r.jsx("img", { src: Ot.rank, alt: "", className: "h-6 w-6 object-contain" }),
                             r.jsx(ld, { count: rankChanged ? 1 : 0 }),
                           ],
                         }),
@@ -23381,7 +23386,7 @@ Error generating stack: ` +
                                         onClick: () => (setTopMenu(!1), s("quest")),
                                         style: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, padding: "7px 10px", borderRadius: 10, background: "#fff", border: "1px solid #e8dcc4", fontSize: 12, fontWeight: 800, color: "#1d3a5f", whiteSpace: "nowrap" },
                                         children: [
-                                          r.jsx("span", { children: "📜 일일 퀘스트" }),
+                                          r.jsxs("span", { style: { display: "inline-flex", alignItems: "center", gap: 6 }, children: [r.jsx("img", { src: Ot.quest, alt: "", style: { width: 18, height: 18, objectFit: "contain" } }), "일일 퀘스트"] }),
                                           Zg > 0 &&
                                             r.jsx("span", { style: { minWidth: 17, height: 17, padding: "0 5px", borderRadius: 999, background: "#ef4444", color: "#fff", fontSize: 10, fontWeight: 900, lineHeight: "17px", textAlign: "center" }, children: Zg }),
                                         ],
@@ -23391,16 +23396,16 @@ Error generating stack: ` +
                                         onClick: () => (setTopMenu(!1), s("mail")),
                                         style: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, padding: "7px 10px", borderRadius: 10, background: "#fff", border: "1px solid #e8dcc4", fontSize: 12, fontWeight: 800, color: "#1d3a5f", whiteSpace: "nowrap" },
                                         children: [
-                                          r.jsx("span", { children: "📬 우편함" }),
+                                          r.jsxs("span", { style: { display: "inline-flex", alignItems: "center", gap: 6 }, children: [r.jsx("img", { src: Ot.mail, alt: "", style: { width: 18, height: 18, objectFit: "contain" } }), "우편함"] }),
                                           unclaimedMailCount(e) > 0 &&
                                             r.jsx("span", { style: { minWidth: 17, height: 17, padding: "0 5px", borderRadius: 999, background: "#ef4444", color: "#fff", fontSize: 10, fontWeight: 900, lineHeight: "17px", textAlign: "center" }, children: unclaimedMailCount(e) }),
                                         ],
                                       }),
-                                      r.jsx("button", {
+                                      r.jsxs("button", {
                                         type: "button",
                                         onClick: () => (setTopMenu(!1), s("settings")),
                                         style: { display: "flex", alignItems: "center", gap: 8, padding: "7px 10px", borderRadius: 10, background: "#fff", border: "1px solid #e8dcc4", fontSize: 12, fontWeight: 800, color: "#1d3a5f", whiteSpace: "nowrap" },
-                                        children: "⚙️ 설정",
+                                        children: [r.jsx("img", { src: Ot.settings, alt: "", style: { width: 18, height: 18, objectFit: "contain" } }), "설정"],
                                       }),
                                     ],
                                   }),
@@ -24420,9 +24425,9 @@ Error generating stack: ` +
                                   children: v,
                                 }),
                               }
-                            : /^🎒 /.test(v)
+                            : /^🎣 /.test(v)
                             ? {
-                                /* 판매 안내: 코인은 가방에서 팔아야 들어옴 */
+                                /* 판매 안내: 코인은 어망에서 팔아야 들어옴 */
                                 className: "my-1 flex justify-center",
                                 children: r.jsx("span", {
                                   className: "font-sans font-bold",
@@ -25718,7 +25723,7 @@ Error generating stack: ` +
       spot: "낚시터 이동",
       shop: "상점",
       mail: "우편함",
-      bag: "가방",
+      bag: "어망",
       quest: "일일 퀘스트",
       rank: "랭킹",
       settings: "설정",
@@ -26141,9 +26146,9 @@ Error generating stack: ` +
   }
   /* 강화 가격: 10단계까지 단계 × 기본값, 그 뒤로는 단계마다 35%씩 더 비싸짐 */
   /* 강화 비용 (lv = 지금 단계, 다음 단계로 올리는 값)
-     초반: 낚싯대 1,000 + 단계당 800 · 황금 찌 800 + 단계당 600 · 가방 1,000 + 단계당 1,000 · 수족관 별도 테이블 */
+     초반: 낚싯대 1,000 + 단계당 800 · 황금 찌 800 + 단계당 600 · 어망 1,000 + 단계당 1,000 · 수족관 별도 테이블 */
   const UPG_BASE = { rod: 350, bobberLv: 300, bagLv: 400, house: 1500 };
-  /* 후반 강화 비용 인상 (2026-12-20): 코인이 쌓이는데 쓸 곳이 없어서. 낚싯대·찌 15~19단계, 가방 20~29단계 */
+  /* 후반 강화 비용 인상 (2026-12-20): 코인이 쌓이는데 쓸 곳이 없어서. 낚싯대·찌 15~19단계, 어망 20~29단계 */
   const UPG_LATE = {
     rod: { 15: 30000, 16: 40000, 17: 50000, 18: 65000, 19: 80000 },
     bobberLv: { 15: 30000, 16: 40000, 17: 50000, 18: 65000, 19: 80000 },
@@ -26213,7 +26218,7 @@ Error generating stack: ` +
       },
       {
         key: "bagLv",
-        name: "대용량 가방 강화",
+        name: "대용량 어망 강화",
         icon: r.jsx("img", {
           src: Ot.bag,
           alt: "",
@@ -26221,7 +26226,7 @@ Error generating stack: ` +
         }),
         lv: t.bagLv,
         cost: upgCost(t.bagLv, "bagLv"),
-        desc: t.bagLv >= UPG_MAX.bagLv ? `가방 칸 ${14 + t.bagLv - 1}` : `가방 칸 ${14 + t.bagLv - 1} → ${14 + t.bagLv}`,
+        desc: t.bagLv >= UPG_MAX.bagLv ? `어망 칸 ${14 + t.bagLv - 1}` : `어망 칸 ${14 + t.bagLv - 1} → ${14 + t.bagLv}`,
       },
     ];
     return r.jsxs("div", {
@@ -26294,7 +26299,7 @@ Error generating stack: ` +
   }
 
   /* ============================================================
-   * 수족관 하우스 내부 화면 (전체 화면 씬: 헤엄·일일 코인·증축·가방·좋아요·댓글)
+   * 수족관 하우스 내부 화면 (전체 화면 씬: 헤엄·일일 코인·증축·어망·좋아요·댓글)
    * ============================================================ */
   function AquariumModal({ s: t, update: e, say: a, sellMult: sm = 1, readOnly = !1, ownerId = "local", ownerName = "", viewerTitle = null, onReadComments, onOpenBag, onClose }) {
     let aq = Array.isArray(t?.aquarium) ? t.aquarium : [],
@@ -26716,7 +26721,7 @@ Error generating stack: ` +
                 textShadow: "0 1px 4px rgba(0,0,0,.5)",
                 pointerEvents: "none",
               },
-              children: readOnly ? "아직 전시한 물고기가 없어요" : "가방에서 물고기를 눌러 수족관으로 보내보세요!",
+              children: readOnly ? "아직 전시한 물고기가 없어요" : "어망에서 물고기를 눌러 수족관으로 보내보세요!",
             }),
           /* 상단 헤더 + 안내 + 일일 코인 정산하기 */
           r.jsxs("div", {
@@ -26801,7 +26806,7 @@ Error generating stack: ` +
                     "· 등급이 높고 크게 잡은 물고기일수록 많이 쌓여요",
                   ],
                 }),
-              /* 설명글 바로 아래: 일일 수족관 코인 정산하기 + 목록/가방 버튼 (본인 수족관만 노출) */
+              /* 설명글 바로 아래: 일일 수족관 코인 정산하기 + 목록/어망 버튼 (본인 수족관만 노출) */
               !readOnly &&
                 r.jsxs("div", {
                   style: {
@@ -26856,7 +26861,7 @@ Error generating stack: ` +
                             fontSize: 11,
                             fontWeight: 700,
                           },
-                          children: "🎒 가방",
+                          children: "🎣 어망",
                         }),
                         r.jsx("button", {
                           type: "button",
@@ -26894,7 +26899,7 @@ Error generating stack: ` +
                 }),
             ],
           }),
-          /* 중앙 팝업 드로어: 전시 목록 / 가방 (창 밖으로 튀어나가지 않게 고정 영역 내부 스크롤) */
+          /* 중앙 팝업 드로어: 전시 목록 / 어망 (창 밖으로 튀어나가지 않게 고정 영역 내부 스크롤) */
           ((drawer === "list" && aq.length > 0) || (!readOnly && drawer === "bag")) &&
             r.jsx("div", {
               onClick: () => setDrawer(null),
@@ -26931,7 +26936,7 @@ Error generating stack: ` +
                         children:
                           drawer === "list"
                             ? `전시 중인 물고기 (${aq.length}/${cap})`
-                            : `🎒 가방에서 수족관으로 보내기 (${(t?.bag ?? []).length}마리)`,
+                            : `🎣 어망에서 수족관으로 보내기 (${(t?.bag ?? []).length}마리)`,
                       }),
                       r.jsx("button", { type: "button", onClick: () => setDrawer(null), style: { fontSize: 12, fontWeight: 700, color: "#64748b", padding: "2px 6px" }, children: "닫기 ✕" }),
                     ],
@@ -27003,7 +27008,7 @@ Error generating stack: ` +
                             );
                           })
                         : !(t?.bag ?? []).length
-                          ? r.jsx("div", { style: { textAlign: "center", padding: "18px 0", fontSize: 12, fontWeight: 600, color: "#94a3b8" }, children: "가방이 비어 있어요" })
+                          ? r.jsx("div", { style: { textAlign: "center", padding: "18px 0", fontSize: 12, fontWeight: 600, color: "#94a3b8" }, children: "어망이 비어 있어요" })
                           : [...(t?.bag ?? [])].reverse().map((it, l2) => {
                               let f = rs.find((x) => x.id === it.fishId),
                                 realIdx = (t?.bag ?? []).length - 1 - l2,
@@ -29391,7 +29396,7 @@ Error generating stack: ` +
   }
 
   /* ============================================================
-   * 가방 화면
+   * 어망 화면
    * ============================================================ */
   function G3({ s: t, update: up, say, bagCap: e, sellAll: a, sellOne, quote }) {
     let n = t.bag.reduce((i, l) => i + l.price, 0),
@@ -29478,7 +29483,7 @@ Error generating stack: ` +
             style: { flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 8, color: "#8a7350", fontWeight: 800, fontSize: 15 },
             children: [
               r.jsx("img", { src: Ot.bag, alt: "", style: { width: 64, height: 64, objectFit: "contain", opacity: 0.55 } }),
-              "가방이 비어 있어요",
+              "어망이 비어 있어요",
             ],
           }),
         r.jsx("div", {
