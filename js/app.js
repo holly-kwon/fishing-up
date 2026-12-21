@@ -23519,7 +23519,7 @@ Error generating stack: ` +
                             },
                             children:
                               (hotZone.zone > openTopZone(e))
-                                ? `👀 핫타임 다음마을구경 · ${hotZone.leftTxt}`
+                                ? `👀 핫타임 다음마을구경중 · ${hotZone.leftTxt}`
                                 : hotZone.type === "rare"
                                 ? `🔥 핫타임 대어 2배 · ${hotZone.leftTxt}`
                                 : `💰 핫타임 판매+20% · ${hotZone.leftTxt}`,
@@ -25744,6 +25744,8 @@ Error generating stack: ` +
               r.jsx("div", {
                 className:
                   "absolute inset-x-0 top-[45%] z-[12] flex justify-center px-6",
+                /* 알림은 퀘스트·상점 같은 창 위에도 보이게 (창 z 20 아래에 숨던 문제, 2026-12-21). 클릭은 통과 */
+                style: { zIndex: 10000, pointerEvents: "none" },
                 children: r.jsx("div", {
                   className:
                     "rounded-2xl px-4 py-2 text-center font-sans text-[14px] font-bold text-white",
