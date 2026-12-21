@@ -21504,6 +21504,12 @@ Error generating stack: ` +
         xmasPrev.current[k] = now;
       }
     }, [!!e, !!e?.xmasFrame, !!e?.nyFrame]);
+    /* 주간 미션: 오늘 접속한 날 기록 */
+    H.useEffect(() => {
+      if (!e || visitOnly(e)) return;
+      let w = wqOf(e);
+      if (!(w.days ?? []).includes(wqDay())) Dt((v) => { let W = wqFix(v); if (!W.days.includes(wqDay())) W.days.push(wqDay()); return v; });
+    });
     let Dt = H.useCallback(
       (v) => {
         a((M) => {
@@ -22415,6 +22421,9 @@ Error generating stack: ` +
         )
           Z.quest.rare += 1;
         if (K) Z.quest.perfect += 1;
+        /* 주간 미션 */
+        let W = wqFix(Z);
+        ((W.c += 1), hn >= 2 && (W.r += 1), hn >= 3 && (W.ep += 1), K && (W.pf += 1));
         if (v.grade === "에픽") Z.quest.epic = (Z.quest.epic ?? 0) + 1;
         if (v.id === Z.quest.target) Z.quest.targetCaught = 1;
         /* 산타마을 이벤트: 선물상자·확정 카운트 */
@@ -22560,6 +22569,8 @@ Error generating stack: ` +
             B.coins -= O;
           if (M.id === "junk_gold" && Math.random() < 0.4)
             ((B.specialBait += 1), X.push("희귀 보상 · 특수 미끼 +1"));
+          let W = wqFix(B);
+          ((W.c += 1), perf && (W.pf += 1));
           return (Yr(B, 8), B);
         }),
         M.id === "junk_bottle")
@@ -22694,6 +22705,7 @@ Error generating stack: ` +
           return (
             (yt.bossGauge = isLocalTest ? 20 : 0),
             (yt.bossKills = (yt.bossKills ?? 0) + 1),
+            (wqFix(yt).bs += 1),
             (yt.bossScore = (yt.bossScore ?? 0) + bt.pts),
             (yt.weeklyBossScore = (yt.weeklyBossScore ?? 0) + bt.pts),
             /* 주간 보스 점수 달성 시각: 랭킹 동점이면 먼저 달성한 사람이 앞 (supabase/ranking.sql) */
@@ -28096,6 +28108,7 @@ Error generating stack: ` +
             done++;
           }
           res.kept = k - done;
+          if (done > 0) wqFix(v).tr += done;
           v.trap.caught = list.slice(done);
           if (z) {
             v.trap.n -= done;
@@ -30087,7 +30100,139 @@ Error generating stack: ` +
       get: (t) => (t.target ? (t.targetCaught ?? 0) : (t.epic ?? 0)),
     },
   ];
+
+  /* ============================================================
+   * 주간 미션 (2026-12-22): 월요일 오전 9시 초기화 (주간 랭킹과 같은 주). 미션 8개 × 3단계 → 포인트 → 보상판 6칸
+   * ============================================================ */
+  const WQ = [
+      { id: "days", name: "접속한 날", unit: "일", steps: [2, 4, 6], pts: 10, get: (w) => (w.days ?? []).length },
+      { id: "c", name: "물고기 낚기", unit: "마리", steps: [300, 800, 1500], pts: 10, get: (w) => w.c ?? 0 },
+      { id: "r", name: "레어 이상 낚기", unit: "마리", steps: [20, 50, 100], pts: 10, get: (w) => w.r ?? 0 },
+      { id: "ep", name: "에픽 이상 낚기", unit: "마리", steps: [3, 8, 15], pts: 15, get: (w) => w.ep ?? 0 },
+      { id: "pf", name: "Perfect 판정", unit: "회", steps: [100, 300, 600], pts: 10, get: (w) => w.pf ?? 0 },
+      { id: "bs", name: "보스 처치", unit: "번", steps: [3, 7, 12], pts: 15, get: (w) => w.bs ?? 0 },
+      { id: "tr", name: "통발 수확", unit: "번", steps: [10, 30, 60], pts: 10, get: (w) => w.tr ?? 0 },
+      { id: "dq", name: "일일 퀘스트 전부 완료", unit: "일", steps: [2, 4, 6], pts: 15, get: (w) => (w.dq ?? []).length },
+    ],
+    WQ_BOX = [
+      { at: 40, label: (v) => `${BAIT[topZone(v.lv)]?.name ?? "미끼"} 20개`, give: (v) => (v.baits = { ...v.baits, [topZone(v.lv)]: baitOf(v, topZone(v.lv)) + 20 }) },
+      { at: 80, label: () => "특수 미끼 5개", give: (v) => (v.specialBait += 5) },
+      { at: 120, label: () => "의상 조각 2개", give: (v) => (v.pieces = (v.pieces ?? 0) + 2) },
+      { at: 170, label: () => "도감 미끼 3 + 특수 미끼 5", give: (v) => ((v.dexBait = (v.dexBait ?? 0) + 3), (v.specialBait += 5)) },
+      { at: 220, label: () => "의상 조각 3개", give: (v) => (v.pieces = (v.pieces ?? 0) + 3) },
+      { at: 285, label: () => "의상 조각 3개 (만점)", give: (v) => (v.pieces = (v.pieces ?? 0) + 3) },
+    ];
+  const wqDay = () => new Date(Date.now() + 32400000).toISOString().slice(0, 10);
+  /* 이번 주 기록 (주가 바뀌면 새로) — 저장값을 고치는 곳(update 안)에서만 부름 */
+  function wqFix(v) {
+    let wk = currentRankWeek();
+    if (!v.wq || v.wq.wk !== wk) v.wq = { wk, days: [], c: 0, r: 0, ep: 0, pf: 0, bs: 0, tr: 0, dq: [], got: [] };
+    return v.wq;
+  }
+  /* 읽기 전용: 이번 주가 아니면 빈 기록 */
+  const wqOf = (t) => (t?.wq && t.wq.wk === currentRankWeek() ? t.wq : { days: [], dq: [], got: [] });
+  const wqLevel = (m, w) => m.steps.filter((x) => m.get(w) >= x).length;
+  const wqPts = (w) => WQ.reduce((a, m) => a + wqLevel(m, w) * m.pts, 0);
+  const wqCanClaim = (t) => { let w = wqOf(t), p = wqPts(w); return WQ_BOX.some((b) => p >= b.at && !(w.got ?? []).includes(b.at)); };
+  function WeeklyQuest({ s: t, update, say }) {
+    let w = wqOf(t),
+      pts = wqPts(w),
+      max = WQ_BOX[WQ_BOX.length - 1].at,
+      nextReset = (currentRankWeek() + 1) * 604800000 - 3 * 86400000,
+      left = Math.max(0, nextReset - Date.now()),
+      dd = Math.floor(left / 86400000),
+      hh = Math.floor((left % 86400000) / 3600000),
+      claim = (b) => {
+        update((v) => {
+          let W = wqFix(v);
+          if (wqPts(W) < b.at || W.got.includes(b.at)) return v;
+          W.got.push(b.at);
+          b.give(v);
+          return v;
+        });
+        Snd("reward");
+        say(`주간 보상: ${b.label(t)}!`);
+      };
+    return r.jsxs("div", {
+      className: "flex flex-col gap-2",
+      children: [
+        r.jsxs("div", {
+          className: "rounded-2xl bg-white p-3 ds-card",
+          children: [
+            r.jsxs("div", {
+              className: "flex items-center justify-between",
+              children: [
+                r.jsx("span", { className: "text-[14px] font-black text-slate-800", children: `주간 포인트 ${pts} / ${max}` }),
+                r.jsx("span", { className: "text-[11px] font-bold text-slate-500", children: `초기화까지 ${dd}일 ${hh}시간` }),
+              ],
+            }),
+            r.jsxs("div", {
+              className: "relative mt-2",
+              style: { height: 10, borderRadius: 999, background: "#e8eef6", overflow: "hidden" },
+              children: [r.jsx("div", { style: { width: `${Math.min(100, (pts / max) * 100)}%`, height: "100%", background: "linear-gradient(90deg,#60a5fa,#2563eb)" } })],
+            }),
+            r.jsx("div", {
+              className: "mt-2",
+              style: { display: "grid", gridTemplateColumns: "repeat(6, minmax(0, 1fr))", gap: 4 },
+              children: WQ_BOX.map((b) => {
+                let got = (w.got ?? []).includes(b.at),
+                  ok = pts >= b.at && !got;
+                return r.jsxs("button", {
+                  type: "button",
+                  "aria-label": `주간 보상 ${b.at}포인트`,
+                  disabled: !ok,
+                  onClick: () => claim(b),
+                  title: b.label(t),
+                  className: ok ? "boss-ready" : void 0,
+                  style: { minHeight: 0, padding: "4px 0", borderRadius: 10, border: `2px solid ${ok ? "#f5b301" : got ? "#cbd5e1" : "#e2e8f0"}`, background: ok ? "#fff7d6" : got ? "#f1f5f9" : "#fff", display: "flex", flexDirection: "column", alignItems: "center", gap: 1, opacity: got ? 0.6 : 1 },
+                  children: [
+                    /* 보물상자 그림 (못 여는 상자는 흑백, 받은 상자는 흐리게 + ✓) */
+                    r.jsxs("span", {
+                      style: { position: "relative", width: b.at === max ? 30 : 24, height: b.at === max ? 30 : 24, display: "block" },
+                      children: [
+                        r.jsx("img", { src: Yg.junk_chest, alt: "", style: { width: "100%", height: "100%", objectFit: "contain", filter: pts >= b.at || got ? (b.at === max && !got ? "drop-shadow(0 0 4px #f5c242)" : void 0) : "grayscale(1) brightness(1.05)" } }),
+                        got && r.jsx("span", { style: { position: "absolute", right: -4, bottom: -3, width: 14, height: 14, borderRadius: 999, background: "#16a34a", color: "#fff", fontSize: 9, fontWeight: 900, lineHeight: "14px", textAlign: "center", border: "1.5px solid #fff" }, children: "✓" }),
+                      ],
+                    }),
+                    r.jsx("span", { style: { fontSize: 10, fontWeight: 900, color: "#334155" }, children: b.at }),
+                  ],
+                }, b.at);
+              }),
+            }),
+            r.jsx("div", { className: "mt-1.5 text-[11px] font-bold text-slate-500", children: (() => { let nb = WQ_BOX.find((b) => pts < b.at); return nb ? `다음 상자 ${nb.at}포인트 · ${nb.label(t)}` : "이번 주 만점! 🎉"; })() }),
+          ],
+        }),
+        WQ.map((m) => {
+          let v = m.get(w),
+            lv = wqLevel(m, w),
+            goal = m.steps[Math.min(lv, 2)],
+            done = lv >= 3;
+          return r.jsxs("div", {
+            className: "flex items-center gap-3 rounded-2xl bg-white p-3 ds-card",
+            children: [
+              r.jsxs("div", {
+                className: "min-w-0 flex-1",
+                children: [
+                  r.jsxs("div", {
+                    className: "flex items-center gap-1.5",
+                    children: [
+                      r.jsx("span", { className: "font-black text-slate-800", children: m.name }),
+                      r.jsx("span", { className: "flex gap-0.5", children: [0, 1, 2].map((i) => r.jsx("span", { style: { width: 8, height: 8, borderRadius: 999, background: i < lv ? "#2563eb" : "#dbe3ee" } }, i)) }),
+                    ],
+                  }),
+                  r.jsx("div", { className: "text-[12px] font-bold text-slate-500", children: done ? `${Rt(v)}${m.unit} · 3단계 완료` : `${Rt(Math.min(v, goal))} / ${Rt(goal)}${m.unit} · ${lv + 1}단계` }),
+                  r.jsx("div", { className: "mt-1", style: { height: 5, borderRadius: 999, background: "#eef2f7", overflow: "hidden" }, children: r.jsx("div", { style: { width: `${done ? 100 : Math.min(100, (v / goal) * 100)}%`, height: "100%", background: done ? "#16a34a" : "#60a5fa" } }) }),
+                ],
+              }),
+              r.jsx("span", { className: "shrink-0 text-[12px] font-black", style: { color: done ? "#16a34a" : "#2563eb" }, children: done ? "완료" : `+${m.pts}P` }),
+            ],
+          }, m.id);
+        }),
+      ],
+    });
+  }
   function X3({ s: t, update: e, say: a }) {
+    let [qTab, setQTab] = H.useState("day");
     let n = t.quest,
       i = ps.filter((s) => n.claimed.includes(s.id)).length;
     function l(s) {
@@ -30098,8 +30243,11 @@ Error generating stack: ` +
         if (s === "rare1") o.specialBait += 1;
         if (s === "perfect3") o.coins += 2000;
         if (s === "upgrade1") o.baits[questZone(o)] = baitOf(o, questZone(o)) + 5;
-        if (o.quest.claimed.length >= ps.length && !o.quest.allClaimed)
+        if (o.quest.claimed.length >= ps.length && !o.quest.allClaimed) {
           ((o.quest.allClaimed = !0), (o.pieces += 1));
+          let W = wqFix(o);
+          if (!W.dq.includes(wqDay())) W.dq.push(wqDay());
+        }
         return o;
       }),
         a(
@@ -30108,9 +30256,25 @@ Error generating stack: ` +
             : "보상 수령!",
         ));
     }
+    let tabs = r.jsx("div", {
+      className: "grid grid-cols-2 gap-1.5 rounded-2xl p-1",
+      style: { background: "#e3ecf7" },
+      children: [["day", "일일"], ["week", "주간"]].map(([k, nm]) =>
+        r.jsxs("button", {
+          type: "button",
+          "aria-label": `${nm} 퀘스트`,
+          onClick: () => setQTab(k),
+          className: "relative",
+          style: { minHeight: 0, padding: "7px 0", borderRadius: 12, fontWeight: 900, fontSize: 13, background: qTab === k ? "#fff" : "transparent", color: qTab === k ? "#1e3a8a" : "#64748b", boxShadow: qTab === k ? "0 1px 3px rgba(15,40,80,.18)" : "none" },
+          children: [nm, k === "week" && wqCanClaim(t) && r.jsx("span", { style: { position: "absolute", top: 4, right: 10, width: 8, height: 8, borderRadius: 999, background: "#ef4444" } })],
+        }, k),
+      ),
+    });
+    if (qTab === "week") return r.jsxs("div", { className: "flex flex-col gap-2", children: [tabs, r.jsx(WeeklyQuest, { s: t, update: e, say: a })] });
     return r.jsxs("div", {
       className: "flex flex-col gap-2",
       children: [
+        tabs,
         r.jsxs("p", {
           className: "text-[12px] font-bold text-slate-500",
           children: [
