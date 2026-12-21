@@ -28109,8 +28109,8 @@ Error generating stack: ` +
               onClick: (ev) => ev.stopPropagation(),
               className: "relative w-full animate-[pop_.25s_ease-out] rounded-3xl bg-[#eef6fc] p-5 text-center shadow-2xl border-2 border-white",
               /* 긴 공지: 창 높이를 넘지 않게, 본문만 스크롤 (2026-12-21) */
-              /* 최대 560px, 아이폰 상태바·홈바 영역은 피함 */
-              style: { maxWidth: 320, maxHeight: "min(560px, calc(100dvh - 40px - env(safe-area-inset-top) - env(safe-area-inset-bottom)))", display: "flex", flexDirection: "column" },
+              /* 최대 440px, 아이폰 상태바·홈바 영역은 피함 */
+              style: { maxWidth: 320, maxHeight: "min(440px, calc(100dvh - 40px - env(safe-area-inset-top) - env(safe-area-inset-bottom)))", display: "flex", flexDirection: "column" },
               children: [
                 r.jsx("button", {
                   type: "button",
@@ -28125,7 +28125,7 @@ Error generating stack: ` +
                 r.jsx("div", { className: "mt-1 inline-block rounded-full bg-rose-100 px-2.5 py-0.5 text-[11px] font-black text-rose-600", children: mailLeft(picked) }),
                 r.jsx("p", {
                   className: "mt-2.5 rounded-2xl bg-white p-3 text-[12.5px] font-bold text-slate-600 leading-relaxed",
-                  style: { wordBreak: "keep-all", whiteSpace: "pre-line", flex: "1 1 auto", minHeight: 60, overflowY: "auto", WebkitOverflowScrolling: "touch", overscrollBehavior: "contain" },
+                  style: { textAlign: "left", wordBreak: "keep-all", whiteSpace: "pre-line", flex: "1 1 auto", minHeight: 60, overflowY: "auto", WebkitOverflowScrolling: "touch", overscrollBehavior: "contain" },
                   children: picked.desc,
                 }),
                 r.jsxs("div", {
