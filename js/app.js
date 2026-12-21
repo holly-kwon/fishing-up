@@ -16451,8 +16451,17 @@ Error generating stack: ` +
        꿀떡(체리) 계정은 예전처럼 모든 마을에서 정상 낚시 */
     visitOnly = (s) =>
       isEvZ(s?.zone) ? isAdmin() && !!santaInfo(evKindAt(s.zone)).preview : isAdmin() ? !earnedZone(s, s?.zone ?? 1) : !zoneOpen(s, s?.zone ?? 1),
-    /* 일반 유저가 구경 갈 수 있는 마을: 내가 연 마을 바로 다음 1곳 */
-    visitNext = (s, id) => !zoneOpen(s, id) && id === openTopZone(s) + 1,
+    /* 일반 유저가 구경 갈 수 있는 마을: 내가 연 마을 바로 다음 1곳, 그 마을이 핫타임일 때만 (2026-12-21) */
+    visitNext = (s, id) => !zoneOpen(s, id) && id === openTopZone(s) + 1 && hotPeek(s) === id,
+    /* 핫타임 구경: 핫타임은 연 마을 + 바로 다음 마을 1곳을 차례로 돎. 다음 마을 차례면 그 마을 id (아니면 0) */
+    hotPeek = (s) => {
+      let now = Date.now(),
+        cyc = Math.floor(now / 1200000),
+        open = openTopZone(s),
+        n = open < 10 ? open + 1 : open,
+        zone = 1 + (cyc % n);
+      return now % 1200000 >= 900000 && zone > open ? zone : 0;
+    },
     openTopZone = (s) => Math.max(topZone(s?.lv), dexTopZone(s)) /* 핫타임도 직접 연 마을 안에서만 (마스터 포함) */,
     baitOf = (s, z) => s?.baits?.[z] ?? 0,
     /* 새싹 미끼를 지금 쓸 수 있나: Lv.4 이하 + 초보마을 */
@@ -21527,6 +21536,15 @@ Error generating stack: ` +
       }, 1000);
       return () => window.clearInterval(id);
     }, []);
+    /* 핫타임 구경이 끝나면(다음 마을 핫타임이 지나면). 조건부 return 앞이어야 해서 여기 둠, 매 렌더 검사 낚시가 끝난 뒤 내가 연 가장 높은 마을로 돌려보냄 (2026-12-21) */
+    H.useEffect(() => {
+      if (!e || isAdmin() || isEvZ(e.zone) || n !== "idle") return;
+      if (zoneOpen(e, e.zone ?? 1) || visitNext(e, e.zone)) return;
+      let back = openTopZone(e),
+        bz = os.find((z) => z.id === back);
+      Dt((o) => ((o.zone = back), o));
+      Se(`핫타임 구경이 끝나서 ${bz?.name ?? "마을"}로 돌아왔어요`);
+    });
     /* 칭호 해금 감지: 조건(레벨·보스·누적 마리 등)이 무엇이든 해금 목록이 바뀌면 다시 검사 */
     let okTitlesKey = e ? getTitles(e).filter((it) => it.ok).map((it) => it.id).join("|") : "";
     H.useEffect(() => {
@@ -22342,7 +22360,8 @@ Error generating stack: ` +
         pos = now % 1200000,
         on = pos >= 900000,
         open = openTopZone(e),
-        zone = 1 + (cyc % open),
+        /* 바로 다음 마을(못 연 곳)도 차례에 넣음 → 그 핫타임 동안만 구경 낚시 가능 (2026-12-21) */
+        zone = 1 + (cyc % (open < 10 ? open + 1 : open)),
         type = Math.floor(cyc / 4) % 2 === 0 ? "rare" : "sell";
       return {
         on,
@@ -23427,7 +23446,11 @@ Error generating stack: ` +
                                     let hz = os.find((z) => z.id === hotZone.zone);
                                     if (!hz) return;
                                     if (n !== "idle") return Se("낚시가 끝나면 이동할 수 있어요");
-                                    if (!zoneOpen(e, hz.id)) return Se(`${hz.name}은 Lv.${hz.minLv}부터 갈 수 있어요`);
+                                    if (!zoneOpen(e, hz.id)) {
+                                      if (!visitNext(e, hz.id)) return Se(`${hz.name}은 Lv.${hz.minLv}부터 갈 수 있어요`);
+                                      Dt((o) => ((o.zone = hz.id), o));
+                                      return Se(`👀 ${hz.name} 핫타임 구경 중 · Lv.${hz.minLv} 되면 진짜 낚시!`);
+                                    }
                                     Dt((o) => ((o.zone = hz.id), o));
                                     Se(`${hz.name} 도착!`);
                                   },
@@ -27904,7 +27927,7 @@ Error generating stack: ` +
     {
       id: "update_hell_1221",
       title: "🔥 새 마을 3곳 & 만렙 Lv.50 대규모 업데이트!",
-      desc: "🗺️ 새 마을 3곳 오픈!\n 🍳 요리마을 (Lv.35) · 💎 보석마을 (Lv.40) · 🔥 지옥마을 (Lv.45)\n 🐟 물고기 대량 추가 (도감 420종) · 잡동사니 12종\n 😈 지옥마을 보스 '지옥돔'을 잡으면 불꽃 링 프레임\n\n🏅 만렙 Lv.50!\n 만렙 이후 경험치가 꽉 차면 🎁 피싱상자\n (특수 미끼 3 · 도감 미끼 3 · 의상 조각 3)\n ⭐ 레벨업 속도 약 30% 빨라짐\n\n🧺 통발 추가 (Lv.5부터)\n 미끼를 넣어 두면 물고기가 알아서 잡혀요\n\n📋 주간 미션 추가 (미션 8개 × 3단계, 보물상자 보상)\n🏆 매주 대어 대회 시작\n📖 도감 미끼 추가: 아직 못 잡은 물고기가 더 잘 나와요\n\n✨ 편의 개선\n ⏰ 핫타임 칩을 누르면 그 마을로 바로 이동\n 👀 다음 마을은 미리 구경 낚시 가능\n 🔴 퀘스트 보상이 생기면 빨간 점으로 알려드려요\n 🎒 가방 → 어망으로 이름 변경, 메뉴 그림 새 단장\n\n⚖️ 밸런스 조정\n 보스 보상 확률제로 변경 · 높은 마을 판매가·상점 가격 조정\n\n업데이트 기념 선물을 보내드려요! 🎣",
+      desc: "🗺️ 새 마을 3곳 오픈!\n 🍳 요리마을 (Lv.35) · 💎 보석마을 (Lv.40) · 🔥 지옥마을 (Lv.45)\n 🐟 물고기 대량 추가 (도감 420종) · 잡동사니 12종\n 😈 지옥마을 보스 '지옥돔'을 잡으면 불꽃 링 프레임\n\n🏅 만렙 Lv.50!\n 만렙 이후 경험치가 꽉 차면 🎁 피싱상자\n (특수 미끼 3 · 도감 미끼 3 · 의상 조각 3)\n ⭐ 레벨업 속도 약 30% 빨라짐\n\n🧺 통발 추가 (Lv.5부터)\n 미끼를 넣어 두면 물고기가 알아서 잡혀요\n\n📋 주간 미션 추가 (미션 8개 × 3단계, 보물상자 보상)\n🏆 매주 대어 대회 시작\n📖 도감 미끼 추가: 아직 못 잡은 물고기가 더 잘 나와요\n\n✨ 편의 개선\n ⏰ 핫타임 칩을 누르면 그 마을로 바로 이동\n 👀 핫타임에 다음 마을 미리 구경 낚시\n 🔴 퀘스트 보상이 생기면 빨간 점으로 알려드려요\n 🎒 가방 → 어망으로 이름 변경, 메뉴 그림 새 단장\n\n⚖️ 밸런스 조정\n 보스 보상 확률제로 변경 · 높은 마을 판매가·상점 가격 조정\n\n업데이트 기념 선물을 보내드려요! 🎣",
       from: "12-21",
       until: "12-28",
       untilLabel: "12월 28일까지",
@@ -28086,7 +28109,8 @@ Error generating stack: ` +
               onClick: (ev) => ev.stopPropagation(),
               className: "relative w-full animate-[pop_.25s_ease-out] rounded-3xl bg-[#eef6fc] p-5 text-center shadow-2xl border-2 border-white",
               /* 긴 공지: 창 높이를 넘지 않게, 본문만 스크롤 (2026-12-21) */
-              style: { maxWidth: 320, maxHeight: "calc(100dvh - 40px)", display: "flex", flexDirection: "column" },
+              /* 최대 560px, 아이폰 상태바·홈바 영역은 피함 */
+              style: { maxWidth: 320, maxHeight: "min(560px, calc(100dvh - 40px - env(safe-area-inset-top) - env(safe-area-inset-bottom)))", display: "flex", flexDirection: "column" },
               children: [
                 r.jsx("button", {
                   type: "button",
