@@ -589,6 +589,7 @@
     7: "assets/bgm/village-7.mp3", // 토이마을 (Neon Toy Factory)
     8: "assets/bgm/village-8.mp3", // 요리마을 (Hyper-Bright Groove)
     9: "assets/bgm/village-9.mp3?v=2", // 보석마을 (Suno: Treasure Cave Sparkle, 2026-12-21)
+    10: "assets/bgm/village-10.mp3", // 지옥마을 (Suno: Haunted Arcade, 2026-12-21)
     // 이벤트 마을 (2026-12-21 번호 분리): 91 산타마을 (Sleigh Bells and Bouncy Toys) · 92 새해마을
     91: "assets/bgm/santa.mp3",
     92: "assets/bgm/newyear.mp3",

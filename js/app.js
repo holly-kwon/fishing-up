@@ -15119,6 +15119,13 @@ Error generating stack: ` +
         minLv: 40,
         emoji: "\uD83D\uDC8E",
       },
+      {
+        id: 10,
+        name: "지옥마을",
+        desc: "용암이 끓는 불지옥 부두",
+        minLv: 45,
+        emoji: "\uD83D\uDD25",
+      },
     ],
     Qv = [
       ["f1", 1, "붕어", "일반", 12, 28, 80, 18, 21],
@@ -15536,13 +15543,65 @@ Error generating stack: ` +
       ["w48", 9, "만년 호박 용어", "전설", 200, 420, 22265, 1727, 2],
       ["w49", 9, "100캐럿 고래", "전설", 900, 1700, 22940, 1780, 2],
       ["w50", 9, "다이아귀", "신화", 45, 90, 52800, 4116, 1, "특수 미끼 + 15콤보면 잘 나와요"],
+      /* 지옥마을 (zone 10, Lv.45, 2026-12-21): 보석마을 같은 칸 값 × 1.2 (그림과 안 맞는 6종은 이름 바꿈) */
+      ["d01", 10, "불씨 송사리", "일반", 3, 7, 755, 124, 21],
+      ["d02", 10, "숯검댕 붕어", "일반", 12, 26, 760, 125, 21],
+      ["d03", 10, "뼈다귀 멸치", "일반", 8, 14, 750, 122, 21],
+      ["d04", 10, "잿빛 빙어", "일반", 10, 18, 770, 127, 21],
+      ["d05", 10, "유황 미꾸라지", "일반", 14, 28, 745, 121, 21],
+      ["d06", 10, "뿔망둥어", "일반", 8, 16, 770, 125, 21],
+      ["d07", 10, "불똥꼴뚜기", "일반", 6, 14, 750, 122, 21],
+      ["d08", 10, "연기 피라미", "일반", 6, 12, 760, 124, 21],
+      ["d09", 10, "화산재 꽁치", "일반", 25, 38, 755, 124, 21],
+      ["d10", 10, "숯불 전어", "일반", 18, 30, 755, 124, 21],
+      ["d11", 10, "뜨끈 새우", "일반", 5, 12, 760, 125, 21],
+      ["d12", 10, "도깨비불 구피", "일반", 3, 6, 750, 122, 21],
+      ["d13", 10, "앗뜨거 황어", "일반", 15, 30, 770, 127, 21],
+      ["d14", 10, "용암 다슬기", "일반", 2, 5, 745, 121, 21],
+      ["d15", 10, "화끈 홍합", "일반", 5, 10, 770, 125, 21],
+      ["d16", 10, "용암 가자미", "일반", 20, 40, 750, 122, 21],
+      ["d17", 10, "고추장어", "고급", 50, 110, 2910, 386, 8.5],
+      ["d18", 10, "가마솥 우럭", "고급", 25, 45, 2880, 383, 8.5],
+      ["d19", 10, "삼지창 갈치", "고급", 60, 115, 2890, 384, 8.5],
+      ["d20", 10, "염소뿔 메기", "고급", 30, 80, 2920, 389, 8.5],
+      ["d21", 10, "불꽃게", "고급", 10, 25, 2870, 380, 8.5],
+      ["d22", 10, "해골뱅이", "고급", 8, 16, 2950, 391, 8.5],
+      ["d23", 10, "업보 고등어", "고급", 28, 45, 2840, 377, 8.5],
+      ["d24", 10, "쇠사슬 뱀장어", "고급", 60, 110, 2940, 390, 8.5],
+      ["d25", 10, "용암 복어", "고급", 15, 35, 2850, 379, 8.5],
+      ["d26", 10, "혼불 해파리", "고급", 15, 40, 2910, 386, 8.5],
+      ["d27", 10, "숯불 가리비", "고급", 8, 16, 2880, 383, 8.5],
+      ["d28", 10, "펄펄 문어", "고급", 30, 90, 2890, 384, 8.5],
+      ["d29", 10, "불오징어", "고급", 20, 45, 2920, 389, 8.5],
+      ["d30", 10, "저승사자리돔", "레어", 8, 18, 6005, 694, 5.4],
+      ["d31", 10, "방망이 복어", "레어", 20, 60, 6185, 715, 5.4],
+      ["d32", 10, "삼형제 연어", "레어", 50, 90, 5940, 686, 5.4],
+      ["d33", 10, "용암 가오리", "레어", 60, 150, 6155, 712, 5.4],
+      ["d34", 10, "삼도천 송어", "레어", 30, 60, 5975, 691, 5.4],
+      ["d35", 10, "꼬리뿔 해마", "레어", 18, 35, 6090, 704, 5.4],
+      ["d36", 10, "염라장부 넙치", "레어", 40, 100, 6035, 698, 5.4],
+      ["d37", 10, "불새치", "레어", 150, 180, 6060, 701, 5.4],
+      ["d38", 10, "불꽃놀이 만다린", "레어", 5, 10, 6125, 708, 5.4],
+      ["d39", 10, "용암 철갑상어", "레어", 100, 180, 6005, 694, 5.4],
+      ["d40", 10, "악마귀", "에픽", 50, 120, 13910, 1259, 2.8],
+      ["d41", 10, "화상어", "에픽", 150, 350, 13360, 1210, 2.8],
+      ["d42", 10, "지옥불 참치", "에픽", 150, 300, 13835, 1253, 2.8],
+      ["d43", 10, "불타는 청새치", "에픽", 180, 350, 13435, 1216, 2.8],
+      ["d44", 10, "사신 농어", "에픽", 60, 120, 13705, 1240, 2.8],
+      ["d45", 10, "천벌 고래", "에픽", 250, 350, 13570, 1229, 2.8],
+      ["d46", 10, "염라대광어", "전설", 150, 300, 26990, 2094, 2],
+      ["d47", 10, "불사조기", "전설", 40, 90, 27250, 2116, 2],
+      ["d48", 10, "화룡어", "전설", 200, 420, 26720, 2072, 2],
+      ["d49", 10, "용암 고래", "전설", 900, 1700, 27530, 2136, 2],
+      ["d50", 10, "지옥돔", "신화", 60, 120, 63360, 4939, 1, "특수 미끼 + 15콤보면 잘 나와요"],
     ],
     /* 희귀종: 등급은 그대로인데 잘 안 나오는 물고기 (나올 확률 가중치에 곱함). 도감 완성을 늦추고 마지막 몇 종 찾는 재미.
        마을이 높을수록 더 드묾. 2026-12-20 도감 완성 ≈ 다음 마을 레벨 5칸보다 살짝 빠르게 맞춤 */
     /* 희귀종 배율 (2026-12-20): 초보·재용마을은 도감 ≈ 레벨업, 하영마을부터는 도감이 레벨업보다 약 15% 늦게 (시뮬레이션) */
+    /* 2026-12-21 지옥마을 추가: 지옥이 마지막 마을(도감 ≈ 5레벨의 1.7배, d 0.015), 보석은 다른 마을처럼 1.3배로 당김(w 0.017→0.021) */
     /* 2026-12-21 레벨 곡선을 약 30% 빠르게 바꾸면서 다시 맞춤: 마을마다 '도감 완성 ÷ 5레벨' 비율을 이전과 같게(재용 1.35 · 하영 1.27 · 예리 1.38 · 우주 1.38 · 유령 1.31 · 토이 1.33 · 요리 1.37 · 보석 약 1.6).
        초보마을은 65번에 30종이 불가능해서 희귀종 배율을 없앰(도감 약 127마리, 레벨의 1.4배) */
-    RARE_FISH = {k11: 0.031, k12: 0.031, k13: 0.031, k14: 0.031, k15: 0.031, k16: 0.031, k17: 0.031, k18: 0.031, k19: 0.031, k20: 0.031, k21: 0.031, k22: 0.031, k23: 0.031, k24: 0.031, k25: 0.031, k26: 0.031, k27: 0.031, k28: 0.031, k29: 0.031, k30: 0.031, k31: 0.031, k32: 0.031, k33: 0.031, k34: 0.031, k35: 0.031, k36: 0.031, k37: 0.031, k38: 0.031, k39: 0.031, k40: 0.031, k41: 0.031, k42: 0.031, k43: 0.031, k44: 0.031, k45: 0.031, k46: 0.031, k47: 0.031, k48: 0.031, k49: 0.031, j19: 0.25, j20: 0.25, j21: 0.25, j24: 0.25, j25: 0.25, j27: 0.25, j28: 0.25, j29: 0.25, j30: 0.25, h19: 0.147, h20: 0.147, h21: 0.147, h24: 0.147, h25: 0.147, h27: 0.147, h28: 0.147, h29: 0.147, h30: 0.147, y18: 0.101, y19: 0.101, y20: 0.101, y21: 0.101, y23: 0.101, y24: 0.101, y25: 0.101, y27: 0.101, y28: 0.101, y29: 0.101, y30: 0.101, s32: 0.174, s33: 0.174, s34: 0.174, s35: 0.174, s36: 0.174, s38: 0.174, s39: 0.174, s40: 0.174, s41: 0.174, s43: 0.174, s44: 0.174, s45: 0.174, s47: 0.174, s48: 0.174, s50: 0.174, g31: 0.126, g32: 0.126, g33: 0.126, g34: 0.126, g35: 0.126, g36: 0.126, g37: 0.126, g38: 0.126, g39: 0.126, g40: 0.126, g41: 0.126, g42: 0.126, g43: 0.126, g44: 0.126, g45: 0.126, g47: 0.126, g48: 0.126, g49: 0.126, g50: 0.126, t31: 0.089, t32: 0.089, t33: 0.089, t34: 0.089, t35: 0.089, t36: 0.089, t37: 0.089, t38: 0.089, t39: 0.089, t40: 0.089, t41: 0.089, t42: 0.089, t43: 0.089, t44: 0.089, t45: 0.089, t47: 0.089, t48: 0.089, t49: 0.089, t50: 0.089, w11: 0.017, w12: 0.017, w13: 0.017, w14: 0.017, w15: 0.017, w16: 0.017, w17: 0.017, w18: 0.017, w19: 0.017, w20: 0.017, w21: 0.017, w22: 0.017, w23: 0.017, w24: 0.017, w25: 0.017, w26: 0.017, w27: 0.017, w28: 0.017, w29: 0.017, w30: 0.017, w31: 0.017, w32: 0.017, w33: 0.017, w34: 0.017, w35: 0.017, w36: 0.017, w37: 0.017, w38: 0.017, w39: 0.017, w40: 0.017, w41: 0.017, w42: 0.017, w43: 0.017, w44: 0.017, w45: 0.017, w46: 0.017, w47: 0.017, w48: 0.017, w49: 0.017},
+    RARE_FISH = {k11: 0.031, k12: 0.031, k13: 0.031, k14: 0.031, k15: 0.031, k16: 0.031, k17: 0.031, k18: 0.031, k19: 0.031, k20: 0.031, k21: 0.031, k22: 0.031, k23: 0.031, k24: 0.031, k25: 0.031, k26: 0.031, k27: 0.031, k28: 0.031, k29: 0.031, k30: 0.031, k31: 0.031, k32: 0.031, k33: 0.031, k34: 0.031, k35: 0.031, k36: 0.031, k37: 0.031, k38: 0.031, k39: 0.031, k40: 0.031, k41: 0.031, k42: 0.031, k43: 0.031, k44: 0.031, k45: 0.031, k46: 0.031, k47: 0.031, k48: 0.031, k49: 0.031, j19: 0.25, j20: 0.25, j21: 0.25, j24: 0.25, j25: 0.25, j27: 0.25, j28: 0.25, j29: 0.25, j30: 0.25, h19: 0.147, h20: 0.147, h21: 0.147, h24: 0.147, h25: 0.147, h27: 0.147, h28: 0.147, h29: 0.147, h30: 0.147, y18: 0.101, y19: 0.101, y20: 0.101, y21: 0.101, y23: 0.101, y24: 0.101, y25: 0.101, y27: 0.101, y28: 0.101, y29: 0.101, y30: 0.101, s32: 0.174, s33: 0.174, s34: 0.174, s35: 0.174, s36: 0.174, s38: 0.174, s39: 0.174, s40: 0.174, s41: 0.174, s43: 0.174, s44: 0.174, s45: 0.174, s47: 0.174, s48: 0.174, s50: 0.174, g31: 0.126, g32: 0.126, g33: 0.126, g34: 0.126, g35: 0.126, g36: 0.126, g37: 0.126, g38: 0.126, g39: 0.126, g40: 0.126, g41: 0.126, g42: 0.126, g43: 0.126, g44: 0.126, g45: 0.126, g47: 0.126, g48: 0.126, g49: 0.126, g50: 0.126, t31: 0.089, t32: 0.089, t33: 0.089, t34: 0.089, t35: 0.089, t36: 0.089, t37: 0.089, t38: 0.089, t39: 0.089, t40: 0.089, t41: 0.089, t42: 0.089, t43: 0.089, t44: 0.089, t45: 0.089, t47: 0.089, t48: 0.089, t49: 0.089, t50: 0.089, w11: 0.021, w12: 0.021, w13: 0.021, w14: 0.021, w15: 0.021, w16: 0.021, w17: 0.021, w18: 0.021, w19: 0.021, w20: 0.021, w21: 0.021, w22: 0.021, w23: 0.021, w24: 0.021, w25: 0.021, w26: 0.021, w27: 0.021, w28: 0.021, w29: 0.021, w30: 0.021, w31: 0.021, w32: 0.021, w33: 0.021, w34: 0.021, w35: 0.021, w36: 0.021, w37: 0.021, w38: 0.021, w39: 0.021, w40: 0.021, w41: 0.021, w42: 0.021, w43: 0.021, w44: 0.021, w45: 0.021, w46: 0.021, w47: 0.021, w48: 0.021, w49: 0.021, d11: 0.015, d12: 0.015, d13: 0.015, d14: 0.015, d15: 0.015, d16: 0.015, d17: 0.015, d18: 0.015, d19: 0.015, d20: 0.015, d21: 0.015, d22: 0.015, d23: 0.015, d24: 0.015, d25: 0.015, d26: 0.015, d27: 0.015, d28: 0.015, d29: 0.015, d30: 0.015, d31: 0.015, d32: 0.015, d33: 0.015, d34: 0.015, d35: 0.015, d36: 0.015, d37: 0.015, d38: 0.015, d39: 0.015, d40: 0.015, d41: 0.015, d42: 0.015, d43: 0.015, d44: 0.015, d45: 0.015, d46: 0.015, d47: 0.015, d48: 0.015, d49: 0.015},
     rs = Qv.map(([t, e, a, n, i, l, s, o, c, u]) => ({
       id: t,
       zone: e,
@@ -15552,7 +15611,7 @@ Error generating stack: ` +
       maxCm: l,
       price: s,
       /* 우주·유령·토이·요리·보석마을(5~9) 물고기 경험치 1.8배: Lv.20 이후 레벨업이 벽처럼 느껴져서 */
-      exp: e >= 5 && e <= 9 ? Math.round(o * 1.8) : o,
+      exp: e >= 5 && e <= 10 ? Math.round(o * 1.8) : o,
       w: c * (RARE_FISH[t] ?? 1),
       rareSp: t in RARE_FISH,
       hint: u,
@@ -16167,6 +16226,8 @@ Error generating stack: ` +
         "유령 퇴치사": "👻",
         "토이 마스터": "🧸",
         "미식가": "🍳",
+        "지옥 탈출러": "😈",
+        "만렙 낚시왕": "🏅",
         "보석 감정사": "💎",
         "장비 장인": "⚒️",
         "신화의 목격자": "🐉",
@@ -16190,7 +16251,7 @@ Error generating stack: ` +
     getTitles = (t, real) => {
       /* 마스터 계정도 실제로 달성한 칭호만 (예전엔 전부 해금) */
       let adm = !1,
-        myth = ["j16", "h16", "f19", "c16", "s30", "g30", "t30", "k50", "w50"].filter((id) => t.dex.includes(id)).length,
+        myth = ["j16", "h16", "f19", "c16", "s30", "g30", "t30", "k50", "w50", "d50"].filter((id) => t.dex.includes(id)).length,
         pc = Object.values(t.perChar ?? {}),
         totalCatch = pc.reduce((a, c) => a + (c.catches ?? 0), 0),
         totalSold = pc.reduce((a, c) => a + (c.coins ?? 0), 0),
@@ -16219,7 +16280,9 @@ Error generating stack: ` +
         { id: "토이 마스터", cond: "토이마을 도감 100% 완성", ok: adm || (t.dexRewards ?? []).includes(7), prog: [(t.dexRewards ?? []).includes(7) ? 1 : 0, 1], sell: 0.05, label: "판매가 +5%" },
         { id: "미식가", cond: "요리마을 도감 100% 완성", ok: adm || (t.dexRewards ?? []).includes(8), prog: [(t.dexRewards ?? []).includes(8) ? 1 : 0, 1], sell: 0.05, label: "판매가 +5%" },
         { id: "보석 감정사", cond: "보석마을 도감 100% 완성", ok: adm || (t.dexRewards ?? []).includes(9), prog: [(t.dexRewards ?? []).includes(9) ? 1 : 0, 1], sell: 0.05, label: "판매가 +5%" },
+        { id: "지옥 탈출러", cond: "지옥마을 도감 100% 완성", ok: adm || (t.dexRewards ?? []).includes(10), prog: [(t.dexRewards ?? []).includes(10) ? 1 : 0, 1], sell: 0.05, label: "판매가 +5%" },
         { id: "신화의 어신", cond: "레벨 30 달성", ok: adm || t.lv >= 30, prog: [Math.min(t.lv, 30), 30], exp: 0.15, label: "경험치 +15%" },
+        { id: "만렙 낚시왕", cond: "레벨 50 달성 (만렙)", ok: adm || t.lv >= 50, prog: [Math.min(t.lv, 50), 50], sell: 0.03, label: "판매가 +3%" },
       ];
     },
     calcTitleBonus = (t) => {
@@ -16252,7 +16315,7 @@ Error generating stack: ` +
     /* 높은 마을 판매가 (2026-12-21 2차): 후반 코인이 너무 쌓여서 우주마을부터 단계적으로 내림 (×0.75 / 0.68 / 0.62 / 0.56 / 0.51).
        목표: 보석마을 하루(470번) 순수익 약 10만. 미끼값은 그대로 — 높은 마을 낚시는 본전 근처, 돈은 보스로 버는 구조
        (이전 값 5: 0.92, 6: 0.9, 7: 0.88, 8: 0.78, 9: 0.7) */
-    ZONE_SELL = { 5: 0.69, 6: 0.61, 7: 0.55, 8: 0.44, 9: 0.36 },
+    ZONE_SELL = { 5: 0.69, 6: 0.61, 7: 0.55, 8: 0.44, 9: 0.36, 10: 0.33 } /* 지옥 0.33: 보석보다 한 번 던질 때 순수익 약 5% 많게 */,
     comboCoin = (t, c) => (earlyCoin(t) ? Math.min(300, c * 10) : Math.min(100, c * 5));
 
   /* ============================================================
@@ -16366,6 +16429,7 @@ Error generating stack: ` +
       6: { name: "유령 미끼", price: 13000, c: { ol: "#2a2340", fill: "#e9e6ff", hi: "#ffffff", seg: "#8fe3d0" } },
       8: { name: "요리 미끼", price: 16000, c: { ol: "#7a3e0a", fill: "#f5b85a", hi: "#ffe7b0", seg: "#e8578a" } },
       9: { name: "보석 미끼", price: 18000, c: { ol: "#2d4a6b", fill: "#dff3ff", hi: "#ffffff", seg: "#8fc8ee" } },
+      10: { name: "지옥 미끼", price: 20000, c: { ol: "#5a1a0c", fill: "#ff7a3d", hi: "#ffd27a", seg: "#c2410c" } },
       7: { name: "토이 미끼", price: 15000, c: { ol: "#162d59", fill: "#3b82f6", hi: "#bae6fd", seg: "#1d4ed8" } },
     },
     /* 레벨로 열린 가장 높은 마을 (퀘스트 미끼 보상은 서 있는 곳이 아니라 이 마을 미끼로 줌) */
@@ -16416,6 +16480,7 @@ Error generating stack: ` +
     7: "assets/bait/bait_7.webp",
     8: "assets/bait/bait_8.webp",
     9: "assets/bait/bait_9.webp?v=3",
+    10: "assets/bait/bait_10.webp",
     /* 이벤트 미끼: 1/1~1/14 새해 미끼(붉은 양), 그 밖엔 산타 미끼 */
     91: "assets/bait/bait_santa.webp",
     92: "assets/bait/bait_ny.webp",
@@ -18851,6 +18916,56 @@ Error generating stack: ` +
       w48: "assets/fish/fish_jewel_48.webp",
       w49: "assets/fish/fish_jewel_49.webp",
       w50: "assets/fish/fish_jewel_50.webp",
+      d01: "assets/fish/fish_hell_01.webp",
+      d02: "assets/fish/fish_hell_02.webp",
+      d03: "assets/fish/fish_hell_03.webp",
+      d04: "assets/fish/fish_hell_04.webp",
+      d05: "assets/fish/fish_hell_05.webp",
+      d06: "assets/fish/fish_hell_06.webp",
+      d07: "assets/fish/fish_hell_07.webp",
+      d08: "assets/fish/fish_hell_08.webp",
+      d09: "assets/fish/fish_hell_09.webp",
+      d10: "assets/fish/fish_hell_10.webp",
+      d11: "assets/fish/fish_hell_11.webp",
+      d12: "assets/fish/fish_hell_12.webp",
+      d13: "assets/fish/fish_hell_13.webp",
+      d14: "assets/fish/fish_hell_14.webp",
+      d15: "assets/fish/fish_hell_15.webp",
+      d16: "assets/fish/fish_hell_16.webp",
+      d17: "assets/fish/fish_hell_17.webp",
+      d18: "assets/fish/fish_hell_18.webp",
+      d19: "assets/fish/fish_hell_19.webp",
+      d20: "assets/fish/fish_hell_20.webp",
+      d21: "assets/fish/fish_hell_21.webp",
+      d22: "assets/fish/fish_hell_22.webp",
+      d23: "assets/fish/fish_hell_23.webp",
+      d24: "assets/fish/fish_hell_24.webp",
+      d25: "assets/fish/fish_hell_25.webp",
+      d26: "assets/fish/fish_hell_26.webp",
+      d27: "assets/fish/fish_hell_27.webp",
+      d28: "assets/fish/fish_hell_28.webp",
+      d29: "assets/fish/fish_hell_29.webp",
+      d30: "assets/fish/fish_hell_30.webp",
+      d31: "assets/fish/fish_hell_31.webp",
+      d32: "assets/fish/fish_hell_32.webp",
+      d33: "assets/fish/fish_hell_33.webp",
+      d34: "assets/fish/fish_hell_34.webp",
+      d35: "assets/fish/fish_hell_35.webp",
+      d36: "assets/fish/fish_hell_36.webp",
+      d37: "assets/fish/fish_hell_37.webp",
+      d38: "assets/fish/fish_hell_38.webp",
+      d39: "assets/fish/fish_hell_39.webp",
+      d40: "assets/fish/fish_hell_40.webp",
+      d41: "assets/fish/fish_hell_41.webp",
+      d42: "assets/fish/fish_hell_42.webp",
+      d43: "assets/fish/fish_hell_43.webp",
+      d44: "assets/fish/fish_hell_44.webp",
+      d45: "assets/fish/fish_hell_45.webp",
+      d46: "assets/fish/fish_hell_46.webp",
+      d47: "assets/fish/fish_hell_47.webp",
+      d48: "assets/fish/fish_hell_48.webp",
+      d49: "assets/fish/fish_hell_49.webp",
+      d50: "assets/fish/fish_hell_50.webp",
     },
     td = {
       platy_red: "assets/pets/pet_red.webp",
@@ -20926,12 +21041,13 @@ Error generating stack: ` +
     bgToy = "assets/bg-toy.webp",
     bgFood = "assets/bg-food.webp?v=2",
     bgJewel = "assets/bg-jewel.webp?v=3",
+    bgHell = "assets/bg-hell.webp?v=4",
     bgSanta = "assets/bg-santa.webp",
     bgNewYear = "assets/bg-newyear.webp?v=2",
     O3 = "assets/jaeyong-face.webp",
     j3 = "assets/hayoung-face.webp",
     q3 = "assets/yeri-face.webp",
-    od = { 1: M3, 2: T3, 3: C3, 4: z3, 5: bgSpace, 6: bgGhost, 7: bgToy, 8: bgFood, 9: bgJewel, 91: bgSanta, 92: bgNewYear },
+    od = { 1: M3, 2: T3, 3: C3, 4: z3, 5: bgSpace, 6: bgGhost, 7: bgToy, 8: bgFood, 9: bgJewel, 10: bgHell, 91: bgSanta, 92: bgNewYear },
     /* 캐릭터 발 위치 — 4개 배경 모두 선착장 위치가 같아서 하나로 통일. x: 화면 가로 %, bottomPct: 화면 아래에서 % */
     Dg = {
       1: { x: 28, bottomPct: 21 },
@@ -21403,7 +21519,12 @@ Error generating stack: ` +
       a(v);
     }, [t.isPending, t.data, e]);
     H.useEffect(() => {
-      let id = window.setInterval(() => setHotTick((v) => v + 1), 60000);
+      /* 1분마다 다시 그림. 핫타임 시작·끝 1분 전부터는 1초마다 (30초 아래는 초 단위로 보여서) */
+      let id = window.setInterval(() => {
+        let pos = Date.now() % 1200000,
+          near = 1200000 - pos <= 61000 || (pos < 900000 && 900000 - pos <= 61000);
+        if (near || pos % 60000 < 1000) setHotTick((v) => v + 1);
+      }, 1000);
       return () => window.clearInterval(id);
     }, []);
     /* 칭호 해금 감지: 조건(레벨·보스·누적 마리 등)이 무엇이든 해금 목록이 바뀌면 다시 검사 */
@@ -22018,6 +22139,17 @@ Error generating stack: ` +
       });
       if (win) Se(`🐟 주간 대어 대회 ${pos}위! 우편함에서 특수 미끼를 받아요`);
     }, [bigQ.isSuccess, curBigRank, !!e]);
+    /* 피싱상자(만렙 뒤 1바퀴마다) 받으면 알림 */
+    const boxSeen = H.useRef(null);
+    H.useEffect(() => {
+      if (!e) return;
+      let n = e.fishBoxN ?? 0;
+      if (boxSeen.current != null && n > boxSeen.current) {
+        Snd("reward");
+        Se(`🎁 피싱상자 ${n - boxSeen.current > 1 ? `${n - boxSeen.current}개 ` : ""}획득! 특수 미끼 3 · 도감 미끼 3 · 의상 조각 3`);
+      }
+      boxSeen.current = n;
+    }, [e?.fishBoxN]);
     let Kg = e ? Math.max(0, e.dex.length + e.junkDex.length - e.dexSeen) : 0,
       Vg =
         e &&
@@ -22071,7 +22203,7 @@ Error generating stack: ` +
         let A =
           g === "boss"
             ? [0, 14, 22][bossStage(cd)]
-            : ({ 레어: 10, 에픽: 16, 전설: 20, 신화: 24 }[g] ?? (e?.zone >= 5 && e?.zone <= 9 ? { 일반: 6, 고급: 8 }[g] ?? 0 : 0)) /* 우주·유령·토이는 일반·고급 칸도 살짝 움직임 */;
+            : ({ 레어: 10, 에픽: 16, 전설: 20, 신화: 24 }[g] ?? (e?.zone >= 5 && e?.zone <= 10 ? { 일반: 6, 고급: 8 }[g] ?? 0 : 0)) /* 우주·유령·토이는 일반·고급 칸도 살짝 움직임 */;
         if (!A) return 50;
         let h = gaugeHalf(g),
           c = 50 + A * Math.sin(((performance.now() - kr.current) / (e?.zone >= 8 ? 1550 : e?.zone === 7 ? 1650 : e?.zone === 6 ? 1800 : e?.zone === 5 ? 2000 : 2400)) * 2 * Math.PI) /* 우주·유령·토이 단계별 빠르게 */;
@@ -22133,7 +22265,7 @@ Error generating stack: ` +
     function Md(v) {
       let M =
           (cn[v] ?? cn["일반"]).period *
-          (n === "boss" ? [1, 0.85, 0.72][bossStage(cd)] * (bossTier?.speedMult ?? 1) : e.zone === 8 || e.zone === 9 ? 0.7 : e.zone === 7 ? 0.74 : e.zone === 6 ? 0.8 : e.zone === 5 ? 0.87 : 1) /* 우주 15%·유령 20%·토이 26% 빠르게 */,
+          (n === "boss" ? [1, 0.85, 0.72][bossStage(cd)] * (bossTier?.speedMult ?? 1) : e.zone >= 8 ? 0.7 : e.zone === 7 ? 0.74 : e.zone === 6 ? 0.8 : e.zone === 5 ? 0.87 : 1) /* 우주 15%·유령 20%·토이 26% 빠르게 */,
         O = ((performance.now() - kr.current) % M) / M;
       return O < 0.5 ? O * 200 : 200 - O * 200;
     }
@@ -22155,7 +22287,8 @@ Error generating stack: ` +
       /* 칭호는 조건 달성으로 얻은 것만. 레벨 기본 칭호는 없앰(고르지 않았으면 "칭호 없음") */
       /* 예전에 의상으로 받은 칭호(천사·악마·마법사 등)는 표시하지 않음 */
       Pg = e.titleOverride && !isCostumeTitle(e.titleOverride) ? e.titleOverride : null,
-      tb = Math.min(100, (e.exp / gr(e.lv)) * 100),
+      /* 만렙(Lv.50)은 피싱상자까지 남은 양 (1바퀴 = Lv.49→50 필요량) */
+      tb = Math.min(100, (e.exp / gr(e.lv >= 50 ? 49 : e.lv)) * 100),
       eb = e.equip[e.char],
       fn = e.coordiEquip[e.char],
       Ed = fn ? Ta(fn.id, e.char, fn.hat) : void 0,
@@ -22183,7 +22316,23 @@ Error generating stack: ` +
       titleBonus = calcTitleBonus(e);
     function Yr(v, M) {
       v.exp += Math.round(M * (1 + _s.exp + titleBonus.exp + (bdayBuff ? 0.3 : 0)));
-      while (v.exp >= gr(v.lv)) ((v.exp -= gr(v.lv)), (v.lv += 1));
+      /* 만렙 Lv.50 (2026-12-21): 그 뒤 경험치는 1레벨 분량(Lv.49→50 필요량)마다 피싱상자 1개
+         = 특수 미끼 3 + 도감 미끼 3 + 의상 조각 3. maxLaps = 만렙 뒤 채운 바퀴 수(랭킹용 누적) */
+      while (v.lv < 50 && v.exp >= gr(v.lv)) ((v.exp -= gr(v.lv)), (v.lv += 1));
+      if (v.lv >= 50) {
+        v.lv = 50;
+        while (v.exp >= gr(49)) {
+          v.exp -= gr(49);
+          v.maxLaps = (v.maxLaps ?? 0) + 1;
+          v.fishBoxN = (v.fishBoxN ?? 0) + 1;
+          v.specialBait = (v.specialBait ?? 0) + 3;
+          v.dexBait = (v.dexBait ?? 0) + 3;
+          v.pieces = (v.pieces ?? 0) + 3;
+        }
+      }
+    }
+    function hotTxt(ms) {
+      return ms <= 30000 ? `${Math.max(1, Math.ceil(ms / 1000))}초` : `${Math.ceil(ms / 60000)}분`;
     }
     function getHotZone() {
       /* 핫타임: 20분 주기로 15분 쉬고 5분 열림. 열릴 때마다 낚시터가 차례로 바뀌고(내가 연 마을 안에서만 돎),
@@ -22202,6 +22351,9 @@ Error generating stack: ` +
         type,
         leftMin: Math.ceil((1200000 - pos) / 60000),
         waitMin: Math.ceil((900000 - pos) / 60000),
+        /* 남은 시간 글자: 30초 이하부터는 초 단위 (2026-12-21) */
+        leftTxt: hotTxt(1200000 - pos),
+        waitTxt: hotTxt(900000 - pos),
       };
     }
     let hotZone = getHotZone();
@@ -22221,7 +22373,7 @@ Error generating stack: ` +
       if (id === "h16") return v.combo >= 5;
       if (id === "f19") return M && v.combo >= 5;
       if (id === "s30") return M && v.combo >= 10;
-      if (id === "g30" || id === "t30" || id === "k50" || id === "w50") return M && v.combo >= 15;
+      if (id === "g30" || id === "t30" || id === "k50" || id === "w50" || id === "d50") return M && v.combo >= 15;
       return !1;
     }
     function ab(v, M, dexB) {
@@ -22336,10 +22488,10 @@ Error generating stack: ` +
                 i("bite"),
                 Snd("bite"),
                 vib([90, 60, 90]),
-                window.FSound?.startTick(e.zone >= 6 && e.zone <= 9 ? 3 : e.zone === 5 ? 4 : 5),
+                window.FSound?.startTick(e.zone >= 6 && e.zone <= 10 ? 3 : e.zone === 5 ? 4 : 5),
                 m("입질! 당기세요!"),
                 /* 우주마을 4초 · 유령마을 3.5초 · 토이마을 3초 · 요리·보석마을 2.8초 안에 당겨야 함 */
-                Or(e.zone === 8 || e.zone === 9 ? 2800 : e.zone === 7 ? 3000 : e.zone === 6 ? 3500 : e.zone === 5 ? 4000 : 5000, () => {
+                Or(e.zone >= 8 && e.zone <= 10 ? 2800 : e.zone === 7 ? 3000 : e.zone === 6 ? 3500 : e.zone === 5 ? 4000 : 5000, () => {
                   (Snd("escape"),
                     vib([25, 30, 25]),
                     bs("놓쳤어요!", "miss", `너무 늦었어요 · ${Mr.current?.special ? "특수 미끼" : "미끼"} -1`),
@@ -23306,8 +23458,8 @@ Error generating stack: ` +
                               lineHeight: 1,
                             },
                             children: hotZone.on
-                              ? `${hotZone.type === "rare" ? "🔥" : "💰"} 핫타임: ${os.find((z) => z.id === hotZone.zone)?.name ?? ""} (${hotZone.leftMin}분)`
-                              : `⏰ 다음 핫타임 ${hotZone.waitMin}분 뒤 · ${os.find((z) => z.id === hotZone.nextZone)?.name ?? ""}`,
+                              ? `${hotZone.type === "rare" ? "🔥" : "💰"} 핫타임: ${os.find((z) => z.id === hotZone.zone)?.name ?? ""} (${hotZone.leftTxt})`
+                              : `⏰ 다음 핫타임 ${hotZone.waitTxt} 뒤 · ${os.find((z) => z.id === hotZone.nextZone)?.name ?? ""}`,
                           }),
                         e.zone === hotZone.zone &&
                           r.jsx("div", {
@@ -23337,8 +23489,8 @@ Error generating stack: ` +
                             },
                             children:
                               hotZone.type === "rare"
-                                ? `🔥 핫타임 대어 2배 · ${hotZone.leftMin}분`
-                                : `💰 핫타임 판매+20% · ${hotZone.leftMin}분`,
+                                ? `🔥 핫타임 대어 2배 · ${hotZone.leftTxt}`
+                                : `💰 핫타임 판매+20% · ${hotZone.leftTxt}`,
                           }),
                       ],
                     }),
@@ -23892,6 +24044,7 @@ Error generating stack: ` +
                               8: "brightness(1.03) saturate(1.06)",
                               9: "brightness(1.03) saturate(1.06)",
                               9: "brightness(1.04) saturate(.82)",
+                              10: "brightness(.96) saturate(1.05)",
                             }[e.zone] ?? "none"),
                           pointerEvents: "none",
                         },
@@ -28574,6 +28727,7 @@ Error generating stack: ` +
       { id: "frame_toy", name: "브릭 마스터", cond: "토이마을 신화 레고등어 낚기", ok: adm || (t?.dex ?? []).includes("t30"), prog: [(t?.dex ?? []).includes("t30") ? 1 : 0, 1] },
       { id: "frame_food", name: "한 그릇 뚝딱", cond: "요리마을 신화 고래밥 낚기", ok: adm || (t?.dex ?? []).includes("k50"), prog: [(t?.dex ?? []).includes("k50") ? 1 : 0, 1] },
       { id: "frame_jewel", name: "다이아 링", cond: "보석마을 신화 다이아귀 낚기", ok: adm || (t?.dex ?? []).includes("w50"), prog: [(t?.dex ?? []).includes("w50") ? 1 : 0, 1] },
+      { id: "frame_hell", name: "불꽃 링", cond: "지옥마을 신화 지옥돔 낚기", ok: adm || (t?.dex ?? []).includes("d50"), prog: [(t?.dex ?? []).includes("d50") ? 1 : 0, 1] },
       { id: "frame_crown", name: "랭킹 왕관", cond: "주간 보스 1~3위 · 매주 월 9시 우편 지급", ok: adm || (!!t?.rankCrown && t?.rankCrownWeek === currentRankWeek()) },
       (() => {
         let x = santaInfo("xmas"),
@@ -28660,6 +28814,7 @@ Error generating stack: ` +
     frame_toy: { src: "assets/frame/frame_toy.webp", cx: 49.87, cy: 49.74, scale: 1.603, glow: "drop-shadow(0 1px 2px rgba(0,0,0,.28))" },
     frame_food: { src: "assets/frame/frame_food.webp?v=3", cx: 49.8, cy: 50.1, scale: 1.422, glow: "drop-shadow(0 1px 2px rgba(0,0,0,.28))" },
     frame_jewel: { src: "assets/frame/frame_jewel.webp", cx: 50, cy: 50, scale: 1.42, glow: "drop-shadow(0 1px 2px rgba(0,0,0,.28))" },
+    frame_hell: { src: "assets/frame/frame_hell.webp", cx: 50, cy: 50, scale: 1.422, glow: "drop-shadow(0 1px 2px rgba(0,0,0,.28))" },
     frame_crown: { src: "assets/frame/frame_crown_v2.webp", cx: 49.9, cy: 50.48, scale: 1.415, glow: "drop-shadow(0 1px 2px rgba(0,0,0,.28))" },
     frame_ny: { src: "assets/frame/frame_ny.webp", cx: 49.9, cy: 48.54, scale: 1.422, glow: "drop-shadow(0 1px 2px rgba(0,0,0,.28))" },
     frame_xmas: { src: "assets/frame/frame_xmas.webp?v=117", cx: 49.9, cy: 50.87, scale: 1.422, glow: "drop-shadow(0 1px 2px rgba(0,0,0,.28))" },
@@ -29001,8 +29156,8 @@ Error generating stack: ` +
                           },
                           children:
                             h.type === "rare"
-                              ? `🔥 핫타임 · 대어2배 (${h.leftMin}분)`
-                              : `💰 핫타임 · 이 마을 어종 판매+20% (${h.leftMin}분)`,
+                              ? `🔥 핫타임 · 대어2배 (${h.leftTxt})`
+                              : `💰 핫타임 · 이 마을 어종 판매+20% (${h.leftTxt})`,
                         }),
                     ],
                   }),
@@ -29416,7 +29571,7 @@ Error generating stack: ` +
                 }),
               /* 현재 마을 미끼만 상단에 강조 노출 (산타마을일 때는 산타 미끼), 나머지 마을 미끼는 토글로 펼쳐서 구매 */
               ...(() => {
-                let allZones = [1, 2, 3, 4, 5, 6, 7, 8, 9],
+                let allZones = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
                   inSanta = isEvZ(t.zone) && santaInfo().on,
                   curZone = inSanta ? t.zone : allZones.includes(t.zone) ? t.zone : topZone(t.lv),
                   restZones = allZones.filter((z) => z !== curZone),
