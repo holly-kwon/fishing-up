@@ -16410,7 +16410,7 @@ Error generating stack: ` +
     6: "assets/bait/bait_6.webp",
     7: "assets/bait/bait_7.webp",
     8: "assets/bait/bait_8.webp",
-    9: "assets/bait/bait_9.webp?v=2",
+    9: "assets/bait/bait_9.webp?v=3",
     /* 이벤트 미끼: 1/1~1/14 새해 미끼(붉은 양), 그 밖엔 산타 미끼 */
     91: "assets/bait/bait_santa.webp",
     92: "assets/bait/bait_ny.webp",
