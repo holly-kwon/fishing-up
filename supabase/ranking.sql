@@ -86,19 +86,19 @@ as $$
         ) <= r.catches * 3000.0 + 5000
       )
   ),
-  -- AI 계정(AUTO_IDS 3명) 콤보: 실제 값을 쓰되 3위보다 위로는 못 올라간다.
+  -- AI 계정(AUTO_IDS 4명) 콤보: 실제 값을 쓰되 3위보다 위로는 못 올라간다.
   --   상한 = 사람(AI 제외) 중 2위 콤보 - 1 (사람이 2명 미만이면 10)
   --   실제 콤보 높은 AI부터 상한 -0 / -2 / -4, 그리고 AI끼리는 앞 AI보다 최소 1 낮게(같은 숫자 금지)
   ai as (
     select r2.id, r2.best_combo as a,
       (row_number() over (order by r2.best_combo desc, r2.id) - 1)::int as k
     from r2
-    where r2.id in ('118e3cdd-9fda-4b45-8b70-708503b3564c'::uuid, '1c08629b-b8ab-44ff-8264-75f8840fe2dd'::uuid, 'e86440a3-ee59-4106-9983-3c3dd08f9c87'::uuid)
+    where r2.id in ('118e3cdd-9fda-4b45-8b70-708503b3564c'::uuid, '1c08629b-b8ab-44ff-8264-75f8840fe2dd'::uuid, 'e86440a3-ee59-4106-9983-3c3dd08f9c87'::uuid, 'b9db4655-4240-4093-a4c9-ff7e50f4dd0c'::uuid)
   ),
   ai_cap as (
     select coalesce((
       select x.best_combo - 1 from r2 x
-      where x.id not in ('118e3cdd-9fda-4b45-8b70-708503b3564c'::uuid, '1c08629b-b8ab-44ff-8264-75f8840fe2dd'::uuid, 'e86440a3-ee59-4106-9983-3c3dd08f9c87'::uuid)
+      where x.id not in ('118e3cdd-9fda-4b45-8b70-708503b3564c'::uuid, '1c08629b-b8ab-44ff-8264-75f8840fe2dd'::uuid, 'e86440a3-ee59-4106-9983-3c3dd08f9c87'::uuid, 'b9db4655-4240-4093-a4c9-ff7e50f4dd0c'::uuid)
         and x.best_combo > 0
       order by x.best_combo desc
       offset 1 limit 1
@@ -111,11 +111,11 @@ as $$
     cross join ai_cap c
     group by a1.id
   ),
-  -- 주간 보스 랭킹용: AI 순번(0~2)과 사람 상위 3명 점수·요일(0=월 9시~ … 6=일 9시~)·12시간 칸
+  -- 주간 보스 랭킹용: AI 순번(0~3)과 사람 상위 3명 점수·요일(0=월 9시~ … 6=일 9시~)·12시간 칸
   ai_bk as (
     select r2.id, (row_number() over (order by r2.id) - 1)::int as k
     from r2
-    where r2.id in ('118e3cdd-9fda-4b45-8b70-708503b3564c'::uuid, '1c08629b-b8ab-44ff-8264-75f8840fe2dd'::uuid, 'e86440a3-ee59-4106-9983-3c3dd08f9c87'::uuid)
+    where r2.id in ('118e3cdd-9fda-4b45-8b70-708503b3564c'::uuid, '1c08629b-b8ab-44ff-8264-75f8840fe2dd'::uuid, 'e86440a3-ee59-4106-9983-3c3dd08f9c87'::uuid, 'b9db4655-4240-4093-a4c9-ff7e50f4dd0c'::uuid)
   ),
   hs as (
     select
@@ -128,7 +128,7 @@ as $$
     from (
       select x.boss_score, row_number() over (order by x.boss_score desc, x.boss_at) as o
       from r2 x
-      where x.id not in ('118e3cdd-9fda-4b45-8b70-708503b3564c'::uuid, '1c08629b-b8ab-44ff-8264-75f8840fe2dd'::uuid, 'e86440a3-ee59-4106-9983-3c3dd08f9c87'::uuid)
+      where x.id not in ('118e3cdd-9fda-4b45-8b70-708503b3564c'::uuid, '1c08629b-b8ab-44ff-8264-75f8840fe2dd'::uuid, 'e86440a3-ee59-4106-9983-3c3dd08f9c87'::uuid, 'b9db4655-4240-4093-a4c9-ff7e50f4dd0c'::uuid)
         and x.boss_score > 0
     ) q
   ),
@@ -142,7 +142,7 @@ as $$
     from (
       select x.best_combo, row_number() over (order by x.best_combo desc, x.id) as o
       from r2 x
-      where x.id not in ('118e3cdd-9fda-4b45-8b70-708503b3564c'::uuid, '1c08629b-b8ab-44ff-8264-75f8840fe2dd'::uuid, 'e86440a3-ee59-4106-9983-3c3dd08f9c87'::uuid)
+      where x.id not in ('118e3cdd-9fda-4b45-8b70-708503b3564c'::uuid, '1c08629b-b8ab-44ff-8264-75f8840fe2dd'::uuid, 'e86440a3-ee59-4106-9983-3c3dd08f9c87'::uuid, 'b9db4655-4240-4093-a4c9-ff7e50f4dd0c'::uuid)
         and x.best_combo > 0
     ) q
   ),
@@ -156,15 +156,15 @@ as $$
       r2.lv,
       r2.exp,
       r2.catches,
-      -- AI 3명(꼬봉·미피·로드) 주간 보스 점수: 실제 값 대신 사람 점수에 따라붙는 값 (2026-12-20)
+      -- AI 4명(꼬봉·미피·로드·티니핑) 주간 보스 점수: 실제 값 대신 사람 점수에 따라붙는 값 (2026-12-20)
       --   사람(AI 제외, 점수 > 0)이 3명 미만이면 AI 실제 점수 그대로 (그 주는 AI도 보상 받을 수 있음)
       --   주중(월 9시 ~ 일 9시, 한국 시간): 12시간마다 자리가 바뀜 — 2위 바로 위 / 3위 바로 위 / 3위 바로 아래 / 3위 2점 아래
       --     월~수에는 한 명이 가끔 1위 바로 위로 올라감
-      --   마지막 날(일 9시 ~ 월 9시 정산): 셋 다 사람 3위보다 아래 → 정산은 늘 사람 1~3위
+      --   마지막 날(일 9시 ~ 월 9시 정산): 넷 다 사람 3위보다 아래 → 정산은 늘 사람 1~3위
       case when ai_bk.k is not null then
         case when hs.n < 3 then r2.boss_score
         when hs.day = 6 then greatest(0, hs.h3 - 1 - ai_bk.k)
-        when hs.day <= 2 and ai_bk.k = (hs.slot % 3) and hs.slot % 4 = 0 then hs.h1 + 1
+        when hs.day <= 2 and ai_bk.k = (hs.slot % 4) and hs.slot % 4 = 0 then hs.h1 + 1
         else greatest(0, case (hs.slot + ai_bk.k) % 4
           when 0 then hs.h2 + 1
           when 1 then hs.h3 + 1
@@ -172,11 +172,11 @@ as $$
           else hs.h3 - 2 end)
         end
       else r2.boss_score end as boss_score,
-      -- AI 3명 주간 콤보: 보스 점수와 같은 규칙 (사람 3명 미만이면 예전 규칙 aiv — 사람 2위보다 아래)
+      -- AI 4명 주간 콤보: 보스 점수와 같은 규칙 (사람 3명 미만이면 예전 규칙 aiv — 사람 2위보다 아래)
       case when ai_bk.k is not null then
         case when hc.n < 3 then coalesce(aiv.v, r2.best_combo)
         when hs.day = 6 then greatest(0, hc.h3 - 1 - ai_bk.k)
-        when hs.day <= 2 and ai_bk.k = ((hs.slot + 1) % 3) and (hs.slot + 2) % 4 = 0 then hc.h1 + 1
+        when hs.day <= 2 and ai_bk.k = ((hs.slot + 1) % 4) and (hs.slot + 2) % 4 = 0 then hc.h1 + 1
         else greatest(0, case (hs.slot + ai_bk.k + 2) % 4
           when 0 then hc.h2 + 1
           when 1 then hc.h3 + 1
