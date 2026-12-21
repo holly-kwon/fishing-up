@@ -22372,7 +22372,8 @@ Error generating stack: ` +
         waitMin: Math.ceil((900000 - pos) / 60000),
         /* 남은 시간 글자: 30초 이하부터는 초 단위 (2026-12-21) */
         leftTxt: hotTxt(1200000 - pos),
-        waitTxt: hotTxt(900000 - pos),
+        /* 예고 뱃지는 분 단위만 (초 단위는 핫타임 중인 마을 남은 시간에서만) */
+        waitTxt: `${Math.ceil((900000 - pos) / 60000)}분`,
       };
     }
     let hotZone = getHotZone();
@@ -23481,8 +23482,8 @@ Error generating stack: ` +
                               lineHeight: 1,
                             },
                             children: hotZone.on
-                              ? `${hotZone.type === "rare" ? "🔥" : "💰"} 핫타임: ${os.find((z) => z.id === hotZone.zone)?.name ?? ""}${zoneOpen(e, hotZone.zone) ? "" : "👀"} (${hotZone.leftTxt})`
-                              : `⏰ 다음 핫타임 ${hotZone.waitTxt} 뒤 · ${os.find((z) => z.id === hotZone.nextZone)?.name ?? ""}${zoneOpen(e, hotZone.nextZone) ? "" : "👀"}`, /* 구경 핫타임(못 연 다음 마을)은 마을 이름 뒤에 👀 */
+                              ? `${hotZone.type === "rare" ? "🔥" : "💰"} 핫타임: ${os.find((z) => z.id === hotZone.zone)?.name ?? ""}${hotZone.zone > openTopZone(e) ? "👀" : ""} (${hotZone.leftTxt})`
+                              : `⏰ 다음 핫타임 ${hotZone.waitTxt} 뒤 · ${os.find((z) => z.id === hotZone.nextZone)?.name ?? ""}${hotZone.nextZone > openTopZone(e) ? "👀" : hotZone.type === "rare" ? "🔥" : "💰"}`, /* 구경 핫타임(직접 못 연 다음 마을, 마스터 포함)은 마을 이름 뒤에 👀 */
                           }),
                         e.zone === hotZone.zone &&
                           r.jsx("div", {
