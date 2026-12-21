@@ -27987,7 +27987,8 @@ Error generating stack: ` +
     let [, tick] = H.useState(0),
       [pick, setPick] = H.useState(0),
       [cnt, setCnt] = H.useState(20),
-      [got, setGot] = H.useState(null);
+      [got, setGot] = H.useState(null),
+      [peek, setPeek] = H.useState(-1);
     H.useEffect(() => {
       let id = setInterval(() => tick((v) => v + 1), 1000);
       return () => clearInterval(id);
@@ -28137,14 +28138,57 @@ Error generating stack: ` +
                         style: { background: "#fbf6ea", border: "1.5px dashed #e8dcc4" },
                         children: [
                           r.jsx("div", { className: "text-[11px] font-black", style: { color: "#7a4a17" }, children: `잡힌 것 ${caught.length}${caught.some((i) => i.f && ["레어", "에픽"].includes(rs.find((x) => x.id === i.f)?.grade)) ? " · ✨ 레어 이상 있음" : ""}` }),
+                          /* 한 줄 가로 스크롤 (순서 = 어망으로 들어가는 순서), 누르면 물고기 카드 */
                           r.jsx("div", {
-                            className: "mt-1 flex flex-wrap justify-center gap-0.5",
-                            children: caught.map((it, i) =>
-                              it.f
-                                ? r.jsx("img", { src: xr[it.f], alt: "", title: `${rs.find((x) => x.id === it.f)?.name} ${it.cm}cm`, style: { width: 34, height: 34, objectFit: "contain", filter: ["레어", "에픽"].includes(rs.find((x) => x.id === it.f)?.grade) ? "drop-shadow(0 0 4px #f5c242)" : void 0 } }, i)
-                                : r.jsx("img", { src: Yg[it.j], alt: "", style: { width: 28, height: 28, objectFit: "contain" } }, i),
-                            ),
+                            className: "mt-1",
+                            style: { overflowX: "auto", WebkitOverflowScrolling: "touch", maskImage: caught.length > 7 ? "linear-gradient(90deg,#000 85%,transparent)" : void 0, WebkitMaskImage: caught.length > 7 ? "linear-gradient(90deg,#000 85%,transparent)" : void 0 },
+                            children: r.jsx("div", {
+                              className: "flex gap-1",
+                              style: { width: "max-content", paddingRight: caught.length > 7 ? 24 : 0, margin: caught.length > 7 ? 0 : "0 auto" },
+                              children: caught.map((it, i) => {
+                                let f = it.f && rs.find((x) => x.id === it.f),
+                                  hi = f && ["레어", "에픽"].includes(f.grade);
+                                return r.jsx("button", {
+                                  type: "button",
+                                  "aria-label": f ? f.name : (Dn.find((j) => j.id === it.j)?.name ?? "잡동사니"),
+                                  onClick: () => setPeek(peek === i ? -1 : i),
+                                  style: { minHeight: 0, width: 38, height: 38, flexShrink: 0, padding: 0, borderRadius: 10, background: peek === i ? "#fff4dc" : "transparent", border: `1.5px solid ${peek === i ? "#c2873a" : "transparent"}`, display: "flex", alignItems: "center", justifyContent: "center" },
+                                  children: r.jsx("img", { src: f ? xr[f.id] : Yg[it.j], alt: "", style: { width: f ? 34 : 28, height: f ? 34 : 28, objectFit: "contain", filter: hi ? "drop-shadow(0 0 4px #f5c242)" : void 0 } }),
+                                }, i);
+                              }),
+                            }),
                           }),
+                          peek >= 0 && caught[peek] &&
+                            (() => {
+                              let it = caught[peek],
+                                f = it.f && rs.find((x) => x.id === it.f),
+                                jk = !f && Dn.find((j) => j.id === it.j),
+                                gc = { 일반: "#64748b", 고급: "#16a34a", 레어: "#2563eb", 에픽: "#9333ea" }[f?.grade] ?? "#64748b",
+                                isNew = f && !t.dex.includes(f.id);
+                              return r.jsxs("div", {
+                                className: "mt-1.5 flex items-center gap-2 rounded-xl bg-white p-2",
+                                style: { border: `2px solid ${gc}` },
+                                onClick: () => setPeek(-1),
+                                children: [
+                                  r.jsx("img", { src: f ? xr[f.id] : Yg[it.j], alt: "", style: { width: 56, height: 56, objectFit: "contain", flexShrink: 0 } }),
+                                  r.jsxs("div", {
+                                    className: "min-w-0 flex-1 text-left",
+                                    children: [
+                                      r.jsxs("div", {
+                                        className: "flex items-center gap-1 text-[13px] font-black",
+                                        style: { color: "#3b2410" },
+                                        children: [
+                                          r.jsx("span", { className: "truncate", children: f ? f.name : jk?.name }),
+                                          isNew && r.jsx("span", { className: "rounded-full px-1.5 text-[9px] font-black text-white", style: { background: "#ef4444" }, children: "NEW" }),
+                                        ],
+                                      }),
+                                      r.jsx("div", { className: "text-[11px] font-bold", style: { color: gc }, children: f ? `${f.grade} · ${it.cm}cm` : "잡동사니" }),
+                                      r.jsx("div", { className: "text-[11px] font-bold text-slate-500", children: f ? `판매가 ${Rt(Math.round(it.p * sellFn({ fishId: f.id })))}코인 · ${peek + 1}번째` : `코인 +${Rt(it.c)}` }),
+                                    ],
+                                  }),
+                                ],
+                              });
+                            })(),
                         ],
                       }),
                     /* 마을 미끼 통발: 어망으로 옮기기(남은 칸만큼, 넘치면 통발에 남김) / 바로 팔기 */
