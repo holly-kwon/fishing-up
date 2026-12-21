@@ -21490,17 +21490,20 @@ Error generating stack: ` +
     }
     /* 크리스마스 프레임을 얻는 순간 축하 카드 */
     /* (새해마을 기간엔 붉은 양 프레임) */
-    let xmasPrev = H.useRef(null),
-      evFlag = evConf().flag;
+    /* 이벤트마다 따로 기억 (예전엔 지금 마을 기준 하나만 봐서, 새해마을 → 낚시마을로 오면 이미 가진 크리스마스 프레임 창이 떴음) */
+    let xmasPrev = H.useRef({});
     H.useEffect(() => {
       if (!e) return;
-      let ec = evConf();
-      if (xmasPrev.current === !1 && e[ec.flag]) {
-        Snd("reward");
-        setTitlePop({ kind: "frame", id: ec.frameId, name: ec.frameName, cond: `${ec.itemLong} ${XMAS_GOAL}개 교환` });
+      for (let k of ["xmas", "ny"]) {
+        let ec = EV_CONF[k],
+          now = !!e[ec.flag];
+        if (xmasPrev.current[k] === !1 && now) {
+          Snd("reward");
+          setTitlePop({ kind: "frame", id: ec.frameId, name: ec.frameName, cond: `${ec.itemLong} ${XMAS_GOAL}개 교환` });
+        }
+        xmasPrev.current[k] = now;
       }
-      xmasPrev.current = !!e[ec.flag];
-    }, [!!e, e?.[evFlag]]);
+    }, [!!e, !!e?.xmasFrame, !!e?.nyFrame]);
     let Dt = H.useCallback(
       (v) => {
         a((M) => {
