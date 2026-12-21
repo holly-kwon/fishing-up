@@ -169,7 +169,10 @@ as $$
       -- AI 4명(꼬봉·미피·로드·티니핑) 주간 보스 점수 (2026-12-21 바꿈): 사람 점수와 상관없이 시간 따라 조금씩 오름
       --   월 9시(한국 시간) 0점 → 다음 월 9시 직전에 최대. 최대는 AI 순번(id 순)대로 50 / 42 / 34 / 26점 (50점을 넘지 않음)
       --   한 번 오른 점수는 주중에 내려가지 않음. 사람 1~3위 안에 들면 AI도 보상 받음
-      case when ai_bk.k is not null then
+      --   이번 주(2973주)만: 꼬봉(순번 0)은 2026-12-21 저녁(1797855726) 30점에서 시작해 정산 직전(1798416000) 50점까지 오름
+      case when ai_bk.k = 0 and floor((extract(epoch from now()) + 259200) / 604800)::int = 2973 then
+        least(50, 30 + floor(20 * greatest(0, extract(epoch from now()) - 1797855726) / (1798416000 - 1797855726)))::int
+      when ai_bk.k is not null then
         floor((array[50, 42, 34, 26])[ai_bk.k + 1] * (((extract(epoch from now()) + 259200)::bigint % 604800) / 604800.0))::int
       else r2.boss_score end as boss_score,
       -- AI 4명 주간 콤보: 보스 점수와 같은 규칙 (사람 3명 미만이면 예전 규칙 aiv — 사람 2위보다 아래)
