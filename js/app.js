@@ -15540,7 +15540,9 @@ Error generating stack: ` +
     /* 희귀종: 등급은 그대로인데 잘 안 나오는 물고기 (나올 확률 가중치에 곱함). 도감 완성을 늦추고 마지막 몇 종 찾는 재미.
        마을이 높을수록 더 드묾. 2026-12-20 도감 완성 ≈ 다음 마을 레벨 5칸보다 살짝 빠르게 맞춤 */
     /* 희귀종 배율 (2026-12-20): 초보·재용마을은 도감 ≈ 레벨업, 하영마을부터는 도감이 레벨업보다 약 15% 늦게 (시뮬레이션) */
-    RARE_FISH = {c14: 0.45, c22: 0.45, c23: 0.45, c24: 0.45, c25: 0.45, c26: 0.45, c27: 0.45, c28: 0.45, c29: 0.45, c30: 0.45, k11: 0.024, k12: 0.024, k13: 0.024, k14: 0.024, k15: 0.024, k16: 0.024, k17: 0.024, k18: 0.024, k19: 0.024, k20: 0.024, k21: 0.024, k22: 0.024, k23: 0.024, k24: 0.024, k25: 0.024, k26: 0.024, k27: 0.024, k28: 0.024, k29: 0.024, k30: 0.024, k31: 0.024, k32: 0.024, k33: 0.024, k34: 0.024, k35: 0.024, k36: 0.024, k37: 0.024, k38: 0.024, k39: 0.024, k40: 0.024, k41: 0.024, k42: 0.024, k43: 0.024, k44: 0.024, k45: 0.024, k46: 0.024, k47: 0.024, k48: 0.024, k49: 0.024, j19: 0.155, j20: 0.155, j21: 0.155, j24: 0.155, j25: 0.155, j27: 0.155, j28: 0.155, j29: 0.155, j30: 0.155, h19: 0.095, h20: 0.095, h21: 0.095, h24: 0.095, h25: 0.095, h27: 0.095, h28: 0.095, h29: 0.095, h30: 0.095, y18: 0.068, y19: 0.068, y20: 0.068, y21: 0.068, y23: 0.068, y24: 0.068, y25: 0.068, y27: 0.068, y28: 0.068, y29: 0.068, y30: 0.068, s32: 0.115, s33: 0.115, s34: 0.115, s35: 0.115, s36: 0.115, s38: 0.115, s39: 0.115, s40: 0.115, s41: 0.115, s43: 0.115, s44: 0.115, s45: 0.115, s47: 0.115, s48: 0.115, s50: 0.115, g31: 0.078, g32: 0.078, g33: 0.078, g34: 0.078, g35: 0.078, g36: 0.078, g37: 0.078, g38: 0.078, g39: 0.078, g40: 0.078, g41: 0.078, g42: 0.078, g43: 0.078, g44: 0.078, g45: 0.078, g47: 0.078, g48: 0.078, g49: 0.078, g50: 0.078, t31: 0.055, t32: 0.055, t33: 0.055, t34: 0.055, t35: 0.055, t36: 0.055, t37: 0.055, t38: 0.055, t39: 0.055, t40: 0.055, t41: 0.055, t42: 0.055, t43: 0.055, t44: 0.055, t45: 0.055, t47: 0.055, t48: 0.055, t49: 0.055, t50: 0.055, w11: 0.019, w12: 0.019, w13: 0.019, w14: 0.019, w15: 0.019, w16: 0.019, w17: 0.019, w18: 0.019, w19: 0.019, w20: 0.019, w21: 0.019, w22: 0.019, w23: 0.019, w24: 0.019, w25: 0.019, w26: 0.019, w27: 0.019, w28: 0.019, w29: 0.019, w30: 0.019, w31: 0.019, w32: 0.019, w33: 0.019, w34: 0.019, w35: 0.019, w36: 0.019, w37: 0.019, w38: 0.019, w39: 0.019, w40: 0.019, w41: 0.019, w42: 0.019, w43: 0.019, w44: 0.019, w45: 0.019, w46: 0.019, w47: 0.019, w48: 0.019, w49: 0.019},
+    /* 2026-12-21 레벨 곡선을 약 30% 빠르게 바꾸면서 다시 맞춤: 마을마다 '도감 완성 ÷ 5레벨' 비율을 이전과 같게(재용 1.35 · 하영 1.27 · 예리 1.38 · 우주 1.38 · 유령 1.31 · 토이 1.33 · 요리 1.37 · 보석 약 1.6).
+       초보마을은 65번에 30종이 불가능해서 희귀종 배율을 없앰(도감 약 127마리, 레벨의 1.4배) */
+    RARE_FISH = {k11: 0.031, k12: 0.031, k13: 0.031, k14: 0.031, k15: 0.031, k16: 0.031, k17: 0.031, k18: 0.031, k19: 0.031, k20: 0.031, k21: 0.031, k22: 0.031, k23: 0.031, k24: 0.031, k25: 0.031, k26: 0.031, k27: 0.031, k28: 0.031, k29: 0.031, k30: 0.031, k31: 0.031, k32: 0.031, k33: 0.031, k34: 0.031, k35: 0.031, k36: 0.031, k37: 0.031, k38: 0.031, k39: 0.031, k40: 0.031, k41: 0.031, k42: 0.031, k43: 0.031, k44: 0.031, k45: 0.031, k46: 0.031, k47: 0.031, k48: 0.031, k49: 0.031, j19: 0.25, j20: 0.25, j21: 0.25, j24: 0.25, j25: 0.25, j27: 0.25, j28: 0.25, j29: 0.25, j30: 0.25, h19: 0.147, h20: 0.147, h21: 0.147, h24: 0.147, h25: 0.147, h27: 0.147, h28: 0.147, h29: 0.147, h30: 0.147, y18: 0.101, y19: 0.101, y20: 0.101, y21: 0.101, y23: 0.101, y24: 0.101, y25: 0.101, y27: 0.101, y28: 0.101, y29: 0.101, y30: 0.101, s32: 0.174, s33: 0.174, s34: 0.174, s35: 0.174, s36: 0.174, s38: 0.174, s39: 0.174, s40: 0.174, s41: 0.174, s43: 0.174, s44: 0.174, s45: 0.174, s47: 0.174, s48: 0.174, s50: 0.174, g31: 0.126, g32: 0.126, g33: 0.126, g34: 0.126, g35: 0.126, g36: 0.126, g37: 0.126, g38: 0.126, g39: 0.126, g40: 0.126, g41: 0.126, g42: 0.126, g43: 0.126, g44: 0.126, g45: 0.126, g47: 0.126, g48: 0.126, g49: 0.126, g50: 0.126, t31: 0.089, t32: 0.089, t33: 0.089, t34: 0.089, t35: 0.089, t36: 0.089, t37: 0.089, t38: 0.089, t39: 0.089, t40: 0.089, t41: 0.089, t42: 0.089, t43: 0.089, t44: 0.089, t45: 0.089, t47: 0.089, t48: 0.089, t49: 0.089, t50: 0.089, w11: 0.017, w12: 0.017, w13: 0.017, w14: 0.017, w15: 0.017, w16: 0.017, w17: 0.017, w18: 0.017, w19: 0.017, w20: 0.017, w21: 0.017, w22: 0.017, w23: 0.017, w24: 0.017, w25: 0.017, w26: 0.017, w27: 0.017, w28: 0.017, w29: 0.017, w30: 0.017, w31: 0.017, w32: 0.017, w33: 0.017, w34: 0.017, w35: 0.017, w36: 0.017, w37: 0.017, w38: 0.017, w39: 0.017, w40: 0.017, w41: 0.017, w42: 0.017, w43: 0.017, w44: 0.017, w45: 0.017, w46: 0.017, w47: 0.017, w48: 0.017, w49: 0.017},
     rs = Qv.map(([t, e, a, n, i, l, s, o, c, u]) => ({
       id: t,
       zone: e,
@@ -16133,11 +16135,13 @@ Error generating stack: ` +
     /* 레벨 1칸에 필요한 경험치 (2026-12-20). 마을 구간마다 고정: 그 마을 물고기 평균 경험치 × 낚시 횟수
        (1렙당 초보 40 · 재용 80 · 하영 120 · 예리 160 · 우주 220 · 유령 320 · 토이 440번, 잡동사니·놓침 감안 0.765).
        Lv.35부터는 1칸마다 5%씩 늘어남. supabase/ranking.sql 의 레벨 검사도 같은 표를 씀 */
-    LV_EXP = [[5, 1660], [10, 4940], [15, 11410], [20, 20020], [25, 65640], [30, 114520], [35, 189590]],
-    gr = (t) => {
-      let row = LV_EXP.find(([upTo]) => t < upTo);
-      return row ? row[1] : Math.floor(189590 * Math.pow(1.05, t - 34));
-    },
+    /* 레벨 곡선 (2026-12-21): 한 마을에 오래 머물러 지루해서 마을마다 약 30% 빠르게.
+       레벨마다 던지는 횟수(가장 높은 열린 마을, 보너스·놓침 없음) × 그 마을 한 번 평균 경험치로 정함.
+       초보 5·10·20·30번 · 재용 50~70 · 하영 75~105 · 예리 100~140 · 우주 130~190 · 유령 180~260 · 토이 240~360 · 요리 290~430 · 보석 470번부터 레벨마다 +5%
+       Lv.15부터는 칭호 경험치 +5%(Lv.10부터 상한)를 넣어 계산. 펫·강화는 넣지 않음(산 사람만 빨라지는 보너스).
+       LV_EXP[lv-1] = lv → lv+1 에 필요한 경험치. supabase/ranking.sql 의 이상 수치 걸러내기 표도 같은 값 */
+    LV_EXP = [180, 360, 730, 1090, 2660, 2930, 3190, 3460, 3720, 6290, 6710, 7550, 8390, 8810, 12000, 13200, 14400, 15600, 16800, 37910, 42280, 46650, 51030, 55400, 62940, 69930, 76920, 83920, 90910, 101080, 113710, 126350, 138980, 151620, 145610, 163190, 180760, 198330, 215910],
+    gr = (t) => (t >= 1 && t <= LV_EXP.length ? LV_EXP[t - 1] : Math.floor(283030 * Math.pow(1.05, Math.max(0, t - 40)))),
     Kf = (t) =>
       t >= 15
         ? "신화의 어신"
@@ -16244,7 +16248,10 @@ Error generating stack: ` +
     expCap = (t) => (earlyCoin(t) ? 0.2 : 0.05),
     perfSell = (t) => (earlyCoin(t) ? 1.3 : 1.2),
     /* 높은 마을 물고기 판매가 하향 (2026-12-20, v2.39): 열심히 하는 사람(하루 약 400마리) 순수익을 Lv.12 이상 하루 약 3.5만으로 맞춤 (시뮬레이션) */
-    ZONE_SELL = { 5: 0.92, 6: 0.9, 7: 0.88, 8: 0.78, 9: 0.7 } /* 보석 0.70: 한 번 던질 때 순수익이 요리보다 약 5% 많게 (2026-12-21 시뮬) */,
+    /* 높은 마을 판매가 (2026-12-21 2차): 후반 코인이 너무 쌓여서 우주마을부터 단계적으로 내림 (×0.75 / 0.68 / 0.62 / 0.56 / 0.51).
+       목표: 보석마을 하루(470번) 순수익 약 10만. 미끼값은 그대로 — 높은 마을 낚시는 본전 근처, 돈은 보스로 버는 구조
+       (이전 값 5: 0.92, 6: 0.9, 7: 0.88, 8: 0.78, 9: 0.7) */
+    ZONE_SELL = { 5: 0.69, 6: 0.61, 7: 0.55, 8: 0.44, 9: 0.36 },
     comboCoin = (t, c) => (earlyCoin(t) ? Math.min(300, c * 10) : Math.min(100, c * 5));
 
   /* ============================================================
@@ -21098,6 +21105,10 @@ Error generating stack: ` +
       weeklyBossScore: 0,
       weeklyBossAt: null,
       rankMail: null,
+      weeklyBig: null,
+      bigMail: null,
+      bigLastWeek: null,
+      bigLastPos: null,
       weeklyCombo: 0,
       weeklyRankWeek: currentRankWeek(),
       emperorFrame: !1,
@@ -21923,6 +21934,15 @@ Error generating stack: ` +
         staleTime: 45000,
       }),
       curLvRank = rankQ.data?.players?.find((p) => p.is_me)?.rank ?? null,
+      /* 주간 대어 대회 내 순위 (기록이 있을 때만) */
+      bigQ = Ys({
+        queryKey: ["ranking", "big"],
+        queryFn: () => pr.getRanking({ sort: "big" }),
+        enabled: !!window.FOnline?.user && !window.FOnline?.isGuest,
+        staleTime: 45000,
+      }),
+      bigMe = bigQ.data?.players?.find((p) => p.is_me),
+      curBigRank = bigMe && Number(bigMe.big_cm) > 0 ? bigMe.rank : null,
       [rankChanged, setRankChanged] = H.useState(!1);
     H.useEffect(() => {
       if (e) {
@@ -21977,6 +21997,21 @@ Error generating stack: ` +
         }
       }
     }, [curLvRank, l, e?.weeklyBossScore]);
+    /* 주간 대어 대회 정산: 지난주 마지막으로 본 순위가 1~3위면 이번 주 우편으로 특수 미끼 */
+    H.useEffect(() => {
+      if (!e || !bigQ.isSuccess) return;
+      let wk = currentRankWeek();
+      if (e.bigLastWeek === wk && e.bigLastPos === curBigRank) return;
+      let win = e.bigLastWeek != null && e.bigLastWeek < wk && e.bigLastPos >= 1 && e.bigLastPos <= 3,
+        pos = e.bigLastPos;
+      Dt((Z) => {
+        if (win) Z.bigMail = { week: wk, pos };
+        Z.bigLastWeek = wk;
+        Z.bigLastPos = curBigRank;
+        return Z;
+      });
+      if (win) Se(`🐟 주간 대어 대회 ${pos}위! 우편함에서 특수 미끼를 받아요`);
+    }, [bigQ.isSuccess, curBigRank, !!e]);
     let Kg = e ? Math.max(0, e.dex.length + e.junkDex.length - e.dexSeen) : 0,
       Vg =
         e &&
@@ -22372,7 +22407,10 @@ Error generating stack: ` +
         /* 크기 기록: 이 물고기 내 최고 길이를 넘으면 신기록, 크기 범위 상위 10%면 월척 */
         prevCm = e.fishStats[v.id]?.maxCm ?? 0,
         isRecord = !visit && !ue && yt > prevCm,
-        isBig = yt >= v.minCm + (v.maxCm - v.minCm) * 0.9;
+        isBig = yt >= v.minCm + (v.maxCm - v.minCm) * 0.9,
+        /* 주간 대어 대회: 이번 주 대상 물고기 내 기록 갱신 */
+        bigRec = !visit && v.id === bigFish().id && yt > bigOf(e);
+      if (bigRec) window.setTimeout(() => Se(`🏆 이번 주 대어 신기록! ${v.name} ${yt}cm`), 900);
       (Dt((Z) => {
         /* 구경 낚시: 아무것도 저장 안 함 (어망·도감·기록·콤보·경험치) */
         if (visit) return ((Z.combo = 0), Z);
@@ -22421,6 +22459,7 @@ Error generating stack: ` +
         )
           Z.quest.rare += 1;
         if (K) Z.quest.perfect += 1;
+        if (bigRec && yt > bigOf(Z)) Z.weeklyBig = { wk: curWk, cm: yt, at: Date.now() };
         /* 주간 미션 */
         let W = wqFix(Z);
         ((W.c += 1), hn >= 2 && (W.r += 1), hn >= 3 && (W.ep += 1), K && (W.pf += 1));
@@ -23281,6 +23320,22 @@ Error generating stack: ` +
                                 ? `🔥 핫타임 대어 2배 · ${hotZone.leftMin}분`
                                 : `💰 핫타임 판매+20% · ${hotZone.leftMin}분`,
                           }),
+                        /* 주간 대어 대회 칩 → 누르면 랭킹 '주간 대어' 탭 */
+                        (() => {
+                          let bf = bigFish(),
+                            my = bigOf(e);
+                          return r.jsx("button", {
+                            type: "button",
+                            "aria-label": "주간 대어 대회 보기",
+                            onClick: () => ((RANK_OPEN_TAB = "big"), s("rank")),
+                            className: "font-sans",
+                            style: { alignSelf: "flex-start", display: "inline-flex", alignItems: "center", gap: 4, width: "max-content", whiteSpace: "nowrap", height: 22, minHeight: 0, padding: "0 10px 0 4px", borderRadius: 999, background: "rgba(13,42,80,.82)", border: "1px solid rgba(253,224,71,.55)", color: "#fde68a", fontSize: 11, fontWeight: 900, lineHeight: 1 },
+                            children: [
+                              r.jsx("img", { src: xr[bf.id], alt: "", style: { width: 18, height: 18, objectFit: "contain" } }),
+                              `이번 주 대어: ${bf.name} · ${my > 0 ? `내 기록 ${my}cm` : "기록 없음"} ›`,
+                            ],
+                          });
+                        })(),
                       ],
                     }),
                     /* 오른쪽: 우편함·어망·일일 퀘스트·랭킹·설정 아이콘 가로 줄(우측 정렬) */
@@ -27565,6 +27620,23 @@ Error generating stack: ` +
   function currentRankWeek() {
     return Math.floor((Date.now() + 3 * 86400000) / 604800000);
   }
+  /* 주간 대어 대회 (2026-12-21): 매주 한 종을 주차 번호로 골라 모두에게 같게 보여 줌.
+     초보~예리마을(1~4)의 일반·고급 중 희귀종이 아닌 물고기만. 점수 = 이번 주에 낚시로 잡은 그 물고기 최대 cm (통발 제외)
+     정산은 주간 랭킹과 같은 월요일 9시, 1~3위에게 우편으로 특수 미끼 10/6/3 */
+  const BIG_PRIZE = [10, 6, 3];
+  let BIG_POOL = null;
+  function bigFish(wk) {
+    if (!BIG_POOL) BIG_POOL = rs.filter((f) => f.zone >= 1 && f.zone <= 4 && (f.grade === "일반" || f.grade === "고급") && !f.rareSp);
+    let w = wk ?? currentRankWeek();
+    /* 37 을 곱해 섞음: 매주 다른 마을·물고기가 고르게 돌아가게 (풀 크기가 37의 배수면 그냥 순서대로) */
+    let L = BIG_POOL.length,
+      m = L % 37 === 0 ? 1 : 37;
+    return BIG_POOL[(((w * m) % L) + L) % L];
+  }
+  /* 내 이번 주 대어 기록(cm). 지난주 기록이면 0 */
+  const bigOf = (t) => (t?.weeklyBig && t.weeklyBig.wk === currentRankWeek() ? (t.weeklyBig.cm ?? 0) : 0);
+  /* 메인 화면 칩에서 랭킹을 열 때 바로 대어 탭으로 */
+  let RANK_OPEN_TAB = null;
   /* 산타마을 이벤트(크리스마스 프레임): 한국 시간 12/17~12/31.
      산타마을(zone 9)에서 낚으면 5%(Perfect 8%) 확률로 산타 선물상자, 25마리 동안 안 나오면 다음 한 마리는 확정.
      선물상자 30개 = 크리스마스 프레임 교환 (약 350~400마리) */
@@ -27733,11 +27805,26 @@ Error generating stack: ` +
       crownWeek: rm.week,
     };
   }
+  /* 주간 대어 대회 1~3위 우편 */
+  function bigPrizeMail(rm) {
+    let wkStart = rm.week * 604800000 - 3 * 86400000,
+      md = (ms2) => { let d = new Date(ms2 + 32400000); return `${d.getUTCMonth() + 1}월 ${d.getUTCDate()}일`; },
+      n = BIG_PRIZE[rm.pos - 1] ?? 0,
+      bf = bigFish(rm.week - 1);
+    return {
+      id: "rank_big_" + rm.week,
+      title: `🐟 주간 대어 대회 ${rm.pos}위 달성!`,
+      desc: `지난주(${md(wkStart - 7 * 86400000)}~${md(wkStart - 86400000).replace(/^\d+월 /, "")}) 대어 대회(${bf.name})에서 ${rm.pos}위를 했어요.\n축하 선물로 특수 미끼 ${n}개를 보내드려요.`,
+      untilLabel: `${md(wkStart + 6 * 86400000)}(일)까지`,
+      specialBait: n,
+    };
+  }
   function activeMails(t) {
     let md = new Date(Date.now() + 32400000).toISOString().slice(5, 10),
       hr = Number(new Date(Date.now() + 32400000).toISOString().slice(11, 13)),
       /* fromHour: 첫날 이 시각(한국 시간)부터 보임 */
       l = MAIL_LIST.filter((m) => md >= m.from && md <= m.until && !(m.fromHour && md === m.from && hr < m.fromHour));
+    if (t?.bigMail && t.bigMail.week === currentRankWeek()) l = [bigPrizeMail(t.bigMail), ...l];
     return t?.rankMail && t.rankMail.week === currentRankWeek() ? [rankCrownMail(t.rankMail), ...l] : l;
   }
   function unclaimedMailCount(t) {
@@ -27871,6 +27958,7 @@ Error generating stack: ` +
                       v.mailClaimed = [...(v.mailClaimed ?? []), picked.id];
                       if (picked.coins) v.coins = (v.coins ?? 0) + picked.coins;
                       if (picked.crownWeek) ((v.rankCrown = !0), (v.rankCrownWeek = picked.crownWeek));
+                      if (picked.specialBait) v.specialBait = (v.specialBait ?? 0) + picked.specialBait;
                       if (picked.santaBait) {
                         if (!v.baits) v.baits = {};
                         v.baits[picked.evZ ?? 91] = baitOf(v, picked.evZ ?? 91) + picked.santaBait;
@@ -27881,7 +27969,7 @@ Error generating stack: ` +
                     say(
                       picked.crownWeek
                         ? "👑 랭킹 왕관 프레임을 받았어요! 프로필 프레임에서 착용해요"
-                        : `🎁 우편 선물을 받았어요! (${[picked.coins && `+${picked.coins.toLocaleString()}코인`, picked.santaBait && `${BAIT[picked.evZ ?? 91].name} ${picked.santaBait}개`].filter(Boolean).join(" · ")})`,
+                        : `🎁 우편 선물을 받았어요! (${[picked.coins && `+${picked.coins.toLocaleString()}코인`, picked.santaBait && `${BAIT[picked.evZ ?? 91].name} ${picked.santaBait}개`, picked.specialBait && `특수 미끼 ${picked.specialBait}개`].filter(Boolean).join(" · ")})`,
                     );
                     setPicked(null);
                   },
@@ -30328,6 +30416,7 @@ Error generating stack: ` +
   var RANK_TABS = [
     ["boss_score", "주간 보스"],
     ["combo", "주간 콤보"],
+    ["big", "주간 대어"],
   ];
   /* 랭킹에서 다른 플레이어를 누르면 뜨는 정보 팝업: 지금 코디한 모습 + 기본 기록 */
   /* 그림에서 낚싯대 끝 고리(오른쪽 위 첫 불투명 픽셀) 찾기 — 게임 화면과 같은 계산 */
@@ -30521,7 +30610,8 @@ Error generating stack: ` +
         position: "absolute",
         left: 10,
         width: viewMode === 0 ? "auto" : "75%",
-        top: 66,
+        /* 66 → 92: 낚시터 칩 아래 '주간 대어' 칩이 한 줄 늘어서 (2026-12-21) */
+        top: 92,
         maxHeight: viewMode === 2 ? "34dvh" : "none",
         zIndex: 18,
         borderRadius: 12,
@@ -31011,7 +31101,7 @@ Error generating stack: ` +
   }
   function Z3({ s: t, openMyAquarium }) {
     let isGuest = !!window.FOnline?.isGuest,
-      [sort, setSort] = H.useState("boss_score"),
+      [sort, setSort] = H.useState(() => { let k = RANK_OPEN_TAB ?? "boss_score"; RANK_OPEN_TAB = null; return k; }),
       [pick, setPick] = H.useState(null),
       [rankDelta, setRankDelta] = H.useState({}),
       q = Ys({
@@ -31024,15 +31114,15 @@ Error generating stack: ` +
       localMock = H.useMemo(() => {
         if (!isGuest || !isLocalTest) return [];
         let rows = [
-          { id: "m1", nickname: "하영", char: "hayoung", title: "보스 사냥꾼", lv: 19, catches: 512, dex: 174, boss_score: 48, best_combo: 32, is_me: !1, look: { frame: "frame_emperor" } },
-          { id: "m2", nickname: "미피", char: "yeri", title: "피버 마스터", lv: 16, catches: 340, dex: 142, boss_score: 36, best_combo: 25, is_me: !1, look: { frame: "frame_crown" } },
-          { id: "m3", nickname: "꼬봉", char: "jaeyong", title: "부자 낚시꾼", lv: 14, catches: 265, dex: 118, boss_score: 21, best_combo: 19, is_me: !1, look: { frame: "frame_gold" } },
-          { id: "m4", nickname: "예돌", char: "yeri", title: "초보 낚시꾼", lv: 11, catches: 158, dex: 89, boss_score: 12, best_combo: 14, is_me: !1, look: { frame: "frame_wave" } },
-          { id: "me", nickname: window.FOnline?.profile?.nickname || "체험 낚시꾼", char: t?.char ?? "hayoung", title: t?.titleOverride ?? t?.title ?? null, lv: t?.lv ?? 1, catches: Object.values(t?.perChar ?? {}).reduce((a2, c2) => a2 + (c2?.catches ?? 0), 0), dex: (t?.dex ?? []).length, is_admin: isAdmin(), boss_score: t?.weeklyBossScore ?? 0, best_combo: t?.weeklyCombo ?? 0, is_me: !0, look: { frame: t?.frame ?? "frame_basic" } },
+          { id: "m1", nickname: "하영", char: "hayoung", title: "보스 사냥꾼", lv: 19, catches: 512, dex: 174, boss_score: 48, best_combo: 32, big_cm: Math.round((bigFish().minCm + (bigFish().maxCm - bigFish().minCm) * 0.92) * 10) / 10, is_me: !1, look: { frame: "frame_emperor" } },
+          { id: "m2", nickname: "미피", char: "yeri", title: "피버 마스터", lv: 16, catches: 340, dex: 142, boss_score: 36, best_combo: 25, big_cm: Math.round((bigFish().minCm + (bigFish().maxCm - bigFish().minCm) * 0.8) * 10) / 10, is_me: !1, look: { frame: "frame_crown" } },
+          { id: "m3", nickname: "꼬봉", char: "jaeyong", title: "부자 낚시꾼", lv: 14, catches: 265, dex: 118, boss_score: 21, best_combo: 19, big_cm: 0, is_me: !1, look: { frame: "frame_gold" } },
+          { id: "m4", nickname: "예돌", char: "yeri", title: "초보 낚시꾼", lv: 11, catches: 158, dex: 89, boss_score: 12, best_combo: 14, big_cm: Math.round((bigFish().minCm + (bigFish().maxCm - bigFish().minCm) * 0.5) * 10) / 10, is_me: !1, look: { frame: "frame_wave" } },
+          { id: "me", nickname: window.FOnline?.profile?.nickname || "체험 낚시꾼", char: t?.char ?? "hayoung", title: t?.titleOverride ?? t?.title ?? null, lv: t?.lv ?? 1, catches: Object.values(t?.perChar ?? {}).reduce((a2, c2) => a2 + (c2?.catches ?? 0), 0), dex: (t?.dex ?? []).length, is_admin: isAdmin(), boss_score: t?.weeklyBossScore ?? 0, best_combo: t?.weeklyCombo ?? 0, big_cm: bigOf(t), is_me: !0, look: { frame: t?.frame ?? "frame_basic" } },
         ];
-        rows.sort((a2, b2) => (sort === "combo" ? b2.best_combo - a2.best_combo : b2.boss_score - a2.boss_score) || b2.lv - a2.lv);
+        rows.sort((a2, b2) => (sort === "combo" ? b2.best_combo - a2.best_combo : sort === "big" ? b2.big_cm - a2.big_cm : b2.boss_score - a2.boss_score) || b2.lv - a2.lv);
         return rows.map((x2, idx2) => ({ ...x2, rank: idx2 + 1 }));
-      }, [isGuest, sort, t?.lv, t?.weeklyBossScore, t?.weeklyCombo, t?.char, t?.frame, t?.titleOverride, t?.title]),
+      }, [isGuest, sort, t?.lv, t?.weeklyBossScore, t?.weeklyCombo, t?.weeklyBig?.cm, t?.char, t?.frame, t?.titleOverride, t?.title]),
       list = isGuest && isLocalTest ? localMock : (q.data?.players ?? []),
       top = list.filter((p) => p.rank <= 50),
       me = list.find((p) => p.is_me);
@@ -31052,7 +31142,9 @@ Error generating stack: ` +
       value = (p) =>
         sort === "combo"
           ? `${p.best_combo}콤보`
-          : `${Rt(p.boss_score ?? 0)}점`,
+          : sort === "big"
+            ? (Number(p.big_cm) > 0 ? `${Number(p.big_cm)}cm` : "-")
+            : `${Rt(p.boss_score ?? 0)}점`,
       row = (p, pinned) =>
         r.jsxs(
           "div",
@@ -31169,6 +31261,27 @@ Error generating stack: ` +
             ),
           ),
         }),
+        sort === "big" &&
+          (() => {
+            let bf = bigFish(),
+              my = bigOf(t),
+              zn = os.find((z) => z.id === bf.zone)?.name ?? "";
+            return r.jsxs("div", {
+              className: "flex items-center gap-3 rounded-2xl bg-white p-3 ds-card",
+              children: [
+                r.jsx("img", { src: xr[bf.id], alt: "", style: { width: 56, height: 56, objectFit: "contain", flexShrink: 0 } }),
+                r.jsxs("div", {
+                  className: "min-w-0 flex-1",
+                  children: [
+                    r.jsx("div", { className: "text-[11px] font-bold text-slate-500", children: "이번 주 대어 대회" }),
+                    r.jsx("div", { className: "font-black text-slate-800", style: { fontSize: 15 }, children: `${bf.name} (${zn})` }),
+                    r.jsx("div", { className: "text-[11px] font-bold text-slate-500", children: `${bf.minCm}~${bf.maxCm}cm · 내 기록 ${my > 0 ? my + "cm" : "없음"}` }),
+                    r.jsx("div", { className: "text-[11px] font-bold", style: { color: "#b45309" }, children: `월요일 9시 정산 · 1~3위 특수 미끼 ${BIG_PRIZE.join("/")}개 (통발은 제외)` }),
+                  ],
+                }),
+              ],
+            });
+          })(),
         q.isPending &&
           r.jsx("p", {
             className: "py-6 text-center text-[13px] font-bold text-slate-400",

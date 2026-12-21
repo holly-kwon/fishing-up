@@ -18,6 +18,7 @@ returns table (
   boss_score int,
   best_combo int,
   dex int,
+  big_cm numeric,
   is_admin boolean,
   is_me boolean,
   look jsonb
@@ -48,6 +49,12 @@ as $$
       coalesce((s.data->>'weeklyBossAt')::bigint, 9000000000000000) as boss_at,
       case when (s.data->>'weeklyRankWeek')::int = floor((extract(epoch from now()) + 259200) / 604800)::int
         then coalesce((s.data->>'weeklyCombo')::int, 0) else 0 end as best_combo,
+      -- 주간 대어 대회 (2026-12-21): 이번 주 대상 물고기 최대 cm (weeklyBig.wk 가 이번 주일 때만), 같은 cm면 먼저 잡은 사람이 앞
+      case when jsonb_typeof(s.data->'weeklyBig') = 'object'
+            and (s.data->'weeklyBig'->>'wk')::int = floor((extract(epoch from now()) + 259200) / 604800)::int
+        then least(coalesce((s.data->'weeklyBig'->>'cm')::numeric, 0), 200) else 0 end as big_cm,
+      case when jsonb_typeof(s.data->'weeklyBig') = 'object'
+        then coalesce((s.data->'weeklyBig'->>'at')::bigint, 9000000000000000) else 9000000000000000 end as big_at,
       -- rankDex: 전 마을 입장 계정(꿀떡)은 열린 마을 기준 도감 수를 따로 저장 → 있으면 그걸 씀
       coalesce(case when jsonb_typeof(s.data->'rankDex') = 'number' then (s.data->>'rankDex')::int end,
                case when jsonb_typeof(s.data->'dex') = 'array' then jsonb_array_length(s.data->'dex') end, 0) as dex,
@@ -67,7 +74,7 @@ as $$
   ),
   -- 이상 수치 걸러내기: 저장은 게임 화면이 쓰므로 조작할 수 있다. 잡은 수로는 도달할 수 없는 레벨,
   -- 370종을 넘는 도감(초보~예리 30종씩 + 우주·유령·토이·요리·보석 50종씩 = 370종), 잡은 수보다 많은 도감·콤보는 랭킹에서 뺀다(본인 화면에는 그대로 보임, 마스터는 제외 안 함).
-  -- 레벨 lv 까지 필요한 누적 경험치 = 레벨 1칸 경험치(app.js LV_EXP 와 같은 표)를 1 ~ lv-1 까지 더한 값, 한 마리당 넉넉히 3000 까지 인정
+  -- 레벨 lv 까지 필요한 누적 경험치 = 레벨 1칸 경험치(app.js LV_EXP 와 같은 표, 2026-12-21 레벨 곡선)를 1 ~ lv-1 까지 더한 값, 한 마리당 넉넉히 3000 까지 인정
   r2 as (
     select r.* from r
     where r.is_admin
@@ -79,9 +86,8 @@ as $$
         and r.best_combo <= r.catches
         and (
           select coalesce(sum(
-            case when l < 5 then 1660 when l < 10 then 4940 when l < 15 then 11410 when l < 20 then 20020
-                 when l < 25 then 65640 when l < 30 then 114520 when l < 35 then 189590
-                 else 189590 * power(1.05::float8, l - 34) end), 0)
+            case when l < 40 then (array[180,360,730,1090,2660,2930,3190,3460,3720,6290,6710,7550,8390,8810,12000,13200,14400,15600,16800,37910,42280,46650,51030,55400,62940,69930,76920,83920,90910,101080,113710,126350,138980,151620,145610,163190,180760,198330,215910])[l]
+                 else 283030 * power(1.05::float8, l - 40) end), 0)
           from generate_series(1, least(r.lv, 500) - 1) as l
         ) <= r.catches * 3000.0 + 5000
       )
@@ -146,6 +152,20 @@ as $$
         and x.best_combo > 0
     ) q
   ),
+  -- 주간 대어 랭킹용: 사람 상위 3명 cm
+  hb as (
+    select
+      count(*)::int as n,
+      coalesce(max(case when q.o = 1 then q.big_cm end), 0) as h1,
+      coalesce(max(case when q.o = 2 then q.big_cm end), 0) as h2,
+      coalesce(max(case when q.o = 3 then q.big_cm end), 0) as h3
+    from (
+      select x.big_cm, row_number() over (order by x.big_cm desc, x.big_at) as o
+      from r2 x
+      where x.id not in ('118e3cdd-9fda-4b45-8b70-708503b3564c'::uuid, '1c08629b-b8ab-44ff-8264-75f8840fe2dd'::uuid, 'e86440a3-ee59-4106-9983-3c3dd08f9c87'::uuid, 'b9db4655-4240-4093-a4c9-ff7e50f4dd0c'::uuid)
+        and x.big_cm > 0
+    ) q
+  ),
   r3 as (
     select
       r2.id,
@@ -185,6 +205,19 @@ as $$
         end
       else r2.best_combo end as best_combo,
       r2.dex,
+      -- AI 4명 주간 대어: 사람 3명 미만이면 실제 값. 아니면 사람 1위는 넘지 않고 12시간마다 2위 아래 / 3위 위 / 3위 아래로 자리 바꿈,
+      --   마지막 날(일 9시 ~)은 넷 다 사람 3위 아래 → 정산은 늘 사람 1~3위
+      case when ai_bk.k is not null then
+        case when hb.n < 3 then r2.big_cm
+        when hs.day = 6 then greatest(0, hb.h3 - 0.1 * (ai_bk.k + 1))
+        else greatest(0, case (hs.slot + ai_bk.k + 1) % 4
+          when 0 then case when hb.h2 + 0.1 < hb.h1 then hb.h2 + 0.1 else hb.h2 end
+          when 1 then case when hb.h3 + 0.1 < hb.h2 then hb.h3 + 0.1 else hb.h3 end
+          when 2 then hb.h3 - 0.1
+          else hb.h3 - 0.2 end)
+        end
+      else r2.big_cm end as big_cm,
+      r2.big_at,
       r2.boss_at,
       r2.look
     from r2
@@ -192,6 +225,7 @@ as $$
     left join ai_bk on ai_bk.id = r2.id
     cross join hs
     cross join hc
+    cross join hb
   ),
   ranked as (
     select r.*,
@@ -202,15 +236,16 @@ as $$
             when 'catches' then catches
             when 'combo' then best_combo
             when 'dex' then dex
+            when 'big' then big_cm
             else lv
           end desc,
-          case when sort_by = 'boss_score' then boss_at end asc,
+          case when sort_by = 'boss_score' then boss_at when sort_by = 'big' then big_at end asc,
           case when sort_by = 'lv' then exp else lv end desc,
           nickname
       ) as rank
     from r3 r
   )
-  select id, rank, nickname, "char", title, lv, catches, boss_score, best_combo, dex, is_admin, id = auth.uid(), look
+  select id, rank, nickname, "char", title, lv, catches, boss_score, best_combo, dex, big_cm, is_admin, id = auth.uid(), look
   from ranked
   where rank <= 50 or id = auth.uid()
   order by rank;
