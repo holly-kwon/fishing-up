@@ -21309,13 +21309,13 @@ Error generating stack: ` +
     }
     return { x: e.base[0], y: e.base[1] };
   }
-  function ld({ count: t }) {
+  function ld({ count: t, style: st }) {
     if (t <= 0) return null;
     return r.jsx("span", {
       "aria-hidden": !0,
       className:
         "absolute -top-1 -right-1 z-10 flex h-[18px] min-w-[18px] items-center justify-center rounded-full border-2 border-white bg-[#e0483e] px-0.5 font-sans text-[10px] leading-none font-black text-white",
-      style: { boxShadow: "0 1px 4px rgba(10,30,60,.35)" },
+      style: { boxShadow: "0 1px 4px rgba(10,30,60,.35)", ...st },
       children: t > 9 ? "9+" : t,
     });
   }
@@ -21403,7 +21403,7 @@ Error generating stack: ` +
       bdayBuff = window.FOnline?.user?.id === "3b92fe58-64e6-4824-9da0-e87389dc545f" && new Date(Date.now() + 32400000).toISOString().slice(5, 10) === "12-20",
       [aquaNewCmt, setAquaNewCmt] = H.useState(!1),
       [topMenu, setTopMenu] = H.useState(!1),
-      [chatMode, setChatMode] = H.useState(1),
+      [chatMode, setChatMode] = H.useState(0) /* 채팅 2단계: 0 접기 · 2 열기(펼침). 기본 접힘 (2026-12-22) */,
       [chatPick, setChatPick] = H.useState(null),
       /* 산타 선물상자 획득 팝업 { n: 모은 개수 } */
       [giftPop, setGiftPop] = H.useState(null),
@@ -23077,9 +23077,12 @@ Error generating stack: ` +
                     alignItems: "center",
                     gap: 8,
                     margin: "8px 10px 0",
-                    padding: "4px 10px 4px 4px",
+                    padding: "4px 6px 4px 4px",
                     borderRadius: 999,
-                    background: "rgba(8,40,95,.62)",
+                    /* 햄버거 펼침 메뉴가 아래 아이콘 줄 위로 오게 */
+                    position: "relative",
+                    zIndex: topMenu ? 30 : void 0,
+                    background: "rgba(13,42,80,.82)" /* 상단 바 남색 바탕, 살짝 투명 (2026-12-22) */,
                     border: "1px solid rgba(255,255,255,.14)",
                   },
                   children: [
@@ -23185,7 +23188,7 @@ Error generating stack: ` +
                             maxWidth: 96,
                             borderRadius: 999,
                             overflow: "hidden",
-                            background: "rgba(0,15,40,.55)",
+                            background: "rgba(255,255,255,.2)" /* 경험치 빈 칸: 남색 바탕에서 보이게 */,
                           },
                           children: r.jsx("div", {
                             className: "transition-all",
@@ -23238,143 +23241,235 @@ Error generating stack: ` +
                         }),
                       ],
                     }),
-                      r.jsxs("button", {
-                        "aria-label": "미끼 사기",
-                        onClick: () => {
-                          (c("bait"), s("shop"));
-                        },
-                        style: {
-                          position: "relative",
-                          display: "flex",
-                          alignItems: "center",
-                          height: 28,
-                          minHeight: 0,
-                          minWidth: 58,
-                          paddingLeft: 30,
-                          paddingRight: 10,
-                          borderRadius: 999,
-                          background: "rgba(5,25,60,.6)",
-                          color: "#fff",
-                        },
+                      /* 미끼·코인·햄버거 한 덩어리 */
+                      r.jsxs("div", {
+                        style: { display: "flex", alignItems: "center", gap: 6, flexShrink: 0, padding: 0, marginLeft: "auto", marginRight: 12 /* 우정렬 후 햄버거 기준 왼쪽 12px */ },
                         children: [
-                          /* 미끼 개수 옆 아이콘: 찌가 아니라 지렁이(특수 미끼 버튼과 같은 그림) */
-                          r.jsx("span", {
-                            style: {
-                              position: "absolute",
-                              left: -4,
-                              top: "50%",
-                              width: 32,
-                              height: 32,
-                              transform: "translateY(-50%)",
-                              display: "flex",
-                              alignItems: "center",
-                              justifyContent: "center",
-                              filter: "drop-shadow(0 1px 1px rgba(0,0,0,.35))",
-                            },
-                            children: r.jsx(rg, { size: 30, zone: starterOk(e) && (e.starterBait ?? 0) > 0 ? 0 : e.zone }),
-                          }),
-                          r.jsx("span", {
-                            "aria-hidden": !0,
-                            style: {
-                              position: "absolute",
-                              left: 16,
-                              bottom: -3,
-                              width: 14,
-                              height: 14,
-                              borderRadius: 999,
-                              background: "#3cc552",
-                              border: "1.5px solid #fff",
-                              /* 글꼴 '+'는 기기마다 아래로 쏠려서, 선 두 개로 그려 정가운데 맞춤 */
-                              display: "flex",
-                              alignItems: "center",
-                              justifyContent: "center",
-                            },
-                            children: r.jsx("svg", {
-                              width: 8,
-                              height: 8,
-                              viewBox: "0 0 8 8",
-                              style: { display: "block" },
-                              children: r.jsx("path", { d: "M4 0.8v6.4M0.8 4h6.4", stroke: "#fff", strokeWidth: 1.9, strokeLinecap: "round" }),
+                        r.jsxs("button", {
+                          "aria-label": "미끼 사기",
+                          onClick: () => {
+                            (c("bait"), s("shop"));
+                          },
+                          style: {
+                            position: "relative",
+                            display: "flex",
+                            alignItems: "center",
+                            height: 24 /* 작게 (2026-12-22) */,
+                            minHeight: 0,
+                            minWidth: 50,
+                            paddingLeft: 25,
+                            paddingRight: 8,
+                            borderRadius: 999,
+                            background: "rgba(5,25,60,.6)",
+                            color: "#fff",
+                          },
+                          children: [
+                            /* 미끼 개수 옆 아이콘: 찌가 아니라 지렁이(특수 미끼 버튼과 같은 그림) */
+                            r.jsx("span", {
+                              style: {
+                                position: "absolute",
+                                left: -4,
+                                top: "50%",
+                                width: 27,
+                                height: 27,
+                                transform: "translateY(-50%)",
+                                display: "flex",
+                                alignItems: "center",
+                                justifyContent: "center",
+                                filter: "drop-shadow(0 1px 1px rgba(0,0,0,.35))",
+                              },
+                              children: r.jsx(rg, { size: 25, zone: starterOk(e) && (e.starterBait ?? 0) > 0 ? 0 : e.zone }),
                             }),
-                          }),
-                          r.jsx("span", {
-                            className: "font-sans",
-                            style: {
-                              flex: 1,
-                              textAlign: "right",
-                              fontSize: 13,
-                              fontWeight: 800,
-                            },
-                            children: baitHere(e) > 99 ? "99+" : baitHere(e),
-                          }),
-                        ],
-                      }),
-                      r.jsxs("button", {
-                        "aria-label": "상점 열기",
-                        onClick: () => s("shop"),
-                        style: {
-                          position: "relative",
-                          display: "flex",
-                          alignItems: "center",
-                          height: 28,
-                          minHeight: 0,
-                          minWidth: 74,
-                          paddingLeft: 30,
-                          paddingRight: 10,
-                          borderRadius: 999,
-                          background: "rgba(5,25,60,.6)",
-                          color: "#fff",
-                        },
-                        children: [
-                          r.jsx("img", {
-                            src: Ot.coin,
-                            alt: "",
-                            /* 지렁이 아이콘과 크기 맞춤(32 → 27) */
-                            style: {
-                              position: "absolute",
-                              left: -1,
-                              top: "50%",
-                              width: 27,
-                              height: 27,
-                              transform: "translateY(-50%)",
-                              objectFit: "contain",
-                              
-                            },
-                          }),
-                          r.jsx("span", {
-                            "aria-hidden": !0,
-                            style: {
-                              position: "absolute",
-                              left: 16,
-                              bottom: -3,
-                              width: 14,
-                              height: 14,
-                              borderRadius: 999,
-                              background: "#3cc552",
-                              border: "1.5px solid #fff",
-                              /* 글꼴 '+'는 기기마다 아래로 쏠려서, 선 두 개로 그려 정가운데 맞춤 */
-                              display: "flex",
-                              alignItems: "center",
-                              justifyContent: "center",
-                            },
-                            children: r.jsx("svg", {
-                              width: 8,
-                              height: 8,
-                              viewBox: "0 0 8 8",
-                              style: { display: "block" },
-                              children: r.jsx("path", { d: "M4 0.8v6.4M0.8 4h6.4", stroke: "#fff", strokeWidth: 1.9, strokeLinecap: "round" }),
+                            r.jsx("span", {
+                              "aria-hidden": !0,
+                              style: {
+                                position: "absolute",
+                                left: 13,
+                                bottom: -3,
+                                width: 12,
+                                height: 12,
+                                borderRadius: 999,
+                                background: "#3cc552",
+                                border: "1.5px solid #fff",
+                                /* 글꼴 '+'는 기기마다 아래로 쏠려서, 선 두 개로 그려 정가운데 맞춤 */
+                                display: "flex",
+                                alignItems: "center",
+                                justifyContent: "center",
+                              },
+                              children: r.jsx("svg", {
+                                width: 7,
+                                height: 7,
+                                viewBox: "0 0 8 8",
+                                style: { display: "block" },
+                                children: r.jsx("path", { d: "M4 0.8v6.4M0.8 4h6.4", stroke: "#fff", strokeWidth: 1.9, strokeLinecap: "round" }),
+                              }),
                             }),
-                          }),
-                          r.jsx("span", {
-                            className: "font-sans",
-                            style: {
-                              flex: 1,
-                              textAlign: "right",
-                              fontSize: 13,
-                              fontWeight: 800,
-                            },
-                            children: Rt(e.coins),
-                          }),
+                            r.jsx("span", {
+                              className: "font-sans",
+                              style: {
+                                flex: 1,
+                                textAlign: "right",
+                                fontSize: 11.5,
+                                fontWeight: 800,
+                              },
+                              children: baitHere(e) > 99 ? "99+" : baitHere(e),
+                            }),
+                          ],
+                        }),
+                        r.jsxs("button", {
+                          "aria-label": "상점 열기",
+                          onClick: () => s("shop"),
+                          style: {
+                            position: "relative",
+                            display: "flex",
+                            alignItems: "center",
+                            height: 24,
+                            minHeight: 0,
+                            minWidth: 64,
+                            paddingLeft: 25,
+                            paddingRight: 8,
+                            borderRadius: 999,
+                            background: "rgba(5,25,60,.6)",
+                            color: "#fff",
+                          },
+                          children: [
+                            r.jsx("img", {
+                              src: Ot.coin,
+                              alt: "",
+                              /* 지렁이 아이콘과 크기 맞춤(32 → 27) */
+                              style: {
+                                position: "absolute",
+                                left: -1,
+                                top: "50%",
+                                width: 22,
+                                height: 22,
+                                transform: "translateY(-50%)",
+                                objectFit: "contain",
+                                
+                              },
+                            }),
+                            r.jsx("span", {
+                              "aria-hidden": !0,
+                              style: {
+                                position: "absolute",
+                                left: 13,
+                                bottom: -3,
+                                width: 12,
+                                height: 12,
+                                borderRadius: 999,
+                                background: "#3cc552",
+                                border: "1.5px solid #fff",
+                                /* 글꼴 '+'는 기기마다 아래로 쏠려서, 선 두 개로 그려 정가운데 맞춤 */
+                                display: "flex",
+                                alignItems: "center",
+                                justifyContent: "center",
+                              },
+                              children: r.jsx("svg", {
+                                width: 7,
+                                height: 7,
+                                viewBox: "0 0 8 8",
+                                style: { display: "block" },
+                                children: r.jsx("path", { d: "M4 0.8v6.4M0.8 4h6.4", stroke: "#fff", strokeWidth: 1.9, strokeLinecap: "round" }),
+                              }),
+                            }),
+                            r.jsx("span", {
+                              className: "font-sans",
+                              style: {
+                                flex: 1,
+                                textAlign: "right",
+                                fontSize: 11.5,
+                                fontWeight: 800,
+                              },
+                              children: Rt(e.coins),
+                            }),
+                          ],
+                        }),
+                        /* 햄버거 메뉴: 코인 오른쪽 (2026-12-22) */
+                        r.jsxs("div", {
+                          className: "relative",
+                          style: { flexShrink: 0, marginLeft: 7 /* 미끼·코인을 햄버거보다 12px 더 왼쪽으로 */ },
+                          children: [
+                            r.jsxs("button", {
+                              "aria-label": "메뉴 더보기",
+                              onClick: () => setTopMenu((v) => !v),
+                              className:
+                                "relative flex min-h-0 items-center justify-center rounded-full",
+                              /* 상단바 안: 어두운 반투명 원 + 밝은 테두리 + 흰 줄 (2026-12-22) */
+                              style: { width: 20, height: 36, padding: 0, background: "none" /* 원 없음: 줄 폭에 맞춰 간격이 미끼·코인과 같게 */, border: 0 },
+                              children: [
+                                r.jsxs("svg", {
+                                  viewBox: "0 0 24 24",
+                                  style: { width: 20, height: 20 },
+                                  fill: "none",
+                                  stroke: "#fff",
+                                  strokeWidth: 2.6,
+                                  strokeLinecap: "round",
+                                  "aria-hidden": !0,
+                                  children: [
+                                    r.jsx("line", { x1: "5", y1: "7", x2: "19", y2: "7" }),
+                                    r.jsx("line", { x1: "5", y1: "12", x2: "19", y2: "12" }),
+                                    r.jsx("line", { x1: "5", y1: "17", x2: "19", y2: "17" }),
+                                  ],
+                                }),
+                                r.jsx(ld, { count: unclaimedMailCount(e) + Zg, style: { right: -11, top: -1 } /* 햄버거 줄 오른쪽 위에 살짝 겹치게 */ }),
+                              ],
+                            }),
+                            topMenu &&
+                              r.jsxs(r.Fragment, {
+                                children: [
+                                  r.jsx("div", {
+                                    onClick: () => setTopMenu(!1),
+                                    style: { position: "fixed", inset: 0, zIndex: 20 },
+                                  }),
+                                  r.jsxs("div", {
+                                    style: {
+                                      position: "absolute",
+                                      top: 46,
+                                      right: 0,
+                                      zIndex: 25,
+                                      minWidth: 132,
+                                      borderRadius: 14,
+                                      background: "linear-gradient(180deg,#fffdf8 0%,#f5ebd4 100%)",
+                                      border: "2px solid #e8c88a",
+                                      boxShadow: "0 8px 22px rgba(10,25,55,.32)",
+                                      padding: 5,
+                                      display: "flex",
+                                      flexDirection: "column",
+                                      gap: 3,
+                                    },
+                                    children: [
+                                      r.jsxs("button", {
+                                        type: "button",
+                                        onClick: () => (setTopMenu(!1), s("quest")),
+                                        style: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, padding: "7px 10px", borderRadius: 10, background: "#fff", border: "1px solid #e8dcc4", fontSize: 12, fontWeight: 800, color: "#1d3a5f", whiteSpace: "nowrap" },
+                                        children: [
+                                          r.jsxs("span", { style: { display: "inline-flex", alignItems: "center", gap: 6 }, children: [r.jsx("img", { src: Ot.quest, alt: "", style: { width: 18, height: 18, objectFit: "contain" } }), "퀘스트"] }),
+                                          Zg > 0 &&
+                                            r.jsx("span", { style: { minWidth: 17, height: 17, padding: "0 5px", borderRadius: 999, background: "#ef4444", color: "#fff", fontSize: 10, fontWeight: 900, lineHeight: "17px", textAlign: "center" }, children: Zg }),
+                                        ],
+                                      }),
+                                      r.jsxs("button", {
+                                        type: "button",
+                                        onClick: () => (setTopMenu(!1), s("mail")),
+                                        style: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, padding: "7px 10px", borderRadius: 10, background: "#fff", border: "1px solid #e8dcc4", fontSize: 12, fontWeight: 800, color: "#1d3a5f", whiteSpace: "nowrap" },
+                                        children: [
+                                          r.jsxs("span", { style: { display: "inline-flex", alignItems: "center", gap: 6 }, children: [r.jsx("img", { src: Ot.mail, alt: "", style: { width: 18, height: 18, objectFit: "contain" } }), "우편함"] }),
+                                          unclaimedMailCount(e) > 0 &&
+                                            r.jsx("span", { style: { minWidth: 17, height: 17, padding: "0 5px", borderRadius: 999, background: "#ef4444", color: "#fff", fontSize: 10, fontWeight: 900, lineHeight: "17px", textAlign: "center" }, children: unclaimedMailCount(e) }),
+                                        ],
+                                      }),
+                                      r.jsxs("button", {
+                                        type: "button",
+                                        onClick: () => (setTopMenu(!1), s("settings")),
+                                        style: { display: "flex", alignItems: "center", gap: 8, padding: "7px 10px", borderRadius: 10, background: "#fff", border: "1px solid #e8dcc4", fontSize: 12, fontWeight: 800, color: "#1d3a5f", whiteSpace: "nowrap" },
+                                        children: [r.jsx("img", { src: Ot.settings, alt: "", style: { width: 18, height: 18, objectFit: "contain" } }), "설정"],
+                                      }),
+                                    ],
+                                  }),
+                                ],
+                              }),
+                          ],
+                        }),
                         ],
                       }),
                   ],
@@ -23529,36 +23624,8 @@ Error generating stack: ` +
                     /* 오른쪽: 우편함·어망·일일 퀘스트·랭킹·설정 아이콘 가로 줄(우측 정렬) */
                     r.jsxs("div", {
                       className: "relative mr-2.5 flex shrink-0 items-start",
-                      style: { zIndex: topMenu ? 25 : 5, gap: "clamp(3px, 1.3vw, 6px)" },
+                      style: { zIndex: topMenu ? 25 : 5, gap: "clamp(3px, 1.3vw, 6px)", marginRight: 14 /* 산타 GO 알약 오른쪽 끝 = 위 남색 바 오른쪽 끝 */ },
                       children: [
-                        /* 이벤트 버튼: 설정 아이콘 아래 고정, 깜빡임. 열린 이벤트마다 하나씩 아래로 (마스터 미리보기 중엔 산타 아래 새해) */
-                        ...evKindsOn().map((k, ki) => {
-                          let ec = EV_CONF[k],
-                            here = e.zone === EV_Z[k];
-                          return r.jsxs("button", {
-                            type: "button",
-                            "aria-label": here ? `${ec.zone} 이벤트` : `${ec.zone}로 가기`,
-                            /* 그 마을 밖: 바로 이동 / 안: 이벤트 창 */
-                            onClick: () => (here ? setSantaPop(!0) : goSanta(k)),
-                            className: "absolute flex flex-col items-center",
-                            /* 너비는 글씨에 맞추고 오른쪽 끝을 설정 아이콘과 맞춤 */
-                            /* 깜빡임(확대)은 안쪽 그림·글씨에만: 버튼 자체를 움직이면 아이폰 사파리(화면 zoom)에서 누른 자리가 어긋나 설정이 눌림 */
-                            style: { right: 0, top: 58 + ki * 60, zIndex: 5, minHeight: 0, padding: 0, background: "none", border: 0 },
-                            /* 그림+글씨를 한 덩어리로 같이 깜빡임(가운데 기준) — 따로 움직이면 서로 어긋나 보임 */
-                            children: r.jsxs("div", {
-                              className: "flex flex-col items-center",
-                              style: { pointerEvents: "none", transformOrigin: "center center", animation: e[ec.flag] ? "none" : "santaBlink 1.1s ease-in-out infinite" },
-                              children: [
-                              r.jsx("img", { src: ec.icon, alt: "", style: { width: 40, height: 40, objectFit: "contain", pointerEvents: "none" } }),
-                              r.jsx("span", {
-                                className: "font-sans",
-                                style: { marginTop: -4, padding: "1px 6px", borderRadius: 999, background: ec.th.main, border: "1.5px solid #fff", color: "#fff", fontSize: 10, fontWeight: 900, lineHeight: "14px", whiteSpace: "nowrap", pointerEvents: "none" },
-                                children: e[ec.flag] ? `${ec.tag} 완료` : here ? `${ec.tag} ${santaBoxes(e)}/${XMAS_GOAL}` : `${ec.zone} GO`,
-                              }),
-                              ],
-                            }),
-                          }, "ev-" + k);
-                        }),
                         /* 통발: 어망 왼쪽. 수확할 게 있으면 개수 표시 */
                         r.jsxs("button", {
                           "aria-label": "통발",
@@ -23609,91 +23676,36 @@ Error generating stack: ` +
                           style: ln,
                           children: [
                             r.jsx("img", { src: Ot.rank, alt: "", className: "h-6 w-6 object-contain" }),
+                            /* 어망·통발처럼 아래 알약 (2026-12-22) */
+                            r.jsx("span", {
+                              className:
+                                "absolute top-[37px] left-1/2 -translate-x-1/2 rounded-full bg-[#0d2a50] px-1.5 font-sans text-[10px] leading-[14px] font-bold whitespace-nowrap text-white",
+                              children: "랭킹",
+                            }),
                             r.jsx(ld, { count: rankChanged ? 1 : 0 }),
                           ],
                         }),
-                        r.jsxs("div", {
-                          className: "relative",
-                          children: [
-                            r.jsxs("button", {
-                              "aria-label": "메뉴 더보기",
-                              onClick: () => setTopMenu((v) => !v),
-                              className:
-                                "relative flex h-10 w-10 min-h-0 items-center justify-center rounded-full",
-                              style: ln,
-                              children: [
-                                r.jsxs("svg", {
-                                  viewBox: "0 0 24 24",
-                                  style: { width: 20, height: 20 },
-                                  fill: "none",
-                                  stroke: "#1d3a5f",
-                                  strokeWidth: 2.6,
-                                  strokeLinecap: "round",
-                                  "aria-hidden": !0,
-                                  children: [
-                                    r.jsx("line", { x1: "5", y1: "7", x2: "19", y2: "7" }),
-                                    r.jsx("line", { x1: "5", y1: "12", x2: "19", y2: "12" }),
-                                    r.jsx("line", { x1: "5", y1: "17", x2: "19", y2: "17" }),
-                                  ],
-                                }),
-                                r.jsx(ld, { count: unclaimedMailCount(e) + Zg }),
-                              ],
-                            }),
-                            topMenu &&
-                              r.jsxs(r.Fragment, {
-                                children: [
-                                  r.jsx("div", {
-                                    onClick: () => setTopMenu(!1),
-                                    style: { position: "fixed", inset: 0, zIndex: 20 },
-                                  }),
-                                  r.jsxs("div", {
-                                    style: {
-                                      position: "absolute",
-                                      top: 46,
-                                      right: 0,
-                                      zIndex: 25,
-                                      minWidth: 132,
-                                      borderRadius: 14,
-                                      background: "linear-gradient(180deg,#fffdf8 0%,#f5ebd4 100%)",
-                                      border: "2px solid #e8c88a",
-                                      boxShadow: "0 8px 22px rgba(10,25,55,.32)",
-                                      padding: 5,
-                                      display: "flex",
-                                      flexDirection: "column",
-                                      gap: 3,
-                                    },
-                                    children: [
-                                      r.jsxs("button", {
-                                        type: "button",
-                                        onClick: () => (setTopMenu(!1), s("quest")),
-                                        style: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, padding: "7px 10px", borderRadius: 10, background: "#fff", border: "1px solid #e8dcc4", fontSize: 12, fontWeight: 800, color: "#1d3a5f", whiteSpace: "nowrap" },
-                                        children: [
-                                          r.jsxs("span", { style: { display: "inline-flex", alignItems: "center", gap: 6 }, children: [r.jsx("img", { src: Ot.quest, alt: "", style: { width: 18, height: 18, objectFit: "contain" } }), "퀘스트"] }),
-                                          Zg > 0 &&
-                                            r.jsx("span", { style: { minWidth: 17, height: 17, padding: "0 5px", borderRadius: 999, background: "#ef4444", color: "#fff", fontSize: 10, fontWeight: 900, lineHeight: "17px", textAlign: "center" }, children: Zg }),
-                                        ],
-                                      }),
-                                      r.jsxs("button", {
-                                        type: "button",
-                                        onClick: () => (setTopMenu(!1), s("mail")),
-                                        style: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, padding: "7px 10px", borderRadius: 10, background: "#fff", border: "1px solid #e8dcc4", fontSize: 12, fontWeight: 800, color: "#1d3a5f", whiteSpace: "nowrap" },
-                                        children: [
-                                          r.jsxs("span", { style: { display: "inline-flex", alignItems: "center", gap: 6 }, children: [r.jsx("img", { src: Ot.mail, alt: "", style: { width: 18, height: 18, objectFit: "contain" } }), "우편함"] }),
-                                          unclaimedMailCount(e) > 0 &&
-                                            r.jsx("span", { style: { minWidth: 17, height: 17, padding: "0 5px", borderRadius: 999, background: "#ef4444", color: "#fff", fontSize: 10, fontWeight: 900, lineHeight: "17px", textAlign: "center" }, children: unclaimedMailCount(e) }),
-                                        ],
-                                      }),
-                                      r.jsxs("button", {
-                                        type: "button",
-                                        onClick: () => (setTopMenu(!1), s("settings")),
-                                        style: { display: "flex", alignItems: "center", gap: 8, padding: "7px 10px", borderRadius: 10, background: "#fff", border: "1px solid #e8dcc4", fontSize: 12, fontWeight: 800, color: "#1d3a5f", whiteSpace: "nowrap" },
-                                        children: [r.jsx("img", { src: Ot.settings, alt: "", style: { width: 18, height: 18, objectFit: "contain" } }), "설정"],
-                                      }),
-                                    ],
-                                  }),
-                                ],
+                        /* 이벤트 버튼: 흰 원 안 그림 + 아래 알약, 아이콘 줄 맨 오른쪽. 크기 변화 없이 깜빡임만 (2026-12-22) */
+                        /* 둘째부터(마스터 미리보기 새해)는 첫 이벤트 원 바로 밑에 같은 모양으로 */
+                        ...evKindsOn().map((k, ki) => {
+                          let ec = EV_CONF[k],
+                            here = e.zone === EV_Z[k];
+                          return r.jsxs("button", {
+                            type: "button",
+                            "aria-label": here ? `${ec.zone} 이벤트` : `${ec.zone}로 가기`,
+                            /* 그 마을 밖: 바로 이동 / 안: 이벤트 창 */
+                            onClick: () => (setTopMenu(!1), here ? setSantaPop(!0) : goSanta(k)),
+                            className: "relative flex h-10 w-10 min-h-0 items-center justify-center rounded-full",
+                            style: { ...ln, ...(ki > 0 ? { position: "absolute", right: 0, top: ki * 60 } : {}), animation: e[ec.flag] ? "none" : "evBlink 1.1s ease-in-out infinite" },
+                            children: [
+                              r.jsx("img", { src: ec.icon, alt: "", style: { width: 28, height: 28, objectFit: "contain", pointerEvents: "none" } }),
+                              r.jsx("span", {
+                                className: "absolute top-[37px] left-1/2 -translate-x-1/2 rounded-full font-sans",
+                                style: { padding: "0 6px", background: ec.th.main, color: "#fff", fontSize: 10, fontWeight: 900, lineHeight: "14px", whiteSpace: "nowrap", pointerEvents: "none" },
+                                children: e[ec.flag] ? `${ec.tag} 완료` : here ? `${santaBoxes(e)}/${XMAS_GOAL}` /* 개수만, 이모지 없음 */ : `${ec.zone.replace("마을", "")} GO` /* 알약 짧게: 산타 GO */,
                               }),
-                          ],
+                            ],
+                          }, "ev-" + k);
                         }),
                       ],
                     }),
@@ -25974,6 +25986,7 @@ Error generating stack: ` +
         @keyframes fadeIn { from{opacity:0} to{opacity:1} }
         @keyframes bobDip { 0%,100%{transform:translateY(0)} 35%{transform:translateY(7px)} 60%{transform:translateY(1px)} 82%{transform:translateY(8px)} }
         @keyframes ripplePulse { 0%{transform:translateX(-50%) scale(.72);opacity:.9} 100%{transform:translateX(-50%) scale(1.25);opacity:0} }
+        @keyframes evBlink { 0%,100%{opacity:1} 50%{opacity:.5} }
         @keyframes santaBlink { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.55;transform:scale(1.1)} }
         @keyframes hotPulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.22;transform:scale(.97)} }
         @keyframes reelPop { 0%{transform:translateY(8px) scale(.7);opacity:0} 25%{transform:translateY(0) scale(1.15);opacity:1} 45%{transform:translateY(-6px) scale(1);opacity:1} 100%{transform:translateY(-38px) scale(1);opacity:0} }
@@ -30844,7 +30857,7 @@ Error generating stack: ` +
       style: {
         position: "absolute",
         left: 10,
-        width: viewMode === 0 ? "auto" : "75%",
+        width: viewMode === 0 ? "auto" : "calc(100% - 20px)" /* 펼치면 가로 전체 */,
         top: 66,
         maxHeight: viewMode === 2 ? "34dvh" : "none",
         zIndex: 18,
@@ -30888,25 +30901,15 @@ Error generating stack: ` +
                 viewMode === 0
                   ? r.jsx("button", {
                       type: "button",
-                      onClick: () => !forceClosed && setChatMode(1),
+                      onClick: () => !forceClosed && setChatMode(2),
                       style: { minHeight: 0, padding: "1px 4px", background: "transparent", border: "none", fontSize: 11.5, fontWeight: 700, color: "#cbd5e1", opacity: forceClosed ? 0.55 : 1 },
                       children: "열기 ▾",
                     })
-                  : r.jsxs(r.Fragment, {
-                      children: [
-                        r.jsx("button", {
-                          type: "button",
-                          onClick: () => setChatMode((m2) => (m2 === 2 ? 1 : 2)),
-                          style: { minHeight: 0, padding: "1px 4px", background: "transparent", border: "none", fontSize: 11.5, fontWeight: 700, color: "#cbd5e1" },
-                          children: viewMode === 2 ? "접기 ▴" : "펼치기 ▾",
-                        }),
-                        r.jsx("button", {
-                          type: "button",
-                          onClick: () => setChatMode(0),
-                          style: { minHeight: 0, padding: "1px 4px", background: "transparent", border: "none", fontSize: 11.5, fontWeight: 700, color: "#94a3b8" },
-                          children: "닫기 ✕",
-                        }),
-                      ],
+                  : r.jsx("button", {
+                      type: "button",
+                      onClick: () => setChatMode(0),
+                      style: { minHeight: 0, padding: "1px 4px", background: "transparent", border: "none", fontSize: 11.5, fontWeight: 700, color: "#cbd5e1" },
+                      children: "접기 ▴",
                     }),
               ],
             }),
