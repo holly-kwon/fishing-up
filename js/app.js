@@ -23483,7 +23483,7 @@ Error generating stack: ` +
                             },
                             children: hotZone.on
                               ? `${hotZone.type === "rare" ? "🔥" : "💰"} 핫타임: ${os.find((z) => z.id === hotZone.zone)?.name ?? ""}${hotZone.zone > openTopZone(e) ? "👀" : ""} (${hotZone.leftTxt})`
-                              : `⏰ 다음 핫타임 ${hotZone.waitTxt} 뒤 · ${os.find((z) => z.id === hotZone.nextZone)?.name ?? ""}${hotZone.nextZone > openTopZone(e) ? "👀" : hotZone.type === "rare" ? "🔥" : "💰"}`, /* 구경 핫타임(직접 못 연 다음 마을, 마스터 포함)은 마을 이름 뒤에 👀 */
+                              : `⏰ 다음 핫타임 ${hotZone.waitTxt} 뒤 · ${os.find((z) => z.id === hotZone.nextZone)?.name ?? ""}${hotZone.nextZone > openTopZone(e) ? "👀" : hotZone.type === "rare" ? "🐟" : "💰"}`, /* 구경 핫타임(직접 못 연 다음 마을, 마스터 포함)은 마을 이름 뒤에 👀 */
                           }),
                         e.zone === hotZone.zone &&
                           r.jsx("div", {
