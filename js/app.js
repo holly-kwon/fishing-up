@@ -22409,8 +22409,8 @@ Error generating stack: ` +
         isRecord = !visit && !ue && yt > prevCm,
         isBig = yt >= v.minCm + (v.maxCm - v.minCm) * 0.9,
         /* 주간 대어 대회: 이번 주 대상 물고기 내 기록 갱신 */
-        bigRec = !visit && v.id === bigFish().id && yt > bigOf(e);
-      if (bigRec) window.setTimeout(() => Se(`🏆 이번 주 대어 신기록! ${v.name} ${yt}cm`), 900);
+        bigHit = !visit && v.id === bigFish().id,
+        bigRec = bigHit && yt > bigOf(e);
       (Dt((Z) => {
         /* 구경 낚시: 아무것도 저장 안 함 (어망·도감·기록·콤보·경험치) */
         if (visit) return ((Z.combo = 0), Z);
@@ -22507,6 +22507,8 @@ Error generating stack: ` +
             `🎣 어망에 담았어요 · 팔면 ${Rt(ce)}코인`,
             ue && "도감에 새로 등록!",
             isRecord && `🏆 신기록! 이전 최고 ${prevCm}cm`,
+            /* 주간 대어 대회 대상 물고기를 낚으면 카드에서 알려 줌 (홈 화면 칩은 지저분해서 뺌) */
+            bigHit && (bigRec ? `🐟 주간 대어 대회 물고기! 이번 주 내 기록 ${yt}cm` : `🐟 주간 대어 대회 물고기! (이번 주 내 기록 ${bigOf(e)}cm)`),
             K &&
               e.combo + 1 >= 2 &&
               `콤보 ${e.combo + 1}연속!${(e.combo + 1) % 5 === 0 ? ` 보너스 +${comboCoin(e, e.combo + 1)}코인` : ""}`,
@@ -23256,11 +23258,9 @@ Error generating stack: ` +
                               }),
                           ],
                         }),
+                        /* 핫타임 칩: 알림만 (누르기 없음 — 바로 위 낚시터 칩으로 이동) */
                         e.zone !== hotZone.zone &&
-                          r.jsx("button", {
-                            type: "button",
-                            "aria-label": hotZone.on ? "핫타임 낚시터 보기" : "다음 핫타임 보기",
-                            onClick: () => s("spot"),
+                          r.jsx("div", {
                             className: "font-sans",
                             style: {
                               alignSelf: "flex-start",
@@ -23286,8 +23286,8 @@ Error generating stack: ` +
                               lineHeight: 1,
                             },
                             children: hotZone.on
-                              ? `${hotZone.type === "rare" ? "🔥" : "💰"} 핫타임: ${os.find((z) => z.id === hotZone.zone)?.name ?? ""} (${hotZone.leftMin}분) ›`
-                              : `⏰ 다음 핫타임 ${hotZone.waitMin}분 뒤 · ${os.find((z) => z.id === hotZone.nextZone)?.name ?? ""} ›`,
+                              ? `${hotZone.type === "rare" ? "🔥" : "💰"} 핫타임: ${os.find((z) => z.id === hotZone.zone)?.name ?? ""} (${hotZone.leftMin}분)`
+                              : `⏰ 다음 핫타임 ${hotZone.waitMin}분 뒤 · ${os.find((z) => z.id === hotZone.nextZone)?.name ?? ""}`,
                           }),
                         e.zone === hotZone.zone &&
                           r.jsx("div", {
@@ -23320,22 +23320,6 @@ Error generating stack: ` +
                                 ? `🔥 핫타임 대어 2배 · ${hotZone.leftMin}분`
                                 : `💰 핫타임 판매+20% · ${hotZone.leftMin}분`,
                           }),
-                        /* 주간 대어 대회 칩 → 누르면 랭킹 '주간 대어' 탭 */
-                        (() => {
-                          let bf = bigFish(),
-                            my = bigOf(e);
-                          return r.jsx("button", {
-                            type: "button",
-                            "aria-label": "주간 대어 대회 보기",
-                            onClick: () => ((RANK_OPEN_TAB = "big"), s("rank")),
-                            className: "font-sans",
-                            style: { alignSelf: "flex-start", display: "inline-flex", alignItems: "center", gap: 4, width: "max-content", whiteSpace: "nowrap", height: 22, minHeight: 0, padding: "0 10px 0 4px", borderRadius: 999, background: "rgba(13,42,80,.82)", border: "1px solid rgba(253,224,71,.55)", color: "#fde68a", fontSize: 11, fontWeight: 900, lineHeight: 1 },
-                            children: [
-                              r.jsx("img", { src: xr[bf.id], alt: "", style: { width: 18, height: 18, objectFit: "contain" } }),
-                              `이번 주 대어: ${bf.name} · ${my > 0 ? `내 기록 ${my}cm` : "기록 없음"} ›`,
-                            ],
-                          });
-                        })(),
                       ],
                     }),
                     /* 오른쪽: 우편함·어망·일일 퀘스트·랭킹·설정 아이콘 가로 줄(우측 정렬) */
@@ -30610,8 +30594,7 @@ Error generating stack: ` +
         position: "absolute",
         left: 10,
         width: viewMode === 0 ? "auto" : "75%",
-        /* 66 → 92: 낚시터 칩 아래 '주간 대어' 칩이 한 줄 늘어서 (2026-12-21) */
-        top: 92,
+        top: 66,
         maxHeight: viewMode === 2 ? "34dvh" : "none",
         zIndex: 18,
         borderRadius: 12,

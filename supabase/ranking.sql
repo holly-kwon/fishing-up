@@ -152,20 +152,6 @@ as $$
         and x.best_combo > 0
     ) q
   ),
-  -- 주간 대어 랭킹용: 사람 상위 3명 cm
-  hb as (
-    select
-      count(*)::int as n,
-      coalesce(max(case when q.o = 1 then q.big_cm end), 0) as h1,
-      coalesce(max(case when q.o = 2 then q.big_cm end), 0) as h2,
-      coalesce(max(case when q.o = 3 then q.big_cm end), 0) as h3
-    from (
-      select x.big_cm, row_number() over (order by x.big_cm desc, x.big_at) as o
-      from r2 x
-      where x.id not in ('118e3cdd-9fda-4b45-8b70-708503b3564c'::uuid, '1c08629b-b8ab-44ff-8264-75f8840fe2dd'::uuid, 'e86440a3-ee59-4106-9983-3c3dd08f9c87'::uuid, 'b9db4655-4240-4093-a4c9-ff7e50f4dd0c'::uuid)
-        and x.big_cm > 0
-    ) q
-  ),
   r3 as (
     select
       r2.id,
@@ -205,18 +191,8 @@ as $$
         end
       else r2.best_combo end as best_combo,
       r2.dex,
-      -- AI 4명 주간 대어: 사람 3명 미만이면 실제 값. 아니면 사람 1위는 넘지 않고 12시간마다 2위 아래 / 3위 위 / 3위 아래로 자리 바꿈,
-      --   마지막 날(일 9시 ~)은 넷 다 사람 3위 아래 → 정산은 늘 사람 1~3위
-      case when ai_bk.k is not null then
-        case when hb.n < 3 then r2.big_cm
-        when hs.day = 6 then greatest(0, hb.h3 - 0.1 * (ai_bk.k + 1))
-        else greatest(0, case (hs.slot + ai_bk.k + 1) % 4
-          when 0 then case when hb.h2 + 0.1 < hb.h1 then hb.h2 + 0.1 else hb.h2 end
-          when 1 then case when hb.h3 + 0.1 < hb.h2 then hb.h3 + 0.1 else hb.h3 end
-          when 2 then hb.h3 - 0.1
-          else hb.h3 - 0.2 end)
-        end
-      else r2.big_cm end as big_cm,
+      -- 주간 대어: AI 4명도 사람과 똑같이 실제 기록으로 참여 (2026-12-21)
+      r2.big_cm,
       r2.big_at,
       r2.boss_at,
       r2.look
@@ -225,7 +201,6 @@ as $$
     left join ai_bk on ai_bk.id = r2.id
     cross join hs
     cross join hc
-    cross join hb
   ),
   ranked as (
     select r.*,
