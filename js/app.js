@@ -27988,7 +27988,8 @@ Error generating stack: ` +
       [pick, setPick] = H.useState(0),
       [cnt, setCnt] = H.useState(20),
       [got, setGot] = H.useState(null),
-      [peek, setPeek] = H.useState(-1);
+      [peek, setPeek] = H.useState(-1),
+      [addN, setAddN] = H.useState(1);
     H.useEffect(() => {
       let id = setInterval(() => tick((v) => v + 1), 1000);
       return () => clearInterval(id);
@@ -28021,6 +28022,27 @@ Error generating stack: ` +
         say(pick ? `통발 설치! ${zoneInfo(pick).name} 미끼 ${useCnt}개` : "통발 설치! 20분마다 잡동사니가 들어와요");
       },
       /* sell: 통발 물고기를 어망에 안 넣고 바로 코인으로 (어망 판매와 같은 버프) */
+      /* 미끼 추가: 지금 넣어 둔 마을 미끼만, 남은 칸(잡힌 것 포함 24) 안에서. 가득 차서 멈춰 있었다면 지금부터 다시 20분 */
+      room = tr?.z ? Math.max(0, TRAP_MAX - tr.n) : 0,
+      addMax = tr?.z ? Math.min(room, owned(tr.z)) : 0,
+      addUse = Math.max(1, Math.min(addN, addMax)),
+      addBait = () => {
+        if (addMax <= 0) return;
+        update((v) => {
+          if (!v.trap?.z) return v;
+          let z = v.trap.z,
+            k = Math.min(addUse, TRAP_MAX - v.trap.n, baitOf(v, z));
+          if (k <= 0) return v;
+          let wasFull = trapReady(v) >= v.trap.n;
+          v.baits = { ...v.baits, [z]: baitOf(v, z) - k };
+          if (wasFull) v.trap.at = Date.now() - trapReady(v) * TRAP_STEP;
+          v.trap.n += k;
+          return v;
+        });
+        Snd("reward");
+        say(`${zoneInfo(tr.z).name} 미끼 ${addUse}개 추가!`);
+        setAddN(1);
+      },
       collect = (sell) => {
         let res = { fish: [], junk: [], coins: 0, exp: 0, kept: 0, sold: !!sell };
         update((v) => {
@@ -28131,6 +28153,25 @@ Error generating stack: ` +
                       children: r.jsx("div", { style: { width: `${Math.min(100, (ready / Math.max(1, left)) * 100)}%`, height: "100%", background: "linear-gradient(90deg,#f0b357,#c2873a)" } }),
                     }),
                     r.jsx("div", { className: "mt-1 text-[11px] font-bold text-slate-500", children: full ? "가득 찼어요! 수확해 주세요" : `다음 수확까지 ${mmss(nextIn)}` }),
+                    tr.z > 0 &&
+                      addMax > 0 &&
+                      r.jsxs("div", {
+                        className: "mt-1.5 flex items-center justify-between gap-2 rounded-xl px-2 py-1",
+                        style: { background: "#fff7e6", border: "1.5px solid #f0d9a8" },
+                        children: [
+                          r.jsx("span", { className: "text-[11px] font-black", style: { color: "#7a4a17" }, children: `미끼 추가 (보유 ${owned(tr.z)})` }),
+                          r.jsxs("div", {
+                            className: "flex items-center gap-1.5 text-[12px] font-black",
+                            style: { color: "#5b3a12" },
+                            children: [
+                              r.jsx("button", { type: "button", "aria-label": "추가 미끼 줄이기", onClick: () => setAddN(Math.max(1, addUse - 1)), style: { minHeight: 0, width: 24, height: 24, borderRadius: 999, border: "2px solid #c2873a", background: "#fff" }, children: "−" }),
+                              r.jsx("span", { style: { minWidth: 18, textAlign: "center" }, children: addUse }),
+                              r.jsx("button", { type: "button", "aria-label": "추가 미끼 늘리기", onClick: () => setAddN(Math.min(addMax, addUse + 1)), style: { minHeight: 0, width: 24, height: 24, borderRadius: 999, border: "2px solid #c2873a", background: "#fff" }, children: "+" }),
+                              r.jsx("button", { type: "button", "aria-label": "미끼 추가", onClick: addBait, style: { minHeight: 0, height: 26, padding: "0 10px", borderRadius: 999, background: "#c2873a", color: "#fff", fontSize: 11, fontWeight: 900 }, children: "넣기" }),
+                            ],
+                          }),
+                        ],
+                      }),
                     /* 지금까지 잡힌 것 미리보기 */
                     caught.length > 0 &&
                       r.jsxs("div", {
