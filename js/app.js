@@ -23469,21 +23469,25 @@ Error generating stack: ` +
                               padding: "0 10px",
                               borderRadius: 999,
                               background: "rgba(13,42,80,.82)",
-                              border: `1px solid ${!hotZone.on ? "rgba(203,213,225,.5)" : hotZone.type === "rare" ? "rgba(253,186,116,.75)" : "rgba(110,231,183,.75)"}`,
+                              border: `1px solid ${!hotZone.on ? "rgba(203,213,225,.5)" : (hotZone.zone > openTopZone(e)) ? "rgba(147,197,253,.8)" : hotZone.type === "rare" ? "rgba(253,186,116,.75)" : "rgba(110,231,183,.75)"}`, /* 핫타임 중: 대어 주황 · 판매 초록 · 구경 파랑 */
                               boxShadow: hotZone.on
-                                ? hotZone.type === "rare"
+                                ? (hotZone.zone > openTopZone(e))
+                                  ? "0 0 10px rgba(59,130,246,.6)"
+                                  : hotZone.type === "rare"
                                   ? "0 0 10px rgba(251,146,60,.55)"
                                   : "0 0 10px rgba(52,211,153,.55)"
                                 : void 0,
                               animation: hotZone.on ? "hotPulse 1.1s ease-in-out infinite" : void 0,
-                              color: !hotZone.on ? "#cbd5e1" : hotZone.type === "rare" ? "#fed7aa" : "#a7f3d0",
+                              color: !hotZone.on ? "#cbd5e1" : (hotZone.zone > openTopZone(e)) ? "#bfdbfe" : hotZone.type === "rare" ? "#fed7aa" : "#a7f3d0",
                               fontSize: 11,
                               fontWeight: 900,
                               lineHeight: 1,
                             },
                             children: hotZone.on
-                              ? `${hotZone.type === "rare" ? "🔥" : "💰"} 핫타임: ${os.find((z) => z.id === hotZone.zone)?.name ?? ""}${hotZone.zone > openTopZone(e) ? "👀" : ""} (${hotZone.leftTxt})`
-                              : `⏰ 다음 핫타임 ${hotZone.waitTxt} 뒤 · ${os.find((z) => z.id === hotZone.nextZone)?.name ?? ""}${hotZone.nextZone > openTopZone(e) ? "👀" : hotZone.type === "rare" ? "🐟" : "💰"}`, /* 구경 핫타임(직접 못 연 다음 마을, 마스터 포함)은 마을 이름 뒤에 👀 */
+                              ? (hotZone.zone > openTopZone(e))
+                                ? `👀 핫타임: ${os.find((z) => z.id === hotZone.zone)?.name ?? ""} (${hotZone.leftTxt})`
+                                : `${hotZone.type === "rare" ? "🔥" : "💰"} 핫타임: ${os.find((z) => z.id === hotZone.zone)?.name ?? ""} (${hotZone.leftTxt})`
+                              : `⏰ 다음 핫타임 ${hotZone.waitTxt} 뒤 · ${os.find((z) => z.id === hotZone.nextZone)?.name ?? ""}${hotZone.nextZone > openTopZone(e) ? "👀" : hotZone.type === "rare" ? "🔥" : "💰"}`, /* 구경 핫타임(직접 못 연 다음 마을, 마스터 포함)은 마을 이름 뒤에 👀 */
                           }),
                         e.zone === hotZone.zone &&
                           r.jsx("div", {
@@ -23501,9 +23505,11 @@ Error generating stack: ` +
                               padding: "0 10px",
                               borderRadius: 999,
                               background:
-                                hotZone.type === "rare"
-                                  ? "rgba(249,115,22,.94)"
-                                  : "rgba(16,185,129,.94)",
+                                (hotZone.zone > openTopZone(e))
+                                  ? "rgba(59,130,246,.94)"
+                                  : hotZone.type === "rare"
+                                    ? "rgba(249,115,22,.94)"
+                                    : "rgba(16,185,129,.94)",
                               border: "1px solid rgba(255,255,255,.32)",
                               boxShadow: "0 2px 6px rgba(0,0,0,.22)",
                               color: "#fff",
@@ -23512,7 +23518,9 @@ Error generating stack: ` +
                               lineHeight: 1,
                             },
                             children:
-                              hotZone.type === "rare"
+                              (hotZone.zone > openTopZone(e))
+                                ? `👀 핫타임 다음마을구경 · ${hotZone.leftTxt}`
+                                : hotZone.type === "rare"
                                 ? `🔥 핫타임 대어 2배 · ${hotZone.leftTxt}`
                                 : `💰 핫타임 판매+20% · ${hotZone.leftTxt}`,
                           }),
