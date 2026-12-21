@@ -69,7 +69,9 @@ as $$
         'zone', s.data->'zone',
         'fx', s.data->'fxEquip'->p."char",'frame', s.data->>'frame',
         'aquarium', coalesce(s.data->'aquarium', '[]'::jsonb),
-        'house', coalesce((s.data->>'house')::int, 1)
+        'house', coalesce((s.data->>'house')::int, 1),
+        -- 영구 최고 콤보: 랭킹 칭호(타점의 달인·피버 마스터) 검사용. best_combo 칸은 '이번 주' 콤보라 따로 보냄 (2026-12-21)
+        'bestCombo', case when jsonb_typeof(s.data->'bestCombo') = 'number' then least((s.data->>'bestCombo')::int, 9999) else 0 end
       ) as look
     from profiles p
     left join saves s on s.user_id = p.id

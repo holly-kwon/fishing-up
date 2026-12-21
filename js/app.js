@@ -30644,13 +30644,16 @@ Error generating stack: ` +
   function rankTitleOk(p) {
     let t = p?.title;
     if (!t || isCostumeTitle(t)) return null;
-    let lv = p.lv ?? 1, cb = p.best_combo ?? 0, dx = p.dex ?? 0, ct = p.catches ?? 0;
+    /* cb = 영구 최고 콤보(look.bestCombo). best_combo 칸은 이번 주 콤보라 칭호 검사에 쓰면 안 됨.
+     * ranking.sql 을 다시 실행하기 전(look.bestCombo 없음)엔 콤보 칭호 검사를 건너뜀 (2026-12-21) */
+    let lv = p.lv ?? 1, cb = p.look?.bestCombo, dx = p.dex ?? 0, ct = p.catches ?? 0,
+      cbOk = (n) => typeof cb !== "number" || cb >= n;
     let rules = {
-      /* 콤보 칭호(타점의 달인·피버 마스터)는 검사 안 함: 랭킹의 best_combo 는 '이번 주' 콤보라
-       * 이번 주 콤보가 낮으면 진짜로 딴 칭호도 숨겨지던 문제 (2026-12-21) */
       "초보 낚시꾼": lv >= 5,
+      "타점의 달인": cbOk(25),
       "숙련 낚시꾼": lv >= 12,
       "베테랑 낚시꾼": lv >= 18,
+      "피버 마스터": cbOk(30),
       "물고기 박사": dx >= 120,
       "전설의 강태공": lv >= 25,
       "천 마리 낚시꾼": ct >= 1000,
@@ -30662,11 +30665,12 @@ Error generating stack: ` +
   function rankFrameOk(p) {
     let f = p?.look?.frame;
     if (!f || f === "frame_basic") return "frame_basic";
-    let dx = p.dex ?? 0, cb = p.best_combo ?? 0, ct = p.catches ?? 0;
+    /* 콤보 프레임도 영구 최고 콤보(look.bestCombo)로 검사. SQL 실행 전(값 없음)엔 건너뜀 (2026-12-21) */
+    let dx = p.dex ?? 0, cb = p.look?.bestCombo, ct = p.catches ?? 0;
     let rules = {
       frame_wave: ct >= 250,
       frame_silver: dx >= 160,
-      frame_combo: cb >= 40,
+      frame_combo: typeof cb !== "number" || cb >= 40,
     };
     if (f in rules && !rules[f]) return "frame_basic";
     return f;
