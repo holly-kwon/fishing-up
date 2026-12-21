@@ -16626,6 +16626,7 @@ Error generating stack: ` +
       quest: "assets/design/icon_quest_v3.webp",
       mail: "assets/design/icon_mail_v3.webp",
       settings: "assets/design/icon_settings_v3.webp",
+      trap: "assets/design/icon_trap_v3.webp",
       coin: "assets/design/icon_coin.webp",
       cog: "assets/design/icon_cog.webp",
       fish: "assets/design/icon_fish.webp",
@@ -21255,6 +21256,7 @@ Error generating stack: ` +
       /* 보물상자 미니게임: 상자 3개 중 하나 고르기 { prizes:[...3], pick:null|0..2 } */
       [chestGame, setChestGame] = H.useState(null),
       [santaPop, setSantaPop] = H.useState(!1),
+      [trapPop, setTrapPop] = H.useState(!1),
       [bdayPop, setBdayPop] = H.useState(!1),
       /* 생일 버프: 지정한 유저만, 한국 시간 그날 하루 판매가 +20% · 경험치 +30% */
       bdayBuff = window.FOnline?.user?.id === "3b92fe58-64e6-4824-9da0-e87389dc545f" && new Date(Date.now() + 32400000).toISOString().slice(5, 10) === "12-20",
@@ -23299,6 +23301,22 @@ Error generating stack: ` +
                             }),
                           }, "ev-" + k);
                         }),
+                        /* 통발: 어망 왼쪽. 수확할 게 있으면 개수 표시 */
+                        r.jsxs("button", {
+                          "aria-label": "통발",
+                          onClick: () => (setTopMenu(!1), setTrapPop(!0)),
+                          className: "relative flex h-10 w-10 min-h-0 items-center justify-center rounded-full",
+                          style: ln,
+                          children: [
+                            r.jsx("img", { src: Ot.trap, alt: "", className: "h-6 w-6 object-contain" }),
+                            e.trap &&
+                              r.jsx("span", {
+                                className: "absolute top-[37px] left-1/2 -translate-x-1/2 rounded-full bg-[#0d2a50] px-1.5 font-sans text-[10px] leading-[14px] font-bold whitespace-nowrap text-white",
+                                children: `${trapReady(e)}/${e.trap.z ? e.trap.n : TRAP_MAX}`,
+                              }),
+                            r.jsx(ld, { count: trapReady(e) > 0 ? 1 : 0 }),
+                          ],
+                        }),
                         r.jsxs("button", {
                           "aria-label": `어망 ${e.bag.length}/${ws}`,
                           onClick: () => (setTopMenu(!1), s("bag")),
@@ -25133,6 +25151,8 @@ Error generating stack: ` +
                   ],
                 }),
               }),
+            trapPop &&
+              r.jsx(TrapPop, { s: e, update: Dt, say: Se, close: () => setTrapPop(!1), cap: ws, addExp: Yr, sellAll: () => cb(!0), quote: (() => { let v = sellMult(); return Math.round(e.bag.reduce((X, B) => X + B.price * v(B), 0)); })() }),
             santaPop &&
               r.jsx(SantaEvent, {
                 s: e,
@@ -26199,7 +26219,7 @@ Error generating stack: ` +
       {
         key: "rod",
         name: "낚싯대 강화",
-        icon: r.jsx(ug, { size: 44 }),
+        icon: r.jsx("img", { src: "assets/design/icon_rod_v3.webp", alt: "", className: "h-11 w-11 object-contain" }),
         lv: t.rod,
         cost: upgCost(t.rod, "rod"),
         desc: `성공(초록·노랑) 칸 +${rodGaugePct(t.rod)}%${t.rod < UPG_MAX.rod ? ` → +${rodGaugePct(t.rod + 1)}%` : ""} · 던지기 ${t.rod >= 7 ? "원거리" : t.rod >= 4 ? "중거리" : "근거리"}`,
@@ -26208,7 +26228,7 @@ Error generating stack: ` +
         key: "bobberLv",
         name: "황금 찌 강화",
         icon: r.jsx("img", {
-          src: Ot.bobber,
+          src: "assets/design/icon_bobber_v3.webp",
           alt: "",
           className: "h-11 w-11 object-contain",
         }),
@@ -27914,6 +27934,219 @@ Error generating stack: ` +
           children: si.preview ? "1월 1일 오전 9시부터 출석할 수 있어요" : full ? "출석 완료! 🎉" : today ? "오늘 출석 완료 · 내일 또 와요" : `${days.length + 1}일째 출석 도장 찍기`,
         }),
       ],
+    });
+  }
+
+  /* ============================================================
+   * 통발 (2026-12-21 로컬 시안): 설치해 두면 20분마다 1번씩 수확, 최대 24번(8시간)까지 쌓임.
+   *   기본(미끼 없이): 잡동사니 1개 + 경험치 (연 가장 높은 마을 일반 물고기 경험치의 50%)
+   *   마을 미끼를 넣으면: 수확 1번에 미끼 1개, 그 마을 물고기 1마리(일반 70·고급 22·레어 7·에픽 1%) + 그 물고기 경험치
+   *   통발 물고기는 도감에 들어가지만 최고 크기 기록·콤보에는 안 들어감. 어망이 가득 차면 남은 건 통발에 그대로 둠
+   * ============================================================ */
+  const TRAP_STEP = 1200000,
+    TRAP_MAX = 24,
+    TRAP_ODDS = [["일반", 70], ["고급", 22], ["레어", 7], ["에픽", 1]];
+  function trapReady(t, now = Date.now()) {
+    let tr = t?.trap;
+    if (!tr) return 0;
+    let n = Math.min(TRAP_MAX, Math.max(0, Math.floor((now - tr.at) / TRAP_STEP)));
+    return tr.z ? Math.min(n, tr.n) : n;
+  }
+  function trapFish(z) {
+    let r0 = Math.random() * 100,
+      g = TRAP_ODDS.find(([, p]) => (r0 -= p) < 0)?.[0] ?? "일반",
+      pool = rs.filter((f) => f.zone === z && f.grade === g);
+    if (!pool.length) pool = rs.filter((f) => f.zone === z && f.grade === "일반");
+    let w = Math.random() * pool.reduce((a, f) => a + f.w, 0);
+    for (let f of pool) if ((w -= f.w) <= 0) return f;
+    return pool[0];
+  }
+  function TrapPop({ s: t, update, say, close, cap, addExp, sellAll, quote }) {
+    let [, tick] = H.useState(0),
+      [pick, setPick] = H.useState(0),
+      [cnt, setCnt] = H.useState(20),
+      [got, setGot] = H.useState(null);
+    H.useEffect(() => {
+      let id = setInterval(() => tick((v) => v + 1), 1000);
+      return () => clearInterval(id);
+    }, []);
+    let tr = t.trap,
+      ready = trapReady(t),
+      zones = os.filter((o) => zoneOpen(t, o.id)).map((o) => o.id),
+      owned = (z) => baitOf(t, z),
+      maxCnt = pick ? Math.min(TRAP_MAX, owned(pick)) : TRAP_MAX,
+      useCnt = Math.min(cnt, maxCnt),
+      left = tr ? (tr.z ? tr.n : TRAP_MAX) : 0,
+      full = tr && ready >= (tr.z ? tr.n : TRAP_MAX),
+      nextIn = tr && !full ? TRAP_STEP - ((Date.now() - tr.at) % TRAP_STEP) : 0,
+      mmss = (ms) => `${Math.floor(ms / 60000)}분 ${String(Math.floor((ms % 60000) / 1000)).padStart(2, "0")}초`,
+      card = { marginTop: 8, background: "#fff", border: "2px solid #e8dcc4", borderRadius: 16, padding: 10 },
+      install = () => {
+        if (pick && owned(pick) < useCnt) return say("미끼가 모자라요");
+        update((v) => {
+          if (v.trap) return v;
+          if (pick) v.baits = { ...v.baits, [pick]: baitOf(v, pick) - useCnt };
+          v.trap = { at: Date.now(), z: pick, n: pick ? useCnt : 0 };
+          return v;
+        });
+        Snd("reward");
+        say(pick ? `통발 설치! ${zoneInfo(pick).name} 미끼 ${useCnt}개` : "통발 설치! 20분마다 잡동사니가 들어와요");
+      },
+      collect = () => {
+        let res = { fish: [], junk: [], coins: 0, exp: 0, kept: 0 };
+        update((v) => {
+          let k = trapReady(v);
+          if (!k) return v;
+          let z = v.trap.z,
+            top = topZone(v.lv),
+            baseExp = Math.round((rs.filter((f) => f.zone === top && f.grade === "일반").reduce((a, f, _, arr) => a + f.exp / arr.length, 0)) * 0.5),
+            done = 0;
+          for (let i = 0; i < k; i++) {
+            if (z) {
+              if (v.bag.length >= cap) break;
+              let f = trapFish(z),
+                cm = Math.round((f.minCm + Math.random() * (f.maxCm - f.minCm)) * 10) / 10,
+                Ji = 0.7 + 0.6 * ((cm - f.minCm) / Math.max(1, f.maxCm - f.minCm)),
+                price = Math.round(f.price * 0.7 * ({ 고급: 0.65, 레어: 0.45, 에픽: 0.35 }[f.grade] ?? 1) * Ji * (ZONE_SELL[f.zone] ?? 1));
+              v.bag.push({ fishId: f.id, cm, price, by: v.char, trap: 1 });
+              let st = v.fishStats[f.id] ?? { count: 0, maxCm: 0 };
+              st.count += 1;
+              v.fishStats[f.id] = st;
+              if (!v.dex.includes(f.id)) (v.dex.push(f.id), (v.dexNew = [...(v.dexNew ?? []), f.id]));
+              res.fish.push({ id: f.id, cm });
+              addExp(v, f.exp);
+              res.exp += f.exp;
+            } else {
+              let pool = Dn.filter((j) => j.id !== "junk_chest"),
+                w = Math.random() * pool.reduce((a, j) => a + j.w, 0),
+                j = pool.find((x) => (w -= x.w) <= 0) ?? pool[0],
+                c = Math.round(j.min + Math.random() * (j.max - j.min));
+              v.coins += c;
+              if (!v.junkDex.includes(j.id)) v.junkDex.push(j.id);
+              res.junk.push(j.id);
+              res.coins += c;
+              addExp(v, baseExp);
+              res.exp += baseExp;
+            }
+            done++;
+          }
+          res.kept = k - done;
+          if (z) {
+            v.trap.n -= done;
+            v.trap.at += done * TRAP_STEP;
+            if (v.trap.n <= 0) v.trap = null;
+          } else v.trap.at = k >= TRAP_MAX ? Date.now() : v.trap.at + done * TRAP_STEP;
+          return v;
+        });
+        Snd("reward");
+        setGot(res);
+      };
+    let pillBtn = (on) => ({ minHeight: 0, padding: "8px 6px", borderRadius: 12, border: `2px solid ${on ? "#c2873a" : "#e8dcc4"}`, background: on ? "#fff4dc" : "#fff", display: "flex", flexDirection: "column", alignItems: "center", gap: 2, fontSize: 11, fontWeight: 800, color: "#5b3a12" });
+    return r.jsx("div", {
+      className: "fixed inset-0 flex items-center justify-center p-5 font-sans",
+      style: { zIndex: 40, background: "rgba(5,15,35,.55)" },
+      onClick: close,
+      children: r.jsxs("div", {
+        className: "relative w-full max-w-[340px] rounded-3xl p-4",
+        style: { background: "linear-gradient(180deg,#fffdf8 0%,#f5ebd4 100%)", border: "3px solid #c2873a", boxShadow: "inset 0 2px 0 rgba(255,255,255,.9), 0 0 0 2px #7a4a17, 0 10px 26px rgba(10,20,50,.45)", maxHeight: "86vh", overflowY: "auto" },
+        onClick: (ev) => ev.stopPropagation(),
+        children: [
+          r.jsx("button", { type: "button", "aria-label": "닫기", onClick: close, className: "absolute flex items-center justify-center", style: { top: 8, right: 10, width: 32, height: 32, minHeight: 0, borderRadius: 999, background: "#fff", border: "2px solid #c2873a", color: "#7a4a17", fontWeight: 900 }, children: "✕" }),
+          r.jsxs("div", {
+            className: "flex flex-col items-center",
+            children: [
+              r.jsx("img", { src: Ot.trap, alt: "", style: { width: 76, height: 76, objectFit: "contain" } }),
+              r.jsx("div", { className: "text-[20px] font-black", style: { color: "#5b3a12", fontFamily: "Jua, system-ui, sans-serif" }, children: "통발" }),
+              r.jsx("div", { className: "text-[11px] font-bold text-slate-500", children: "접속 안 한 동안에도 20분마다 1번 수확 · 최대 24번(8시간)" }),
+            ],
+          }),
+          got
+            ? r.jsxs("div", {
+                style: card,
+                children: [
+                  r.jsx("div", { className: "text-center text-[14px] font-black", style: { color: "#5b3a12" }, children: "🎉 수확했어요!" }),
+                  r.jsx("div", {
+                    className: "mt-2 flex flex-wrap justify-center gap-1",
+                    children: [
+                      ...got.fish.map((f, i) => r.jsx("img", { src: xr[f.id], alt: "", title: `${rs.find((x) => x.id === f.id)?.name} ${f.cm}cm`, style: { width: 38, height: 38, objectFit: "contain" } }, "f" + i)),
+                      ...got.junk.map((j, i) => r.jsx("img", { src: Yg[j], alt: "", style: { width: 32, height: 32, objectFit: "contain" } }, "j" + i)),
+                    ],
+                  }),
+                  r.jsx("div", {
+                    className: "mt-2 text-center text-[12px] font-bold text-slate-600",
+                    children: [got.fish.length > 0 && `물고기 ${got.fish.length}마리 → 어망`, got.junk.length > 0 && `잡동사니 ${got.junk.length}개 · 코인 +${Rt(got.coins)}`, `경험치 +${Rt(got.exp)}`].filter(Boolean).join(" · "),
+                  }),
+                  got.kept > 0 && r.jsx("div", { className: "mt-1 text-center text-[11px] font-bold", style: { color: "#dc2626" }, children: `어망이 가득 차서 ${got.kept}마리는 통발에 남겨 뒀어요` }),
+                  r.jsx(Qt, { ariaLabel: "확인", className: "mt-2.5 w-full py-2 text-[14px]", onClick: () => setGot(null), children: "확인" }),
+                ],
+              })
+            : tr
+              ? r.jsxs("div", {
+                  style: card,
+                  children: [
+                    r.jsxs("div", {
+                      className: "flex items-center justify-between text-[13px] font-black",
+                      style: { color: "#5b3a12" },
+                      children: [
+                        r.jsx("span", { children: tr.z ? `${zoneInfo(tr.z).name} 미끼` : "기본 (미끼 없음)" }),
+                        r.jsx("span", { style: { color: "#c2873a" }, children: `${ready} / ${left}` }),
+                      ],
+                    }),
+                    r.jsx("div", {
+                      className: "mt-1.5 overflow-hidden rounded-full",
+                      style: { height: 8, background: "#f1e4c8" },
+                      children: r.jsx("div", { style: { width: `${Math.min(100, (ready / Math.max(1, left)) * 100)}%`, height: "100%", background: "linear-gradient(90deg,#f0b357,#c2873a)" } }),
+                    }),
+                    r.jsx("div", { className: "mt-1 text-[11px] font-bold text-slate-500", children: full ? "가득 찼어요! 수확해 주세요" : `다음 수확까지 ${mmss(nextIn)}` }),
+                    /* 마을 미끼 통발인데 어망 칸이 모자라면: 어망을 다 팔고 수확 */
+                    tr.z && ready > 0 && cap - t.bag.length < ready && t.bag.length > 0
+                      ? r.jsxs(r.Fragment, {
+                          children: [
+                            r.jsx(Qt, { ariaLabel: "어망 팔고 수확하기", className: "mt-2.5 w-full py-2.5 text-[14px]", onClick: () => (sellAll(), collect()), children: `어망 팔고 수확하기 (${ready})` }),
+                            r.jsx("div", { className: "mt-1 text-center text-[11px] font-bold text-slate-500", children: `어망 ${t.bag.length}마리 판매 +${Rt(quote)}코인 · 남은 칸 ${Math.max(0, cap - t.bag.length)}` }),
+                          ],
+                        })
+                      : r.jsx(Qt, { ariaLabel: "수확하기", disabled: ready <= 0, className: "mt-2.5 w-full py-2.5 text-[14px]", onClick: collect, children: ready > 0 ? `수확하기 (${ready})` : "아직 비어 있어요" }),
+                  ],
+                })
+              : r.jsxs("div", {
+                  style: card,
+                  children: [
+                    r.jsx("div", { className: "text-[13px] font-black", style: { color: "#5b3a12" }, children: "미끼 고르기" }),
+                    r.jsxs("div", {
+                      className: "mt-1.5 grid grid-cols-4 gap-1.5",
+                      children: [
+                        r.jsxs("button", { type: "button", onClick: () => setPick(0), style: pillBtn(pick === 0), children: [r.jsx("img", { src: Yg.junk_boot, alt: "", style: { width: 28, height: 28, objectFit: "contain" } }), "기본", r.jsx("span", { style: { fontSize: 10, color: "#94a3b8" }, children: "무료" })] }),
+                        ...zones.map((z) =>
+                          r.jsxs("button", {
+                            type: "button",
+                            disabled: owned(z) <= 0,
+                            onClick: () => (setPick(z), setCnt(Math.min(20, owned(z)))),
+                            style: { ...pillBtn(pick === z), opacity: owned(z) > 0 ? 1 : 0.4 },
+                            children: [r.jsx(rg, { size: 28, zone: z }), zoneInfo(z).name.replace("마을", ""), r.jsx("span", { style: { fontSize: 10, color: "#94a3b8" }, children: `${owned(z)}개` })],
+                          }, "z" + z),
+                        ),
+                      ],
+                    }),
+                    pick > 0 &&
+                      r.jsxs("div", {
+                        className: "mt-2 flex items-center justify-center gap-3 text-[13px] font-black",
+                        style: { color: "#5b3a12" },
+                        children: [
+                          r.jsx("button", { type: "button", "aria-label": "미끼 줄이기", onClick: () => setCnt(Math.max(1, useCnt - 1)), style: { minHeight: 0, width: 30, height: 30, borderRadius: 999, border: "2px solid #c2873a", background: "#fff" }, children: "−" }),
+                          r.jsx("span", { children: `미끼 ${useCnt}개 · ${Math.round((useCnt * 20) / 6) / 10}시간` }),
+                          r.jsx("button", { type: "button", "aria-label": "미끼 늘리기", onClick: () => setCnt(Math.min(maxCnt, useCnt + 1)), style: { minHeight: 0, width: 30, height: 30, borderRadius: 999, border: "2px solid #c2873a", background: "#fff" }, children: "+" }),
+                        ],
+                      }),
+                    r.jsx("div", {
+                      className: "mt-1.5 text-center text-[11px] font-bold text-slate-500",
+                      children: pick ? `${zoneInfo(pick).name} 물고기 · 일반 70% · 고급 22% · 레어 7% · 에픽 1% + 경험치` : "잡동사니(코인) + 경험치",
+                    }),
+                    r.jsx(Qt, { ariaLabel: "통발 설치", disabled: pick > 0 && useCnt <= 0, className: "mt-2.5 w-full py-2.5 text-[14px]", onClick: install, children: "통발 설치" }),
+                  ],
+                }),
+        ],
+      }),
     });
   }
   function SantaEvent({ s: t, update, say, close, go, hideToday }) {
