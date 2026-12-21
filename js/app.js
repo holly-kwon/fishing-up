@@ -28417,7 +28417,10 @@ Error generating stack: ` +
       (() => {
         let x = santaInfo("ny"),
           n = santaBoxes(t, "ny"),
-          live = x.on && !x.preview;
+          live = x.on && !x.preview,
+          md = x.day.slice(5, 10);
+        /* 새해 이벤트 시작 전(7월~1/1 9시)에는 목록에서 숨김. 끝난 뒤(1/15~6월)엔 "이벤트 종료"로 보임. 받은 사람은 항상 보임 */
+        if (!x.on && !t?.nyFrame && !(md >= "01-15" && md < "07")) return null;
         return {
           id: "frame_ny",
           name: "붉은 양",
@@ -28426,7 +28429,7 @@ Error generating stack: ` +
           prog: live ? [t?.nyFrame ? XMAS_GOAL : Math.min(n, XMAS_GOAL), XMAS_GOAL] : void 0,
         };
       })(),
-    ];
+    ].filter(Boolean);
   }
   /* 프레임 색: ring = 테두리 배경(그라데이션), glow = 바깥 빛 */
   function frameLook(id) {
