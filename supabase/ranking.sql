@@ -166,23 +166,11 @@ as $$
       r2.lv,
       r2.exp,
       r2.catches,
-      -- AI 4명(꼬봉·미피·로드·티니핑) 주간 보스 점수: 실제 값 대신 사람 점수에 따라붙는 값 (2026-12-20)
-      --   사람(AI 제외, 점수 > 0)이 0명이면 AI 실제 점수 그대로
-      --   사람이 1~2명이면 AI 넷은 사람 꼴찌 바로 아래 (꼴찌-1, -2, -3, -4) → 사람은 늘 1·2등 (2026-12-21)
-      --   주중(월 9시 ~ 일 9시, 한국 시간): 12시간마다 자리가 바뀜 — 2위 바로 위 / 3위 바로 위 / 3위 바로 아래 / 3위 2점 아래
-      --     월~수에는 한 명이 가끔 1위 바로 위로 올라감
-      --   마지막 날(일 9시 ~ 월 9시 정산): 넷 다 사람 3위보다 아래 → 정산은 늘 사람 1~3위
+      -- AI 4명(꼬봉·미피·로드·티니핑) 주간 보스 점수 (2026-12-21 바꿈): 사람 점수와 상관없이 시간 따라 조금씩 오름
+      --   월 9시(한국 시간) 0점 → 다음 월 9시 직전에 최대. 최대는 AI 순번(id 순)대로 50 / 42 / 34 / 26점 (50점을 넘지 않음)
+      --   한 번 오른 점수는 주중에 내려가지 않음. 사람 1~3위 안에 들면 AI도 보상 받음
       case when ai_bk.k is not null then
-        case when hs.n = 0 then r2.boss_score
-        when hs.n < 3 then greatest(0, (case when hs.n = 1 then hs.h1 else hs.h2 end) - 1 - ai_bk.k)
-        when hs.day = 6 then greatest(0, hs.h3 - 1 - ai_bk.k)
-        when hs.day <= 2 and ai_bk.k = (hs.slot % 4) and hs.slot % 4 = 0 then hs.h1 + 1
-        else greatest(0, case (hs.slot + ai_bk.k) % 4
-          when 0 then hs.h2 + 1
-          when 1 then hs.h3 + 1
-          when 2 then hs.h3 - 1
-          else hs.h3 - 2 end)
-        end
+        floor((array[50, 42, 34, 26])[ai_bk.k + 1] * (((extract(epoch from now()) + 259200)::bigint % 604800) / 604800.0))::int
       else r2.boss_score end as boss_score,
       -- AI 4명 주간 콤보: 보스 점수와 같은 규칙 (사람 3명 미만이면 예전 규칙 aiv — 사람 2위보다 아래)
       case when ai_bk.k is not null then
