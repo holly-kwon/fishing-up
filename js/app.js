@@ -23088,7 +23088,7 @@ Error generating stack: ` +
               style: {
                 zIndex: topMenu ? 25 : void 0,
                 ...(window.navigator.standalone || window.matchMedia?.("(display-mode: standalone)").matches
-                  ? { paddingTop: "calc(env(safe-area-inset-top) + 4px)" }
+                  ? { paddingTop: "calc(env(safe-area-inset-top) + 10px)" } /* 아이폰 상태바 아래 흐림 효과를 피해 내림 */
                   : {}),
               },
               children: [
@@ -23105,7 +23105,7 @@ Error generating stack: ` +
                     /* 햄버거 펼침 메뉴가 아래 아이콘 줄 위로 오게 */
                     position: "relative",
                     zIndex: topMenu ? 30 : void 0,
-                    background: "#0d2a50" /* 상단 바 남색 바탕, 불투명 (2026-12-22: 82% 투명이면 뒤 배경 구름이 비쳐서 UI 위에 뿌연 얼룩처럼 보였음) */,
+                    background: "rgba(13,42,80,.62)" /* 상단 바 남색 바탕, 살짝 투명 — 배경이 비쳐 보이게 (불투명으로 바꿨다가 되돌림, 2026-12-22) */,
                     border: "1px solid rgba(255,255,255,.14)",
                   },
                   children: [
@@ -27060,7 +27060,10 @@ Error generating stack: ` +
             style: {
               position: "relative",
               zIndex: 5,
-              padding: "calc(env(safe-area-inset-top) + 16px) 12px 0",
+              /* 홈 화면 앱: 메인 화면 상단 바와 같은 높이에서 시작 (상태바 + 10px + 바 위 여백 8px = 상태바 + 18px, 2026-12-22) */
+              padding: (window.navigator.standalone || window.matchMedia?.("(display-mode: standalone)").matches)
+                ? "calc(env(safe-area-inset-top) + 18px) 12px 0"
+                : "calc(env(safe-area-inset-top) + 16px) 12px 0",
               display: "flex",
               flexDirection: "column",
               gap: 7,
@@ -29030,7 +29033,8 @@ Error generating stack: ` +
               height: imgSz,
               maxWidth: "none",
               zIndex: 4,
-              filter: fi.glow,
+              /* filter(drop-shadow)를 걸면 아이폰 사파리가 프레임 그림을 낮은 해상도로 그려서 뿌옇게 보였다 → 필터 뺌 (2026-12-22) */
+              imageRendering: "-webkit-optimize-contrast",
             },
           }),
         ],
