@@ -353,14 +353,16 @@ const mute = (page) => page.evaluate(() => { try { window.FSound?.setSfx(false);
 async function closePopups(page) {
   for (const b of await page.$$('[aria-label="닫기"]')) await b.click({ timeout: 2000 }).catch(() => {});
 }
+/* 게임 버튼 중 계속 움직이는(반짝·흔들림) 것이 있어서, 멈출 때까지 기다리지 않고 바로 누름 */
+const CLICK = { force: true, timeout: 5000 };
 const button = (page, l) => page.$(`button[aria-label="${l}"]`);
 async function sellAll(page) {
   const bag = await page.$('button[aria-label^="어망 "], button[aria-label^="가방 "]');
   if (!bag) return false;
-  await bag.click();
+  await bag.click(CLICK);
   await sleep(rnd(1, 2.5) * 1000);
   const sell = await page.$('button[aria-label="전체 팔기"]:not([disabled])');
-  if (sell) { await sell.click(); log("play: 어망 전체 팔기"); await sleep(rnd(1.5, 3) * 1000); }
+  if (sell) { await sell.click(CLICK); log("play: 어망 전체 팔기"); await sleep(rnd(1.5, 3) * 1000); }
   await closePopups(page);
   return !!sell;
 }
@@ -392,7 +394,7 @@ async function doPlay() {
           if (!(await sellAll(page))) { log("play: 미끼 살 돈도 팔 것도 없음 → 끝"); break; }
           continue;
         }
-        await buy.click(); bought++; log("play: 미끼 20개 삼"); await sleep(rnd(1, 2) * 1000);
+        await buy.click(CLICK); bought++; log("play: 미끼 20개 삼"); await sleep(rnd(1, 2) * 1000);
         await closePopups(page); continue;
       }
       const bagLabel = await page.$eval('button[aria-label^="어망 "], button[aria-label^="가방 "]', (b) => b.getAttribute("aria-label")).catch(() => "");
@@ -408,7 +410,7 @@ async function doPlay() {
         const r0 = Math.random(), tier = r0 < 0.3 ? "초급" : r0 < 0.8 ? "중급" : "상급";
         const tb = page.locator("button", { hasText: tier }).first();
         if (await tb.count()) {
-          await tb.click(); bosses++; log(`play: 보스전 시작 (${tier})`);
+          await tb.click(CLICK); bosses++; log(`play: 보스전 시작 (${tier})`);
           const b0 = Date.now();
           await sleep(3000);
           while (Date.now() - b0 < 120000 && !(await button(page, "낚시하기"))) await sleep(1000);
@@ -424,7 +426,7 @@ async function doPlay() {
       }
       stuck = 0;
       await sleep((Math.random() < 0.08 ? rnd(40, 150) : rnd(2, 7)) * 1000); // 사람처럼 쉬기
-      await btn.click(); casts++;
+      await btn.click(CLICK); casts++;
       // 한 판 = 낚시하기 버튼이 사라졌다가 다시 나올 때까지 (입질·게이지는 게임의 자동 보조가 처리)
       const t0 = Date.now();
       let result = "", started = false;
