@@ -16258,49 +16258,49 @@ Error generating stack: ` +
         famMin = ["jaeyong", "hayoung", "yeri"].reduce((a, k) => Math.min(a, t.perChar?.[k]?.catches ?? 0), 1e9),
         famSum = ["jaeyong", "hayoung", "yeri"].reduce((a, k) => a + Math.min(t.perChar?.[k]?.catches ?? 0, 100), 0);
       return [
-        /* 쉬운 순 → 어려운 순 정렬, 보유 효과도 난이도에 비례해 점진 상승 (프레임과 조건 분리) */
+        /* 쉬운 순 → 어려운 순 정렬, 효과도 난이도에 비례해 점진 상승 (프레임과 조건 분리)
+           2026-12-22 개편: 장착한 칭호 하나만 효과(합산·상한 없음). 종류별 최대 경험치 5% · 판매가 5% · 대어 5% · 초록 칸 1.5.
+           끝 마을 칭호는 종류를 나눔(미식가 경험치 · 보석 대어 · 지옥 초록 칸), 어신·만렙만 효과 두 가지 */
         { id: "초보 낚시꾼", cond: "레벨 5 달성", ok: adm || t.lv >= 5, prog: [Math.min(t.lv, 5), 5], exp: 0.03, label: "경험치 +3%" },
         { id: "타점의 달인", cond: "25콤보 이상 달성", ok: adm || t.bestCombo >= 25, prog: [Math.min(t.bestCombo ?? 0, 25), 25], gauge: 0.5, label: "초록 칸 +0.5" },
-        { id: "숙련 낚시꾼", cond: "레벨 12 달성", ok: adm || t.lv >= 12, prog: [Math.min(t.lv, 12), 12], exp: 0.05, label: "경험치 +5%" },
+        { id: "숙련 낚시꾼", cond: "레벨 12 달성", ok: adm || t.lv >= 12, prog: [Math.min(t.lv, 12), 12], exp: 0.03, label: "경험치 +3%" },
         { id: "장비 장인", cond: "낚싯대 Lv.15 이상 강화", ok: adm || t.rod >= 15, prog: [Math.min(t.rod, 15), 15], gauge: 0.8, label: "초록 칸 +0.8" },
-        { id: "잡동사니 수집가", cond: "잡동사니 도감 전부 모으기", ok: adm || (t.junkDex?.length ?? 0) >= Dn.length, prog: [t.junkDex?.length ?? 0, Dn.length], exp: 0.06, label: "경험치 +6%" },
+        { id: "잡동사니 수집가", cond: "잡동사니 도감 전부 모으기", ok: adm || (t.junkDex?.length ?? 0) >= Dn.length, prog: [t.junkDex?.length ?? 0, Dn.length], exp: 0.04, label: "경험치 +4%" },
         { id: "베테랑 낚시꾼", cond: "레벨 18 달성", ok: adm || t.lv >= 18, prog: [Math.min(t.lv, 18), 18], sell: 0.02, label: "판매가 +2%" },
-        { id: "가족 낚시단", cond: "아빠·엄마·딸 모두 100마리 이상", ok: adm || famMin >= 100, prog: [famSum, 300], exp: 0.07, label: "경험치 +7%" },
+        { id: "가족 낚시단", cond: "아빠·엄마·딸 모두 100마리 이상", ok: adm || famMin >= 100, prog: [famSum, 300], exp: 0.04, label: "경험치 +4%" },
         { id: "피버 마스터", cond: "30콤보 이상 달성", ok: adm || t.bestCombo >= 30, prog: [Math.min(t.bestCombo ?? 0, 30), 30], rare: 0.02, label: "대어 확률 +2%" },
         { id: "펫 애호가", cond: "펫 3마리 모두 데려오기", ok: adm || (t.pets?.length ?? 0) >= 3, prog: [Math.min(t.pets?.length ?? 0, 3), 3], rare: 0.02, label: "대어 확률 +2%" },
         { id: "물고기 박사", cond: "도감 120종 이상 달성", ok: adm || t.dex.length >= 120, prog: [Math.min(t.dex.length, 120), 120], rare: 0.03, label: "대어 확률 +3%" },
-        { id: "부자 낚시꾼", cond: "물고기 판매로 누적 30만 코인", ok: adm || totalSold >= 300000, prog: [Math.min(totalSold, 300000), 300000], sell: 0.02, label: "판매가 +2%" },
+        { id: "부자 낚시꾼", cond: "물고기 판매로 누적 30만 코인", ok: adm || totalSold >= 300000, prog: [Math.min(totalSold, 300000), 300000], sell: 0.03, label: "판매가 +3%" },
         { id: "전설의 강태공", cond: "레벨 25 달성", ok: adm || t.lv >= 25, prog: [Math.min(t.lv, 25), 25], rare: 0.03, label: "대어 확률 +3%" },
         { id: "구역 정복자", cond: "낚시터 도감 100% 완성 2곳 이상", ok: adm || (t.dexRewards?.length ?? 0) >= 2, prog: [Math.min(t.dexRewards?.length ?? 0, 2), 2], sell: 0.03, label: "판매가 +3%" },
         { id: "보스 사냥꾼", cond: "보스 30번 처치", ok: adm || (t.bossKills ?? 0) >= 30, prog: [Math.min(t.bossKills ?? 0, 30), 30], sell: 0.04, label: "판매가 +4%" },
-        { id: "천 마리 낚시꾼", cond: "물고기 누적 1,000마리", ok: adm || totalCatch >= 1000, prog: [Math.min(totalCatch, 1000), 1000], gauge: 1.5, label: "초록 칸 +1.5" },
+        { id: "천 마리 낚시꾼", cond: "물고기 누적 1,000마리", ok: adm || totalCatch >= 1000, prog: [Math.min(totalCatch, 1000), 1000], gauge: 1.2, label: "초록 칸 +1.2" },
         { id: "신화의 목격자", cond: "신화 등급 물고기 2종 이상 획득", ok: adm || myth >= 2, prog: [Math.min(myth, 2), 2], sell: 0.04, label: "판매가 +4%" },
         { id: "우주 정복자", cond: "우주마을 도감 100% 완성", ok: adm || (t.dexRewards ?? []).includes(5), prog: [(t.dexRewards ?? []).includes(5) ? 1 : 0, 1], rare: 0.04, label: "대어 확률 +4%" },
         { id: "유령 퇴치사", cond: "유령마을 도감 100% 완성", ok: adm || (t.dexRewards ?? []).includes(6), prog: [(t.dexRewards ?? []).includes(6) ? 1 : 0, 1], rare: 0.04, label: "대어 확률 +4%" },
         { id: "토이 마스터", cond: "토이마을 도감 100% 완성", ok: adm || (t.dexRewards ?? []).includes(7), prog: [(t.dexRewards ?? []).includes(7) ? 1 : 0, 1], sell: 0.05, label: "판매가 +5%" },
-        { id: "미식가", cond: "요리마을 도감 100% 완성", ok: adm || (t.dexRewards ?? []).includes(8), prog: [(t.dexRewards ?? []).includes(8) ? 1 : 0, 1], sell: 0.05, label: "판매가 +5%" },
-        { id: "보석 감정사", cond: "보석마을 도감 100% 완성", ok: adm || (t.dexRewards ?? []).includes(9), prog: [(t.dexRewards ?? []).includes(9) ? 1 : 0, 1], sell: 0.05, label: "판매가 +5%" },
-        { id: "지옥 탈출러", cond: "지옥마을 도감 100% 완성", ok: adm || (t.dexRewards ?? []).includes(10), prog: [(t.dexRewards ?? []).includes(10) ? 1 : 0, 1], sell: 0.05, label: "판매가 +5%" },
-        { id: "신화의 어신", cond: "레벨 30 달성", ok: adm || t.lv >= 30, prog: [Math.min(t.lv, 30), 30], exp: 0.15, label: "경험치 +15%" },
-        { id: "만렙 낚시왕", cond: "레벨 50 달성 (만렙)", ok: adm || t.lv >= 50, prog: [Math.min(t.lv, 50), 50], sell: 0.03, label: "판매가 +3%" },
+        { id: "미식가", cond: "요리마을 도감 100% 완성", ok: adm || (t.dexRewards ?? []).includes(8), prog: [(t.dexRewards ?? []).includes(8) ? 1 : 0, 1], exp: 0.05, label: "경험치 +5%" },
+        { id: "보석 감정사", cond: "보석마을 도감 100% 완성", ok: adm || (t.dexRewards ?? []).includes(9), prog: [(t.dexRewards ?? []).includes(9) ? 1 : 0, 1], rare: 0.05, label: "대어 확률 +5%" },
+        { id: "지옥 탈출러", cond: "지옥마을 도감 100% 완성", ok: adm || (t.dexRewards ?? []).includes(10), prog: [(t.dexRewards ?? []).includes(10) ? 1 : 0, 1], gauge: 1.5, label: "초록 칸 +1.5" },
+        { id: "신화의 어신", cond: "레벨 30 달성", ok: adm || t.lv >= 30, prog: [Math.min(t.lv, 30), 30], exp: 0.05, rare: 0.02, label: "경험치 +5% · 대어 +2%" },
+        { id: "만렙 낚시왕", cond: "레벨 50 달성 (만렙)", ok: adm || t.lv >= 50, prog: [Math.min(t.lv, 50), 50], sell: 0.05, rare: 0.03, label: "판매가 +5% · 대어 +3%" },
       ];
     },
     calcTitleBonus = (t) => {
       let b = { exp: 0, rare: 0, sell: 0, gauge: 0 };
       if (!t) return b;
+      /* 2026-12-22: 해금한 칭호 전부 합산(+종류별 상한) → 장착한 칭호 하나만. 적힌 숫자 그대로 적용 */
+      let cur = t.titleOverride && !isCostumeTitle(t.titleOverride) ? t.titleOverride : null;
       for (let it of getTitles(t, !0)) {
-        if (!it.ok) continue;
+        if (!it.ok || it.id !== cur) continue;
         b.exp += it.exp ?? 0;
         b.rare += it.rare ?? 0;
         b.sell += it.sell ?? 0;
         b.gauge += it.gauge ?? 0;
       }
-      /* 칭호가 계속 늘어나도 밸런스가 안 깨지게 종류별 합계 상한 (2026-12-20) */
+      /* 종류별 합계 상한(2026-12-20)은 장착 하나만 적용으로 바뀌며 없앰 (2026-12-22) */
       b.raw = { exp: b.exp, rare: b.rare, sell: b.sell, gauge: b.gauge };
-      b.exp = Math.min(b.exp, expCap(t));
-      b.rare = Math.min(b.rare, TITLE_CAP.rare);
-      b.sell = Math.min(b.sell, sellCap(t));
-      b.gauge = Math.min(b.gauge, TITLE_CAP.gauge);
       return b;
     },
     TITLE_CAP = { exp: 0.2, rare: 0.1, sell: 0.05, gauge: 2 }, /* 판매 상한 15% → 5% (2026-12-20 코인 과잉 조정) */
@@ -29147,7 +29147,7 @@ Error generating stack: ` +
       bonus = calcTitleBonus(t),
       cur = t.titleOverride && !isCostumeTitle(t.titleOverride) ? t.titleOverride : null,
       parts = [];
-    let capTag = (k) => (bonus.raw?.[k] > (k === "sell" ? sellCap(t) : k === "exp" ? expCap(t) : TITLE_CAP[k]) ? "(최대)" : "");
+    let capTag = () => "";
     if (bonus.exp) parts.push(`경험치 +${Math.round(bonus.exp * 100)}%${capTag("exp")}`);
     if (bonus.rare) parts.push(`대어 +${Math.round(bonus.rare * 100)}%${capTag("rare")}`);
     if (bonus.sell) parts.push(`판매가 +${Math.round(bonus.sell * 100)}%${capTag("sell")}`);
@@ -29160,13 +29160,13 @@ Error generating stack: ` +
           children: [
             r.jsxs("div", {
               children: [
-                r.jsx("div", { className: "text-[11px] font-bold text-slate-400", children: "현재 장착 칭호 · 해금된 모든 칭호 효과 합산 (종류별 상한 있음)" }),
+                r.jsx("div", { className: "text-[11px] font-bold text-slate-400", children: "현재 장착 칭호 · 장착한 칭호 효과만 적용돼요" }),
                 r.jsx("div", { className: "text-[15px] font-black text-slate-800", children: cur ? `${titleIcon(cur)} ${cur}` : "칭호 없음 · 아래에서 해금한 칭호를 골라요" }),
                 parts.length > 0 &&
                   r.jsxs("div", {
                     className: "mt-1 text-[11px] font-bold",
                     style: { color: "#1f74b8" },
-                    children: ["보유 효과 합계: ", parts.join(" · ")],
+                    children: ["적용 중인 효과: ", parts.join(" · ")],
                   }),
               ],
             }),
