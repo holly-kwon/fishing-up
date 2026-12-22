@@ -21635,6 +21635,21 @@ Error generating stack: ` +
         document.removeEventListener("visibilitychange", onVis);
       };
     }, [!!e, e?.aquariumCommentSeenAt]);
+    /* 통발은 방치형: 게임 화면을 보고 있는 동안은 멈추고, 나가 있는 시간만 쌓인다 (2026-12-22) */
+    H.useEffect(() => {
+      if (!e?.trap) return;
+      let sync = () => Dt((v) => trapPause(v, !document.hidden)),
+        away = () => Dt((v) => trapPause(v, !1));
+      sync();
+      let tid = setInterval(() => !document.hidden && sync(), 60000);
+      document.addEventListener("visibilitychange", sync);
+      window.addEventListener("pagehide", away);
+      return () => {
+        clearInterval(tid);
+        document.removeEventListener("visibilitychange", sync);
+        window.removeEventListener("pagehide", away);
+      };
+    }, [!!e?.trap]);
     /* 산타마을로 이동 (우상단 버튼·이벤트 창 공용) */
     function goSanta(kind) {
       if (n !== "idle" && n !== "result") return Se("낚시가 끝난 뒤에 이동할 수 있어요");
@@ -23582,7 +23597,7 @@ Error generating stack: ` +
                               ? (hotZone.zone > openTopZone(e))
                                 ? `👀 핫타임: ${os.find((z) => z.id === hotZone.zone)?.name ?? ""} (${hotZone.leftTxt})`
                                 : `${hotZone.type === "rare" ? "🔥" : "💰"} 핫타임: ${os.find((z) => z.id === hotZone.zone)?.name ?? ""} (${hotZone.leftTxt})`
-                              : `⏰ 다음 핫타임 ${hotZone.waitTxt} 뒤 · ${os.find((z) => z.id === hotZone.nextZone)?.name ?? ""}${hotZone.nextZone > openTopZone(e) ? "👀" : hotZone.type === "rare" ? "🔥" : "💰"}`, /* 구경 핫타임(직접 못 연 다음 마을, 마스터 포함)은 마을 이름 뒤에 👀 */
+                              : `⏰ 핫타임 ${hotZone.waitTxt} 뒤 · ${os.find((z) => z.id === hotZone.nextZone)?.name ?? ""}${hotZone.nextZone > openTopZone(e) ? "👀" : hotZone.type === "rare" ? "🔥" : "💰"}`, /* 구경 핫타임(직접 못 연 다음 마을, 마스터 포함)은 마을 이름 뒤에 👀 */
                           }),
                         e.zone === hotZone.zone &&
                           r.jsx("div", {
@@ -23624,7 +23639,7 @@ Error generating stack: ` +
                     /* 오른쪽: 우편함·어망·일일 퀘스트·랭킹·설정 아이콘 가로 줄(우측 정렬) */
                     r.jsxs("div", {
                       className: "relative mr-2.5 flex shrink-0 items-start",
-                      style: { zIndex: topMenu ? 25 : 5, gap: "clamp(3px, 1.3vw, 6px)", marginRight: 14 /* 산타 GO 알약 오른쪽 끝 = 위 남색 바 오른쪽 끝 */ },
+                      style: { zIndex: topMenu ? 25 : 5, gap: "clamp(6px, 2.35vw, 10px)" /* 흰 원 간격 조금 벌림, 오른쪽 끝 고정이라 왼쪽으로 벌어짐 */, marginRight: 14 /* 산타 GO 알약 오른쪽 끝 = 위 남색 바 오른쪽 끝 */ },
                       children: [
                         /* 통발: 어망 왼쪽. 수확할 게 있으면 개수 표시 */
                         r.jsxs("button", {
@@ -23637,7 +23652,8 @@ Error generating stack: ` +
                             e.trap &&
                               r.jsx("span", {
                                 className: "absolute top-[37px] left-1/2 -translate-x-1/2 rounded-full bg-[#0d2a50] px-1.5 font-sans text-[10px] leading-[14px] font-bold whitespace-nowrap text-white",
-                                children: `${trapReady(e)}/${e.trap.z ? e.trap.n : TRAP_MAX}`,
+                                /* 가득 차면 FULL */
+                                children: trapReady(e) >= (e.trap.z ? e.trap.n : TRAP_MAX) ? "FULL" : `${trapReady(e)}/${e.trap.z ? e.trap.n : TRAP_MAX}`,
                               }),
                             /* 수확할 게 있으면 빨간 점만 (숫자 없음) */
                             trapReady(e) > 0 &&
@@ -26625,6 +26641,7 @@ Error generating stack: ` +
       [editCmtId, setEditCmtId] = H.useState(null),
       [editCmtText, setEditCmtText] = H.useState(""),
       [delConfirmId, setDelConfirmId] = H.useState(null),
+      [modCmt, setModCmt] = H.useState(null) /* 남의 댓글 신고·차단·삭제 메뉴 */,
       [fishTip, setFishTip] = H.useState(null),
       [busy, setBusy] = H.useState(!1),
       swimRef = H.useRef([]),
@@ -27580,6 +27597,18 @@ Error generating stack: ` +
                                                 }),
                                               ],
                                             }),
+                                          /* 남의 댓글: ⋯ 메뉴 (신고·차단, 내 수족관·관리자면 삭제, 관리자면 채금) */
+                                          !isMine &&
+                                            !window.FOnline?.isGuest &&
+                                            window.FOnline?.reportChat &&
+                                            ownerId !== "local" &&
+                                            r.jsx("button", {
+                                              type: "button",
+                                              "aria-label": "댓글 메뉴",
+                                              onClick: () => setModCmt(c2),
+                                              style: { minHeight: 0, flexShrink: 0, padding: "0 3px", background: "transparent", border: "none", color: "#94a3b8", fontSize: 14, fontWeight: 900, lineHeight: 1 },
+                                              children: "⋯",
+                                            }),
                                         ],
                                       }),
                                       ],
@@ -27625,6 +27654,20 @@ Error generating stack: ` +
             }),
           }),
           pickPlayer && r.jsx(PlayerCard, { p: pickPlayer, viewerTitle: myTitle, onClose: () => setPickPlayer(null) }),
+          modCmt &&
+            r.jsx(ChatModSheet, {
+              kind: "aquarium_comment",
+              item: modCmt,
+              /* 내 수족관(readOnly 아님)이면 남의 댓글도 삭제 가능, 관리자는 어디서나 */
+              canDelete: !readOnly || !!window.FOnline?.isAdmin,
+              onDelete: async (id) => {
+                let res = await window.FOnline.deleteAquariumComment(id);
+                if (res) setSocial(res);
+              },
+              onChanged: () => window.FOnline?.getAquariumSocial?.(ownerId).then((res) => res && setSocial(res)),
+              onClose: () => setModCmt(null),
+              say: a,
+            }),
           delConfirmId !== null &&
             r.jsx("div", {
               onClick: () => setDelConfirmId(null),
@@ -27651,7 +27694,7 @@ Error generating stack: ` +
                   textAlign: "center",
                 },
                 children: [
-                  r.jsx("div", { style: { fontSize: 13, fontWeight: 700, color: "#1e293b", marginBottom: 12 }, children: "댓글을 삭제하겠습니까?" }),
+                  r.jsx("div", { style: { fontSize: 13, fontWeight: 700, color: "#1e293b", marginBottom: 12 }, children: "삭제할까요?" }),
                   r.jsxs("div", {
                     style: { display: "flex", gap: 8, justifyContent: "center" },
                     children: [
@@ -28293,9 +28336,42 @@ Error generating stack: ` +
     TRAP_MAX = 24,
     TRAP_LV = 5 /* 통발은 Lv.5부터 설치 */,
     TRAP_ODDS = [["일반", 70], ["고급", 22], ["레어", 7], ["에픽", 1]];
-  function trapReady(t, now = Date.now()) {
+  /* 접속 중 멈춤: trap.pf = 이번에 화면을 켠 시각(멈춘 시각), trap.hb = 켜져 있던 마지막 시각(1분마다 갱신).
+     pf 가 이 탭이 만든 게 아니면(앱이 그냥 꺼졌던 경우) pf~hb 만큼만 빼고 그 뒤 시간은 쌓인 걸로 친다 */
+  let trapPfMine = 0;
+  function trapNow(tr) {
+    return tr?.pf ? tr.pf : Date.now();
+  }
+  function trapPause(v, active) {
+    let tr = v?.trap;
+    if (!tr) return v;
+    let now = Date.now();
+    if (tr.pf && tr.pf !== trapPfMine) ((tr.at += Math.max(0, (tr.hb ?? tr.pf) - tr.pf)), (tr.pf = null), (tr.hb = null));
+    if (active) {
+      if (!tr.pf) ((tr.pf = now), (trapPfMine = now));
+      tr.hb = now;
+    } else if (tr.pf) ((tr.at += now - tr.pf), (tr.pf = null), (tr.hb = null), (trapPfMine = 0));
+    return v;
+  }
+  /* 판매가 본전 맞춤: 통발 물고기 기대 판매가(버프 전) = 그 마을 미끼 1개 값이 되게 마을별로 곱하는 값 */
+  let trapKCache = {};
+  function trapK(z) {
+    if (trapKCache[z]) return trapKCache[z];
+    let ev = 0;
+    for (let [g, pc] of TRAP_ODDS) {
+      let pool = rs.filter((f) => f.zone === z && f.grade === g);
+      if (!pool.length) pool = rs.filter((f) => f.zone === z && f.grade === "일반");
+      let W = pool.reduce((a, f) => a + f.w, 0);
+      if (!W) continue;
+      ev += (pc / 100) * (pool.reduce((a, f) => a + f.w * f.price * 0.7 * ({ 고급: 0.65, 레어: 0.45, 에픽: 0.35 }[f.grade] ?? 1) * (ZONE_SELL[f.zone] ?? 1), 0) / W);
+    }
+    let unit = (BAIT[z]?.price ?? 0) / 20;
+    return (trapKCache[z] = ev > 0 && unit > 0 ? unit / ev : 1);
+  }
+  function trapReady(t, now) {
     let tr = t?.trap;
     if (!tr) return 0;
+    now = now ?? trapNow(tr);
     let n = Math.min(TRAP_MAX, Math.max(0, Math.floor((now - tr.at) / TRAP_STEP)));
     return tr.z ? Math.min(n, tr.n) : n;
   }
@@ -28319,7 +28395,7 @@ Error generating stack: ` +
         let f = trapFish(tr.z),
           cm = Math.round((f.minCm + Math.random() * (f.maxCm - f.minCm)) * 10) / 10,
           Ji = 0.7 + 0.6 * ((cm - f.minCm) / Math.max(1, f.maxCm - f.minCm));
-        c.push({ f: f.id, cm, p: Math.round(f.price * 0.7 * ({ 고급: 0.65, 레어: 0.45, 에픽: 0.35 }[f.grade] ?? 1) * Ji * (ZONE_SELL[f.zone] ?? 1)) });
+        c.push({ f: f.id, cm, p: Math.round(f.price * 0.7 * ({ 고급: 0.65, 레어: 0.45, 에픽: 0.35 }[f.grade] ?? 1) * Ji * (ZONE_SELL[f.zone] ?? 1) * trapK(tr.z)) });
       } else {
         let pool = Dn.filter((j) => j.id !== "junk_chest"),
           w = Math.random() * pool.reduce((a, j) => a + j.w, 0),
@@ -28348,13 +28424,16 @@ Error generating stack: ` +
       ready = trapReady(t),
       caught = tr?.caught ?? [],
       sellSum = caught.reduce((a, it) => a + (it.f ? Math.round(it.p * sellFn({ fishId: it.f })) : 0), 0),
+      /* 받을 경험치 합 (물고기 경험치 / 잡동사니는 연 가장 높은 마을 일반 물고기 경험치의 50%) — 수확할 때와 같은 계산 */
+      junkExp = Math.round(rs.filter((f) => f.zone === topZone(t.lv) && f.grade === "일반").reduce((a, f, _, arr) => a + f.exp / arr.length, 0) * 0.5),
+      expSum = caught.reduce((a, it) => a + (it.f ? (rs.find((x) => x.id === it.f)?.exp ?? 0) : junkExp), 0),
       zones = os.filter((o) => zoneOpen(t, o.id)).map((o) => o.id),
       owned = (z) => baitOf(t, z),
       maxCnt = pick ? Math.min(TRAP_MAX, owned(pick)) : TRAP_MAX,
       useCnt = Math.min(cnt, maxCnt),
       left = tr ? (tr.z ? tr.n : TRAP_MAX) : 0,
       full = tr && ready >= (tr.z ? tr.n : TRAP_MAX),
-      nextIn = tr && !full ? TRAP_STEP - ((Date.now() - tr.at) % TRAP_STEP) : 0,
+      nextIn = tr && !full ? TRAP_STEP - ((trapNow(tr) - tr.at) % TRAP_STEP) : 0,
       mmss = (ms) => `${Math.floor(ms / 60000)}분 ${String(Math.floor((ms % 60000) / 1000)).padStart(2, "0")}초`,
       card = { marginTop: 8, background: "#fff", border: "2px solid #e8dcc4", borderRadius: 16, padding: 10 },
       install = () => {
@@ -28363,7 +28442,10 @@ Error generating stack: ` +
         update((v) => {
           if (v.trap) return v;
           if (pick) v.baits = { ...v.baits, [pick]: baitOf(v, pick) - useCnt };
-          v.trap = { at: Date.now(), z: pick, n: pick ? useCnt : 0 };
+          /* 설치는 화면을 보고 있을 때라 바로 멈춘 상태로 시작 (나가면 그때부터 쌓임) */
+          let now = Date.now();
+          v.trap = { at: now, z: pick, n: pick ? useCnt : 0, pf: now, hb: now };
+          trapPfMine = now;
           return v;
         });
         Snd("reward");
@@ -28383,7 +28465,7 @@ Error generating stack: ` +
           if (k <= 0) return v;
           let wasFull = trapReady(v) >= v.trap.n;
           v.baits = { ...v.baits, [z]: baitOf(v, z) - k };
-          if (wasFull) v.trap.at = Date.now() - trapReady(v) * TRAP_STEP;
+          if (wasFull) v.trap.at = trapNow(v.trap) - trapReady(v) * TRAP_STEP;
           v.trap.n += k;
           return v;
         });
@@ -28439,7 +28521,7 @@ Error generating stack: ` +
             v.trap.n -= done;
             v.trap.at += done * TRAP_STEP;
             if (v.trap.n <= 0) v.trap = null;
-          } else v.trap.at = k >= TRAP_MAX ? Date.now() : v.trap.at + done * TRAP_STEP;
+          } else v.trap.at = k >= TRAP_MAX ? trapNow(v.trap) : v.trap.at + done * TRAP_STEP;
           return v;
         });
         Snd("reward");
@@ -28461,7 +28543,7 @@ Error generating stack: ` +
             children: [
               r.jsx("img", { src: Ot.trap, alt: "", style: { width: 76, height: 76, objectFit: "contain" } }),
               r.jsx("div", { className: "text-[20px] font-black", style: { color: "#5b3a12", fontFamily: "Jua, system-ui, sans-serif" }, children: "통발" }),
-              r.jsx("div", { className: "text-[11px] font-bold text-slate-500", children: "접속 안 한 동안에도 20분마다 1번 수확 · 최대 24번(8시간)" }),
+              r.jsx("div", { className: "text-[11px] font-bold text-slate-500", children: "게임 밖에 있는 동안 20분마다 1번 수확 · 최대 24번(8시간)" }),
             ],
           }),
           got
@@ -28501,7 +28583,7 @@ Error generating stack: ` +
                       style: { height: 8, background: "#f1e4c8" },
                       children: r.jsx("div", { style: { width: `${Math.min(100, (ready / Math.max(1, left)) * 100)}%`, height: "100%", background: "linear-gradient(90deg,#f0b357,#c2873a)" } }),
                     }),
-                    r.jsx("div", { className: "mt-1 text-[11px] font-bold text-slate-500", children: full ? "가득 찼어요! 수확해 주세요" : `다음 수확까지 ${mmss(nextIn)}` }),
+                    r.jsx("div", { className: "mt-1 text-[11px] font-bold text-slate-500", children: full ? "가득 찼어요! 수확해 주세요" : `다음 수확까지 ${mmss(nextIn)} · 게임 밖에 있을 때만 흘러요` }),
                     /* 미끼 추가: 항상 보이고, 못 넣을 땐 이유 표시 */
                     tr.z > 0 &&
                       r.jsxs("div", {
@@ -28522,6 +28604,8 @@ Error generating stack: ` +
                               r.jsx("button", { type: "button", "aria-label": "추가 미끼 줄이기", onClick: () => setAddN(Math.max(1, addUse - 1)), style: { minHeight: 0, width: 24, height: 24, borderRadius: 999, border: "2px solid #c2873a", background: "#fff" }, children: "−" }),
                               r.jsx("span", { style: { minWidth: 18, textAlign: "center" }, children: addUse }),
                               r.jsx("button", { type: "button", "aria-label": "추가 미끼 늘리기", onClick: () => setAddN(Math.min(addMax, addUse + 1)), style: { minHeight: 0, width: 24, height: 24, borderRadius: 999, border: "2px solid #c2873a", background: "#fff" }, children: "+" }),
+                              /* 최대: 넣을 수 있는 만큼 한 번에 맞춤 */
+                              r.jsx("button", { type: "button", "aria-label": "추가 미끼 최대", onClick: () => setAddN(addMax), style: { minHeight: 0, height: 26, padding: "0 8px", borderRadius: 999, border: "2px solid #c2873a", background: "#fff", color: "#c2873a", fontSize: 11, fontWeight: 900 }, children: "최대" }),
                               r.jsx("button", { type: "button", "aria-label": "미끼 추가", onClick: addBait, style: { minHeight: 0, height: 26, padding: "0 10px", borderRadius: 999, background: "#c2873a", color: "#fff", fontSize: 11, fontWeight: 900 }, children: "넣기" }),
                             ],
                           }),
@@ -28533,7 +28617,7 @@ Error generating stack: ` +
                         className: "mt-2 rounded-xl p-1.5",
                         style: { background: "#fbf6ea", border: "1.5px dashed #e8dcc4" },
                         children: [
-                          r.jsx("div", { className: "text-[11px] font-black", style: { color: "#7a4a17" }, children: `잡힌 것 ${caught.length}${caught.some((i) => i.f && ["레어", "에픽"].includes(rs.find((x) => x.id === i.f)?.grade)) ? " · ✨ 레어 이상 있음" : ""}` }),
+                          r.jsx("div", { className: "text-[11px] font-black", style: { color: "#7a4a17" }, children: `잡힌 것 ${caught.length} · 경험치 +${Rt(expSum)}${caught.some((i) => i.f && ["레어", "에픽"].includes(rs.find((x) => x.id === i.f)?.grade)) ? " · ✨ 레어 이상 있음" : ""}` }),
                           /* 한 줄 가로 스크롤 (순서 = 어망으로 들어가는 순서), 누르면 물고기 카드 */
                           r.jsx("div", {
                             className: "mt-1",
@@ -28595,7 +28679,7 @@ Error generating stack: ` +
                               className: "mt-2.5 grid grid-cols-2 gap-2",
                               children: [
                                 r.jsx(Qt, { ariaLabel: "어망으로 옮기기", disabled: t.bag.length >= cap, className: "w-full py-2.5 text-[13px]", onClick: () => collect(!1), children: `어망으로 옮기기` }),
-                                r.jsx(Qt, { ariaLabel: "바로 팔기", className: "w-full py-2.5 text-[13px]", onClick: () => collect(!0), children: `바로 팔기 +${Rt(sellSum)}` }),
+                                r.jsx(Qt, { ariaLabel: "바로 팔기", className: "w-full py-2.5 text-[13px]", onClick: () => collect(!0), children: `바로 팔기 +${Rt(sellSum)}코인` }),
                               ],
                             }),
                             r.jsx("div", { className: "mt-1 text-center text-[11px] font-bold", style: { color: t.bag.length >= cap ? "#dc2626" : "#64748b" }, children: t.bag.length >= cap ? "어망이 가득 찼어요! 바로 팔기를 눌러 주세요" : `어망 남은 칸 ${cap - t.bag.length} · 바로 팔아도 도감·경험치는 들어와요` }),
@@ -30723,6 +30807,157 @@ Error generating stack: ` +
     if (f in rules && !rules[f]) return "frame_basic";
     return f;
   }
+  /* ============================================================
+   * 채팅·방명록 공용 메뉴: 신고 · 차단 · 삭제 · (관리자) 채금  — supabase/chat_safety.sql
+   * kind: "global_chat" | "aquarium_comment", item: { id, author_id, author_name, body }
+   * ============================================================ */
+  function ChatModSheet({ kind, item, canDelete, onDelete, onClose, say, onChanged }) {
+    let [step, setStep] = H.useState("menu"),
+      [busy, setBusy] = H.useState(!1),
+      F = window.FOnline,
+      myId = F?.user?.id || "guest",
+      online = !!F && !F.isGuest,
+      isMine = !!item.author_id && item.author_id === myId,
+      admin = !!F?.isAdmin,
+      run = async (fn, okMsg) => {
+        if (busy) return;
+        setBusy(!0);
+        try {
+          await fn();
+          okMsg && say?.(okMsg);
+          Snd("tap");
+          onClose();
+        } catch (err) {
+          say?.(err?.message || "실패했어요");
+        } finally {
+          setBusy(!1);
+        }
+      },
+      btn = (label, onClick, tone = "plain") =>
+        r.jsx(
+          "button",
+          {
+            type: "button",
+            disabled: busy,
+            onClick,
+            style: {
+              width: "100%",
+              minHeight: 0,
+              padding: "9px 0",
+              borderRadius: 10,
+              border: tone === "plain" ? "1px solid #e2e8f0" : "none",
+              background: tone === "red" ? "#ef4444" : tone === "blue" ? "#0ea5e9" : "#fff",
+              color: tone === "plain" ? "#334155" : "#fff",
+              fontSize: 13,
+              fontWeight: 800,
+              opacity: busy ? 0.6 : 1,
+            },
+            children: label,
+          },
+          label,
+        ),
+      body = [];
+    if (step === "menu") {
+      if (online && !isMine) {
+        body.push(btn("🚨 신고", () => setStep("report")));
+        body.push(btn("🚫 차단", () => setStep("block")));
+      }
+      if (canDelete) body.push(btn("🗑️ 삭제", () => setStep("delete")));
+      if (online && admin && !isMine && item.author_id) body.push(btn("🔇 채금 (관리자)", () => setStep("mute")));
+      if (!body.length) body.push(r.jsx("div", { style: { fontSize: 12, color: "#64748b", padding: "6px 0" }, children: online ? "할 수 있는 게 없어요" : "로그인 후 이용할 수 있어요" }, "none"));
+    } else if (step === "report") {
+      for (let why of ["욕설·비방", "음란·성적", "도배·광고", "사기·사행성", "기타"])
+        body.push(btn(why, () => run(() => F.reportChat(kind, item.id, why), "신고했어요. 확인 후 조치할게요")));
+    } else if (step === "block") {
+      body.push(r.jsx("div", { style: { fontSize: 12.5, fontWeight: 700, color: "#334155", padding: "2px 0 6px", wordBreak: "keep-all" }, children: `${item.author_name}님을 차단할까요? 채팅·방명록에서 이 사람 글이 안 보이고, 내 수족관에 댓글을 못 남겨요. 설정에서 풀 수 있어요.` }, "q"));
+      body.push(btn("차단", () => run(async () => (await F.blockChatUser(item.author_id), onChanged?.()), `${item.author_name}님을 차단했어요`), "red"));
+    } else if (step === "delete") {
+      body.push(r.jsx("div", { style: { fontSize: 13, fontWeight: 700, color: "#1e293b", padding: "2px 0 6px" }, children: "삭제할까요?" }, "q"));
+      body.push(btn("삭제", () => run(() => onDelete(item.id)), "blue"));
+    } else if (step === "mute") {
+      for (let [label, h] of [["1시간", 1], ["24시간", 24], ["영구", -1], ["채금 해제", 0]])
+        body.push(btn(label, () => run(() => F.adminMuteChat(item.author_id, h), h === 0 ? "채금을 풀었어요" : `${item.author_name}님 채금 (${label})`), h === 0 ? "plain" : "red"));
+    }
+    body.push(btn(step === "menu" ? "닫기" : "취소", () => (step === "menu" ? onClose() : setStep("menu"))));
+    return r.jsx("div", {
+      className: "fixed inset-0 flex items-center justify-center p-6 font-sans",
+      style: { zIndex: 60, background: "rgba(5,15,35,.5)" },
+      onClick: (ev) => (ev.stopPropagation(), onClose()),
+      onPointerDown: (ev) => ev.stopPropagation(),
+      children: r.jsxs("div", {
+        role: "dialog",
+        onClick: (ev) => ev.stopPropagation(),
+        style: { width: "100%", maxWidth: 270, borderRadius: 16, background: "#fffdf8", border: "2px solid #e8c88a", padding: "12px 12px 10px", boxShadow: "0 10px 28px rgba(0,0,0,.35)", display: "flex", flexDirection: "column", gap: 6, textAlign: "center" },
+        children: [
+          r.jsxs("div", {
+            style: { fontSize: 12, color: "#64748b", padding: "0 2px 4px", wordBreak: "break-word" },
+            children: [r.jsx("b", { style: { color: "#0f172a" }, children: item.author_name }), " : ", String(item.body ?? "").slice(0, 40)],
+          }),
+          ...body,
+        ],
+      }),
+    });
+  }
+  /* 설정 > 차단한 유저 목록 · 해제 */
+  function ChatBlockList({ say }) {
+    let F = window.FOnline,
+      [open, setOpen] = H.useState(!1),
+      [list, setList] = H.useState(null),
+      [busy, setBusy] = H.useState(!1);
+    if (!F || F.isGuest || !F.getChatBlocks) return null;
+    let load = () => F.getChatBlocks().then(setList).catch((err) => (setList([]), say?.(err?.message || "차단 목록을 못 불러왔어요")));
+    return r.jsxs("div", {
+      className: "rounded-2xl bg-white p-3 font-sans",
+      children: [
+        r.jsxs("button", {
+          type: "button",
+          onClick: () => (open || load(), setOpen(!open)),
+          style: { width: "100%", minHeight: 0, display: "flex", alignItems: "center", justifyContent: "space-between", background: "none", border: 0, padding: 0, fontSize: 13, fontWeight: 900, color: "#334155" },
+          children: ["🚫 차단 관리", r.jsx("span", { style: { fontSize: 12, color: "#94a3b8" }, children: open ? "접기 ▴" : "보기 ▾" })],
+        }),
+        open &&
+          r.jsx("div", {
+            style: { marginTop: 8, display: "flex", flexDirection: "column", gap: 5, maxHeight: 200, overflowY: "auto" },
+            children:
+              list === null
+                ? r.jsx("div", { style: { fontSize: 12, color: "#94a3b8" }, children: "불러오는 중…" })
+                : list.length
+                  ? list.map((b) =>
+                      r.jsxs(
+                        "div",
+                        {
+                          style: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, fontSize: 13, fontWeight: 700, color: "#1e293b" },
+                          children: [
+                            r.jsx("span", { style: { minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }, children: b.nickname }),
+                            r.jsx("button", {
+                              type: "button",
+                              disabled: busy,
+                              onClick: async () => {
+                                setBusy(!0);
+                                try {
+                                  let res = await F.unblockChatUser(b.id);
+                                  setList(Array.isArray(res) ? res : list.filter((x) => x.id !== b.id));
+                                  window.dispatchEvent(new Event("fup-chat-refresh"));
+                                  say?.(`${b.nickname}님 차단을 풀었어요`);
+                                } catch (err) {
+                                  say?.(err?.message || "차단 해제 실패");
+                                } finally {
+                                  setBusy(!1);
+                                }
+                              },
+                              style: { minHeight: 0, flexShrink: 0, padding: "3px 10px", borderRadius: 999, border: "1px solid #cbd5e1", background: "#f8fafc", color: "#475569", fontSize: 11.5, fontWeight: 800 },
+                              children: "해제",
+                            }),
+                          ],
+                        },
+                        b.id,
+                      ),
+                    )
+                  : r.jsx("div", { style: { fontSize: 12, color: "#94a3b8" }, children: "차단한 유저가 없어요" }),
+          }),
+      ],
+    });
+  }
   function GlobalChatBox({ s: t, say, onPickAuthor, forceClosed = !1, chatMode = 1, setChatMode }) {
     let [rows, setRows] = H.useState(() => {
         try {
@@ -30735,6 +30970,7 @@ Error generating stack: ` +
       [txt, setTxt] = H.useState(""),
       [busy, setBusy] = H.useState(!1),
       [unread, setUnread] = H.useState(0),
+      [modItem, setModItem] = H.useState(null) /* 신고·차단·삭제 메뉴를 연 채팅 */,
       lastSeenIdRef = H.useRef(rows[0]?.id ?? null),
       hadRowsRef = H.useRef(rows.length > 0),
       listRef = H.useRef(null),
@@ -30977,12 +31213,35 @@ Error generating stack: ` +
                           children: tIcon ? `${tIcon} ${c2.author_name}` : c2.author_name,
                         }),
                         r.jsx("span", { style: { flex: 1, minWidth: 0, wordBreak: "break-word", fontWeight: 500, color: "#f1f5f9" }, children: c2.body }),
+                        /* ⋯ : 신고·차단 / 내 글·관리자면 삭제 / 관리자면 채금 (로그인 유저만) */
+                        !window.FOnline?.isGuest &&
+                          window.FOnline?.reportChat &&
+                          r.jsx("button", {
+                            type: "button",
+                            "aria-label": "채팅 메뉴",
+                            onClick: () => setModItem(c2),
+                            style: { minHeight: 0, flexShrink: 0, padding: "0 3px", background: "transparent", border: "none", color: "#94a3b8", fontSize: 13, fontWeight: 900, lineHeight: 1, alignSelf: "center" },
+                            children: "⋯",
+                          }),
                       ],
                     },
                     c2.id,
                   );
                 })
               : r.jsx("div", { style: { fontSize: 12, fontWeight: 500, color: "#cbd5e1" }, children: "첫 전체채팅을 남겨보세요!" }),
+          }),
+        modItem &&
+          r.jsx(ChatModSheet, {
+            kind: "global_chat",
+            item: modItem,
+            canDelete: (modItem.author_id && modItem.author_id === myId) || !!window.FOnline?.isAdmin,
+            onDelete: async (id) => {
+              let res = await window.FOnline.deleteGlobalChat(id);
+              if (Array.isArray(res)) setRows(res);
+            },
+            onChanged: () => window.dispatchEvent(new Event("fup-chat-refresh")),
+            onClose: () => setModItem(null),
+            say,
           }),
         viewMode === 2 &&
           r.jsxs("form", {
@@ -31788,6 +32047,7 @@ Error generating stack: ` +
       children: [
         r.jsx(AccountBox, { char: ch, update: t, say: e }),
         r.jsx(SoundToggles, {}),
+        r.jsx(ChatBlockList, { say: e }),
         /* 버전 표시: index.html 의 app.js?v=N 을 100으로 나눠 v1.88 처럼 보여 줌 */
         r.jsx("p", {
           className: "font-sans",

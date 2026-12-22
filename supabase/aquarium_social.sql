@@ -1,3 +1,4 @@
+-- ⚠️ chat_safety.sql 을 실행한 뒤에는 이 파일을 다시 실행하지 말 것 (안전장치가 들어간 함수를 옛 함수로 덮어씀)
 -- 수족관 좋아요(하루 10회 · 같은 유저 하루 1회 중복 불가) & 방명록 댓글
 create table if not exists public.aquarium_likes (
   id bigserial primary key,

@@ -381,6 +381,35 @@
     return res.data;
   };
 
+  /* 신고 · 차단 · 채금 (supabase/chat_safety.sql) */
+  api.reportChat = async function (kind, refId, reason) {
+    var res = await sb.rpc("report_chat", { kind: kind, ref_id: refId, reason: reason || "" });
+    if (res.error) throw new Error(res.error.message || "신고 실패");
+    return res.data;
+  };
+  api.blockChatUser = async function (userId) {
+    var res = await sb.rpc("block_chat_user", { target_id: userId });
+    if (res.error) throw new Error(res.error.message || "차단 실패");
+    return res.data;
+  };
+  api.unblockChatUser = async function (userId) {
+    var res = await sb.rpc("unblock_chat_user", { target_id: userId });
+    if (res.error) throw new Error(res.error.message || "차단 해제 실패");
+    return res.data;
+  };
+  api.getChatBlocks = async function () {
+    if (api.isGuest) return [];
+    var res = await sb.rpc("get_chat_blocks");
+    if (res.error) throw new Error(res.error.message || "차단 목록을 못 불러왔어요");
+    return Array.isArray(res.data) ? res.data : [];
+  };
+  /* hours: 1 · 24, -1 = 영구, 0 = 해제 (관리자만) */
+  api.adminMuteChat = async function (userId, hours) {
+    var res = await sb.rpc("admin_mute_chat", { target_id: userId, mute_hours: hours });
+    if (res.error) throw new Error(res.error.message || "채금 실패");
+    return res.data;
+  };
+
   api.ready = (async function () {
     var s = await sb.auth.getSession();
     var user = s.data.session ? s.data.session.user : null;

@@ -1,3 +1,4 @@
+-- ⚠️ chat_safety.sql 을 실행한 뒤에는 이 파일을 다시 실행하지 말 것 (안전장치가 들어간 함수를 옛 함수로 덮어씀)
 -- 홈 화면 전체 채팅 테이블 & RPC
 create table if not exists public.global_chat (
   id bigserial primary key,
