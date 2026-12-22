@@ -16961,7 +16961,8 @@ Error generating stack: ` +
         color: "#ffd97a",
         rootX: 0.045,
         rootY: 0.575,
-        heightPct: 104,
+        heightPct: 105.3,
+        turn: 0.97 /* 3/4 방향: 오른쪽 날개 아주 살짝 좁게 */,
         aspect: 0.6425925925925926,
       },
       {
@@ -16976,7 +16977,8 @@ Error generating stack: ` +
         color: "#ff4d4d",
         rootX: 0.07,
         rootY: 0.7,
-        heightPct: 104,
+        heightPct: 108,
+        turn: 0.97 /* 3/4 방향: 오른쪽 날개 아주 살짝 좁게 */,
         aspect: 0.6592592592592592,
       },
       {
@@ -16991,7 +16993,8 @@ Error generating stack: ` +
         color: "#f0aaff",
         rootX: 0.07,
         rootY: 0.6,
-        heightPct: 104,
+        heightPct: 103.2,
+        turn: 0.97 /* 3/4 방향: 오른쪽 날개 아주 살짝 좁게 */,
         aspect: 0.6824074074074075,
       },
       {
@@ -17007,7 +17010,8 @@ Error generating stack: ` +
         rootX: 0.03,
         rootY: 0.79,
         /* 새 그림은 여백 없이 꽉 차고 가로로 넓어서, 기존 날개와 보이는 크기가 같도록 줄임 */
-        heightPct: 58,
+        heightPct: 56.9,
+        turn: 0.97 /* 3/4 방향: 오른쪽 날개 아주 살짝 좁게 */,
         aspect: 1.216552,
       },
       {
@@ -17023,7 +17027,8 @@ Error generating stack: ` +
         rootX: 0.04,
         rootY: 0.76,
         /* 새 그림은 여백 없이 꽉 차서, 천사 날개와 보이는 크기가 같도록 맞춤 */
-        heightPct: 66,
+        heightPct: 71.6,
+        turn: 0.97 /* 3/4 방향: 오른쪽 날개 아주 살짝 좁게 */,
         aspect: 0.874848,
       },
       {
@@ -17039,7 +17044,8 @@ Error generating stack: ` +
         rootX: 0.03,
         rootY: 0.77,
         /* 새 그림은 여백 없이 꽉 차고 가로로 넓어서, 기존 날개와 보이는 크기가 같도록 줄임 */
-        heightPct: 64,
+        heightPct: 65.4,
+        turn: 0.97 /* 3/4 방향: 오른쪽 날개 아주 살짝 좁게 */,
         aspect: 1.00641,
       },
       {
@@ -17055,7 +17061,8 @@ Error generating stack: ` +
         rootX: 0.03,
         rootY: 0.77,
         /* 새 그림은 여백 없이 꽉 차고 가로로 넓어서, 기존 날개와 보이는 크기가 같도록 줄임 */
-        heightPct: 64,
+        heightPct: 65,
+        turn: 0.97 /* 3/4 방향: 오른쪽 날개 아주 살짝 좁게 */,
         aspect: 0.996319,
       },
       {
@@ -17071,7 +17078,8 @@ Error generating stack: ` +
         rootX: 0.04,
         rootY: 0.68,
         /* 새 그림은 여백 없이 꽉 차서, 천사 날개와 보이는 크기가 같도록 맞춤 */
-        heightPct: 68,
+        heightPct: 70.7,
+        turn: 0.97 /* 3/4 방향: 오른쪽 날개 아주 살짝 좁게 */,
         aspect: 0.825553,
       },
     ],
@@ -17619,6 +17627,7 @@ Error generating stack: ` +
       body_mummy: { holeCx: 0.461, holeCy: 0.349, baseW: 57, baseH: 92 },
       body_shark: { holeCx: 0.413, holeCy: 0.422, baseW: 55, baseH: 97 },
     },
+    WING_DROP = 4.5,
     Wv = Array.from({ length: 12 }, (t, e) => ({
       dx: [-76, -52, -44, 48, 62, 86, -64, -46, 54, 74, -88, 96][e],
       size: 8 + (e % 3) * 2.5,
@@ -17639,11 +17648,14 @@ Error generating stack: ` +
       "aria-hidden": !0,
       className: "pointer-events-none absolute",
       style: {
-        left: `${n.x}%`,
-        top: `${n.y}%`,
+        left: `${n.x - (t.turn ? 0.5 : 0)}%`,
+        /* 날개 이음새가 닿는 등 위치: 캐릭터별 기준점(Ff)에서 모든 날개 똑같이 WING_DROP 만큼 아래 (2026-12-22) */
+        top: `${n.y + WING_DROP * n.scale}%`,
         height: `${t.heightPct * n.scale}%`,
         aspectRatio: `${t.aspect}`,
         transformOrigin: "0 0",
+        /* turn: 먼 쪽(오른쪽) 날개는 좁고 살짝 어둡게 → 몸이 왼쪽(물가)을 보는 것처럼 */
+        ...(t.turn && a === "right" ? { transform: `scaleX(${t.turn})`, filter: "brightness(.97)" } : {}),
       },
       children: Y.jsx("div", {
         className:
