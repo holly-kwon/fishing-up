@@ -15065,21 +15065,21 @@ Error generating stack: ` +
       },
       {
         id: 2,
-        name: "재용마을",
+        name: "냇가마을",
         desc: "맑은 여울물",
         minLv: 5,
         emoji: "\uD83C\uDF0A",
       },
       {
         id: 3,
-        name: "하영마을",
-        desc: "신비로운 밤바다",
+        name: "달빛마을",
+        desc: "달빛 닿는 바다 밑",
         minLv: 10,
         emoji: "\uD83C\uDF19",
       },
       {
         id: 4,
-        name: "예리마을",
+        name: "심해마을",
         desc: "전설이 잠든 깊은 바다",
         minLv: 15,
         emoji: "\uD83E\uDEB8",
@@ -15201,7 +15201,7 @@ Error generating stack: ` +
       [
         "j16",
         2,
-        "최재용",
+        "개천용",
         "신화",
         150,
         300,
@@ -15242,7 +15242,7 @@ Error generating stack: ` +
       [
         "h16",
         3,
-        "하용이",
+        "달려용",
         "신화",
         80,
         160,
@@ -15283,7 +15283,7 @@ Error generating stack: ` +
       [
         "f19",
         4,
-        "최예리",
+        "심청어",
         "신화",
         155,
         175,
@@ -15686,7 +15686,7 @@ Error generating stack: ` +
       "찌가 하나 그려져 있고 한 줄. 『오늘은 한 마리도 못 잡았어요』",
       "반촌만 남은 지도. 초보마을 근처에 동그라미가 하나 있다.",
       "『네가 이 병을 줍는다면, 저 바다 끝까지 와 줘』 - 서명 없음",
-      "누렇게 번진 이정표. 『예리마을 가는 길: 이쪽이 아닐지도』",
+      "누렇게 번진 이정표. 『심해마을 가는 길: 이쪽이 아닐지도』",
       "아주 작은 글씨. 『아빠랑 엄마랑 같이 낚시한 날이 제일 좋았어』",
     ],
     D = (t, e, a, n, i, l, s = !1) => ({
@@ -16419,9 +16419,9 @@ Error generating stack: ` +
     BAIT = {
       0: { name: "새싹 미끼", price: 500, c: { ol: "#6b5a46", fill: "#ffffff", hi: "#ffffff", seg: "#c9bba8" } },
       1: { name: "초보 미끼", price: 1000, c: { ol: "#5a1430", fill: "#ff7aa8", hi: "#ffc4d8", seg: "#c2386b" } },
-      2: { name: "재용 미끼", price: 2500, c: { ol: "#14451c", fill: "#6fd36a", hi: "#c9f5c1", seg: "#2f9a3a" } },
-      3: { name: "하영 미끼", price: 5000, c: { ol: "#2a0845", fill: "#c28cff", hi: "#ecdcff", seg: "#7d3fd0" } },
-      4: { name: "예리 미끼", price: 7000, c: { ol: "#5a3a00", fill: "#ffd23f", hi: "#fff1b0", seg: "#d19a00" } },
+      2: { name: "냇가 미끼", price: 2500, c: { ol: "#14451c", fill: "#6fd36a", hi: "#c9f5c1", seg: "#2f9a3a" } },
+      3: { name: "달빛 미끼", price: 5000, c: { ol: "#2a0845", fill: "#c28cff", hi: "#ecdcff", seg: "#7d3fd0" } },
+      4: { name: "심해 미끼", price: 7000, c: { ol: "#5a3a00", fill: "#ffd23f", hi: "#fff1b0", seg: "#d19a00" } },
       /* 이벤트 마을 번호 (2026-12-21): 낚시 마을은 1~89, 이벤트는 91(산타)·92(새해)… */
       91: { name: "산타 미끼", price: 1000, c: { ol: "#2b1418", fill: "#ffffff", hi: "#ffffff", seg: "#e8445c" } },
       92: { name: "새해 미끼", price: 1000, c: { ol: "#2b1418", fill: "#ffffff", hi: "#ffffff", seg: "#e8445c" } },
@@ -19945,7 +19945,7 @@ Error generating stack: ` +
                 "aria-label": "배경 바꾸기",
                 children: [
                   ["white", "흰색"],
-                  ["jaeyong", "재용마을 배경"],
+                  ["jaeyong", "냇가마을 배경"],
                 ].map(([d, b]) =>
                   x.jsx(
                     "button",
@@ -20785,7 +20785,7 @@ Error generating stack: ` +
                 "aria-label": "배경 바꾸기",
                 children: [
                   ["white", "흰색"],
-                  ["jaeyong", "재용마을 배경"],
+                  ["jaeyong", "냇가마을 배경"],
                 ].map(([n, i]) =>
                   F.jsx(
                     "button",
@@ -21873,7 +21873,7 @@ Error generating stack: ` +
                   let lines = [
                     "펫 입양하고 싶다…",
                     "플래티는 말도 한다던데?!",
-                    "하영마을 브금이 그렇게 좋대!",
+                    "달빛마을 브금이 그렇게 좋대!",
                     "일일 퀘스트 놓치지 마!",
                     "5콤보부터 피버 타임이 열린대!",
                     "핫타임 낚시터로 가볼까?",
@@ -22405,7 +22405,7 @@ Error generating stack: ` +
     let hotZone = getHotZone();
     /* 물고기 고르기: 먼저 등급을 뽑고(아래 표, %), 그 등급 안에서 물고기 w 비율로 고름.
        신화는 늘 조금씩 나오고, 낚시터마다 정해진 조건을 맞추면 훨씬 잘 나옴:
-       햇살 거북(c16) 특수 미끼 · 최재용(j16) 10콤보 · 하용이(h16) 5콤보 · 최예리(f19) 특수 미끼 + 5콤보 · 꿀떡이(s30) 특수 미끼 + 10콤보 · 고스트플래티(g30) 특수 미끼 + 15콤보 */
+       햇살 거북(c16) 특수 미끼 · 개천용(j16) 10콤보 · 달려용(h16) 5콤보 · 심청어(f19) 특수 미끼 + 5콤보 · 꿀떡이(s30) 특수 미끼 + 10콤보 · 고스트플래티(g30) 특수 미끼 + 15콤보 */
     const GRADE_ODDS = {
       /* 신화 살짝 하향: 기본 0.2 · 콤보 0.35 · 특수 2 · 조건+특수 4 (조건만은 아래에서 1.2) */
       base: [45, 22, 13, 6, 3, 0.2],
@@ -22589,7 +22589,7 @@ Error generating stack: ` +
       if (!v) return;
       if (v.id === "h16" && !K) {
         (Snd("escape"),
-          bs("놓쳤어요!", "miss", "하용이는 Perfect로만 잡혀요"),
+          bs("놓쳤어요!", "miss", "달려용은 Perfect로만 잡혀요"),
           setRetryFish({ fish: v, special: Mr.current.special, combo: e.combo }),
           Vi(),
           i("idle"),
