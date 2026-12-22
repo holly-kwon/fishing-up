@@ -443,7 +443,7 @@ async function doPlay() {
         /* 보스 보상 '보물상자 하나를 골라요!' — 상자 하나를 골라야 닫힘 (12/22 4회차에서 여기서 멈춤) */
         const chests = page.locator('button[aria-label$="번 상자 고르기"]');
         const nChest = await chests.count().catch(() => 0);
-        if (nChest > 0) { await chests.nth(rnd(0, nChest - 1)).click({ force: true, timeout: 3000 }).catch(() => {}); log("play: 보물상자 고름"); await sleep(3000); }
+        if (nChest > 0) { await chests.nth(Math.floor(Math.random() * nChest)).click({ force: true, timeout: 3000 }).catch(() => {}); log("play: 보물상자 고름"); await sleep(3000); }
         for (const b of await page.$$("button")) {
           const t = ((await b.getAttribute("aria-label").catch(() => "")) || (await b.textContent().catch(() => "")) || "").trim();
           if (/^(확인|닫기|받기|보상 받기|좋아요|계속|나가기|돌아가기|오늘 하루 열지 않기)/.test(t) && (await b.isVisible().catch(() => false))) await b.click({ force: true, timeout: 2000 }).catch(() => {});
