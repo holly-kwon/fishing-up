@@ -380,7 +380,7 @@ async function doPlay() {
     const end = Date.now() + minutes * 60 * 1000;
     let casts = 0, catches = 0, misses = 0, stuck = 0, bought = 0, bosses = 0;
     log(`play: 시작, 약 ${Math.round(minutes)}분`);
-    let errs = 0;
+    let errs = 0, coverFails = 0;
     while (Date.now() < end) {
      try {
       /* 다른 곳(Duet 쪽 로드)에서 같은 계정으로 들어오면 게임이 이 창을 막음 → 다투지 않고 끝 */
@@ -430,8 +430,23 @@ async function doPlay() {
       /* 낚시하기는 보통 클릭(가려져 있으면 실패) — 창이 덮고 있으면 강제로 누르면 아무 일도 안 일어나서 멈춤 */
       if (!(await btn.click({ timeout: 5000 }).then(() => true, () => false))) {
         if (++stuck > 60) { await shot("stuck"); log("play: 낚시하기를 못 누름(1분 넘게 가려짐) → 끝"); break; }
+        /* 무엇이 덮고 있는지 기록(10번에 1번) + 확인·받기 같은 버튼 누르기 */
+        coverFails++;
+        const cover = await page.evaluate(() => {
+          const b = document.querySelector('button[aria-label="낚시하기"]'); if (!b) return "";
+          const r = b.getBoundingClientRect(), el = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+          const box = el?.closest('[role="dialog"], .fixed, .absolute') || el;
+          const btns = [...(box?.querySelectorAll("button") ?? [])].map((x) => (x.getAttribute("aria-label") || x.textContent || "").trim().slice(0, 12)).filter(Boolean).slice(0, 6);
+          return `${el?.tagName}.${String(el?.className || "").slice(0, 40)} 글: ${String(box?.innerText || "").replace(/\s+/g, " ").slice(0, 60)} 버튼: ${btns.join("|")}`;
+        }).catch(() => "");
+        if (coverFails % 10 === 1) { log("play: 낚시하기가 가려짐 —", cover); await shot(`cover-${coverFails}`); }
+        for (const b of await page.$$("button")) {
+          const t = ((await b.getAttribute("aria-label").catch(() => "")) || (await b.textContent().catch(() => "")) || "").trim();
+          if (/^(확인|닫기|받기|보상 받기|좋아요|계속|나가기|돌아가기)/.test(t) && (await b.isVisible().catch(() => false))) await b.click({ force: true, timeout: 2000 }).catch(() => {});
+        }
         await closePopups(page); await page.keyboard.press("Escape").catch(() => {}); await sleep(1000); continue;
       }
+      coverFails = 0;
       casts++;
       // 한 판 = 낚시하기 버튼이 사라졌다가 다시 나올 때까지 (입질·게이지는 게임의 자동 보조가 처리)
       const t0 = Date.now();
