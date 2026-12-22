@@ -401,7 +401,7 @@ async function doPlay() {
       const boss = await page.$('button[aria-label="보스전"].boss-ready');
       if (boss && (await button(page, "낚시하기"))) {
         await sleep(rnd(2, 6) * 1000);
-        await boss.click();
+        await boss.click({ force: true, timeout: 5000 }); // 링이 계속 반짝여서(애니메이션) 멈춤 기다리지 않고 누름
         await sleep(rnd(1, 2) * 1000);
         const r0 = Math.random(), tier = r0 < 0.3 ? "초급" : r0 < 0.8 ? "중급" : "상급";
         const tb = page.locator("button", { hasText: tier }).first();
