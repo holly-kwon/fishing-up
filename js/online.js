@@ -403,6 +403,18 @@
     if (res.error) throw new Error(res.error.message || "차단 목록을 못 불러왔어요");
     return Array.isArray(res.data) ? res.data : [];
   };
+  /* 관리자: 처리 안 한 신고 목록 / 처리 완료(del 이면 원글 삭제) */
+  api.getChatReports = async function () {
+    if (!api.isAdmin) return [];
+    var res = await sb.rpc("get_chat_reports");
+    if (res.error) throw new Error(res.error.message || "신고 목록을 못 불러왔어요");
+    return Array.isArray(res.data) ? res.data : [];
+  };
+  api.handleChatReport = async function (reportId, del) {
+    var res = await sb.rpc("handle_chat_report", { report_id: reportId, del: !!del });
+    if (res.error) throw new Error(res.error.message || "신고 처리 실패");
+    return Array.isArray(res.data) ? res.data : [];
+  };
   /* hours: 1 · 24, -1 = 영구, 0 = 해제 (관리자만) */
   api.adminMuteChat = async function (userId, hours) {
     var res = await sb.rpc("admin_mute_chat", { target_id: userId, mute_hours: hours });

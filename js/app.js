@@ -16458,7 +16458,7 @@ Error generating stack: ` +
       let now = Date.now(),
         cyc = Math.floor(now / 1200000),
         open = openTopZone(s),
-        n = open < 10 ? open + 1 : open,
+        n = open < os.length ? open + 1 : open /* 마지막 마을까지 열면 구경 없음. 새 마을이 생기면 자동으로 다시 구경 */,
         zone = 1 + (cyc % n);
       return now % 1200000 >= 900000 && zone > open ? zone : 0;
     },
@@ -19889,7 +19889,7 @@ Error generating stack: ` +
   var f3 = [
     ["dex", "도감", t3],
     ["gear", "강화", e3],
-    ["pet", "펫·홈", a3],
+    ["pet", "펫·수족관", a3],
     ["spot", "낚시터", Tg],
     ["shop", "상점", n3],
   ];
@@ -21050,7 +21050,7 @@ Error generating stack: ` +
     bgToy = "assets/bg-toy.webp",
     bgFood = "assets/bg-food.webp?v=2",
     bgJewel = "assets/bg-jewel.webp?v=3",
-    bgHell = "assets/bg-hell.webp?v=4",
+    bgHell = "assets/bg-hell.webp?v=5",
     bgSanta = "assets/bg-santa.webp",
     bgNewYear = "assets/bg-newyear.webp?v=2",
     O3 = "assets/jaeyong-face.webp",
@@ -21330,7 +21330,7 @@ Error generating stack: ` +
       _evCur = (EV_CUR = e?.zone ?? 0),
       [n, i] = H.useState("idle"),
       [l, s] = H.useState(null),
-      [o, c] = H.useState("coordi"),
+      [o, c] = H.useState("bait") /* 상점 첫 탭 = 미끼 */,
       [u, d] = H.useState("angry"),
       [bossFlash, setBossFlash] = H.useState(null),
       [titlePop, setTitlePop] = H.useState(null),
@@ -21403,6 +21403,7 @@ Error generating stack: ` +
       bdayBuff = window.FOnline?.user?.id === "3b92fe58-64e6-4824-9da0-e87389dc545f" && new Date(Date.now() + 32400000).toISOString().slice(5, 10) === "12-20",
       [aquaNewCmt, setAquaNewCmt] = H.useState(!1),
       [topMenu, setTopMenu] = H.useState(!1),
+      [reportN, setReportN] = H.useState(0) /* 관리자: 처리 안 한 신고 수 (햄버거·설정 배지) */,
       [chatMode, setChatMode] = H.useState(0) /* 채팅 2단계: 0 접기 · 2 열기(펼침). 기본 접힘 (2026-12-22) */,
       [chatPick, setChatPick] = H.useState(null),
       /* 산타 선물상자 획득 팝업 { n: 모은 개수 } */
@@ -21635,6 +21636,16 @@ Error generating stack: ` +
         document.removeEventListener("visibilitychange", onVis);
       };
     }, [!!e, e?.aquariumCommentSeenAt]);
+    /* 관리자 신고 배지: 1분마다 + 신고 목록에서 처리하면 바로 갱신 */
+    H.useEffect(() => {
+      if (!window.FOnline?.isAdmin || !window.FOnline?.getChatReports) return;
+      let load = () => window.FOnline.getChatReports().then((x) => setReportN(x.length)).catch(() => {}),
+        onSet = (ev) => setReportN(ev.detail ?? 0);
+      load();
+      let tid = setInterval(() => !document.hidden && load(), 60000);
+      window.addEventListener("fup-report-count", onSet);
+      return () => (clearInterval(tid), window.removeEventListener("fup-report-count", onSet));
+    }, []);
     /* 통발은 방치형: 게임 화면을 보고 있는 동안은 멈추고, 나가 있는 시간만 쌓인다 (2026-12-22) */
     H.useEffect(() => {
       if (!e?.trap) return;
@@ -21866,7 +21877,7 @@ Error generating stack: ` +
                     "일일 퀘스트 놓치지 마!",
                     "5콤보부터 피버 타임이 열린대!",
                     "핫타임 낚시터로 가볼까?",
-                    "펫·홈에서 귀여운 펫을 만나볼까?",
+                    "펫·수족관에서 귀여운 펫을 만나볼까?",
                     "칭호 모으면 능력치도 올라간다던데!",
                   ].filter((s) => s !== xs.current);
                   return lines[Math.floor(Math.random() * lines.length)];
@@ -22376,7 +22387,7 @@ Error generating stack: ` +
         on = pos >= 900000,
         open = openTopZone(e),
         /* 바로 다음 마을(못 연 곳)도 차례에 넣음 → 그 핫타임 동안만 구경 낚시 가능 (2026-12-21) */
-        zone = 1 + (cyc % (open < 10 ? open + 1 : open)),
+        zone = 1 + (cyc % (open < os.length ? open + 1 : open)) /* 마지막 마을(지금은 지옥)까지 열면 구경 마을 빠짐, 새 마을 추가되면 자동 */,
         type = Math.floor(cyc / 4) % 2 === 0 ? "rare" : "sell";
       return {
         on,
@@ -23029,16 +23040,8 @@ Error generating stack: ` +
         "mx-auto flex w-full max-w-[430px] flex-col bg-[#0a2a52] font-display select-none",
       style: { height: "100%", minHeight: "100%" },
       children: [
-        (window.navigator.standalone ||
-          window.matchMedia?.("(display-mode: standalone)").matches) &&
-          r.jsx("div", {
-            "aria-hidden": !0,
-            style: {
-              height: "calc(env(safe-area-inset-top) + 22px)",
-              background: "#0d2a50",
-              flexShrink: 0,
-            },
-          }),
+        /* 홈 화면 앱(standalone)일 때 위에 깔던 남색 띠는 뺐다 (2026-12-22): 배경이 상태바 밑까지 이어지고,
+           위 UI(hud-top)만 상태바 높이만큼 내린다 */
         r.jsxs("div", {
           ref: N,
           className: "relative min-h-0 flex-1 overflow-hidden",
@@ -23082,7 +23085,12 @@ Error generating stack: ` +
             isEvZ(e.zone) && r.jsx(SantaSnow, {}),
             r.jsxs("div", {
               className: "hud-top absolute inset-x-0 top-0 z-[8]",
-              style: { zIndex: topMenu ? 25 : void 0 },
+              style: {
+                zIndex: topMenu ? 25 : void 0,
+                ...(window.navigator.standalone || window.matchMedia?.("(display-mode: standalone)").matches
+                  ? { paddingTop: "calc(env(safe-area-inset-top) + 4px)" }
+                  : {}),
+              },
               children: [
                 /* 상단 바: 얼굴(레벨 배지) · 닉네임+경험치 · 미끼 · 코인 */
                 r.jsxs("div", {
@@ -23097,7 +23105,7 @@ Error generating stack: ` +
                     /* 햄버거 펼침 메뉴가 아래 아이콘 줄 위로 오게 */
                     position: "relative",
                     zIndex: topMenu ? 30 : void 0,
-                    background: "rgba(13,42,80,.82)" /* 상단 바 남색 바탕, 살짝 투명 (2026-12-22) */,
+                    background: "#0d2a50" /* 상단 바 남색 바탕, 불투명 (2026-12-22: 82% 투명이면 뒤 배경 구름이 비쳐서 UI 위에 뿌연 얼룩처럼 보였음) */,
                     border: "1px solid rgba(255,255,255,.14)",
                   },
                   children: [
@@ -23426,7 +23434,7 @@ Error generating stack: ` +
                                     r.jsx("line", { x1: "5", y1: "17", x2: "19", y2: "17" }),
                                   ],
                                 }),
-                                r.jsx(ld, { count: unclaimedMailCount(e) + Zg, style: { right: -11, top: -1 } /* 햄버거 줄 오른쪽 위에 살짝 겹치게 */ }),
+                                r.jsx(ld, { count: unclaimedMailCount(e) + Zg + reportN, style: { right: -11, top: -1 } /* 햄버거 줄 오른쪽 위에 살짝 겹치게 */ }),
                               ],
                             }),
                             topMenu &&
@@ -23477,7 +23485,11 @@ Error generating stack: ` +
                                         type: "button",
                                         onClick: () => (setTopMenu(!1), s("settings")),
                                         style: { display: "flex", alignItems: "center", gap: 8, padding: "7px 10px", borderRadius: 10, background: "#fff", border: "1px solid #e8dcc4", fontSize: 12, fontWeight: 800, color: "#1d3a5f", whiteSpace: "nowrap" },
-                                        children: [r.jsx("img", { src: Ot.settings, alt: "", style: { width: 18, height: 18, objectFit: "contain" } }), "설정"],
+                                        children: [
+                                          r.jsx("img", { src: Ot.settings, alt: "", style: { width: 18, height: 18, objectFit: "contain" } }),
+                                          "설정",
+                                          reportN > 0 && r.jsx("span", { style: { minWidth: 17, height: 17, padding: "0 5px", borderRadius: 999, background: "#ef4444", color: "#fff", fontSize: 10, fontWeight: 900, lineHeight: "17px", textAlign: "center" }, children: reportN > 99 ? "99+" : reportN }),
+                                        ],
                                       }),
                                     ],
                                   }),
@@ -24024,7 +24036,7 @@ Error generating stack: ` +
                 style: {
                   zIndex: 7,
                   left: "76%",
-                  top: "max(42dvh, calc(77% - 168px))",
+                  top: "max(calc(var(--vh) * 42), calc(77% - 168px))",
                   width: 174,
                   transform: "translateX(-50%)",
                 },
@@ -25850,12 +25862,12 @@ Error generating stack: ` +
           style:
             window.navigator.standalone ||
             window.matchMedia?.("(display-mode: standalone)").matches
-              ? { paddingBottom: 14 }
+              ? { paddingBottom: "max(6px, calc(env(safe-area-inset-bottom) - 12px))" } /* 화면 끝까지 채우니 홈 막대(34px)와 안 겹치게 */
               : void 0,
           children: [
             ["dex", "도감", Ot.dex],
             ["gear", "강화", Ot.gear],
-            ["pet", "펫·홈", Ot.pet],
+            ["pet", "펫·수족관", Ot.pet],
             ["spot", "낚시터", Ot.spot],
             ["shop", "상점", Ot.shop],
           ].map(([v, M, O]) =>
@@ -25871,8 +25883,9 @@ Error generating stack: ` +
                       (B) => ((B.dexSeen = B.dex.length + B.junkDex.length), B),
                     );
                 },
-                className: "relative flex flex-col items-center gap-1 py-2.5",
-                style: l === v ? { background: "#1f7fc4" } : void 0,
+                /* 하단 메뉴 (2026-12-22, 앱과 같게): 아이콘 28px, 글씨 12px, 위 12 · 아래 4px */
+                className: "relative flex flex-col items-center",
+                style: { gap: 2, paddingTop: 12, paddingBottom: 4, ...(l === v ? { background: "#1f7fc4" } : {}) },
                 children: [
                   r.jsxs("span", {
                     className: "relative",
@@ -25880,13 +25893,15 @@ Error generating stack: ` +
                       r.jsx("img", {
                         src: O,
                         alt: "",
-                        className: "h-9 w-9 object-contain",
+                        className: "object-contain",
+                        style: { width: 28, height: 28 },
                       }),
                       r.jsx(ld, { count: Ig[v] ?? 0 }),
                     ],
                   }),
                   r.jsx("span", {
-                    className: "text-[14px] leading-none font-bold",
+                    className: "leading-none font-bold",
+                    style: { fontSize: 12 },
                     children: M,
                   }),
                 ],
@@ -26034,7 +26049,7 @@ Error generating stack: ` +
     return {
       dex: "물고기 도감",
       gear: "낚시 장비 강화",
-      pet: "펫·홈",
+      pet: "펫·수족관",
       aquarium: "우리집 수족관",
       spot: "낚시터 이동",
       shop: "상점",
@@ -26153,7 +26168,7 @@ Error generating stack: ` +
       [],
     );
     return r.jsxs("div", {
-      style: { minHeight: "calc(82dvh - 86px)" },
+      style: { minHeight: "calc(var(--win-max-h) - 86px)" },
       children: [
         mythToast &&
           r.jsx("div", {
@@ -28116,7 +28131,7 @@ Error generating stack: ` +
       [picked, setPicked] = H.useState(null),
       pickedClaimed = picked ? got.includes(picked.id) : !1;
     return r.jsxs("div", {
-      style: { minHeight: "46dvh", display: "flex", flexDirection: "column", gap: 8 },
+      style: { minHeight: "calc(var(--vh) * 46)", display: "flex", flexDirection: "column", gap: 8 },
       children: [
         r.jsxs("div", {
           className: "flex items-center justify-between text-[13px] font-black text-slate-600",
@@ -28177,7 +28192,7 @@ Error generating stack: ` +
               className: "relative w-full animate-[pop_.25s_ease-out] rounded-3xl bg-[#eef6fc] p-5 text-center shadow-2xl border-2 border-white",
               /* 긴 공지: 창 높이를 넘지 않게, 본문만 스크롤 (2026-12-21) */
               /* 최대 440px, 아이폰 상태바·홈바 영역은 피함 */
-              style: { maxWidth: 320, maxHeight: "min(440px, calc(100dvh - 40px - env(safe-area-inset-top) - env(safe-area-inset-bottom)))", display: "flex", flexDirection: "column" },
+              style: { maxWidth: 320, maxHeight: "min(440px, calc(calc(var(--vh) * 100) - 40px - env(safe-area-inset-top) - env(safe-area-inset-bottom)))", display: "flex", flexDirection: "column" },
               children: [
                 r.jsx("button", {
                   type: "button",
@@ -28758,7 +28773,7 @@ Error generating stack: ` +
         className: "relative w-full animate-[pop_.3s_ease-out] rounded-[26px] text-center",
         style: {
           maxWidth: 310,
-          maxHeight: "calc(100dvh - 40px)",
+          maxHeight: "calc(calc(var(--vh) * 100) - 40px)",
           overflowY: "auto",
           padding: "18px 16px 14px",
           background: `linear-gradient(180deg, ${evConf().th.bg1} 0%, ${evConf().th.bg2} 100%)`,
@@ -29365,12 +29380,14 @@ Error generating stack: ` +
    * ============================================================ */
   function L3({ s: t, update: e, say: a, tab: n, setTab: i }) {
     let [otherBaits, setOtherBaits] = H.useState(!1);
+    /* 상점 탭 (2026-12-22): 미끼 / 코디 / 효과(낚시·배경 토글) / 날개/슈트(날개·슈트 토글).
+       효과 탭은 안쪽 값으로 예전 그대로 fx_fish · fx_bg 를 쓴다 */
+    let [wsKind, setWsKind] = H.useState("wing") /* 날개/슈트 탭 안 토글 */;
     let l = [
-        ["coordi", "코디"],
-        ["fx_fish", "낚시효과"],
-        ["fx_bg", "배경효과"],
         ["bait", "미끼"],
-        ["piece", "교환"],
+        ["coordi", "코디"],
+        ["fx", "효과"],
+        ["piece", "조각교환"],
       ],
       s = t.equip[t.char],
       o = zt.find((y) => y.key === t.char)?.name,
@@ -29507,7 +29524,7 @@ Error generating stack: ` +
     let C = d ? Ta(d.id, t.char, d.hat) : void 0,
       A = d ? Mg(d.id) : void 0;
     return r.jsxs("div", {
-      style: { minHeight: "calc(82dvh - 86px)" },
+      style: { minHeight: "calc(var(--win-max-h) - 86px)" },
       children: [
         r.jsxs("div", {
           className: "mb-2 flex flex-wrap items-center gap-1.5",
@@ -29536,11 +29553,52 @@ Error generating stack: ` +
           children: l.map(([y, z]) =>
             r.jsx(
               yr,
-              { selected: n === y, onClick: () => i(y), compact: !0, children: z },
+              {
+                selected: y === "fx" ? n === "fx_fish" || n === "fx_bg" : n === y,
+                onClick: () => i(y === "fx" ? (n === "fx_bg" ? "fx_bg" : "fx_fish") : y),
+                compact: !0,
+                children: z,
+              },
               y,
             ),
           ),
         }),
+        /* 탭 안 토글: 효과 = 낚시 / 배경, 날개/슈트 = 날개 / 슈트 */
+        (n === "fx_fish" || n === "fx_bg" || n === "piece") &&
+          r.jsx("div", {
+            style: { display: "flex", gap: 4, marginBottom: 8, background: "#f3e6cc", borderRadius: 999, padding: 3 },
+            children: (n === "piece"
+              ? [
+                  ["wing", "날개", wsKind === "wing", () => setWsKind("wing")],
+                  ["suit", "슈트", wsKind === "suit", () => setWsKind("suit")],
+                ]
+              : [
+                  ["fx_fish", "낚시", n === "fx_fish", () => i("fx_fish")],
+                  ["fx_bg", "배경", n === "fx_bg", () => i("fx_bg")],
+                ]
+            ).map(([k, label, on, fn]) =>
+              r.jsx(
+                "button",
+                {
+                  "aria-pressed": on,
+                  onClick: fn,
+                  style: {
+                    flex: 1,
+                    border: 0,
+                    borderRadius: 999,
+                    padding: "6px 0",
+                    fontSize: 13,
+                    fontWeight: 900,
+                    background: on ? "#fff" : "transparent",
+                    color: on ? "#5a3d10" : "#a08660",
+                    boxShadow: on ? "0 1px 2px rgba(90,61,16,.25)" : "none",
+                  },
+                  children: label,
+                },
+                k,
+              ),
+            ),
+          }),
         /* 내 캐릭터·착용 아이템 미리보기: 미끼 탭에선 안 보임 */
         n !== "bait" &&
         r.jsxs("div", {
@@ -29716,7 +29774,7 @@ Error generating stack: ` +
                           children:
                             t.lv > STARTER_MAX_LV
                               ? `남은 ${t.starterBait}개는 Lv.5부터 쓸 수 없어요`
-                              : `Lv.4 이하만 구매 · 초보마을 전용 · Lv.5부터 사용 불가 · 보유 ${t.starterBait ?? 0}개`,
+                              : `Lv.4까지 구매 · 초보마을 전용 · 보유 ${t.starterBait ?? 0}개`,
                         }),
                       ],
                     }),
@@ -30055,13 +30113,9 @@ Error generating stack: ` +
             children: [
               r.jsxs("p", {
                 className: "text-[12px] font-bold text-slate-500",
-                children: ["의상 조각 ", t.pieces, "개 보유 · 퀘스트 전부 완료·보스 처치로 모아요"],
+                children: ["보유 의상 조각 ", t.pieces, "개 · 일일 퀘스트 완료·보스 처치로 획득"],
               }),
-              r.jsx("h3", {
-                className: "mt-1 text-[15px] font-black text-slate-700",
-                children: "날개",
-              }),
-              fs.map((y) => {
+              wsKind === "wing" && fs.map((y) => {
                 let soon = !1,
                   z = !soon && u(y.id),
                   G = !soon && s.wing === y.id;
@@ -30155,11 +30209,7 @@ Error generating stack: ` +
                   y.id,
                 );
               }),
-              r.jsx("h3", {
-                className: "mt-2 text-[15px] font-black text-slate-700",
-                children: "전신슈트",
-              }),
-              us.map((y) => {
+              wsKind === "suit" && us.map((y) => {
                 let z = g(y),
                   G = b === y.id,
                   q = Hn[y.id]?.[t.char];
@@ -30241,7 +30291,7 @@ Error generating stack: ` +
     }, [sellMsg]);
     /* 비워도 창 높이 유지 — 창이 바닥으로 쪼그라들어 말풍선이 잘리지 않게 */
     return r.jsxs("div", {
-      style: { minHeight: "46dvh", display: "flex", flexDirection: "column" },
+      style: { minHeight: "calc(var(--vh) * 46)", display: "flex", flexDirection: "column" },
       children: [
         r.jsxs("div", {
           className: "relative mb-2 flex items-center justify-between",
@@ -30898,6 +30948,98 @@ Error generating stack: ` +
       }),
     });
   }
+  /* 설정 > (관리자) 신고 목록: 처리 안 한 신고를 보고 원글 삭제 · 채금 · 처리 완료 */
+  function ChatReportList({ say }) {
+    let F = window.FOnline,
+      [list, setList] = H.useState(null),
+      [busy, setBusy] = H.useState(!1),
+      [open, setOpen] = H.useState(!0);
+    let put = (x) => (setList(x), window.dispatchEvent(new CustomEvent("fup-report-count", { detail: x.length })));
+    H.useEffect(() => {
+      if (F?.isAdmin && F.getChatReports) F.getChatReports().then(put).catch((err) => (setList([]), say?.(err?.message || "신고 목록을 못 불러왔어요")));
+    }, []);
+    if (!F || F.isGuest || !F.isAdmin || !F.getChatReports) return null;
+    let act = async (fn, msg) => {
+        if (busy) return;
+        setBusy(!0);
+        try {
+          await fn();
+          msg && say?.(msg);
+        } catch (err) {
+          say?.(err?.message || "실패했어요");
+        } finally {
+          setBusy(!1);
+        }
+      },
+      chip = (label, onClick, bg = "#f8fafc", fg = "#475569") =>
+        r.jsx("button", { type: "button", disabled: busy, onClick, style: { minHeight: 0, padding: "3px 8px", borderRadius: 999, border: "1px solid #cbd5e1", background: bg, color: fg, fontSize: 11, fontWeight: 800, opacity: busy ? 0.6 : 1 }, children: label }, label),
+      ago = (iso) => {
+        let m = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 60000));
+        return m < 60 ? `${m}분 전` : m < 1440 ? `${Math.floor(m / 60)}시간 전` : `${Math.floor(m / 1440)}일 전`;
+      },
+      n = list?.length ?? 0;
+    return r.jsxs("div", {
+      className: "rounded-2xl bg-white p-3 font-sans",
+      children: [
+        r.jsxs("button", {
+          type: "button",
+          onClick: () => setOpen(!open),
+          style: { width: "100%", minHeight: 0, display: "flex", alignItems: "center", justifyContent: "space-between", background: "none", border: 0, padding: 0, fontSize: 13, fontWeight: 900, color: "#334155" },
+          children: [
+            r.jsxs("span", {
+              style: { display: "inline-flex", alignItems: "center", gap: 6 },
+              children: ["🚨 신고 목록 (관리자)", n > 0 && r.jsx("span", { style: { minWidth: 17, height: 17, padding: "0 5px", borderRadius: 999, background: "#ef4444", color: "#fff", fontSize: 10, fontWeight: 900, lineHeight: "17px" }, children: n })],
+            }),
+            r.jsx("span", { style: { fontSize: 12, color: "#94a3b8" }, children: open ? "접기 ▴" : "보기 ▾" }),
+          ],
+        }),
+        open &&
+          r.jsx("div", {
+            style: { marginTop: 8, display: "flex", flexDirection: "column", gap: 8, maxHeight: 300, overflowY: "auto" },
+            children:
+              list === null
+                ? r.jsx("div", { style: { fontSize: 12, color: "#94a3b8" }, children: "불러오는 중…" })
+                : !n
+                  ? r.jsx("div", { style: { fontSize: 12, color: "#94a3b8" }, children: "처리할 신고가 없어요" })
+                  : list.map((x) => {
+                      let muted = x.target_muted_until && Date.parse(x.target_muted_until) > Date.now();
+                      return r.jsxs(
+                        "div",
+                        {
+                          style: { borderRadius: 12, border: "1px solid #e2e8f0", background: "#f8fafc", padding: "7px 9px", display: "flex", flexDirection: "column", gap: 4 },
+                          children: [
+                            r.jsxs("div", {
+                              style: { display: "flex", justifyContent: "space-between", gap: 6, fontSize: 11, fontWeight: 700, color: "#64748b" },
+                              children: [
+                                r.jsx("span", { children: `${x.target_type === "global_chat" ? "전체채팅" : "방명록"} · ${x.reason || "사유 없음"}${x.count > 1 ? ` · 신고 ${x.count}건` : ""}` }),
+                                r.jsx("span", { style: { flexShrink: 0 }, children: ago(x.created_at) }),
+                              ],
+                            }),
+                            r.jsxs("div", {
+                              style: { fontSize: 12.5, color: "#1e293b", wordBreak: "break-word" },
+                              children: [r.jsx("b", { children: x.target_name }), muted ? " 🔇" : "", " : ", x.body ?? "", !x.exists && r.jsx("span", { style: { color: "#94a3b8", fontSize: 11 }, children: " (지워짐)" })],
+                            }),
+                            r.jsx("div", { style: { fontSize: 11, color: "#94a3b8" }, children: `신고한 사람: ${x.reporter_name}` }),
+                            r.jsxs("div", {
+                              style: { display: "flex", flexWrap: "wrap", gap: 4 },
+                              children: [
+                                x.exists && chip("글 삭제+처리", () => act(async () => put(await F.handleChatReport(x.id, !0)), "글을 지우고 처리했어요"), "#fee2e2", "#b91c1c"),
+                                x.target_user_id && chip("채금 1시간", () => act(async () => (await F.adminMuteChat(x.target_user_id, 1), put(await F.getChatReports())), `${x.target_name}님 1시간 채금`)),
+                                x.target_user_id && chip("24시간", () => act(async () => (await F.adminMuteChat(x.target_user_id, 24), put(await F.getChatReports())), `${x.target_name}님 24시간 채금`)),
+                                x.target_user_id && chip("영구", () => act(async () => (await F.adminMuteChat(x.target_user_id, -1), put(await F.getChatReports())), `${x.target_name}님 영구 채금`)),
+                                muted && chip("채금 해제", () => act(async () => (await F.adminMuteChat(x.target_user_id, 0), put(await F.getChatReports())), "채금을 풀었어요")),
+                                chip("처리 완료", () => act(async () => put(await F.handleChatReport(x.id, !1)), "처리했어요"), "#e0f2fe", "#0369a1"),
+                              ],
+                            }),
+                          ],
+                        },
+                        x.id,
+                      );
+                    }),
+          }),
+      ],
+    });
+  }
   /* 설정 > 차단한 유저 목록 · 해제 */
   function ChatBlockList({ say }) {
     let F = window.FOnline,
@@ -31095,7 +31237,7 @@ Error generating stack: ` +
         left: 10,
         width: viewMode === 0 ? "auto" : "calc(100% - 20px)" /* 펼치면 가로 전체 */,
         top: 66,
-        maxHeight: viewMode === 2 ? "34dvh" : "none",
+        maxHeight: viewMode === 2 ? "calc(var(--vh) * 34)" : "none",
         zIndex: 18,
         borderRadius: 12,
         ...na,
@@ -32047,6 +32189,7 @@ Error generating stack: ` +
       children: [
         r.jsx(AccountBox, { char: ch, update: t, say: e }),
         r.jsx(SoundToggles, {}),
+        r.jsx(ChatReportList, { say: e }),
         r.jsx(ChatBlockList, { say: e }),
         /* 버전 표시: index.html 의 app.js?v=N 을 100으로 나눠 v1.88 처럼 보여 줌 */
         r.jsx("p", {

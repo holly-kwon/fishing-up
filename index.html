@@ -10,8 +10,21 @@
     <script>
       (function () {
         var de = document.documentElement, last = "";
+        /* 홈 화면 앱(standalone, 상태바 투명): iOS 는 이때 100dvh 를 실제 화면보다 짧게 잡아서 하단 메뉴 아래에 빈 공간이 남았다.
+           standalone 이면 html.app-standalone 을 달고, css 에서 화면 높이를 dvh 대신 100%(고정 틀 = 실제 화면)로 잡는다 */
+        var standalone = window.navigator.standalone === true || (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
+        if (standalone) de.classList.add("app-standalone");
         function fit() {
           var w = window.innerWidth, h = window.innerHeight, key;
+          /* 홈 화면 앱(iOS, 상태바 투명): 화면은 맨 위(상태바 밑)부터 그리는데 innerHeight 는 "화면 - 상태바"(예 874 → 812)로 알려 줘서
+             아래 상태바 높이만큼이 비었다 (2026-12-22 진단: ih812 sh874 sat62). 세로 화면이고 차이가 나면 실제 화면 높이로 채운다 */
+          if (standalone && w < 500) {
+            var sh = Math.max(screen.width, screen.height), sw = Math.min(screen.width, screen.height);
+            if (w <= sw + 1 && sh > h + 20) {
+              h = sh;
+              de.style.setProperty("--app-h", sh + "px");
+            } else de.style.removeProperty("--app-h");
+          }
           if (w >= 500) {
             var fz = Math.max(0.4, Math.min(1, (h - 32) / 932, (w - 32) / 430));
             fz = Math.round(fz * 1000) / 1000;
@@ -19,6 +32,7 @@
             if (key === last) return;
             last = key;
             de.style.zoom = "";
+            de.style.removeProperty("--vh");
             de.style.setProperty("--frame-zoom", String(fz));
           } else {
             var z = Math.min(1, w / 375, h / 600);
@@ -28,6 +42,9 @@
             last = key;
             de.style.removeProperty("--frame-zoom");
             de.style.zoom = z === 1 ? "" : String(z);
+            /* standalone 은 zoom 이 1이어도 --vh 를 실제 화면 높이로 (dvh 가 짧게 잡혀서) */
+            if (z === 1 && !standalone) de.style.removeProperty("--vh");
+            else de.style.setProperty("--vh", Math.round((h / z) * 10) / 1000 + "px"); /* css 의 --vh 참고 */
           }
         }
         fit();
@@ -73,7 +90,7 @@
     <link rel="icon" type="image/png" href="assets/icon-512.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="assets/icon-180.png" />
     <title>피싱업체</title>
-    <link rel="stylesheet" href="css/style.css?v=5" />
+    <link rel="stylesheet" href="css/style.css?v=7" />
     <style>:root,html,body,*,*::before,*::after{color-scheme:light only;forced-color-adjust:none;-webkit-forced-color-adjust:none;}@media (prefers-color-scheme:dark){:root,html,body{color-scheme:light only;background:#0a2a52 !important;}.sheet-panel{background:#f8f0df !important;color:#1e293b !important;}.ds-card{background:#ffffff !important;color:#1e293b !important;}}html,body{touch-action:manipulation;height:100%;width:100%;margin:0;padding:0;background:#0a2a52;overflow:hidden;overscroll-behavior:none;}img,svg,a,button{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none;}[data-generated-space-root]{position:fixed;inset:0;width:100%;height:100%;overflow:hidden;}.pt-safe{padding-top:env(safe-area-inset-top);}.pb-safe{padding-bottom:env(safe-area-inset-bottom);}@font-face{font-family:"CookieRunJudge";src:url(assets/fonts/cookierun-bold-judge.woff2) format("woff2");font-display:block;}.aqua-scroll{scrollbar-width:thin;scrollbar-color:#c9a96e transparent;}.aqua-scroll::-webkit-scrollbar{width:5px;}.aqua-scroll::-webkit-scrollbar-track{background:transparent;}.aqua-scroll::-webkit-scrollbar-thumb{background:#c9a96e;border-radius:999px;}.chat-scroll{scrollbar-width:thin;scrollbar-color:rgba(203,213,225,.7) transparent;}.chat-scroll::-webkit-scrollbar{width:5px;}.chat-scroll::-webkit-scrollbar-track{background:transparent;}.chat-scroll::-webkit-scrollbar-thumb{background:rgba(203,213,225,.7);border-radius:999px;}@keyframes aquaBubbleRise{0%{transform:translate3d(0,0,0) scale(.85);opacity:0}12%{opacity:.72}85%{opacity:.52}100%{transform:translate3d(var(--bsway,10px),-88dvh,0) scale(1.1);opacity:0}}</style>
     <link rel="preload" href="assets/fonts/cookierun-bold-judge.woff2" as="font" type="font/woff2" crossorigin>
     <!-- 아이폰 사파리는 user-scalable=no 를 무시해서, 두 손가락 확대를 직접 막는다 (두 번 톡 확대는 touch-action 으로) -->
@@ -83,9 +100,9 @@
   <body>
     <div data-generated-space-root=""></div>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="js/sound.js?v=27"></script>
-    <script src="js/online.js?v=93"></script>
-    <script src="js/app.js?v=258"></script>
+    <script src="js/sound.js?v=28"></script>
+    <script src="js/online.js?v=94"></script>
+    <script src="js/app.js?v=259"></script>
     <!-- 새 버전 자동 반영: 사파리가 예전 index.html을 들고 있어도, version.json(캐시 안 씀)을 보고
          버전이 바뀌었으면 즉시 강제 업데이트(차단 오버레이 + 자동 새로고침). 배포할 때 version.json 의 v 를 app.js?v= 와 같은 숫자로 올릴 것 -->
     <script>
@@ -135,8 +152,11 @@
             .catch(function () {});
         }
         check(true);
-        setInterval(function () { if (!document.hidden) check(false); }, 60000);
+        /* 확인 간격 60초 → 20초 (2026-12-22). 앱으로 돌아올 때·뒤로가기 복원 때·포커스 때도 바로 확인 */
+        setInterval(function () { if (!document.hidden) check(false); }, 20000);
         document.addEventListener("visibilitychange", function () { if (!document.hidden) check(false); });
+        window.addEventListener("pageshow", function (e) { if (e.persisted) check(false); });
+        window.addEventListener("focus", function () { check(false); });
       })();
     </script>
   </body>

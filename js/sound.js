@@ -579,8 +579,8 @@
    * 파일이 등록된 곡은 합성 곡을 쓰지 않는다(파일이 없으면 조용). 합성 곡은 보스전만. */
   var BGM_FILES = {
     // 파일 이름 = 마을 번호 (village-N). 2026-12-19 Suno 새 버전으로 교체. 이름이 그대로인 곡은 ?v= 를 올려 예전 캐시를 피한다
-    title: "assets/bgm/title.mp3?v=2", // 시작 음악: 로그인·회원가입·캐릭터 만들기 (Suno: The Music Box Waltz)
-    1: "assets/bgm/village-1.mp3?v=2", // 초보마을 (Sunlit Harbor Morning)
+    title: "assets/bgm/title.mp3?v=3", // 시작 음악: 로그인·회원가입·캐릭터 만들기 (Suno: The Music Box Waltz)
+    1: "assets/bgm/village-1.mp3?v=3", // 초보마을 (Sunlit Harbor Morning)
     2: "assets/bgm/village-2.mp3", // 재용마을 (Sunlit Valley Stream)
     3: "assets/bgm/village-3.mp3", // 하영마을
     4: "assets/bgm/village-4.mp3", // 예리마을 (Sunlit Lagoon)
@@ -588,13 +588,13 @@
     6: "assets/bgm/village-6.mp3", // 유령마을 (Spooky Town Loop)
     7: "assets/bgm/village-7.mp3", // 토이마을 (Neon Toy Factory)
     8: "assets/bgm/village-8.mp3", // 요리마을 (Hyper-Bright Groove)
-    9: "assets/bgm/village-9.mp3?v=2", // 보석마을 (Suno: Treasure Cave Sparkle, 2026-12-21)
+    9: "assets/bgm/village-9.mp3?v=3", // 보석마을 (Suno: Treasure Cave Sparkle, 2026-12-21)
     10: "assets/bgm/village-10.mp3", // 지옥마을 (Suno: Haunted Arcade, 2026-12-21)
     // 이벤트 마을 (2026-12-21 번호 분리): 91 산타마을 (Sleigh Bells and Bouncy Toys) · 92 새해마을
     91: "assets/bgm/santa.mp3",
     92: "assets/bgm/newyear.mp3",
-    aquarium: "assets/bgm/aquarium.mp3?v=3", // 수족관 하우스 (Whispers of Twilight 재연주 Cover, 2분 20초)
-    boss: "assets/bgm/boss.mp3?v=2", // 보스전 (Suno "Golden Snail Showdown" 하이라이트 25초)
+    aquarium: "assets/bgm/aquarium.mp3?v=4", // 수족관 하우스 (Whispers of Twilight 재연주 Cover, 2분 20초)
+    boss: "assets/bgm/boss.mp3?v=3", // 보스전 (Suno "Golden Snail Showdown" 하이라이트 25초)
   };
   var BGM_FILE_VOLUME = 0.55;
   var fileAudio = null; // Web Audio AudioBufferSourceNode (iOS 잠금화면 미디어 위젯 미표시)

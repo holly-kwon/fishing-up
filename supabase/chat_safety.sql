@@ -489,6 +489,76 @@ end;
 $$;
 
 -- ============================================================
+-- 6-2) 관리자 신고 목록 (게임 설정 화면의 '신고 목록'에서 씀)
+-- ============================================================
+alter table public.chat_reports add column if not exists handled boolean not null default false;
+create index if not exists chat_reports_open_idx on public.chat_reports (handled, created_at desc);
+
+-- 관리자만: 처리 안 한 신고(최근 100개). 대상 닉네임·채금 상태·원글이 아직 있는지 포함
+create or replace function public.get_chat_reports()
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path = public
+as $$
+begin
+  if not public.chat_is_admin(auth.uid()) then raise exception '관리자만 볼 수 있어요'; end if;
+  return coalesce((
+    select jsonb_agg(x order by (x->>'created_at') desc)
+    from (
+      select jsonb_build_object(
+        'id', r.id,
+        'created_at', r.created_at,
+        'target_type', r.target_type,
+        'target_ref_id', r.target_ref_id,
+        'reason', r.reason,
+        'body', r.body_snapshot,
+        'reporter_name', coalesce(rp.nickname, '?'),
+        'target_user_id', r.target_user_id,
+        'target_name', coalesce(tp.nickname, '?'),
+        'target_muted_until', tp.chat_muted_until,
+        -- 같은 글에 들어온 신고 수
+        'count', (select count(*) from public.chat_reports r2 where r2.target_type = r.target_type and r2.target_ref_id = r.target_ref_id and not r2.handled),
+        'exists', case when r.target_type = 'global_chat'
+                       then exists (select 1 from public.global_chat g where g.id = r.target_ref_id)
+                       else exists (select 1 from public.aquarium_comments a where a.id = r.target_ref_id) end
+      ) as x
+      from public.chat_reports r
+      left join public.profiles rp on rp.id = r.reporter_id
+      left join public.profiles tp on tp.id = r.target_user_id
+      where not r.handled
+      order by r.created_at desc
+      limit 100
+    ) t
+  ), '[]'::jsonb);
+end;
+$$;
+
+-- 관리자만: 처리 완료 (같은 글에 들어온 신고를 한꺼번에), del = true 면 원글도 지움
+create or replace function public.handle_chat_report(report_id bigint, del boolean default false)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  t text;
+  rid bigint;
+begin
+  if not public.chat_is_admin(auth.uid()) then raise exception '관리자만 할 수 있어요'; end if;
+  select target_type, target_ref_id into t, rid from public.chat_reports where id = report_id;
+  if t is null then raise exception '없는 신고예요'; end if;
+  if del then
+    if t = 'global_chat' then delete from public.global_chat where id = rid;
+    else delete from public.aquarium_comments where id = rid; end if;
+  end if;
+  update public.chat_reports set handled = true where target_type = t and target_ref_id = rid;
+  return public.get_chat_reports();
+end;
+$$;
+
+-- ============================================================
 -- 7) 실행 권한
 -- ============================================================
 -- 내부 검사 함수는 앱에서 직접 못 부르게
@@ -509,3 +579,5 @@ grant execute on function public.block_chat_user(uuid) to authenticated;
 grant execute on function public.unblock_chat_user(uuid) to authenticated;
 grant execute on function public.get_chat_blocks() to authenticated;
 grant execute on function public.admin_mute_chat(uuid, int) to authenticated;
+grant execute on function public.get_chat_reports() to authenticated;
+grant execute on function public.handle_chat_report(bigint, boolean) to authenticated;

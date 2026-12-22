@@ -2365,6 +2365,31 @@ button {
   }
 }
 
+/* 홈 화면 앱(html.app-standalone, index.html 에서 붙임): iOS 가 100dvh 를 짧게 잡아 하단 메뉴 아래가 비던 것 → 고정 틀(실제 화면) 100% 로 */
+html.app-standalone body > [data-generated-space-root] > .hatch-space-root,
+html.app-standalone body > [data-generated-space-root] .h-dvh {
+  height: 100%;
+}
+/* iOS 가 innerHeight 를 상태바만큼 짧게 알려 줄 때 index.html 이 --app-h(실제 화면 높이)를 넣는다 → 틀을 그 높이로 */
+html.app-standalone body > [data-generated-space-root] {
+  bottom: auto;
+  height: var(--app-h, 100%);
+}
+
+/* 화면 높이 단위 --vh (2026-12-22): 1dvh 와 같지만, html zoom 이 1이 아니면 index.html 이
+   "실제 화면 높이 ÷ zoom ÷ 100" px 로 바꿔 넣는다. dvh 를 그대로 쓰면 zoom 만큼 어긋나서 창이 화면 밖으로 나갔다.
+   창(H3) 최대 높이 공통 한도 = --win-max-h (화면 높이의 82%). 화면 높이 기준 크기는 dvh 대신 var(--vh) 로 쓴다 */
+:root {
+  --vh: 1dvh;
+  --win-max-h: calc(var(--vh) * 82);
+}
+@supports not (height: 1dvh) {
+  :root { --vh: 1vh; }
+}
+.max-h-\[82dvh\] {
+  max-height: var(--win-max-h);
+}
+
 /* ===== 새로 쓴 Tailwind 클래스 보충 =====
    위쪽 Tailwind는 미리 컴파일된 결과라, 원본에 없던 클래스는 여기에 직접 추가한다. */
 .bg-sky-50 { background-color: #f0f9ff; }
@@ -2509,6 +2534,5 @@ button {
 
 /* dvh 를 모르는 구형 크롬(갤럭시 S8 등): 창 최대 높이가 통째로 무시돼 가방·창 안 스크롤이 안 먹던 것 → vh 로 대신 */
 @supports not (height: 1dvh) {
-  .max-h-\[82dvh\] { max-height: 82vh; }
   .h-dvh { height: 100vh; }
 }
