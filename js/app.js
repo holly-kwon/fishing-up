@@ -16714,6 +16714,7 @@ Error generating stack: ` +
       settings: "assets/design/icon_settings_v3.webp",
       trap: "assets/design/icon_trap_v3.webp?v=2",
       coin: "assets/design/icon_coin.webp?v=2",
+      piece: "assets/design/icon_piece.webp" /* 의상 조각 (2026-12-22) */,
       cog: "assets/design/icon_cog.webp",
       fish: "assets/design/icon_fish.webp",
     },
@@ -25165,7 +25166,9 @@ Error generating stack: ` +
                                             ? r.jsx(rg, { zone: e.zone, size: mine ? 32 : 24 })
                                             : g.kind === "specialBait"
                                               ? r.jsx(rg, { purple: !0, size: mine ? 32 : 24 })
-                                              : g.icon,
+                                              : g.kind === "pieces"
+                                                ? r.jsx("img", { src: Ot.piece, alt: "", style: { width: mine ? 32 : 24, height: mine ? 32 : 24, objectFit: "contain" } })
+                                                : g.icon,
                                     }),
                                 ],
                               }),
@@ -29540,7 +29543,9 @@ Error generating stack: ` +
                 r.jsx("img", { src: Ot.coin, alt: "", className: "h-5 w-5" }),
                 " ",
                 Rt(t.coins),
-                " · 의상 조각 ",
+                " · ",
+                r.jsx("img", { src: Ot.piece, alt: "", className: "h-5 w-5" }),
+                " 의상 조각 ",
                 t.pieces,
                 "개",
               ],
@@ -30188,7 +30193,7 @@ Error generating stack: ` +
                             r.jsxs("div", {
                               className: "mt-1 text-[14px] font-black",
                               style: { color: "#8a5a10" },
-                              children: ["조각 ", y.pieces, "개"],
+                              children: [r.jsx("img", { src: Ot.piece, alt: "", style: { width: 18, height: 18, display: "inline-block", verticalAlign: "-3px", marginRight: 3 } }), "조각 ", y.pieces, "개"],
                             }),
                         ],
                       }),
@@ -30252,7 +30257,7 @@ Error generating stack: ` +
                             r.jsxs("div", {
                               className: "mt-1 text-[14px] font-black",
                               style: { color: "#8a5a10" },
-                              children: ["조각 ", y.pieces, "개"],
+                              children: [r.jsx("img", { src: Ot.piece, alt: "", style: { width: 18, height: 18, display: "inline-block", verticalAlign: "-3px", marginRight: 3 } }), "조각 ", y.pieces, "개"],
                             }),
                         ],
                       }),
