@@ -446,7 +446,7 @@ async function doPlay() {
         if (nChest > 0) { await chests.nth(Math.floor(Math.random() * nChest)).click({ force: true, timeout: 3000 }).catch(() => {}); log("play: 보물상자 고름"); await sleep(3000); }
         for (const b of await page.$$("button")) {
           const t = ((await b.getAttribute("aria-label").catch(() => "")) || (await b.textContent().catch(() => "")) || "").trim();
-          if (/^(확인|닫기|받기|보상 받기|좋아요|계속|나가기|돌아가기|오늘 하루 열지 않기)/.test(t) && (await b.isVisible().catch(() => false))) await b.click({ force: true, timeout: 2000 }).catch(() => {});
+          if (/^(확인|닫기|받기|보상 받기|좋아요|계속|나가기|돌아가기|오늘 하루 열지 않기|보물상자 닫기)/.test(t) && (await b.isVisible().catch(() => false))) await b.click({ force: true, timeout: 2000 }).catch(() => {});
         }
         await closePopups(page); await page.keyboard.press("Escape").catch(() => {}); await sleep(1000); continue;
       }
