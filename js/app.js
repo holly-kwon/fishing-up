@@ -21234,7 +21234,7 @@ Error generating stack: ` +
       char: "hayoung",
       lv: 1,
       exp: 0,
-      coins: 300,
+      coins: 1000,
       /* bait = 예전 공용 미끼(안 씀, 불러올 때 baits로 옮김). baits = 마을별 미끼 */
       bait: 0,
       baits: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 },
