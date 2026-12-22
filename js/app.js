@@ -28481,6 +28481,26 @@ Error generating stack: ` +
         say(`${zoneInfo(tr.z).name} 미끼 ${addUse}개 추가!`);
         setAddN(1);
       },
+      /* 미끼 수거 (2026-12-22): 아직 안 쓴 미끼(넣은 수 − 이미 잡힌 수)를 가방으로 돌려받기. 잡힌 건 통발에 남아 그대로 수확.
+         잡힌 게 없으면 통발을 걷어서 다른 미끼로 다시 설치할 수 있다 */
+      unused = tr?.z ? Math.max(0, tr.n - ready) : 0,
+      takeBait = () => {
+        if (unused <= 0) return;
+        let k0 = unused,
+          z0 = tr.z;
+        update((v) => {
+          if (!v.trap?.z) return v;
+          trapSync(v);
+          let k = Math.max(0, v.trap.n - trapReady(v));
+          if (k <= 0) return v;
+          v.baits = { ...v.baits, [v.trap.z]: baitOf(v, v.trap.z) + k };
+          v.trap.n -= k;
+          if (v.trap.n <= 0) v.trap = null;
+          return v;
+        });
+        Snd("tap");
+        say(`${zoneInfo(z0).name} 미끼 ${k0}개 돌려받았어요`);
+      },
       collect = (sell) => {
         let res = { fish: [], junk: [], coins: 0, exp: 0, kept: 0, sold: !!sell };
         update((v) => {
@@ -28617,6 +28637,16 @@ Error generating stack: ` +
                               r.jsx("button", { type: "button", "aria-label": "미끼 추가", onClick: addBait, style: { minHeight: 0, height: 26, padding: "0 10px", borderRadius: 999, background: "#c2873a", color: "#fff", fontSize: 11, fontWeight: 900 }, children: "넣기" }),
                             ],
                           }),
+                        ],
+                      }),
+                    /* 미끼 수거: 안 쓴 미끼 돌려받기 */
+                    unused > 0 &&
+                      r.jsxs("div", {
+                        className: "mt-1.5 flex items-center justify-between gap-2 rounded-xl px-2 py-1",
+                        style: { background: "#fff7e6", border: "1.5px solid #f0d9a8" },
+                        children: [
+                          r.jsx("div", { className: "min-w-0 text-left text-[11px] font-black leading-tight", style: { color: "#7a4a17" }, children: `안 쓴 미끼 ${unused}개` }),
+                          r.jsx("button", { type: "button", "aria-label": "미끼 수거", onClick: takeBait, style: { minHeight: 0, height: 26, padding: "0 10px", borderRadius: 999, border: "2px solid #c2873a", background: "#fff", color: "#7a4a17", fontSize: 11, fontWeight: 900 }, children: ready > 0 ? "미끼 수거" : "미끼 수거 · 통발 걷기" }),
                         ],
                       }),
                     /* 지금까지 잡힌 것 미리보기 */
