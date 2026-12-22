@@ -351,7 +351,8 @@ async function openGame({ needLogin }) {
 }
 const mute = (page) => page.evaluate(() => { try { window.FSound?.setSfx(false); window.FSound?.setBgm(false); } catch {} });
 async function closePopups(page) {
-  for (const b of await page.$$('[aria-label="닫기"]')) await b.click({ timeout: 2000 }).catch(() => {});
+  /* 창이 열리며 움직이는 중이면 보통 클릭은 기다리다 실패 → 바로 누름 */
+  for (const b of await page.$$('[aria-label="닫기"]')) await b.click({ force: true, timeout: 2000 }).catch(() => {});
 }
 /* 게임 버튼 중 계속 움직이는(반짝·흔들림) 것이 있어서, 멈출 때까지 기다리지 않고 바로 누름 */
 const CLICK = { force: true, timeout: 5000 };
@@ -426,7 +427,12 @@ async function doPlay() {
       }
       stuck = 0;
       await sleep((Math.random() < 0.08 ? rnd(40, 150) : rnd(2, 7)) * 1000); // 사람처럼 쉬기
-      await btn.click(CLICK); casts++;
+      /* 낚시하기는 보통 클릭(가려져 있으면 실패) — 창이 덮고 있으면 강제로 누르면 아무 일도 안 일어나서 멈춤 */
+      if (!(await btn.click({ timeout: 5000 }).then(() => true, () => false))) {
+        if (++stuck > 60) { await shot("stuck"); log("play: 낚시하기를 못 누름(1분 넘게 가려짐) → 끝"); break; }
+        await closePopups(page); await page.keyboard.press("Escape").catch(() => {}); await sleep(1000); continue;
+      }
+      casts++;
       // 한 판 = 낚시하기 버튼이 사라졌다가 다시 나올 때까지 (입질·게이지는 게임의 자동 보조가 처리)
       const t0 = Date.now();
       let result = "", started = false;
