@@ -17634,6 +17634,8 @@ Error generating stack: ` +
       dur: 3.6 + (e % 4) * 0.55,
       delay: -(e * 0.47),
     }));
+  /* 조각템(날개·슈트)만 계정 공용 보유 */
+  var isPieceItem = (id) => typeof id === "string" && (id.startsWith("wing_") || id.startsWith("suit_"));
   function xg({ wing: t, char: e, side: a }) {
     let n = Ff[e],
       i = {
@@ -21241,6 +21243,8 @@ Error generating stack: ` +
       equip: { jaeyong: {}, hayoung: {}, yeri: {} },
       titleOverride: null,
       coordiOwned: [],
+      /* 캐릭터별 보유 (2026-12-22): 코디·효과는 산 캐릭터만. 날개·슈트(조각템)는 owned 로 계정 공용 */
+      ownedBy: { jaeyong: [], hayoung: [], yeri: [] },
       coordiEquip: { jaeyong: null, hayoung: null, yeri: null },
       suitEquip: { jaeyong: null, hayoung: null, yeri: null },
       fxEquip: { jaeyong: {}, hayoung: {}, yeri: {} },
@@ -21454,15 +21458,24 @@ Error generating stack: ` +
           }
           /* 강화 한도: 예전에 최대치를 넘겨 올린 단계는 최대 단계로 맞춤 */
           for (let k of Object.keys(UPG_MAX)) if ((v[k] ?? 1) > UPG_MAX[k]) v[k] = UPG_MAX[k];
-          /* 분위기 효과는 세 캐릭터 공용: 예전에 한 캐릭터에만 낀 것이 있으면 (지금 캐릭터 것 우선) 나머지에도 끼운다 */
-          {
+          /* 캐릭터별 보유로 바꿈 (2026-12-22, 한 번만): 지금까지 산 코디·효과는 지금 쓰는 캐릭터만 보유.
+             날개·슈트(조각템)는 계정 공용 그대로. 다른 캐릭터가 입고 있던 코디·효과는 벗김 (분위기 효과도 이제 캐릭터별) */
+          if (!M.ownedBy) {
             let ks = ["jaeyong", "hayoung", "yeri"],
-              amb = v.fxEquip[v.char]?.ambiance ?? ks.map((k) => v.fxEquip[k]?.ambiance).find(Boolean);
-            if (amb)
-              for (let k of ks) {
-                if (!v.fxEquip[k]) v.fxEquip[k] = {};
-                if (!v.fxEquip[k].ambiance) v.fxEquip[k].ambiance = amb;
-              }
+              cur = v.char ?? "hayoung",
+              mine = [...new Set([
+                ...(v.coordiOwned ?? []),
+                ...ds.filter((d) => d.items?.length && d.items.every((z) => (v.owned ?? []).includes(z))).map((d) => d.id),
+                ...(v.owned ?? []).filter((id) => !isPieceItem(id)),
+              ])];
+            v.ownedBy = { jaeyong: [], hayoung: [], yeri: [] };
+            v.ownedBy[cur] = mine;
+            for (let k of ks) {
+              if (k === cur) continue;
+              if (v.coordiEquip?.[k] && v.coordiEquip[k].id !== "pearl") v.coordiEquip[k] = null;
+              let fe = v.fxEquip?.[k];
+              if (fe) for (let cat of Object.keys(fe)) delete fe[cat];
+            }
           }
           /* 모자 있는 코디는 항상 모자 착용 */
           for (let O of Object.keys(v.coordiEquip ?? {})) {
@@ -29418,20 +29431,20 @@ Error generating stack: ` +
       o = zt.find((y) => y.key === t.char)?.name,
       /* 마스터 계정도 실제로 산 것만 보유 (c 는 관리자 표시용으로만 남김) */
       c = !1,
-      u = (y) => c || t.owned.includes(y),
+      mineIds = t.ownedBy?.[t.char] ?? [],
+      /* 날개·슈트는 계정 공용(owned), 코디·효과는 지금 캐릭터 것(ownedBy) */
+      u = (y) => c || (isPieceItem(y) ? t.owned.includes(y) : mineIds.includes(y)),
       d = t.coordiEquip[t.char],
       b = t.suitEquip?.[t.char] ?? null,
       p = b ? Hn[b]?.[t.char] : void 0,
       g = (y) =>
         c ||
         t.owned.includes(y.id) ||
-        (y.legacyId ? t.owned.includes(y.legacyId) : !1),
+        (y.legacyId ? t.owned.includes(y.legacyId) : !1) /* 슈트: 계정 공용 */,
       [S, k] = H.useState({}),
       j = (y) =>
         c ||
-        t.coordiOwned.includes(y.id) ||
-        /* 코디 옷을 전부 가져야 보유 (예전엔 하나만 겹쳐도 보유로 떠서 바캉스 사면 비 오는 날도 보유됐음) */
-        y.items.every((z) => t.owned.includes(z));
+        mineIds.includes(y.id) /* 코디: 지금 캐릭터만 */;
     function h(y, z, G) {
       if (z === "wing") delete y.aura;
       y[z] = G;
@@ -29448,11 +29461,13 @@ Error generating stack: ` +
       (e((q) => {
         if (!q.fxEquip) q.fxEquip = { jaeyong: {}, hayoung: {}, yeri: {} };
         if (!z) {
-          if (((q.coins -= y.cost), !q.owned.includes(y.id)))
-            q.owned.push(y.id);
+          q.coins -= y.cost;
+          if (!q.ownedBy) q.ownedBy = { jaeyong: [], hayoung: [], yeri: [] };
+          if (!q.ownedBy[q.char]) q.ownedBy[q.char] = [];
+          if (!q.ownedBy[q.char].includes(y.id)) q.ownedBy[q.char].push(y.id);
         }
-        /* 분위기 효과(반딧불이·눈송이 등)는 낚시터 전체 효과라 세 캐릭터가 같이 쓴다. 찌·줄·궤적은 캐릭터마다 따로 */
-        let who = y.cat === "ambiance" ? ["jaeyong", "hayoung", "yeri"] : [q.char];
+        /* 효과는 산 캐릭터만 보유·착용 (분위기 효과도 2026-12-22부터 캐릭터별) */
+        let who = [q.char] /* 캐릭터별 보유라 분위기 효과도 지금 캐릭터만 (2026-12-22) */;
         for (let k of who) {
           if (!q.fxEquip[k]) q.fxEquip[k] = {};
           if (G) delete q.fxEquip[k][y.cat];
@@ -29475,9 +29490,10 @@ Error generating stack: ` +
       }
       (e((at) => {
         if (!G) {
-          if (((at.coins -= q), !at.coordiOwned.includes(y.id)))
-            at.coordiOwned.push(y.id);
-          for (let jt of y.items) if (!at.owned.includes(jt)) at.owned.push(jt);
+          at.coins -= q;
+          if (!at.ownedBy) at.ownedBy = { jaeyong: [], hayoung: [], yeri: [] };
+          if (!at.ownedBy[at.char]) at.ownedBy[at.char] = [];
+          if (!at.ownedBy[at.char].includes(y.id)) at.ownedBy[at.char].push(y.id);
         }
         return (
           (at.coordiEquip[at.char] = { id: y.id, hat: z }),
