@@ -202,7 +202,7 @@
     var signup = mode === "signup";
     var allowClose = !!(opts && opts.allowClose);
     show(
-      '<img class="fo-logo" src="assets/logo.webp" alt="피싱업체">' +
+      '<img class="fo-logo" src="assets/logo.webp?v=2" alt="피싱업체">' +
         '<p class="fo-sub">' +
         (allowClose
           ? "회원가입하면 지금까지 잡은 기록이 저장돼요"
