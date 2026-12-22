@@ -24636,8 +24636,8 @@ Error generating stack: ` +
               r.jsx("div", {
                 className:
                   "absolute inset-x-0 z-[12] flex justify-center px-6",
-                /* 하단 정렬: 낚시하기 버튼 바로 위에 카드 아래쪽을 붙임. 기록·콤보 줄이 늘면 위로 커져서 버튼을 가리지 않음 */
-                style: { bottom: 96 },
+                /* 하단 정렬: 낚시하기 버튼 바로 위에 카드 아래쪽을 붙임. 기록·콤보 줄이 늘면 위로 커져서 버튼을 가리지 않음. 2026-12-22: 버튼과 너무 붙어 보여 30px 올림(96 → 126) */
+                style: { bottom: 126 },
                 children: r.jsxs("button", {
                   "aria-label": "결과 카드 닫기",
                   onClick: () => {
@@ -25047,7 +25047,7 @@ Error generating stack: ` +
               r.jsx("div", {
                 className: "flex flex-col items-center justify-center animate-[fadeIn_.2s_ease-out]",
                 /* 보물상자 창: 미끼 팝업처럼 맨 위 층(캐릭터·펫·말풍선 위) */
-                style: { position: "absolute", inset: 0, zIndex: 30, background: "rgba(8,20,45,.62)", padding: "0 14px 96px", justifyContent: "flex-end" },
+                style: { position: "absolute", inset: 0, zIndex: 30, background: "rgba(8,20,45,.62)", padding: "0 14px 126px", justifyContent: "flex-end" },
                 children: r.jsxs("div", {
                   style: {
                     width: "100%",
