@@ -21,9 +21,9 @@
   var SUPABASE_KEY = "sb_publishable_8hCf7BmZWjKzl9UaZvWUBQ_AkTWHDTx";
 
   var CHARS = [
-    { key: "jaeyong", name: "아빠", face: "assets/jaeyong-face.webp" },
-    { key: "hayoung", name: "엄마", face: "assets/hayoung-face.webp" },
-    { key: "yeri", name: "딸", face: "assets/yeri-face.webp" },
+    { key: "jaeyong", name: "풍덩", face: "assets/jaeyong-face.webp" },
+    { key: "hayoung", name: "퐁당", face: "assets/hayoung-face.webp" },
+    { key: "yeri", name: "방울", face: "assets/yeri-face.webp" },
   ];
 
   var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
