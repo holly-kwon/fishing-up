@@ -373,7 +373,7 @@ async function doPlay() {
     await closePopups(page);
     /* 손으로 돌릴 때(workflow_dispatch) 는 44분 (작업 제한 50분 안) — 오래 돌리려면 여러 번 이어서 실행. ROD_PLAY_MIN 이 있으면 그 값 */
     const minutes = +process.env.ROD_PLAY_MIN || (process.env.GITHUB_EVENT_NAME === "workflow_dispatch" ? 44 : rnd(15, 30));
-    const packMax = Math.max(2, Math.ceil(minutes / 15)); // 미끼는 15분당 1팩 꼴로만 (기본 2팩)
+    const packMax = Math.max(2, Math.ceil(minutes / 7)); // 미끼 20개 ≈ 7분 → 7분당 1팩까지 (15~30분 판은 2~5팩)
     const end = Date.now() + minutes * 60 * 1000;
     let casts = 0, catches = 0, misses = 0, stuck = 0, bought = 0, bosses = 0;
     log(`play: 시작, 약 ${Math.round(minutes)}분`);
