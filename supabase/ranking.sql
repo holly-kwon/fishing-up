@@ -170,8 +170,11 @@ as $$
       --   월 9시(한국 시간) 0점 → 다음 월 9시 직전에 최대. 최대는 AI 순번(id 순)대로 50 / 42 / 34 / 26 / 18점 (50점을 넘지 않음)
       --   한 번 오른 점수는 주중에 내려가지 않음. 사람 1~3위 안에 들면 AI도 보상 받음
       --   이번 주(2973주)만: 꼬봉(AUTO_IDS 첫 번째 118e3cdd…)은 2026-12-21 저녁(1797855726) 30점에서 시작해 정산 직전(1798416000) 50점까지 오름
+      --   이번 주(2973주)만: 낚시하는김대리(순번 4)는 2026-12-23(1797982813) 0점에서 시작해 정산 직전(1798416000) 18점까지 오름
       case when r2.id = '118e3cdd-9fda-4b45-8b70-708503b3564c'::uuid and floor((extract(epoch from now()) + 259200) / 604800)::int = 2973 then
         least(50, 30 + floor(20 * greatest(0, extract(epoch from now()) - 1797855726) / (1798416000 - 1797855726)))::int
+      when ai_bk.k = 4 and floor((extract(epoch from now()) + 259200) / 604800)::int = 2973 then
+        least(18, floor(18 * greatest(0, extract(epoch from now()) - 1797982813) / (1798416000 - 1797982813)))::int
       when ai_bk.k is not null then
         floor((array[50, 42, 34, 26, 18])[ai_bk.k + 1] * (((extract(epoch from now()) + 259200)::bigint % 604800) / 604800.0))::int
       else r2.boss_score end as boss_score,
