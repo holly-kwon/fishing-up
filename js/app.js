@@ -19436,6 +19436,30 @@ Error generating stack: ` +
         return ax();
     }
   }
+  /* 펫 말풍선은 3줄까지 (2026-12-23): 말풍선 글자 칸(최대 210 - 좌우 여백 28 = 182px, 14px 굵은 글씨, 단어 단위 줄바꿈)으로
+     줄 수를 재서 3줄 넘는 대사는 고르지 않는다 */
+  let lineCtx = null;
+  function bubbleLines(txt, w = 182) {
+    try {
+      lineCtx = lineCtx ?? document.createElement("canvas").getContext("2d");
+      lineCtx.font = "700 14px Jua, system-ui, sans-serif";
+      let n = 0;
+      for (let para of String(txt).split("\n")) {
+        let cur = "";
+        n++;
+        for (let word of para.split(" ")) {
+          let t2 = cur ? cur + " " + word : word;
+          if (lineCtx.measureText(t2).width <= w) cur = t2;
+          else if (!cur) cur = word;
+          else ((n += 1), (cur = word));
+        }
+      }
+      return n;
+    } catch {
+      return Math.ceil(String(txt).length / 12);
+    }
+  }
+  var fits3 = (txt) => !!txt && bubbleLines(txt) <= 3;
   function ad(t, e) {
     for (let n = 0; n < 10; n++) {
       let i = Math.random() * 100,
@@ -19449,9 +19473,9 @@ Error generating stack: ` +
       }
       let s = kg(l, t);
       if (!s) s = kg(Math.random() < 0.7142857142857143 ? "fish" : "day", t);
-      if (s && s !== e && s.length <= 40) return s;
+      if (s && s !== e && fits3(s)) return s;
     }
-    return wr.find((n) => n !== e) ?? wr[0];
+    return wr.find((n) => n !== e && fits3(n)) ?? wr.find(fits3) ?? wr[0];
   }
 
   /* ============================================================
@@ -21884,7 +21908,7 @@ Error generating stack: ` +
                     "핫타임 낚시터로 가볼까?",
                     "펫·수족관에서 귀여운 펫을 만나볼까?",
                     "칭호를 장착하면 능력치가 올라간다던데!",
-                  ].filter((s) => s !== xs.current);
+                  ].filter((s) => s !== xs.current && fits3(s));
                   return lines[Math.floor(Math.random() * lines.length)];
                 })();
             ((xs.current = B), m(B, 5000), O());
