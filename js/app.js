@@ -26639,7 +26639,7 @@ Error generating stack: ` +
   /* ============================================================
    * 수족관 하우스 내부 화면 (전체 화면 씬: 헤엄·일일 코인·증축·어망·좋아요·댓글)
    * ============================================================ */
-  function AquariumModal({ s: t, update: e, say: a, sellMult: sm = 1, readOnly = !1, ownerId = "local", ownerName = "", viewerTitle = null, onReadComments, onOpenBag, onClose }) {
+  function AquariumModal({ s: t, update: e, say: a, sellMult: sm = 1, readOnly = !1, ownerId = "local", ownerName = "", viewerTitle = null, onReadComments, onOpenBag, onClose, onExitAll }) {
     let aq = Array.isArray(t?.aquarium) ? t.aquarium : [],
       houseLv = Math.max(1, Math.min(UPG_MAX.house, t?.house ?? 1)),
       cap = aquariumCap(houseLv),
@@ -27081,7 +27081,7 @@ Error generating stack: ` +
                 children: [
                   r.jsx("button", {
                     type: "button",
-                    onClick: onClose,
+                    onClick: onExitAll ?? onClose /* 남의 수족관: 겹쳐 들어온 구경 전부 닫기 */,
                     style: {
                       padding: "6px 11px",
                       borderRadius: 999,
@@ -27678,7 +27678,7 @@ Error generating stack: ` +
               ],
             }),
           }),
-          pickPlayer && r.jsx(PlayerCard, { p: pickPlayer, viewerTitle: myTitle, onClose: () => setPickPlayer(null) }),
+          pickPlayer && r.jsx(PlayerCard, { p: pickPlayer, viewerTitle: myTitle, onClose: () => setPickPlayer(null), exitAll: onExitAll }),
           modCmt &&
             r.jsx(ChatModSheet, {
               kind: "aquarium_comment",
@@ -31462,7 +31462,10 @@ Error generating stack: ` +
       ],
     });
   }
-  function PlayerCard({ p, viewerTitle = null, openMyAquarium, onClose }) {
+  function PlayerCard({ p, viewerTitle = null, openMyAquarium, onClose, exitAll }) {
+    /* 수족관 구경 → 댓글 단 사람 → 또 구경… 으로 겹쳐 들어가도 '나가기' 한 번에 처음 자리로 (2026-12-23).
+       맨 처음 연 카드가 exitAll 을 만들고, 안쪽 카드·수족관에 그대로 넘긴다 */
+    let exitAllVisits = exitAll ?? (() => { setVisitAq(!1); onClose(); });
     let stageRef = H.useRef(null),
       charRef = H.useRef(null),
       [realTip, setRealTip] = H.useState(null);
@@ -31779,6 +31782,7 @@ Error generating stack: ` +
               ownerName: p.nickname,
               viewerTitle,
               onClose: () => setVisitAq(!1),
+              onExitAll: exitAllVisits,
             }),
         ],
       }),
