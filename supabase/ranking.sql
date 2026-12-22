@@ -177,15 +177,15 @@ as $$
       --   낚시하는김대리(순번 4)만 시간이 아니라 이번 주 낚시 수에 비례: 150마리마다 1점, 최대 18점 (2026-12-23)
       case when r2.id = '118e3cdd-9fda-4b45-8b70-708503b3564c'::uuid and floor((extract(epoch from now()) + 259200) / 604800)::int = 2973 then
         least(50, 30 + floor(20 * greatest(0, extract(epoch from now()) - 1797855726) / (1798416000 - 1797855726)))::int
-      when ai_bk.k = 4 then least(18, r2.week_catches / 150)
+      when r2.id = '0d7ff288-9a86-4907-9b04-e86db43a8bf2'::uuid then least(18, r2.week_catches / 150)
       when ai_bk.k is not null then
         floor((array[50, 42, 34, 26])[ai_bk.k + 1] * (((extract(epoch from now()) + 259200)::bigint % 604800) / 604800.0))::int
       else r2.boss_score end as boss_score,
       -- AI 5명 주간 콤보: 4명은 돌아가며 순위가 바뀌고, 낚시하는김대리(순번 4)는 늘 AI 중 맨 아래 (사람 3명 미만이면 예전 규칙 aiv — 사람 2위보다 아래)
       case when ai_bk.k is not null then
         case when hc.n < 3 then coalesce(aiv.v, r2.best_combo)
+        when r2.id = '0d7ff288-9a86-4907-9b04-e86db43a8bf2'::uuid then least(r2.week_catches, greatest(0, hc.h3 - case when hs.day = 6 then 5 else 3 end)) /* 이번 주 낚시 수보다 클 수 없음 */
         when hs.day = 6 then greatest(0, hc.h3 - 1 - ai_bk.k)
-        when ai_bk.k = 4 then greatest(0, hc.h3 - 3)
         when hs.day <= 2 and ai_bk.k = ((hs.slot + 1) % 4) and (hs.slot + 2) % 4 = 0 then hc.h1 + 1
         else greatest(0, case (hs.slot + ai_bk.k + 2) % 4
           when 0 then hc.h2 + 1
