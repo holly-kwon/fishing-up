@@ -29670,8 +29670,7 @@ Error generating stack: ` +
                           "rounded-full bg-amber-100 px-2 py-1 text-[11px] font-black text-amber-800",
                         children: [
                           A.name,
-                          " 코디",
-                          d?.hat && A.hatName ? ` + ${A.hatName}` : "",
+                          " 코디" /* 모자는 코디에 포함이라 '+ 모자' 이름은 안 붙임 */,
                         ],
                       }),
                     ["hat", "wing", "body"].map((y) => {
