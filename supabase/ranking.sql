@@ -96,19 +96,19 @@ as $$
         ) <= r.catches * 3000.0 + 5000
       )
   ),
-  -- AI 계정(AUTO_IDS 4명) 콤보: 실제 값을 쓰되 3위보다 위로는 못 올라간다.
+  -- AI 계정(AUTO_IDS 5명) 콤보: 실제 값을 쓰되 3위보다 위로는 못 올라간다.
   --   상한 = 사람(AI 제외) 중 2위 콤보 - 1 (사람이 2명 미만이면 10)
   --   실제 콤보 높은 AI부터 상한 -0 / -2 / -4, 그리고 AI끼리는 앞 AI보다 최소 1 낮게(같은 숫자 금지)
   ai as (
     select r2.id, r2.best_combo as a,
       (row_number() over (order by r2.best_combo desc, r2.id) - 1)::int as k
     from r2
-    where r2.id in ('118e3cdd-9fda-4b45-8b70-708503b3564c'::uuid, '1c08629b-b8ab-44ff-8264-75f8840fe2dd'::uuid, 'e86440a3-ee59-4106-9983-3c3dd08f9c87'::uuid, 'b9db4655-4240-4093-a4c9-ff7e50f4dd0c'::uuid)
+    where r2.id in ('118e3cdd-9fda-4b45-8b70-708503b3564c'::uuid, '1c08629b-b8ab-44ff-8264-75f8840fe2dd'::uuid, 'e86440a3-ee59-4106-9983-3c3dd08f9c87'::uuid, 'b9db4655-4240-4093-a4c9-ff7e50f4dd0c'::uuid, '0d7ff288-9a86-4907-9b04-e86db43a8bf2'::uuid)
   ),
   ai_cap as (
     select coalesce((
       select x.best_combo - 1 from r2 x
-      where x.id not in ('118e3cdd-9fda-4b45-8b70-708503b3564c'::uuid, '1c08629b-b8ab-44ff-8264-75f8840fe2dd'::uuid, 'e86440a3-ee59-4106-9983-3c3dd08f9c87'::uuid, 'b9db4655-4240-4093-a4c9-ff7e50f4dd0c'::uuid)
+      where x.id not in ('118e3cdd-9fda-4b45-8b70-708503b3564c'::uuid, '1c08629b-b8ab-44ff-8264-75f8840fe2dd'::uuid, 'e86440a3-ee59-4106-9983-3c3dd08f9c87'::uuid, 'b9db4655-4240-4093-a4c9-ff7e50f4dd0c'::uuid, '0d7ff288-9a86-4907-9b04-e86db43a8bf2'::uuid)
         and x.best_combo > 0
       order by x.best_combo desc
       offset 1 limit 1
@@ -121,11 +121,11 @@ as $$
     cross join ai_cap c
     group by a1.id
   ),
-  -- 주간 보스 랭킹용: AI 순번(0~3)과 사람 상위 3명 점수·요일(0=월 9시~ … 6=일 9시~)·12시간 칸
+  -- 주간 보스 랭킹용: AI 순번(0~4, 낚시하는김대리는 항상 맨 뒤 4)과 사람 상위 3명 점수·요일(0=월 9시~ … 6=일 9시~)·12시간 칸
   ai_bk as (
-    select r2.id, (row_number() over (order by r2.id) - 1)::int as k
+    select r2.id, (row_number() over (order by (r2.id = '0d7ff288-9a86-4907-9b04-e86db43a8bf2'::uuid), r2.id) - 1)::int as k
     from r2
-    where r2.id in ('118e3cdd-9fda-4b45-8b70-708503b3564c'::uuid, '1c08629b-b8ab-44ff-8264-75f8840fe2dd'::uuid, 'e86440a3-ee59-4106-9983-3c3dd08f9c87'::uuid, 'b9db4655-4240-4093-a4c9-ff7e50f4dd0c'::uuid)
+    where r2.id in ('118e3cdd-9fda-4b45-8b70-708503b3564c'::uuid, '1c08629b-b8ab-44ff-8264-75f8840fe2dd'::uuid, 'e86440a3-ee59-4106-9983-3c3dd08f9c87'::uuid, 'b9db4655-4240-4093-a4c9-ff7e50f4dd0c'::uuid, '0d7ff288-9a86-4907-9b04-e86db43a8bf2'::uuid)
   ),
   hs as (
     select
@@ -138,7 +138,7 @@ as $$
     from (
       select x.boss_score, row_number() over (order by x.boss_score desc, x.boss_at) as o
       from r2 x
-      where x.id not in ('118e3cdd-9fda-4b45-8b70-708503b3564c'::uuid, '1c08629b-b8ab-44ff-8264-75f8840fe2dd'::uuid, 'e86440a3-ee59-4106-9983-3c3dd08f9c87'::uuid, 'b9db4655-4240-4093-a4c9-ff7e50f4dd0c'::uuid)
+      where x.id not in ('118e3cdd-9fda-4b45-8b70-708503b3564c'::uuid, '1c08629b-b8ab-44ff-8264-75f8840fe2dd'::uuid, 'e86440a3-ee59-4106-9983-3c3dd08f9c87'::uuid, 'b9db4655-4240-4093-a4c9-ff7e50f4dd0c'::uuid, '0d7ff288-9a86-4907-9b04-e86db43a8bf2'::uuid)
         and x.boss_score > 0
     ) q
   ),
@@ -152,7 +152,7 @@ as $$
     from (
       select x.best_combo, row_number() over (order by x.best_combo desc, x.id) as o
       from r2 x
-      where x.id not in ('118e3cdd-9fda-4b45-8b70-708503b3564c'::uuid, '1c08629b-b8ab-44ff-8264-75f8840fe2dd'::uuid, 'e86440a3-ee59-4106-9983-3c3dd08f9c87'::uuid, 'b9db4655-4240-4093-a4c9-ff7e50f4dd0c'::uuid)
+      where x.id not in ('118e3cdd-9fda-4b45-8b70-708503b3564c'::uuid, '1c08629b-b8ab-44ff-8264-75f8840fe2dd'::uuid, 'e86440a3-ee59-4106-9983-3c3dd08f9c87'::uuid, 'b9db4655-4240-4093-a4c9-ff7e50f4dd0c'::uuid, '0d7ff288-9a86-4907-9b04-e86db43a8bf2'::uuid)
         and x.best_combo > 0
     ) q
   ),
@@ -166,19 +166,20 @@ as $$
       r2.lv,
       r2.exp,
       r2.catches,
-      -- AI 4명(꼬봉·미피·로드·티니핑) 주간 보스 점수 (2026-12-21 바꿈): 사람 점수와 상관없이 시간 따라 조금씩 오름
-      --   월 9시(한국 시간) 0점 → 다음 월 9시 직전에 최대. 최대는 AI 순번(id 순)대로 50 / 42 / 34 / 26점 (50점을 넘지 않음)
+      -- AI 5명(꼬봉·미피·로드·티니핑·낚시하는김대리) 주간 보스 점수 (2026-12-21 바꿈): 사람 점수와 상관없이 시간 따라 조금씩 오름
+      --   월 9시(한국 시간) 0점 → 다음 월 9시 직전에 최대. 최대는 AI 순번(id 순)대로 50 / 42 / 34 / 26 / 18점 (50점을 넘지 않음)
       --   한 번 오른 점수는 주중에 내려가지 않음. 사람 1~3위 안에 들면 AI도 보상 받음
       --   이번 주(2973주)만: 꼬봉(AUTO_IDS 첫 번째 118e3cdd…)은 2026-12-21 저녁(1797855726) 30점에서 시작해 정산 직전(1798416000) 50점까지 오름
       case when r2.id = '118e3cdd-9fda-4b45-8b70-708503b3564c'::uuid and floor((extract(epoch from now()) + 259200) / 604800)::int = 2973 then
         least(50, 30 + floor(20 * greatest(0, extract(epoch from now()) - 1797855726) / (1798416000 - 1797855726)))::int
       when ai_bk.k is not null then
-        floor((array[50, 42, 34, 26])[ai_bk.k + 1] * (((extract(epoch from now()) + 259200)::bigint % 604800) / 604800.0))::int
+        floor((array[50, 42, 34, 26, 18])[ai_bk.k + 1] * (((extract(epoch from now()) + 259200)::bigint % 604800) / 604800.0))::int
       else r2.boss_score end as boss_score,
-      -- AI 4명 주간 콤보: 보스 점수와 같은 규칙 (사람 3명 미만이면 예전 규칙 aiv — 사람 2위보다 아래)
+      -- AI 5명 주간 콤보: 4명은 돌아가며 순위가 바뀌고, 낚시하는김대리(순번 4)는 늘 AI 중 맨 아래 (사람 3명 미만이면 예전 규칙 aiv — 사람 2위보다 아래)
       case when ai_bk.k is not null then
         case when hc.n < 3 then coalesce(aiv.v, r2.best_combo)
         when hs.day = 6 then greatest(0, hc.h3 - 1 - ai_bk.k)
+        when ai_bk.k = 4 then greatest(0, hc.h3 - 3)
         when hs.day <= 2 and ai_bk.k = ((hs.slot + 1) % 4) and (hs.slot + 2) % 4 = 0 then hc.h1 + 1
         else greatest(0, case (hs.slot + ai_bk.k + 2) % 4
           when 0 then hc.h2 + 1
@@ -188,7 +189,7 @@ as $$
         end
       else r2.best_combo end as best_combo,
       r2.dex,
-      -- 주간 대어: AI 4명도 사람과 똑같이 실제 기록으로 참여 (2026-12-21)
+      -- 주간 대어: AI 5명도 사람과 똑같이 실제 기록으로 참여 (2026-12-21)
       r2.big_cm,
       r2.big_at,
       r2.boss_at,
