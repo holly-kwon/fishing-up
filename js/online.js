@@ -135,7 +135,7 @@
 
   var css =
     ".fo-gate{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:20px;" +
-    "background:#0a2a52 url(assets/bg-chobo.webp) center/cover no-repeat;font-family:Jua,system-ui,sans-serif}" +
+    "background:#0a2a52 url(assets/bg-chobo.webp?v=2) center/cover no-repeat;font-family:Jua,system-ui,sans-serif}" +
     ".fo-card{width:100%;max-width:360px;border-radius:28px;background:#eef6fc;padding:22px 20px;text-align:center;" +
     "box-shadow:0 8px 28px rgba(10,30,60,.35)}" +
     ".fo-title{font-size:28px;color:#0d2a50;margin:0}" +

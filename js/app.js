@@ -21031,7 +21031,7 @@ Error generating stack: ` +
       junk_lantern: "assets/junk_lantern.webp",
       junk_propeller: "assets/junk_propeller.webp",
     },
-    M3 = "assets/bg-chobo.webp",
+    M3 = "assets/bg-chobo.webp?v=2",
     E3 = "assets/design/bobber_outline.webp",
     T3 = "assets/bg-jaeyong.webp",
     C3 = "assets/bg-hayoung.webp",
