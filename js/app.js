@@ -16220,6 +16220,7 @@ Error generating stack: ` +
         "베테랑 낚시꾼": "⚓",
         "전설의 강태공": "🏆",
         "신화의 어신": "🔱",
+        "바다의 지배자": "🌊",
         "물고기 박사": "📘",
         "타점의 달인": "🎯",
         "피버 마스터": "🔥",
@@ -16286,6 +16287,8 @@ Error generating stack: ` +
         { id: "보석 감정사", cond: "보석마을 도감 100% 완성", ok: adm || (t.dexRewards ?? []).includes(9), prog: [(t.dexRewards ?? []).includes(9) ? 1 : 0, 1], rare: 0.05, label: "대어 확률 +5%" },
         { id: "지옥 탈출러", cond: "지옥마을 도감 100% 완성", ok: adm || (t.dexRewards ?? []).includes(10), prog: [(t.dexRewards ?? []).includes(10) ? 1 : 0, 1], gauge: 1.5, label: "초록 칸 +1.5" },
         { id: "신화의 어신", cond: "레벨 30 달성", ok: adm || t.lv >= 30, prog: [Math.min(t.lv, 30), 30], exp: 0.05, rare: 0.02, label: "경험치 +5% · 대어 +2%" },
+        /* 레벨 40 칭호 (2026-12-22) */
+        { id: "바다의 지배자", cond: "레벨 40 달성", ok: adm || t.lv >= 40, prog: [Math.min(t.lv, 40), 40], rare: 0.04, gauge: 1, label: "대어 확률 +4% · 초록 칸 +1" },
         { id: "만렙 낚시왕", cond: "레벨 50 달성 (만렙)", ok: adm || t.lv >= 50, prog: [Math.min(t.lv, 50), 50], sell: 0.05, rare: 0.03, label: "판매가 +5% · 대어 +3%" },
       ];
     },
@@ -30883,6 +30886,7 @@ Error generating stack: ` +
       "전설의 강태공": lv >= 25,
       "천 마리 낚시꾼": ct >= 1000,
       "신화의 어신": lv >= 30,
+      "바다의 지배자": lv >= 40,
     };
     if (t in rules && !rules[t]) return null;
     return t;
