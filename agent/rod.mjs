@@ -371,7 +371,8 @@ async function doPlay() {
   const shot = (n) => page.screenshot({ path: path.join(SHOTS, `play-${n}.png`) }).catch(() => {});
   try {
     await closePopups(page);
-    const minutes = rnd(15, 30);
+    const minutes = +process.env.ROD_PLAY_MIN || rnd(15, 30); // 손으로 돌릴 때 분 지정 가능 (workflow 입력 minutes)
+    const packMax = Math.max(2, Math.ceil(minutes / 15)); // 미끼는 15분당 1팩 꼴로만 (기본 2팩)
     const end = Date.now() + minutes * 60 * 1000;
     let casts = 0, catches = 0, misses = 0, stuck = 0, bought = 0, bosses = 0;
     log(`play: 시작, 약 ${Math.round(minutes)}분`);
@@ -384,7 +385,7 @@ async function doPlay() {
       // 미끼 떨어짐 창: 아껴 쓰기 — 판당 최대 2팩, 돈 모자라면 먼저 팔고, 그래도 없으면 끝
       const buy = await page.$('button[aria-label$=" 20개 사기"]');
       if (buy && (await buy.isVisible())) {
-        if (bought >= 2) { log("play: 미끼 이번 판 몫(2팩) 다 씀 → 끝"); break; }
+        if (bought >= packMax) { log(`play: 미끼 이번 판 몫(${packMax}팩) 다 씀 → 끝`); break; }
         if (await buy.isDisabled()) {
           await closePopups(page);
           if (!(await sellAll(page))) { log("play: 미끼 살 돈도 팔 것도 없음 → 끝"); break; }
