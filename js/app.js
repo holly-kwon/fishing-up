@@ -28742,6 +28742,7 @@ Error generating stack: ` +
                           r.jsx("button", { type: "button", "aria-label": "미끼 줄이기", onClick: () => setCnt(Math.max(1, useCnt - 1)), style: { minHeight: 0, width: 30, height: 30, borderRadius: 999, border: "2px solid #c2873a", background: "#fff" }, children: "−" }),
                           r.jsx("span", { children: `미끼 ${useCnt}개 · ${Math.round((useCnt * 20) / 6) / 10}시간` }),
                           r.jsx("button", { type: "button", "aria-label": "미끼 늘리기", onClick: () => setCnt(Math.min(maxCnt, useCnt + 1)), style: { minHeight: 0, width: 30, height: 30, borderRadius: 999, border: "2px solid #c2873a", background: "#fff" }, children: "+" }),
+                          r.jsx("button", { type: "button", "aria-label": "미끼 최대", onClick: () => setCnt(maxCnt), style: { minHeight: 0, height: 30, padding: "0 10px", borderRadius: 999, border: "2px solid #c2873a", background: "#fff", color: "#c2873a", fontSize: 12, fontWeight: 900 }, children: "최대" }),
                         ],
                       }),
                     r.jsx("div", {
