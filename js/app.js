@@ -21601,8 +21601,8 @@ Error generating stack: ` +
         Dt((v) => (isEvZ(v.zone) && (v.zone = topZone(v.lv)), v));
         return;
       }
-      /* "오늘 하루 열지 않기"를 누른 날이 아니면 접속할 때마다 띄움 */
-      if (si.on && e.santaPopDay !== si.day) setSantaPop(!0);
+      /* "오늘 하루 열지 않기"를 누른 날이 아니면 접속할 때마다 띄움. 이벤트를 완료한 사람에게는 안 띄움 (모든 이벤트 공통) */
+      if (si.on && e.santaPopDay !== si.day && !evDone(e, si)) setSantaPop(!0);
     }, [!!e]);
     /* 생일 버프 안내: 그날 처음 접속할 때 한 번 */
     H.useEffect(() => {
@@ -27980,6 +27980,14 @@ Error generating stack: ` +
   /* 지금(또는 다음) 이벤트의 이름·그림·프레임 */
   function evConf() {
     return EV_CONF[santaInfo().kind];
+  }
+  /* 이벤트 완료 = 그 이벤트 프레임을 받았고, 출석 도장이 있는 이벤트(새해)는 오늘 찍을 도장도 없음 (2026-12-23).
+     EV_CONF 에 새 이벤트를 넣으면 flag 로 똑같이 적용됨 */
+  function evDone(t, si = santaInfo()) {
+    if (!t?.[EV_CONF[si.kind].flag]) return !1;
+    if (si.kind !== "ny") return !0;
+    let days = nyAttDays(t, si);
+    return days.length >= NY_ATT.length || days.includes(si.day);
   }
   /* sound.js 가 이벤트 마을 음악(산타/새해)을 고를 때 씀 */
   window.FEvKind = () => santaInfo().kind;
