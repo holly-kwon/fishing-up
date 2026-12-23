@@ -31912,7 +31912,8 @@ Error generating stack: ` +
     let out = [], top = Math.min(50, v.lv ?? 1),
       txt = (s, pre) => {
         let t = `${pre} ${s.c.replace(/ \((열린 뒤|져도 돼요)\)$/, "")}`, val = storyVal(v, s), g = storyGoal(s);
-        if (g > 1 && !["bobberLv", "rod", "house"].includes(s.d.t)) t += ` (${Math.min(val, g)}/${g})`;
+        if (s.d.t === "fcm") t += ` (${val >= g ? 1 : 0}/1)`; /* 크기(cm)를 19/20 으로 쓰면 마릿수로 보여서 0/1 (2026-12-23) */
+        else if (g > 1 && !["bobberLv", "rod", "house"].includes(s.d.t)) t += ` (${Math.min(val, g)}/${g})`;
         return fits3(t) ? t : `${pre} ${STORY_CH[s.ch - 1]?.zone ?? ""} 이야기`;
       };
     let n = storyClaimN(v);
