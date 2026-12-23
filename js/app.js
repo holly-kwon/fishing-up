@@ -21292,6 +21292,10 @@ Error generating stack: ` +
       rankMail: null,
       weeklyBig: null,
       bigMail: null,
+      comboMail: null,
+      comboLastWeek: null,
+      comboLastPos: null,
+      comboLastN: null /* 주간 콤보 (정산 우편에 씀) */,
       bigLastWeek: null,
       bigLastPos: null,
       rankLastScore: null /* 주간 보스 점수 (정산 우편에 씀) */,
@@ -22260,6 +22264,16 @@ Error generating stack: ` +
       bigMe = bigQ.data?.players?.find((p) => p.is_me),
       curBigRank = bigMe && Number(bigMe.big_cm) > 0 ? bigMe.rank : null,
       curBigCm = bigMe && Number(bigMe.big_cm) > 0 ? Number(bigMe.big_cm) : null,
+      /* 주간 콤보 내 순위 (기록이 있을 때만) */
+      comboQ = Ys({
+        queryKey: ["ranking", "combo"],
+        queryFn: () => pr.getRanking({ sort: "combo" }),
+        enabled: !!window.FOnline?.user && !window.FOnline?.isGuest,
+        staleTime: 45000,
+      }),
+      comboMe = comboQ.data?.players?.find((p) => p.is_me),
+      curComboN = comboMe && Number(comboMe.best_combo) > 0 ? Number(comboMe.best_combo) : null,
+      curComboRank = curComboN != null ? comboMe.rank : null,
       [rankChanged, setRankChanged] = H.useState(!1);
     H.useEffect(() => {
       if (e) {
@@ -22331,6 +22345,22 @@ Error generating stack: ` +
       });
       if (win) Se(`🐟 주간 대어 대회 ${pos}위${e.bigLastCm ? ` (${e.bigLastCm}cm)` : ""}! 우편함에서 특수 미끼를 받아요`);
     }, [bigQ.isSuccess, curBigRank, curBigCm, !!e]);
+    /* 주간 콤보 정산: 지난주 마지막으로 본 순위가 1~3위면 이번 주 우편으로 도감 미끼 (2026-12-23) */
+    H.useEffect(() => {
+      if (!e || !comboQ.isSuccess) return;
+      let wk = currentRankWeek();
+      if (e.comboLastWeek === wk && e.comboLastPos === curComboRank && (curComboN == null || e.comboLastN === curComboN)) return;
+      let win = e.comboLastWeek != null && e.comboLastWeek < wk && e.comboLastPos >= 1 && e.comboLastPos <= 3,
+        pos = e.comboLastPos;
+      Dt((Z) => {
+        if (win) Z.comboMail = { week: wk, pos, n: e.comboLastN ?? null };
+        Z.comboLastWeek = wk;
+        Z.comboLastPos = curComboRank;
+        Z.comboLastN = curComboN;
+        return Z;
+      });
+      if (win) Se(`🎯 주간 콤보 ${pos}위${e.comboLastN ? ` (${e.comboLastN}콤보)` : ""}! 우편함에서 도감 미끼를 받아요`);
+    }, [comboQ.isSuccess, curComboRank, curComboN, !!e]);
     /* 피싱상자(만렙 뒤 1바퀴마다) 받으면 알림 */
     const boxSeen = H.useRef(null);
     H.useEffect(() => {
@@ -26374,7 +26404,7 @@ Error generating stack: ` +
                         padding: "3px 8px",
                         wordBreak: "keep-all",
                       },
-                      children: "매주 월 09:00 초기화 · 보스 1~3위 👑프레임",
+                      children: r.jsx(RankSub, {}),
                     }),
                 ],
               }),
@@ -28312,7 +28342,9 @@ Error generating stack: ` +
   /* 주간 대어 대회 (2026-12-21): 매주 한 종을 주차 번호로 골라 모두에게 같게 보여 줌.
      초보~예리마을(1~4)의 일반·고급 중 희귀종이 아닌 물고기만. 점수 = 이번 주에 낚시로 잡은 그 물고기 최대 cm (통발 제외)
      정산은 주간 랭킹과 같은 월요일 9시, 1~3위에게 우편으로 특수 미끼 10/6/3 */
-  const BIG_PRIZE = [10, 6, 3];
+  const BIG_PRIZE = [10, 6, 3],
+    /* 주간 콤보 1~3위: 도감 미끼 (2026-12-23) */
+    COMBO_PRIZE = [20, 12, 6];
   let BIG_POOL = null;
   function bigFish(wk) {
     if (!BIG_POOL) BIG_POOL = rs.filter((f) => f.zone >= 1 && f.zone <= 4 && (f.grade === "일반" || f.grade === "고급") && !f.rareSp);
@@ -28527,6 +28559,20 @@ Error generating stack: ` +
       specialBait: n,
     };
   }
+  /* 주간 콤보 1~3위 우편 */
+  function comboPrizeMail(rm) {
+    let wkStart = rm.week * 604800000 - 3 * 86400000,
+      md = (ms2) => { let d = new Date(ms2 + 32400000); return `${d.getUTCMonth() + 1}월 ${d.getUTCDate()}일`; },
+      n = COMBO_PRIZE[rm.pos - 1] ?? 0;
+    return {
+      id: "rank_combo_" + rm.week,
+      title: `🎯 주간 콤보 랭킹 ${rm.pos}위 달성!`,
+      desc: `지난주(${md(wkStart - 7 * 86400000)}~${md(wkStart - 86400000).replace(/^\d+월 /, "")}) 주간 콤보 랭킹에서 ${rm.n ? `${rm.n}콤보로 ` : ""}${rm.pos}위를 했어요.\n축하 선물로 도감 미끼 ${n}개를 보내드려요.`,
+      untilLabel: `${md(wkStart + 6 * 86400000)}(일)까지`,
+      untilMs: kstDayEnd(wkStart + 6 * 86400000),
+      dexBait: n,
+    };
+  }
   /* 우편 남은 기간 글자 (2026-12-21): 마지막 날 밤 12시(한국 시간)까지 남은 시간 */
   function kstDayEnd(ms2) {
     let d = new Date(ms2 + 32400000);
@@ -28559,6 +28605,7 @@ Error generating stack: ` +
       /* fromHour: 첫날 이 시각(한국 시간)부터 보임 */
       l = MAIL_LIST.filter((m) => md >= m.from && md <= m.until && !(m.fromHour && md === m.from && hr < m.fromHour) && (t?.bornAt ?? 0) <= mailSentAt(m)); /* 보낸 뒤에 만든 캐릭터는 못 받음 (2026-12-23) */
     if (t?.bigMail && t.bigMail.week === currentRankWeek()) l = [bigPrizeMail(t.bigMail), ...l];
+    if (t?.comboMail && t.comboMail.week === currentRankWeek()) l = [comboPrizeMail(t.comboMail), ...l];
     return t?.rankMail && t.rankMail.week === currentRankWeek() ? [rankCrownMail(t.rankMail), ...l] : l;
   }
   function unclaimedMailCount(t) {
@@ -28695,6 +28742,7 @@ Error generating stack: ` +
                       if (picked.coins) v.coins = (v.coins ?? 0) + picked.coins;
                       if (picked.crownWeek) ((v.rankCrown = !0), (v.rankCrownWeek = picked.crownWeek));
                       if (picked.specialBait) v.specialBait = (v.specialBait ?? 0) + picked.specialBait;
+                      if (picked.dexBait) v.dexBait = (v.dexBait ?? 0) + picked.dexBait;
                       if (picked.santaBait) {
                         if (!v.baits) v.baits = {};
                         v.baits[picked.evZ ?? 91] = baitOf(v, picked.evZ ?? 91) + picked.santaBait;
@@ -28705,7 +28753,7 @@ Error generating stack: ` +
                     say(
                       picked.crownWeek
                         ? "👑 랭킹 왕관 프레임을 받았어요! 프로필 프레임에서 착용해요"
-                        : `🎁 우편 선물을 받았어요! (${[picked.coins && `+${picked.coins.toLocaleString()}코인`, picked.santaBait && `${BAIT[picked.evZ ?? 91].name} ${picked.santaBait}개`, picked.specialBait && `특수 미끼 ${picked.specialBait}개`].filter(Boolean).join(" · ")})`,
+                        : `🎁 우편 선물을 받았어요! (${[picked.coins && `+${picked.coins.toLocaleString()}코인`, picked.santaBait && `${BAIT[picked.evZ ?? 91].name} ${picked.santaBait}개`, picked.specialBait && `특수 미끼 ${picked.specialBait}개`, picked.dexBait && `도감 미끼 ${picked.dexBait}개`].filter(Boolean).join(" · ")})`,
                     );
                     setPicked(null);
                   },
@@ -32143,6 +32191,18 @@ Error generating stack: ` +
     ["combo", "주간 콤보"],
     ["big", "주간 대어"],
   ];
+  /* 랭킹 창 제목 옆 보상 안내: 고른 탭에 맞춰 바뀜 (Z3 이 rank-tab 이벤트로 알려 줌) */
+  var rankTabNow = "boss_score";
+  function RankSub() {
+    let [k, setK] = H.useState(rankTabNow);
+    H.useEffect(() => {
+      let f = () => setK(rankTabNow);
+      f();
+      window.addEventListener("rank-tab", f);
+      return () => window.removeEventListener("rank-tab", f);
+    }, []);
+    return r.jsxs(r.Fragment, { children: ["매주 월 09:00 초기화", r.jsx("br", {}), k === "combo" ? `콤보 1~3위 도감 미끼 ${COMBO_PRIZE.join("/")}개` : k === "big" ? `대어 1~3위 특수 미끼 ${BIG_PRIZE.join("/")}개` : "보스 1~3위 👑프레임"] });
+  }
   /* 랭킹에서 다른 플레이어를 누르면 뜨는 정보 팝업: 지금 코디한 모습 + 기본 기록 */
   /* 그림에서 낚싯대 끝 고리(오른쪽 위 첫 불투명 픽셀) 찾기 — 게임 화면과 같은 계산 */
   function popFindTip(im) {
@@ -33093,6 +33153,7 @@ Error generating stack: ` +
     let isGuest = !!window.FOnline?.isGuest,
       [sort, setSort] = H.useState(() => { let k = RANK_OPEN_TAB ?? "boss_score"; RANK_OPEN_TAB = null; return k; }),
       [pick, setPick] = H.useState(null),
+      _tab = H.useEffect(() => { rankTabNow = sort; window.dispatchEvent(new Event("rank-tab")); }, [sort]),
       [rankDelta, setRankDelta] = H.useState({}),
       q = Ys({
         queryKey: ["ranking", sort],
@@ -33311,7 +33372,6 @@ Error generating stack: ` +
                     r.jsx("div", { className: "text-[11px] font-bold text-slate-500", children: "이번 주 대어 대회" }),
                     r.jsx("div", { className: "font-black text-slate-800", style: { fontSize: 15 }, children: `${bf.name} (${zn})` }),
                     r.jsx("div", { className: "text-[11px] font-bold text-slate-500", children: `${bf.minCm}~${bf.maxCm}cm · 내 기록 ${my > 0 ? my + "cm" : "없음"}` }),
-                    r.jsx("div", { className: "text-[11px] font-bold", style: { color: "#b45309" }, children: `월요일 9시 정산 · 1~3위 특수 미끼 ${BIG_PRIZE.join("/")}개 (통발은 제외)` }),
                   ],
                 }),
               ],
