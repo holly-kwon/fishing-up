@@ -29157,11 +29157,12 @@ Error generating stack: ` +
           }
           res.kept = k - done;
           if (done > 0) {
-            let s1 = storyTrFirst(v);
+            let s1 = storyTrFirst(v),
+              left = s1 ? storyGoal(s1) - storyVal(v, s1) : 0;
             wqFix(v).tr += done;
             stInc(v, "tr", done, v.trap?.z);
-            /* 스토리 첫 수확은 어떤 통발이든 그 마을 1번으로 */
-            if (s1 && v.trap?.z !== s1.ch) v.st.zc[s1.ch] = { ...(v.st.zc[s1.ch] ?? {}), tr: (v.st.zc[s1.ch]?.tr ?? 0) + 1 };
+            /* 스토리 차례의 수확은 어떤 통발이든 그 마을 수확으로 */
+            if (s1 && v.trap?.z !== s1.ch) v.st.zc[s1.ch] = { ...(v.st.zc[s1.ch] ?? {}), tr: (v.st.zc[s1.ch]?.tr ?? 0) + Math.min(done, left) };
           }
           v.trap.caught = list.slice(done);
           if (z) {
@@ -31636,20 +31637,26 @@ Error generating stack: ` +
   /* 시작값 적기: 지금 차례인 숫자 미션 중 시작값이 없는 것 → 지금 값. story.s1 (v408 마을별로 바꾸며 s0 → s1; 물고기·판매 등 마을과 상관없는 미션은 s0 시작값을 이어 씀) */
   const STORY_ZT = ["catch", "junk", "pf", "boss", "tr", "combo", "miss", "grade", "jid", "streak"];
   const storyGiftDue = (v, c) => !!c.d.g && !v.story.g?.[storyKey(c)] && !storyOk(v, c);
-  /* 통발 수확 스토리 (2026-12-23): 첫 1번은 기다리지 않게 (통발은 나가 있는 시간만 쌓여서 20분을 나가 있어야 했음).
-     차례가 됐는데 아직 0번이면 통발에 바로 하나 들어와 있고, 그 1번은 기본 통발·다른 마을 미끼여도 셈. 나머지는 예전 그대로 */
+  /* 통발 수확 스토리 (2026-12-23): 기다리지 않게 (통발은 나가 있는 시간만 쌓여서 계속 접속한 사람은 스토리가 막혔음).
+     차례가 되면 남은 횟수만큼 통발에 바로 들어와 있고, 그 수확은 기본 통발·다른 마을 미끼여도 셈 */
   function storyTrFirst(v) {
     if (!v?.story?.s1) return null;
     for (let L = TRAP_LV; L <= Math.min(50, v.lv ?? 1); L++) {
       let c = storyCur(v, L);
-      if (c && c.d.t === "tr" && v.story.s1[storyKey(c)] && storyVal(v, c) === 0) return c;
+      if (c && c.d.t === "tr" && v.story.s1[storyKey(c)] && !storyOk(v, c)) return c;
     }
     return null;
   }
-  const trapFirstDue = (v) => !!v?.trap && trapReady(v) === 0 && !!storyTrFirst(v);
+  /* 지금 바로 채워 줄 개수 (이미 그만큼 있거나 스토리 차례가 아니면 0). 미끼 통발은 넣은 미끼 수까지만 */
+  const trapFirstDue = (v) => {
+    let c = v?.trap ? storyTrFirst(v) : null;
+    if (!c) return 0;
+    let n = Math.min(storyGoal(c) - storyVal(v, c), v.trap.z ? v.trap.n : TRAP_MAX);
+    return trapReady(v) < n ? n : 0;
+  };
   function storyStartFix(v) {
     if (!v?.story) return !1;
-    if (trapFirstDue(v)) v.trap = { ...v.trap, at: trapNow(v.trap) - TRAP_STEP };
+    if (trapFirstDue(v)) v.trap = { ...v.trap, at: trapNow(v.trap) - trapFirstDue(v) * TRAP_STEP };
     let first = !v.story.s1, ch = !1, s1 = { ...(v.story.s1 ?? {}) };
     for (let L = 1; L <= Math.min(50, v.lv ?? 1); L++) {
       let c = storyCur(v, L), k;
@@ -31673,7 +31680,7 @@ Error generating stack: ` +
   }
   /* 이번에 미리 받을 미끼 안내 글 (없으면 "") */
   const storyGiftMsg = (v) => {
-    if (trapFirstDue(v)) return "통발에 하나 들어왔어요! 수확해 보세요";
+    if (trapFirstDue(v)) return `통발에 ${trapFirstDue(v)}개 들어왔어요! 수확해 보세요`;
     for (let L = 1; L <= Math.min(50, v?.lv ?? 1); L++) {
       let c = storyCur(v, L), g = c?.d.g;
       if (c && g && storyGiftDue(v, c)) return g.bg ? "👑 보스 게이지를 가득 채웠어요!" : `🎁 스토리 선물! ${[g.sp && `특수 미끼 ${g.sp}개`, g.dx && `도감 미끼 ${g.dx}개`].filter(Boolean).join(" · ")}를 받았어요`;
