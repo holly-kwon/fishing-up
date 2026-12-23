@@ -22808,6 +22808,7 @@ Error generating stack: ` +
         if (
           ((Z.bossGauge = Math.min(20, Z.bossGauge + 1)),
           (Z.perChar[Z.char].catches += 1),
+          stInc(Z, "c"),
           (Z.perChar[Z.char].bestCombo = Math.max(
             Z.perChar[Z.char].bestCombo ?? 0,
             Z.combo,
@@ -23106,6 +23107,7 @@ Error generating stack: ` +
           return (
             (yt.bossGauge = isLocalTest ? 20 : 0),
             (yt.bossKills = (yt.bossKills ?? 0) + 1),
+            stInc(yt, "bk"),
             (wqFix(yt).bs += 1),
             (yt.bossScore = (yt.bossScore ?? 0) + bt.pts),
             (yt.weeklyBossScore = (yt.weeklyBossScore ?? 0) + bt.pts),
@@ -28965,7 +28967,7 @@ Error generating stack: ` +
             } else {
               v.coins += it.c;
               if (!v.junkDex.includes(it.j)) v.junkDex.push(it.j);
-              stInc(v, "jk");
+              stInc(v, "jk", 1, v.trap?.z);
               res.junk.push(it.j);
               res.coins += it.c;
               addExp(v, baseExp);
@@ -28974,7 +28976,7 @@ Error generating stack: ` +
             done++;
           }
           res.kept = k - done;
-          if (done > 0) ((wqFix(v).tr += done), stInc(v, "tr", done));
+          if (done > 0) ((wqFix(v).tr += done), stInc(v, "tr", done, v.trap?.z));
           v.trap.caught = list.slice(done);
           if (z) {
             v.trap.n -= done;
@@ -31231,7 +31233,19 @@ Error generating stack: ` +
     STORY_WHO = ["등대지기 할아버지", "여울", "별배달부", "고래수염 선장", "루나", "깜빡이", "토토 아저씨", "냄비 셰프", "반짝 할머니", "염라대왕"],
     STORY_SHARE = { 2: [0.4, 0.6], 3: [0.25, 0.3, 0.45], 4: [0.15, 0.2, 0.25, 0.4] },
     stOf = (v) => v?.st ?? {},
-    stInc = (v, k, n = 1) => ((v.st = { ...(v.st ?? {}) }), (v.st[k] = (v.st[k] ?? 0) + n), v),
+    /* 마을별 기록 (2026-12-23): 스토리 숫자 미션은 그 스토리 마을에서 한 것만 셈. c 낚기·pf·jk 잡동사니·cb 콤보·bk 보스·tr 통발 → st.zc[마을][키] */
+    ST_ZK = ["c", "pf", "jk", "cb", "bk", "tr"],
+    stInc = (v, k, n = 1, z) => {
+      v.st = { ...(v.st ?? {}) };
+      v.st[k] = (v.st[k] ?? 0) + n;
+      if (ST_ZK.includes(k)) {
+        let zz = z ?? v.zone ?? 1;
+        v.st.zc = { ...(v.st.zc ?? {}) };
+        v.st.zc[zz] = { ...(v.st.zc[zz] ?? {}) };
+        v.st.zc[zz][k] = (v.st.zc[zz][k] ?? 0) + n;
+      }
+      return v;
+    },
     storyKey = (s) => `${s.lv}-${s.i}`,
     storyOfLv = (L) => STORY.filter((s) => s.lv === L),
     storySnap = (v) => ({ c: growCatch(v), pf: stOf(v).pf ?? 0, tr: stOf(v).tr ?? 0, bk: v.bossKills ?? 0, jk: stOf(v).jk ?? 0, gb: stOf(v).gb ?? 0 }),
@@ -31246,40 +31260,41 @@ Error generating stack: ` +
      (예전엔 누적이라 차례가 되자마자 완료로 떴다) */
   const STORY_CNT = ["catch", "sold", "junk", "pf", "boss", "tr", "combo", "lk", "gb", "av", "fcnt", "fsum", "fall", "fany"];
   function storyRawN(v, s) {
-    let st = stOf(v), d = s.d;
+    let st = stOf(v), d = s.d, zc = st.zc?.[s.ch] ?? {};
     switch (d.t) {
-      case "catch": return [growCatch(v)];
+      /* 그 스토리 마을(장 번호 = 마을 번호)에서 한 것만 */
+      case "catch": return [zc.c ?? 0];
       case "sold": return [growSold(v)];
-      case "junk": return [st.jk ?? 0];
-      case "pf": return [st.pf ?? 0];
-      case "boss": return [v.bossKills ?? 0];
-      case "tr": return [st.tr ?? 0];
-      case "combo": return [st.cb ?? 0];
+      case "junk": return [zc.jk ?? 0];
+      case "pf": return [zc.pf ?? 0];
+      case "boss": return [zc.bk ?? 0];
+      case "tr": return [zc.tr ?? 0];
+      case "combo": return [zc.cb ?? 0];
       case "lk": return [st.lk ?? 0];
       case "gb": return [st.gb ?? 0];
       case "av": return [st.av ?? 0];
       default: return d.f.map((nm) => storyFs(v, nm).count ?? 0);
     }
   }
-  /* 시작값 적기: 지금 차례인 숫자 미션 중 시작값이 없는 것. 처음(이 버전 전 저장)엔 레벨이 열린 순간 기록(b)이 있으면 그걸로, 없으면 지금 값 */
+  /* 시작값 적기: 지금 차례인 숫자 미션 중 시작값이 없는 것 → 지금 값. story.s1 (v408 마을별로 바꾸며 s0 → s1; 물고기·판매 등 마을과 상관없는 미션은 s0 시작값을 이어 씀) */
+  const STORY_ZT = ["catch", "junk", "pf", "boss", "tr", "combo"];
   function storyStartFix(v) {
     if (!v?.story) return !1;
-    let first = !v.story.s0, ch = !1, s0 = { ...(v.story.s0 ?? {}) };
+    let first = !v.story.s1, ch = !1, s1 = { ...(v.story.s1 ?? {}) };
     for (let L = 1; L <= Math.min(50, v.lv ?? 1); L++) {
-      let c = storyCur(v, L);
-      if (!c || !STORY_CNT.includes(c.d.t) || s0[storyKey(c)]) continue;
-      let raw = storyRawN(v, c), b = v.story.b?.[L] ?? {}, bk = { catch: "c", pf: "pf", boss: "bk", tr: "tr", junk: "jk", gb: "gb" }[c.d.t];
-      s0[storyKey(c)] = first && bk && b[bk] != null ? [Math.min(raw[0], b[bk])] : raw;
+      let c = storyCur(v, L), k;
+      if (!c || !STORY_CNT.includes(c.d.t) || s1[(k = storyKey(c))]) continue;
+      s1[k] = first && !STORY_ZT.includes(c.d.t) && v.story.s0?.[k] ? v.story.s0[k] : storyRawN(v, c);
       ch = !0;
     }
     if (first) ch = !0;
-    if (ch) v.story.s0 = s0;
+    if (ch) v.story.s1 = s1;
     return ch;
   }
   const storyStartNeed = (v) => {
     if (!v?.story) return !1;
-    if (!v.story.s0) return !0;
-    for (let L = 1; L <= Math.min(50, v.lv ?? 1); L++) { let c = storyCur(v, L); if (c && STORY_CNT.includes(c.d.t) && !v.story.s0[storyKey(c)]) return !0; }
+    if (!v.story.s1) return !0;
+    for (let L = 1; L <= Math.min(50, v.lv ?? 1); L++) { let c = storyCur(v, L); if (c && STORY_CNT.includes(c.d.t) && !v.story.s1[storyKey(c)]) return !0; }
     return !1;
   };
   function storyVal(v, s) {
@@ -31288,7 +31303,7 @@ Error generating stack: ` +
       b = v.story?.b?.[s.lv] ?? {},
       since = (cur, k) => Math.max(0, cur - (d.s ? (b[k] ?? cur) : 0));
     if (STORY_CNT.includes(d.t)) {
-      let s0 = v.story?.s0?.[storyKey(s)];
+      let s0 = v.story?.s1?.[storyKey(s)];
       if (!s0) return 0;
       let df = storyRawN(v, s).map((x, k) => Math.max(0, x - (s0[k] ?? x)));
       if (d.t === "fall") return Math.min(...df);
@@ -31424,7 +31439,7 @@ Error generating stack: ` +
     let out = [], top = Math.min(50, v.lv ?? 1),
       txt = (s, pre) => {
         let t = `${pre} ${s.c.replace(/ \(열린 뒤\)$/, "")}`, val = storyVal(v, s), g = storyGoal(s);
-        if (g > 1 && !["combo", "bobberLv", "rod", "house"].includes(s.d.t)) t += ` (${Math.min(val, g)}/${g})`;
+        if (g > 1 && !["bobberLv", "rod", "house"].includes(s.d.t)) t += ` (${Math.min(val, g)}/${g})`;
         return fits3(t) ? t : `${pre} ${STORY_CH[s.ch - 1]?.zone ?? ""} 이야기`;
       };
     let n = storyClaimN(v);
@@ -31437,7 +31452,12 @@ Error generating stack: ` +
         let s = storyCur(v, L);
         if (s && !storyOk(v, s)) { pick = s; break; }
       }
-    if (pick && !storyOk(v, pick) && (!fishOnly || ST_FISHING.includes(pick.d.t))) out.push(txt(pick, "진행 스토리:"));
+    if (pick && !storyOk(v, pick) && (!fishOnly || ST_FISHING.includes(pick.d.t))) {
+      /* 그 마을에서만 세는 미션인데 다른 마을에 있으면 (2026-12-23) */
+      let zn = STORY_CH[pick.ch - 1]?.zone ?? "";
+      if ([...STORY_ZT, "fcnt", "fcm", "fall", "fany", "fsum"].includes(pick.d.t) && (v.zone ?? 1) !== pick.ch) out.push(`${zn} 스토리 하는 중이야! ${zn}에 가야 진행돼`);
+      else out.push(txt(pick, "진행 스토리:"));
+    }
     return out;
   }
   /* 스토리 경험치: 배율 없이 그대로 (만렙 바퀴 처리는 Yr 와 같음) */
