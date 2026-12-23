@@ -25771,7 +25771,8 @@ Error generating stack: ` +
             guestAsk &&
               r.jsx("div", {
                 className:
-                  "fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-5 font-sans",
+                  "fixed inset-0 flex items-center justify-center bg-black/45 p-5 font-sans",
+                style: { zIndex: 8000 } /* z-50 은 css 에 없어서 창이 캐릭터 뒤에 깔리고 버튼이 안 눌렸다 (2026-12-23) */,
                 children: r.jsxs("div", {
                   className:
                     "w-full max-w-[320px] rounded-3xl bg-[#eef6fc] p-5 text-center shadow-2xl border-2 border-white",
