@@ -29383,37 +29383,37 @@ Error generating stack: ` +
     let picker = r.jsxs("div", {
                   style: card,
                   children: [
-                    r.jsx("div", { className: "text-[13px] font-black", style: { color: "#5b3a12" }, children: "미끼 넣기" }),
+                    r.jsx("div", { className: "text-[13px] font-black", style: { color: "#5b3a12" }, children: "미끼를 넣으면 그 마을 물고기가 잡혀요" }),
                     r.jsxs("div", {
-                      className: "mt-1.5 grid grid-cols-4 gap-1.5",
+                      className: "mt-1.5 grid gap-1", style: { gridTemplateColumns: "repeat(5, minmax(0, 1fr))" },
                       children: [
                         ...zones.map((z) =>
                           r.jsxs("button", {
                             type: "button",
                             disabled: owned(z) <= 0,
                             onClick: () => (setPick(z), setCnt(Math.min(20, owned(z)))),
-                            style: { ...pillBtn(pick === z), opacity: owned(z) > 0 ? 1 : 0.4 },
-                            children: [r.jsx(rg, { size: 28, zone: z }), zoneInfo(z).name.replace("마을", ""), r.jsx("span", { style: { fontSize: 10, color: "#94a3b8" }, children: `${owned(z)}개` })],
+                            style: { ...pillBtn(pick === z), padding: "4px 2px", gap: 0, lineHeight: 1.25, opacity: owned(z) > 0 ? 1 : 0.4 },
+                            children: [r.jsx(rg, { size: 22, zone: z }), zoneInfo(z).name.replace("마을", ""), r.jsx("span", { style: { fontSize: 10, color: "#94a3b8" }, children: `${owned(z)}개` })],
                           }, "z" + z),
                         ),
                       ],
                     }),
                     pick > 0 &&
                       r.jsxs("div", {
-                        className: "mt-2 flex items-center justify-center gap-3 text-[13px] font-black",
+                        className: "mt-2 flex items-center justify-center gap-1.5 text-[12px] font-black",
                         style: { color: "#5b3a12" },
                         children: [
                           r.jsx("button", { type: "button", "aria-label": "미끼 줄이기", onClick: () => setCnt(Math.max(1, useCnt - 1)), style: { minHeight: 0, width: 30, height: 30, borderRadius: 999, border: "2px solid #c2873a", background: "#fff" }, children: "−" }),
-                          r.jsx("span", { children: `미끼 ${useCnt}개 · ${Math.round((useCnt * 20) / 6) / 10}시간` }),
+                          r.jsx("span", { children: `${useCnt}개 · ${Math.round((useCnt * 20) / 6) / 10}시간` }),
                           r.jsx("button", { type: "button", "aria-label": "미끼 늘리기", onClick: () => setCnt(Math.min(maxCnt, useCnt + 1)), style: { minHeight: 0, width: 30, height: 30, borderRadius: 999, border: "2px solid #c2873a", background: "#fff" }, children: "+" }),
                           r.jsx("button", { type: "button", "aria-label": "미끼 최대", onClick: () => setCnt(maxCnt), style: { minHeight: 0, height: 30, padding: "0 10px", borderRadius: 999, border: "2px solid #c2873a", background: "#fff", color: "#c2873a", fontSize: 12, fontWeight: 900 }, children: "최대" }),
+                          r.jsx("button", { type: "button", "aria-label": "미끼 설치", onClick: install, disabled: useCnt <= 0, style: { minHeight: 0, height: 30, padding: "0 14px", borderRadius: 999, background: "#c2873a", color: "#fff", fontSize: 12, fontWeight: 900 }, children: "설치" }),
                         ],
                       }),
-                    r.jsx("div", {
+                    pick > 0 && r.jsx("div", {
                       className: "mt-1.5 text-center text-[11px] font-bold text-slate-500",
-                      children: pick ? `${zoneInfo(pick).name} 물고기 · 일반 70% · 고급 22% · 레어 7% · 에픽 1% + 경험치` : "미끼를 넣으면 그 마을 물고기가 잡혀요",
+                      children: pick ? `일반 70% · 고급 22% · 레어 7% · 에픽 1% + 경험치` : "",
                     }),
-                    r.jsx(Qt, { ariaLabel: "통발 설치", disabled: !pick || useCnt <= 0, className: "mt-2.5 w-full py-2.5 text-[14px]", onClick: install, children: ready > 0 ? "수확하고 미끼 설치" : "미끼 설치" }),
                   ],
                 });
     return r.jsx("div", {
@@ -29427,11 +29427,17 @@ Error generating stack: ` +
         children: [
           r.jsx("button", { type: "button", "aria-label": "닫기", onClick: close, className: "absolute flex items-center justify-center", style: { top: 8, right: 10, width: 32, height: 32, minHeight: 0, borderRadius: 999, background: "#fff", border: "2px solid #c2873a", color: "#7a4a17", fontWeight: 900 }, children: "✕" }),
           r.jsxs("div", {
-            className: "flex flex-col items-center",
+            className: "flex items-center",
+            style: { gap: 8, paddingRight: 34 },
             children: [
-              r.jsx("img", { src: Ot.trap, alt: "", style: { width: 76, height: 76, objectFit: "contain" } }),
-              r.jsx("div", { className: "text-[20px] font-black", style: { color: "#5b3a12", fontFamily: "Jua, system-ui, sans-serif" }, children: "통발" }),
-              r.jsx("div", { className: "text-[11px] font-bold text-slate-500", children: "게임 밖에 있는 동안 20분마다 1번 수확 · 최대 24번(8시간)" }),
+              r.jsx("img", { src: Ot.trap, alt: "", style: { width: 46, height: 46, objectFit: "contain", flexShrink: 0 } }),
+              r.jsxs("div", {
+                className: "min-w-0 text-left",
+                children: [
+                  r.jsx("div", { className: "text-[18px] font-black", style: { lineHeight: 1.2, color: "#5b3a12", fontFamily: "Jua, system-ui, sans-serif" }, children: "통발" }),
+                  r.jsx("div", { className: "text-[11px] font-bold text-slate-500", style: { lineHeight: 1.3, wordBreak: "keep-all" }, children: "게임 밖에서 20분마다 1번 · 최대 24번(8시간)" }),
+                ],
+              }),
             ],
           }),
           got
@@ -29515,9 +29521,15 @@ Error generating stack: ` +
                         className: "mt-2 rounded-xl p-1.5",
                         style: { background: "#fbf6ea", border: "1.5px dashed #e8dcc4" },
                         children: [
-                          r.jsx("div", { className: "text-[11px] font-black", style: { color: "#7a4a17" }, children: `잡힌 것 ${caught.length} · 경험치 +${Rt(expSum)}${caught.some((i) => i.f && ["레어", "에픽"].includes(rs.find((x) => x.id === i.f)?.grade)) ? " · ✨ 레어 이상 있음" : ""}` }),
+                          r.jsxs("div", {
+                            className: "flex items-center justify-between gap-2",
+                            children: [
+                              r.jsx("div", { className: "text-[11px] font-black", style: { color: "#7a4a17" }, children: `잡힌 것 ${caught.length} · 경험치 +${Rt(expSum)}${caught.some((i) => i.f && ["레어", "에픽"].includes(rs.find((x) => x.id === i.f)?.grade)) ? " · ✨ 레어 이상 있음" : ""}` }),
+                              !tr.z && r.jsx("button", { type: "button", "aria-label": "수확하기", onClick: () => collect(!1), style: { minHeight: 0, height: 30, padding: "0 14px", flexShrink: 0, borderRadius: 999, background: "#0ea5e9", color: "#fff", fontSize: 12, fontWeight: 900 }, children: `수확하기 (${ready})` }),
+                            ],
+                          }),
                           /* 한 줄 가로 스크롤 (순서 = 어망으로 들어가는 순서), 누르면 물고기 카드 */
-                          r.jsx("div", {
+                          !(pick > 0 && !tr.z) && r.jsx("div", {
                             className: "mt-1",
                             style: { overflowX: "auto", WebkitOverflowScrolling: "touch", maskImage: caught.length > 7 ? "linear-gradient(90deg,#000 85%,transparent)" : void 0, WebkitMaskImage: caught.length > 7 ? "linear-gradient(90deg,#000 85%,transparent)" : void 0 },
                             children: r.jsx("div", {
@@ -29536,7 +29548,7 @@ Error generating stack: ` +
                               }),
                             }),
                           }),
-                          peek >= 0 && caught[peek] &&
+                          peek >= 0 && caught[peek] && !(pick > 0 && !tr.z) &&
                             (() => {
                               let it = caught[peek],
                                 f = it.f && rs.find((x) => x.id === it.f),
@@ -29583,7 +29595,7 @@ Error generating stack: ` +
                             r.jsx("div", { className: "mt-1 text-center text-[11px] font-bold", style: { color: t.bag.length >= cap ? "#dc2626" : "#64748b" }, children: t.bag.length >= cap ? "어망이 가득 찼어요! 바로 팔기를 눌러 주세요" : `어망 남은 칸 ${cap - t.bag.length} · 바로 팔아도 도감·경험치는 들어와요` }),
                           ],
                         })
-                      : (tr.z || ready > 0) && r.jsx(Qt, { ariaLabel: "수확하기", disabled: ready <= 0, className: "mt-2.5 w-full py-2.5 text-[14px]", onClick: () => collect(!1), children: ready > 0 ? `수확하기 (${ready})` : "아직 비어 있어요" }),
+                      : tr.z > 0 && r.jsx(Qt, { ariaLabel: "수확하기", disabled: ready <= 0, className: "mt-2 w-full py-1.5 text-[13px]", onClick: () => collect(!1), children: ready > 0 ? `수확하기 (${ready})` : "아직 비어 있어요" }),
                   ],
                 })
               : (t.lv ?? 1) < TRAP_LV
