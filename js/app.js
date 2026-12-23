@@ -27208,7 +27208,7 @@ Error generating stack: ` +
     });
   }
 
-  /* 1:1 대화 목록 (2026-12-23): 수족관의 이웃 마실가기 옆 버튼. 서로 이웃만, 새 글이 있는 사람 먼저 */
+  /* 1:1 대화 목록 (2026-12-23): 수족관의 이웃 마실가기 옆 버튼. 서로 이웃만, 마지막 대화가 최신인 사람 먼저 (last_at 이 없으면 새 글 있는 사람 먼저) */
   function DmListSheet({ say, onClose }) {
     let list = useDm() ?? [],
       [cards, setCards] = H.useState(null),
@@ -27225,7 +27225,7 @@ Error generating stack: ` +
         .catch(() => on && setCards("err"));
       return () => { on = !1; };
     }, [ids]);
-    let rows = Array.isArray(cards) ? cards.map((c) => ({ ...c, un: list.find((x) => x.id === c.id) })).filter((c) => c.un).sort((a, b) => (b.un.unread ?? 0) - (a.un.unread ?? 0)) : [],
+    let rows = Array.isArray(cards) ? cards.map((c) => ({ ...c, un: list.find((x) => x.id === c.id) })).filter((c) => c.un).sort((a, b) => (Date.parse(b.un.last_at) || 0) - (Date.parse(a.un.last_at) || 0) || (b.un.unread ?? 0) - (a.un.unread ?? 0)) : [],
       note = (txt) => r.jsx("p", { style: { padding: "28px 8px", textAlign: "center", fontSize: 13, fontWeight: 700, color: "#8a7a5c", lineHeight: 1.5, wordBreak: "keep-all" }, children: txt });
     return r.jsxs("div", {
       onClick: onClose,

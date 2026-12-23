@@ -49,7 +49,7 @@ as $$
     );
 $$;
 
--- 3) 서로 이웃 목록과 안 읽은 글 수
+-- 3) 서로 이웃 목록과 안 읽은 글 수 · 마지막 대화 시각
 create or replace function public.get_dm_list()
 returns jsonb
 language plpgsql
@@ -67,6 +67,11 @@ begin
       'unread', (
         select count(*) from public.direct_messages m
         where m.receiver_id = me and m.sender_id = p.id and m.read_at is null
+          and m.created_at > now() - interval '30 days'
+      ),
+      'last_at', (
+        select max(m.created_at) from public.direct_messages m
+        where ((m.sender_id = me and m.receiver_id = p.id) or (m.sender_id = p.id and m.receiver_id = me))
           and m.created_at > now() - interval '30 days'
       )
     ))
