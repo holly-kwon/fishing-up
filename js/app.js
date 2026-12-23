@@ -32254,11 +32254,13 @@ Error generating stack: ` +
       window.addEventListener("rank-tab", f);
       return () => window.removeEventListener("rank-tab", f);
     }, []);
+    /* 숫자 사이 슬러시: 작게, 앞뒤 2px, 숫자 높이 가운데 */
+    let nums = (a) => a.flatMap((n, i) => (i ? [r.jsx("span", { style: { fontSize: 8, margin: "0 2px", opacity: 0.8, position: "relative", top: -1 }, children: "/" }, i), n] : [n]));
     /* 초기화 시각은 글자만, 보상만 박스 (2026-12-23) */
     return r.jsxs("span", { style: { display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 2, minWidth: 0, fontSize: 10.5, fontWeight: 700, lineHeight: 1.25, color: "#e0f2fe", wordBreak: "keep-all" }, children: [
       r.jsx("span", { children: "매주 월 09:00 초기화" }),
       /* 박스 테두리가 아니라 글자끼리 왼쪽 줄이 맞게, 박스를 안쪽 여백(8)+테두리(1)만큼 왼쪽으로 뺌 */
-      r.jsx("span", { style: { marginLeft: -9, background: "rgba(13,34,74,.72)", border: "1px solid rgba(186,230,253,.28)", borderRadius: 10, padding: "2px 8px" }, children: k === "combo" ? `1~3위 : 도감 미끼 ${COMBO_PRIZE.join("/")}개` : k === "big" ? `1~3위 : 특수 미끼 ${BIG_PRIZE.join("/")}개` : "1~3위 : 👑프레임" }),
+      r.jsx("span", { style: { marginLeft: -9, background: "rgba(13,34,74,.72)", border: "1px solid rgba(186,230,253,.28)", borderRadius: 10, padding: "2px 8px" }, children: k === "combo" ? ["1~3위 : 도감 미끼 ", ...nums(COMBO_PRIZE), "개"] : k === "big" ? ["1~3위 : 특수 미끼 ", ...nums(BIG_PRIZE), "개"] : "1~3위 : 👑프레임" }),
     ] });
   }
   /* 랭킹에서 다른 플레이어를 누르면 뜨는 정보 팝업: 지금 코디한 모습 + 기본 기록 */
