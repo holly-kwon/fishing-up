@@ -31648,7 +31648,7 @@ Error generating stack: ` +
   const storyGiftMsg = (v) => {
     for (let L = 1; L <= Math.min(50, v?.lv ?? 1); L++) {
       let c = storyCur(v, L), g = c?.d.g;
-      if (c && g && storyGiftDue(v, c)) return g.bg ? "👑 보스 게이지가 가득 찼어요! 보스에게 도전해 보세요" : `🎁 스토리 선물! ${[g.sp && `특수 미끼 ${g.sp}개`, g.dx && `도감 미끼 ${g.dx}개`].filter(Boolean).join(" · ")}를 받았어요`;
+      if (c && g && storyGiftDue(v, c)) return g.bg ? "👑 보스 게이지를 가득 채웠어요!" : `🎁 스토리 선물! ${[g.sp && `특수 미끼 ${g.sp}개`, g.dx && `도감 미끼 ${g.dx}개`].filter(Boolean).join(" · ")}를 받았어요`;
     }
     return "";
   };
