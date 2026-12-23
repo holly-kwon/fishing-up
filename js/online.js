@@ -8,6 +8,7 @@
  *   FOnline.loadSave()   저장 JSON 문자열 또는 null
  *   FOnline.putSave(str) 저장
  *   FOnline.getRanking(sort) 온라인 랭킹 (lv | catches | combo | dex)
+ *   FOnline.getHallOfFame(kind) 랭킹 탭별 명예의 전당 (역대 1위 한 명, 없으면 null)
  *   FOnline.setChar(key) 캐릭터 외형 변경
  *   FOnline.setNickname(nick) 닉네임 변경 (2~10자, 겹치면 실패)
  *   FOnline.signOut()    로그아웃 후 첫 화면으로
@@ -99,6 +100,18 @@
     var res = await sb.rpc("get_ranking", { sort_by: sort || "lv" });
     if (res.error) throw res.error;
     return res.data || [];
+  };
+
+  // 명예의 전당 — DB 함수 get_hall_of_fame (supabase/hall_of_fame.sql). 탭(boss_score | combo | big)별 역대 1위 한 명.
+  // 함수가 아직 없거나 실패하면 null (랭킹 화면은 그대로)
+  api.getHallOfFame = async function (kind) {
+    try {
+      var res = await sb.rpc("get_hall_of_fame", { kind_in: kind });
+      if (res.error) return null;
+      return (res.data && res.data[0]) || null;
+    } catch (e) {
+      return null;
+    }
   };
 
   api.setChar = async function (key) {

@@ -21289,6 +21289,8 @@ Error generating stack: ` +
       aquariumClaimDate: "",
       aquariumCommentSeenAt: 0,
       aquariumSeen: !1,
+      /* 성장 미션: 받은 단계 수 (새 게임은 0부터) */
+      grow: { n: 0 },
       quest: Ug(),
     }),
     cn = {
@@ -21505,6 +21507,8 @@ Error generating stack: ` +
               if (fe) for (let cat of Object.keys(fe)) delete fe[cat];
             }
           }
+          /* 성장 미션 (2026-12-23, 한 번만): 예전 저장은 Lv.10 이상이면 이미 다 한 것으로, 그 아래는 1단계부터 */
+          if (!M.grow) v.grow = { n: v.lv >= 10 ? 10 : 0 };
           /* 모자 있는 코디는 항상 모자 착용 */
           for (let O of Object.keys(v.coordiEquip ?? {})) {
             let X = v.coordiEquip[O];
@@ -22125,7 +22129,7 @@ Error generating stack: ` +
       Zg = e
         ? ps.filter(
             (v) => v.get(e.quest, e) >= v.goal && !e.quest.claimed.includes(v.id),
-          ).length + wqClaimN(e)
+          ).length + wqClaimN(e) + (growCanClaim(e) ? 1 : 0)
         : 0,
       rankQ = Ys({
         queryKey: ["ranking", "boss_score"],
@@ -30640,6 +30644,88 @@ Error generating stack: ` +
   ];
 
   /* ============================================================
+   * 성장 미션 (2026-12-23): 처음 시작한 유저용 1회성 단계 미션. 순서대로 하나씩, 보상 받으면 다음 단계.
+   * 진행은 저장 값에 이미 있는 기록으로 판단하고, 저장에는 받은 단계 수(grow.n)만 둔다. 다 받으면 퀘스트 창의 '성장' 탭이 사라짐
+   * ============================================================ */
+  const growCatch = (v) => Object.values(v?.perChar ?? {}).reduce((a, c) => a + (c?.catches ?? 0), 0),
+    growSold = (v) => Object.values(v?.perChar ?? {}).reduce((a, c) => a + (c?.coins ?? 0), 0),
+    GROW = [
+      { name: "물고기 3마리 낚기", goal: 3, get: (v) => growCatch(v), label: () => "코인 +500", give: (v) => (v.coins += 500) },
+      { name: "가방에서 물고기 팔기", goal: 1, get: (v) => (growSold(v) > 0 ? 1 : 0), label: (v) => `${BAIT[topZone(v.lv)]?.name ?? "미끼"} +10`, give: (v) => (v.baits = { ...v.baits, [topZone(v.lv)]: baitOf(v, topZone(v.lv)) + 10 }) },
+      { name: "장비 1번 강화하기", goal: 1, get: (v) => ((v.rod ?? 1) > 1 || (v.bobberLv ?? 1) > 1 || (v.bagLv ?? 1) > 1 || (v.house ?? 1) > 1 ? 1 : 0), label: () => "코인 +1,000", give: (v) => (v.coins += 1000) },
+      { name: "수족관에 물고기 넣기", goal: 1, get: (v) => ((v.aquarium?.length ?? 0) > 0 ? 1 : 0), label: () => "특수 미끼 +1", give: (v) => (v.specialBait = (v.specialBait ?? 0) + 1) },
+      { name: "일일 퀘스트 보상 받기", goal: 1, get: (v) => ((v.quest?.claimed?.length ?? 0) > 0 ? 1 : 0), label: () => "코인 +1,000", give: (v) => (v.coins += 1000) },
+      { name: "보스 1번 처치하기", goal: 1, get: (v) => Math.min(v.bossKills ?? 0, 1), label: () => "특수 미끼 +2", give: (v) => (v.specialBait = (v.specialBait ?? 0) + 2) },
+      { name: "레벨 5 달성하기", goal: 5, get: (v) => Math.min(v.lv ?? 1, 5), label: () => "코인 +2,000", give: (v) => (v.coins += 2000) },
+      { name: "칭호 장착하기 (업적 칭호)", goal: 1, get: (v) => (v.titleOverride && !isCostumeTitle(v.titleOverride) ? 1 : 0), label: () => "의상 조각 +1", give: (v) => (v.pieces = (v.pieces ?? 0) + 1) },
+      { name: "물고기 50마리 낚기", goal: 50, get: (v) => growCatch(v), label: () => "특수 미끼 +3", give: (v) => (v.specialBait = (v.specialBait ?? 0) + 3) },
+      { name: "레벨 10 달성하기", goal: 10, get: (v) => Math.min(v.lv ?? 1, 10), label: () => "의상 조각 +2", give: (v) => (v.pieces = (v.pieces ?? 0) + 2) },
+    ];
+  const growN = (t) => Math.min(t?.grow?.n ?? GROW.length, GROW.length),
+    growDone = (t) => growN(t) >= GROW.length,
+    growCanClaim = (t) => { let n = growN(t), g = GROW[n]; return !!g && g.get(t) >= g.goal; };
+  function GrowQuest({ s: t, update, say }) {
+    let n = growN(t),
+      claim = () => {
+        let g = GROW[n];
+        if (!g || g.get(t) < g.goal) return;
+        let lbl = g.label(t);
+        update((v) => {
+          let k = Math.min(v.grow?.n ?? GROW.length, GROW.length), G = GROW[k];
+          if (k !== n || !G || G.get(v) < G.goal) return v;
+          G.give(v);
+          v.grow = { n: k + 1 };
+          return v;
+        });
+        Snd("reward");
+        say(n + 1 >= GROW.length ? `성장 미션 전부 완료! ${lbl}` : `성장 미션 보상: ${lbl}!`);
+      };
+    return r.jsxs("div", {
+      className: "flex flex-col gap-2",
+      children: [
+        r.jsxs("div", {
+          className: "rounded-2xl bg-white p-3 ds-card",
+          children: [
+            r.jsxs("div", {
+              className: "flex items-center justify-between",
+              children: [
+                r.jsx("span", { className: "text-[14px] font-black text-slate-800", children: `성장 미션 ${n} / ${GROW.length}` }),
+                r.jsx("span", { className: "text-[11px] font-bold text-slate-500", children: "한 번만 받는 보상" }),
+              ],
+            }),
+            r.jsx("div", {
+              className: "mt-2",
+              style: { height: 10, borderRadius: 999, background: "#e8eef6", overflow: "hidden" },
+              children: r.jsx("div", { style: { width: `${(n / GROW.length) * 100}%`, height: "100%", background: "linear-gradient(90deg,#60a5fa,#2563eb)" } }),
+            }),
+          ],
+        }),
+        GROW.map((g, i) => {
+          let done = i < n,
+            cur = i === n,
+            v = Math.min(g.get(t), g.goal),
+            ok = cur && v >= g.goal;
+          return r.jsxs("div", {
+            className: "flex items-center gap-3 rounded-2xl bg-white p-3 ds-card",
+            style: { opacity: done ? 0.55 : i > n ? 0.6 : 1, border: cur ? "2px solid #8fb2f2" : "2px solid transparent" },
+            children: [
+              r.jsx("span", { style: { width: 24, height: 24, flexShrink: 0, borderRadius: 999, fontSize: 12, fontWeight: 900, display: "flex", alignItems: "center", justifyContent: "center", background: done ? "#16a34a" : cur ? "#2f8fd0" : "#e2e8f0", color: done || cur ? "#fff" : "#94a3b8" }, children: done ? "✓" : i + 1 }),
+              r.jsxs("div", {
+                className: "min-w-0 flex-1",
+                children: [
+                  r.jsx("div", { className: "font-black text-slate-800", children: g.name }),
+                  r.jsx("div", { className: "text-[12px] font-bold text-slate-500", children: done ? `완료 · ${g.label(t)}` : i > n ? `보상 ${g.label(t)}` : `${g.goal > 1 ? `${v}/${g.goal} · ` : ""}보상 ${g.label(t)}` }),
+                ],
+              }),
+              cur && r.jsx(Qt, { ariaLabel: `${g.name} 보상 받기`, disabled: !ok, onClick: claim, children: ok ? "보상 받기" : "진행 중" }),
+            ],
+          }, i);
+        }),
+      ],
+    });
+  }
+
+  /* ============================================================
    * 주간 미션 (2026-12-22): 월요일 오전 9시 초기화 (주간 랭킹과 같은 주). 미션 8개 × 3단계 → 포인트 → 보상판 6칸
    * ============================================================ */
   const WQ = [
@@ -30771,7 +30857,8 @@ Error generating stack: ` +
     });
   }
   function X3({ s: t, update: e, say: a }) {
-    let [qTab, setQTab] = H.useState("day");
+    let [qTab0, setQTab] = H.useState(() => (growDone(t) ? "day" : "grow")),
+      qTab = qTab0 === "grow" && growDone(t) ? "day" : qTab0;
     let n = t.quest,
       i = ps.filter((s) => n.claimed.includes(s.id)).length;
     function l(s) {
@@ -30795,21 +30882,23 @@ Error generating stack: ` +
             : "보상 수령!",
         ));
     }
-    let tabs = r.jsx("div", {
-      className: "grid grid-cols-2 gap-1.5 rounded-2xl p-1",
-      style: { background: "#e3ecf7" },
-      children: [["day", "일일"], ["week", "주간"]].map(([k, nm]) =>
+    let tabList = growDone(t) ? [["day", "일일"], ["week", "주간"]] : [["grow", "성장"], ["day", "일일"], ["week", "주간"]],
+      tabs = r.jsx("div", {
+      className: "gap-1.5 rounded-2xl p-1",
+      style: { background: "#e3ecf7", display: "grid", gridTemplateColumns: `repeat(${tabList.length}, minmax(0, 1fr))` },
+      children: tabList.map(([k, nm]) =>
         r.jsxs("button", {
           type: "button",
           "aria-label": `${nm} 퀘스트`,
           onClick: () => setQTab(k),
           className: "relative",
           style: { minHeight: 0, padding: "7px 0", borderRadius: 12, fontWeight: 900, fontSize: 13, background: qTab === k ? "#fff" : "transparent", color: qTab === k ? "#1e3a8a" : "#64748b", boxShadow: qTab === k ? "0 1px 3px rgba(15,40,80,.18)" : "none" },
-          children: [nm, k === "week" && wqCanClaim(t) && r.jsx("span", { style: { position: "absolute", top: 4, right: 10, width: 8, height: 8, borderRadius: 999, background: "#ef4444" } })],
+          children: [nm, ((k === "week" && wqCanClaim(t)) || (k === "grow" && growCanClaim(t))) && r.jsx("span", { style: { position: "absolute", top: 4, right: 10, width: 8, height: 8, borderRadius: 999, background: "#ef4444" } })],
         }, k),
       ),
     });
     if (qTab === "week") return r.jsxs("div", { className: "flex flex-col gap-2", children: [tabs, r.jsx(WeeklyQuest, { s: t, update: e, say: a })] });
+    if (qTab === "grow") return r.jsxs("div", { className: "flex flex-col gap-2", children: [tabs, r.jsx(GrowQuest, { s: t, update: e, say: a })] });
     return r.jsxs("div", {
       className: "flex flex-col gap-2",
       children: [
@@ -31827,6 +31916,14 @@ Error generating stack: ` +
         staleTime: 30000,
         retry: 1,
       }),
+      /* 명예의 전당 (2026-12-23): 탭마다 역대 1위 한 명 (supabase/hall_of_fame.sql). 함수가 없으면 null → 안 보임 */
+      hofQ = Ys({
+        queryKey: ["hof", sort],
+        queryFn: async () => (await window.FOnline?.getHallOfFame?.(sort)) ?? null,
+        enabled: !isGuest,
+        staleTime: 30000,
+        retry: 0,
+      }),
       localMock = H.useMemo(() => {
         if (!isGuest || !isLocalTest) return [];
         let rows = [
@@ -31840,6 +31937,8 @@ Error generating stack: ` +
         return rows.map((x2, idx2) => ({ ...x2, rank: idx2 + 1 }));
       }, [isGuest, sort, t?.lv, t?.weeklyBossScore, t?.weeklyCombo, t?.weeklyBig?.cm, t?.char, t?.frame, t?.titleOverride, t?.title]),
       list = isGuest && isLocalTest ? localMock : (q.data?.players ?? []),
+      hofRaw = isGuest && isLocalTest ? { id: "m1", nickname: "퐁당", char: "hayoung", title: "보스 사냥꾼", lv: 19, catches: 512, dex: 174, value: sort === "combo" ? 41 : sort === "big" ? Math.round(bigFish(currentRankWeek() - 1).maxCm * 0.97 * 10) / 10 : 52, wk: currentRankWeek() - 1, at: new Date(Date.now() - 6 * 86400000).toISOString(), is_me: !1, look: { frame: "frame_emperor" } } : hofQ.data,
+      hof = hofRaw && Number(hofRaw.value) > 0 ? { ...hofRaw, boss_score: Number(hofRaw.value), best_combo: Number(hofRaw.value), big_cm: Number(hofRaw.value) } : null,
       top = list.filter((p) => p.rank <= 50),
       me = list.find((p) => p.is_me);
     H.useEffect(() => {
@@ -31977,6 +32076,41 @@ Error generating stack: ` +
             ),
           ),
         }),
+        hof &&
+          (() => {
+            let d = new Date(hof.at),
+              when = isNaN(d) ? "" : `${d.getFullYear()}.${d.getMonth() + 1}.${d.getDate()}`,
+              what = sort === "big" ? `${bigFish(hof.wk ?? void 0)?.name ?? ""} ${hof.big_cm}cm` : sort === "combo" ? `${hof.best_combo}콤보` : `${Rt(hof.boss_score)}점`;
+            return r.jsxs("div", {
+              role: "button",
+              tabIndex: 0,
+              "aria-label": `명예의 전당 ${hof.nickname} 정보 보기`,
+              onClick: () => setPick(hof),
+              onKeyDown: (n) => (n.key === "Enter" || n.key === " ") && setPick(hof),
+              className: "flex cursor-pointer items-center gap-3 rounded-2xl px-3 py-2.5 ds-card",
+              style: { background: "linear-gradient(180deg,#fff8dc,#ffefb5)", border: "2.5px solid #e6b422" },
+              children: [
+                r.jsx("span", { "aria-hidden": !0, style: { width: 32, flexShrink: 0, textAlign: "center", fontSize: 24, lineHeight: 1 }, children: "👑" }),
+                r.jsx(FrameAvatar, { frame: rankFrameOk(hof), size: 42, children: r.jsx(FaceImg, { char: hof.char }) }),
+                r.jsxs("div", {
+                  className: "min-w-0 flex-1",
+                  children: [
+                    r.jsx("div", { style: { fontSize: 10.5, fontWeight: 900, color: "#a16207" }, children: "명예의 전당 · 역대 최고 기록" }),
+                    r.jsxs("div", {
+                      className: "truncate font-black text-slate-800",
+                      children: [
+                        hof.nickname,
+                        r.jsx("span", { style: { marginLeft: 5, fontSize: 11, fontWeight: 700, color: "#94a3b8" }, children: `Lv.${hof.lv ?? 1}` }),
+                        hof.is_me && r.jsx("span", { className: "ml-1 rounded-full bg-sky-100 px-1.5 py-px align-middle font-sans text-[9px] font-black text-sky-700", children: "나" }),
+                      ],
+                    }),
+                    when && r.jsx("div", { className: "truncate text-[11px] font-bold", style: { color: "#a16207" }, children: `${when} 기록` }),
+                  ],
+                }),
+                r.jsx("span", { className: "shrink-0 font-black", style: { color: "#b45309", fontSize: 15 }, children: what }),
+              ],
+            });
+          })(),
         sort === "big" &&
           (() => {
             let bf = bigFish(),
