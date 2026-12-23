@@ -21478,6 +21478,7 @@ Error generating stack: ` +
       [chestGame, setChestGame] = H.useState(null),
       [santaPop, setSantaPop] = H.useState(!1),
       [trapPop, setTrapPop] = H.useState(!1),
+      [aquaVisit, setAquaVisit] = H.useState(!1) /* 스토리 바로가기: 수족관을 열 때 마실가기 창까지 바로 엶 */,
       [bdayPop, setBdayPop] = H.useState(!1),
       /* 생일 버프: 지정한 유저만, 한국 시간 그날 하루 판매가 +20% · 경험치 +30% */
       bdayBuff = window.FOnline?.user?.id === "3b92fe58-64e6-4824-9da0-e87389dc545f" && new Date(Date.now() + 32400000).toISOString().slice(5, 10) === "12-20",
@@ -23104,6 +23105,33 @@ Error generating stack: ` +
         ),
         S(!1),
         i("result"));
+    }
+    /* 스토리 '바로가기' (2026-12-23): 스토리 창을 닫고 그 스토리를 할 곳을 엶. 낚시로 하는 스토리는 그 마을로 옮겨 줌 */
+    function storyGo(q) {
+      let d = q.d, t = d.t,
+        win = { sell1: "bag", sold: "bag", upg: "gear", rod: "gear", bobberLv: "gear", pets: "pet", title: "titles", titleIs: "titles", dq1: "quest", big: "rank" }[t] ?? (t === "open" && d.w !== "coordi" && d.w !== "chat" ? d.w : null),
+        tab = t === "buy1" ? "bait" : t === "coordi" || d.w === "coordi" ? "coordi" : t === "fx" ? "fx" : null;
+      if (win) return s(win);
+      if (tab) return (c(tab), s("shop"));
+      if (["aq", "aqfull", "house", "av", "lk", "gb"].includes(t)) return (setAquaVisit(["av", "lk", "gb"].includes(t)), s("aquarium"));
+      openWin(null);
+      if (d.w === "chat") return setChatMode(2);
+      if (t === "trapset") return setTrapPop(!0);
+      if (t === "useb") return setBaitMenu(!0);
+      if (n !== "idle" && n !== "result") return Se("낚시가 끝난 뒤에 이동할 수 있어요");
+      let z = d.z ?? q.ch;
+      if (t === "hot") {
+        if (!hotZone.on) return Se(hotZone.nextZone ? `핫타임은 ${hotZone.waitTxt} 뒤 ${os.find((x) => x.id === hotZone.nextZone)?.name ?? ""}에서 열려요` : "냇가마을이 열리면 핫타임이 시작돼요");
+        z = hotZone.zone;
+      }
+      if (["zfull", "box"].includes(t)) z = e.zone;
+      let nm = os.find((x) => x.id === z)?.name ?? "",
+        moved = e.zone !== z;
+      if (moved && !zoneOpen(e, z) && !visitNext(e, z)) return Se(`${nm}은 아직 열리지 않았어요`);
+      if (moved) Dt((o) => ((o.zone = z), o));
+      if (t === "tr") return setTrapPop(!0);
+      if (t === "boss" || t === "bosstry") return ob();
+      Se(moved ? `${nm} 도착! 낚시하기를 눌러요` : "낚시하기를 눌러요");
     }
     function ob() {
       if (featLock(e, "boss")) return Se(featLock(e, "boss"));
@@ -26322,7 +26350,7 @@ Error generating stack: ` +
               l === "bag" && r.jsx(G3, { s: e, update: Dt, say: Se, bagCap: ws, sellAll: () => cb(!0), sellOne: sellOne, quote: (() => { let v = sellMult(); return Math.round(e.bag.reduce((X, B) => X + B.price * v(B), 0)); })() }),
               l === "mail" && r.jsx(MailModal, { s: e, update: Dt, say: Se }),
               l === "quest" && r.jsx(X3, { s: e, update: Dt, say: Se }),
-              l === "story" && r.jsx(StoryModal, { s: e, update: Dt, say: Se, onDone: (p) => setStoryPop(p) }),
+              l === "story" && r.jsx(StoryModal, { s: e, update: Dt, say: Se, onDone: (p) => setStoryPop(p), onGo: storyGo }),
               l === "rank" && r.jsx(Z3, { s: e, openMyAquarium: () => { if (featLock(e, "aquarium")) return Se(featLock(e, "aquarium")); Dt((v) => ((v.aquariumSeen = !0), (v.aquariumCommentSeenAt = Date.now()), v)); setAquaNewCmt(!1); s("aquarium"); } }),
               l === "settings" &&
                 r.jsx(K3, {
@@ -26338,14 +26366,15 @@ Error generating stack: ` +
         l === "aquarium" &&
           r.jsx(AquariumModal, {
             s: e,
+            openVisit: aquaVisit,
             update: Dt,
             say: Se,
             sellMult: sellMult(),
             ownerId: window.FOnline?.user?.id || "local",
             ownerName: window.FOnline?.profile?.nickname || "내 수족관",
             onReadComments: () => setAquaNewCmt(!1),
-            onOpenBag: () => s("bag"),
-            onClose: () => s(null),
+            onOpenBag: () => (setAquaVisit(!1), s("bag")),
+            onClose: () => (setAquaVisit(!1), s(null)),
           }),
         l === "design" && r.jsx(Cg, { onClose: () => s("settings") }),
         l === "coordi" && r.jsx(Rg, { onClose: () => s("settings") }),
@@ -27115,7 +27144,7 @@ Error generating stack: ` +
   /* ============================================================
    * 수족관 하우스 내부 화면 (전체 화면 씬: 헤엄·일일 코인·증축·어망·좋아요·댓글)
    * ============================================================ */
-  function AquariumModal({ s: t, update: e, say: a, sellMult: sm = 1, readOnly = !1, ownerId = "local", ownerName = "", viewerTitle = null, onReadComments, onOpenBag, onClose, onExitAll, onNext, onLiked }) {
+  function AquariumModal({ openVisit = !1, s: t, update: e, say: a, sellMult: sm = 1, readOnly = !1, ownerId = "local", ownerName = "", viewerTitle = null, onReadComments, onOpenBag, onClose, onExitAll, onNext, onLiked }) {
     let aq = Array.isArray(t?.aquarium) ? t.aquarium : [],
       houseLv = Math.max(1, Math.min(UPG_MAX.house, t?.house ?? 1)),
       cap = aquariumCap(houseLv),
@@ -27132,7 +27161,7 @@ Error generating stack: ` +
       [drawer, setDrawer] = H.useState(null), /* null | 'list' | 'bag' */
       [cmtExpanded, setCmtExpanded] = H.useState(!1),
       [pickPlayer, setPickPlayer] = H.useState(null),
-      [visitOpen, setVisitOpen] = H.useState(!1) /* 마실가기 창 */,
+      [visitOpen, setVisitOpen] = H.useState(openVisit) /* 마실가기 창 */,
       [social, setSocial] = H.useState({ likes: 0, likedToday: !1, usedToday: 0, comments: [] }),
       /* 서버 방명록·하트를 받기 전에는 0 으로 보이면 이미 한 하트·댓글을 또 할 수 있어 보임 → 받을 때까지 "불러오는 중" + 버튼 막음 */
       [socialReady, setSocialReady] = H.useState(!1),
@@ -31991,7 +32020,7 @@ Error generating stack: ` +
       ] }),
     ] });
   }
-  function StoryRow({ v, s, onClaim, locked }) {
+  function StoryRow({ v, s, onClaim, onGo, locked }) {
     let done = storyDone(v, s),
       val = Math.min(storyVal(v, s), storyGoal(s)),
       ok = !done && !locked && val >= storyGoal(s),
@@ -32020,11 +32049,13 @@ Error generating stack: ` +
             }),
           ],
         }),
-        !locked && !done && r.jsx(Qt, { tone: "blue", disabled: !ok, onClick: () => onClaim(s), className: "shrink-0", style: { minHeight: 34, padding: "0 12px", fontSize: 13 }, children: ok ? "보상 받기" : "진행 중" }),
+        !locked && !done && (ok
+          ? r.jsx(Qt, { tone: "blue", onClick: () => onClaim(s), className: "shrink-0", style: { minHeight: 34, padding: "0 12px", fontSize: 13 }, children: "보상 받기" })
+          : r.jsx("button", { type: "button", "aria-label": `${s.c} 바로가기`, onClick: () => (Snd("tap"), onGo?.(s)), className: "shrink-0 active:scale-95", style: { minHeight: 34, padding: "0 12px", borderRadius: 999, background: "#fff", border: "2px solid #2f7fc1", color: "#1e5a8a", fontSize: 13, fontWeight: 900 }, children: "바로가기" })),
       ],
     });
   }
-  function StoryModal({ s: t, update: e, say: a, onDone }) {
+  function StoryModal({ s: t, update: e, say: a, onDone, onGo }) {
     let lv = storyMainLv(t),
       [openOld, setOpenOld] = H.useState(!1),
       [openPast, setOpenPast] = H.useState(!1),
@@ -32102,7 +32133,7 @@ Error generating stack: ` +
           r.jsx("div", { className: "font-black", style: { fontSize: 14, color: "#2a3c5e" }, children: `Lv.${lv} 스토리` }),
           r.jsx("div", { style: { fontSize: 12, fontWeight: 800, color: "#8a7a5c" }, children: `${list.filter((x) => storyDone(t, x)).length} / ${list.length}` }),
         ] }),
-        list.map((x, k) => r.jsx(StoryRow, { v: t, s: x, onClaim: claim, locked: firstOpen >= 0 && k > firstOpen }, storyKey(x))),
+        list.map((x, k) => r.jsx(StoryRow, { v: t, s: x, onClaim: claim, onGo, locked: firstOpen >= 0 && k > firstOpen }, storyKey(x))),
         old.length > 0 && r.jsxs("div", { className: "flex flex-col gap-2", children: [
           r.jsxs("button", { type: "button", onClick: () => setOpenOld((o) => !o), className: "flex items-center justify-between rounded-2xl", style: { minHeight: 0, padding: "9px 12px", background: "#fff1d6", border: "1px solid #f0d29a", color: "#9a5b10", fontWeight: 900, fontSize: 13 }, children: [
             `${openOld ? "▲" : "▼"} 밀린 스토리 ${old.length}개`,
@@ -32110,7 +32141,7 @@ Error generating stack: ` +
           ] }),
           openOld && old.map((x) => r.jsxs("div", { children: [
             r.jsx("div", { style: { fontSize: 11, fontWeight: 800, color: "#8a7a5c", margin: "0 0 3px 4px" }, children: `Lv.${x.lv} · ${x.i}/${storyOfLv(x.lv).length}` }),
-            r.jsx(StoryRow, { v: t, s: x, onClaim: claim }),
+            r.jsx(StoryRow, { v: t, s: x, onClaim: claim, onGo }),
           ] }, storyKey(x))),
         ] }),
         nextLv && r.jsxs("div", { className: "flex items-center gap-2.5 rounded-2xl", style: { padding: "10px 12px", background: "rgba(42,60,94,.06)", border: "1px dashed #c9bda4", color: "#8a7a5c", fontSize: 13, fontWeight: 800 }, children: [
