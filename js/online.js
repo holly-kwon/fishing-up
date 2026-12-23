@@ -410,6 +410,31 @@
     return res.data;
   };
 
+  /* 서로 이웃 1:1 대화 (supabase/direct_chat.sql). 목록은 실패하면 null = 버튼을 숨김 */
+  api.getDmList = async function () {
+    try {
+      var res = await sb.rpc("get_dm_list");
+      return !res.error && Array.isArray(res.data) ? res.data : null;
+    } catch (e) {
+      return null;
+    }
+  };
+  api.getDm = async function (userId) {
+    var res = await sb.rpc("get_dm", { target_id: userId });
+    if (res.error) throw new Error(res.error.message || "대화를 불러오지 못했어요");
+    return Array.isArray(res.data) ? res.data : [];
+  };
+  api.sendDm = async function (userId, body) {
+    var res = await sb.rpc("send_dm", { target_id: userId, chat_body: body });
+    if (res.error) throw new Error(res.error.message || "보내지 못했어요");
+    return Array.isArray(res.data) ? res.data : [];
+  };
+  api.deleteDm = async function (messageId) {
+    var res = await sb.rpc("delete_dm", { message_id: messageId });
+    if (res.error) throw new Error(res.error.message || "삭제 실패");
+    return res.data;
+  };
+
   /* 신고 · 차단 · 채금 (supabase/chat_safety.sql) */
   api.reportChat = async function (kind, refId, reason) {
     var res = await sb.rpc("report_chat", { kind: kind, ref_id: refId, reason: reason || "" });
