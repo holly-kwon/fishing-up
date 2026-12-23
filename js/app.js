@@ -22060,6 +22060,7 @@ Error generating stack: ` +
     let sndPrev = H.useRef(null),
       [lvPop, setLvPop] = H.useState(null),
       [storyPop, setStoryPop] = H.useState(null) /* 스토리 보상 받은 뒤 팝업 */,
+      [storyOkPop, setStoryOkPop] = H.useState(null) /* 스토리 조건을 채운 순간 뜨는 완료 알림 */,
       /* 수락 팝업에 띄울 스토리: 지금 레벨 차례, 다 했으면 아래 레벨에 남은 것 중 가장 낮은 것 */
       introStory = e && !e.storyIntro && e.story ? (() => {
         let top = Math.min(50, e.lv ?? 1), c = storyCur(e, top);
@@ -22361,6 +22362,27 @@ Error generating stack: ` +
       });
       if (win) Se(`🎯 주간 콤보 ${pos}위${e.comboLastN ? ` (${e.comboLastN}콤보)` : ""}! 우편함에서 도감 미끼를 받아요`);
     }, [comboQ.isSuccess, curComboRank, curComboN, !!e]);
+    /* 스토리 완료 알림 (2026-12-23): 조건을 채워 보상을 받을 수 있게 된 순간 화면 위에 크게 알림. 이야기만 보는 스토리는 조건이 없어서 제외,
+       스토리 창을 보고 있을 때는 창에서 바로 보이므로 안 띄움 */
+    const stOkSeen = H.useRef(null);
+    let stOkNow = e?.story ? storyClaimList(e).filter((x) => x.d.t !== "say") : null,
+      stOkKey = stOkNow ? stOkNow.map(storyKey).join(",") : null;
+    H.useEffect(() => {
+      if (stOkKey == null) return void (stOkSeen.current = null);
+      let prev = stOkSeen.current,
+        fresh = prev ? stOkNow.filter((x) => !prev.includes(storyKey(x))) : [];
+      stOkSeen.current = stOkNow.map(storyKey);
+      if (l === "story") return void setStoryOkPop(null);
+      if (fresh.length) {
+        setStoryOkPop({ s: fresh[fresh.length - 1], at: Date.now() });
+        Snd("reward");
+      }
+    }, [stOkKey, l]);
+    H.useEffect(() => {
+      if (!storyOkPop) return;
+      let tm = window.setTimeout(() => setStoryOkPop(null), 5000);
+      return () => window.clearTimeout(tm);
+    }, [storyOkPop]);
     /* 피싱상자(만렙 뒤 1바퀴마다) 받으면 알림 */
     const boxSeen = H.useRef(null);
     H.useEffect(() => {
@@ -25969,6 +25991,26 @@ Error generating stack: ` +
                   ],
                 }),
               }),
+            storyOkPop &&
+              r.jsx("div", {
+                key: "stok" + storyOkPop.at,
+                role: "status",
+                className: "absolute flex justify-center",
+                style: { left: 0, right: 0, top: 184, zIndex: 60, pointerEvents: "none", padding: "0 16px" },
+                children: r.jsxs("button", {
+                  "aria-label": "스토리 완료! 보상 받으러 가기",
+                  onClick: () => (setStoryOkPop(null), s("story")),
+                  className: "flex items-center animate-[pop_.35s_ease-out] text-left",
+                  style: { pointerEvents: "auto", gap: 10, maxWidth: 320, padding: "9px 14px 9px 10px", borderRadius: 18, background: "linear-gradient(180deg,#fffaf0 0%,#ffe9b0 100%)", border: "2.5px solid #e6b422", boxShadow: "0 0 0 1px rgba(120,80,20,.3), 0 8px 20px rgba(0,0,0,.4)" },
+                  children: [
+                    r.jsx("img", { src: "assets/story/book.webp", alt: "", style: { width: 36, height: 36, objectFit: "contain", flexShrink: 0, animation: "storyHop 1.4s ease-in-out infinite" } }),
+                    r.jsxs("span", { style: { minWidth: 0, display: "block" }, children: [
+                      r.jsx(StoryDoneTxt, { s: storyOkPop.s, size: 15.5 }),
+                      r.jsx("span", { style: { display: "block", fontSize: 11.5, fontWeight: 800, color: "#1e5a8a", lineHeight: 1.4 }, children: "눌러서 보상 받기" }),
+                    ] }),
+                  ],
+                }),
+              }),
             storyPop &&
               r.jsx("div", {
                 className: "absolute inset-0 flex items-center justify-center",
@@ -25984,6 +26026,7 @@ Error generating stack: ` +
                       r.jsx("img", { src: `assets/story/${STORY_NPC[storyPop.s.ch - 1]}.webp`, alt: "", style: { position: "absolute", left: 0, top: 0, width: "100%", height: "100%", objectFit: "cover" } }),
                     }),
                     r.jsx("div", { style: { position: "relative", zIndex: 1, display: "inline-block", padding: "5px 14px 4px", borderRadius: 999, background: "#e8d3a6", border: "2px solid #fffaf0", fontSize: 13, fontWeight: 900, color: "#6b4a1e", lineHeight: 1.1 } /* 사진 아래에 살짝 겹침 */, children: storyPop.chEnd ? `${STORY_CH[storyPop.s.ch - 1]?.zone ?? ""} 이야기 완료!` : STORY_WHO[storyPop.s.ch - 1] }),
+                    r.jsx("div", { style: { marginTop: 8 }, children: r.jsx(StoryDoneTxt, { s: storyPop.s, size: 16 }) }),
                     r.jsx("div", { className: "mt-2.5 rounded-2xl", style: { padding: "11px 12px", background: "#fff", border: "1px solid #eadfc8", fontSize: 14, fontWeight: 700, color: "#3b2f1e", lineHeight: 1.35, wordBreak: "keep-all" }, children: storyPop.line }),
                     r.jsxs("div", { className: "mt-2.5 flex flex-wrap justify-center gap-1.5", children: [
                       r.jsx("span", { style: { fontSize: 12.5, fontWeight: 900, padding: "4px 11px", borderRadius: 999, background: "#e6f2fb", color: "#1e5a8a" }, children: `경험치 +${Rt(storyPop.xp)}` }),
@@ -31759,6 +31802,14 @@ Error generating stack: ` +
     return v;
   }
   const storyBaseMissing = (v) => { for (let L = 1; L <= Math.min(50, v?.lv ?? 1); L++) if (!v?.story?.b?.[L]) return !0; return !1; };
+  /* 완료 글자: 스토리 창과 같은 번호 + "물고기 30마리 스토리 완료!" (알림·보상 팝업 공용) */
+  function StoryDoneTxt({ s, size }) {
+    return r.jsxs("span", { style: { display: "block", fontSize: size, fontWeight: 900, color: "#4a3414", lineHeight: 1.35, wordBreak: "keep-all" }, children: [
+      r.jsx("span", { style: { display: "inline-flex", alignItems: "center", justifyContent: "center", width: 22, height: 22, marginRight: 6, borderRadius: 999, background: "#2b3a67", color: "#fff", fontSize: 12.5, fontWeight: 900, lineHeight: 1, verticalAlign: "middle" }, children: s.i }),
+      s.c.replace(/ \(열린 뒤\)$/, "") + " ",
+      r.jsx("span", { style: { color: "#b4462a", whiteSpace: "nowrap" }, children: "스토리 완료!" }),
+    ] });
+  }
   function StoryRow({ v, s, onClaim, locked }) {
     let done = storyDone(v, s),
       val = Math.min(storyVal(v, s), storyGoal(s)),
