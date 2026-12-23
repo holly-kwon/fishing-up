@@ -22386,6 +22386,12 @@ Error generating stack: ` +
       if (l === "dex" && storyOpenNeed(e, "dex")) Dt((v) => stInc(v, "op_dex"));
       if (l === "rank" && storyOpenNeed(e, "rank")) Dt((v) => stInc(v, "op_rank"));
     }, [l, !!e]);
+    /* Lv.5 '전체채팅 열어 보기': 낚시·다른 창이 없을 때 채팅이 펼쳐져 있으면 셈 (레벨이 더 올라 밀린 스토리가 돼도 됨) */
+    let chatSt = e?.story ? storyCur(e, 5) : null,
+      chatNeed = !!chatSt && (e.lv ?? 1) >= 5 && chatSt.d.w === "chat" && !storyOk(e, chatSt);
+    H.useEffect(() => {
+      if (chatNeed && chatMode > 0 && l == null && n === "idle") Dt((v) => stInc(v, "op_chat"));
+    }, [chatNeed, chatMode, l, n]);
     let tutBtn = e && l == null ? storyTutBtn(e) : null;
     /* 알림을 물고기 카드 바로 위에 붙임 (카드 위 등급 리본 13px + 간격 8px). 카드가 닫혀도 그 자리에 둠 */
     const stOkBox = H.useRef(null),
@@ -31213,6 +31219,7 @@ Error generating stack: ` +
 {"lv": 4, "i": 6, "id": "n6", "ch": 1, "c": "랭킹 열어 보기", "d": {"t": "open", "w": "rank", "n": 1}, "l": "\"자네 이름도 저 위에 올려 보게. 랭킹을 구경하고, 이제 냇가로 떠나 보세!\""},
 {"lv": 5, "i": 1, "ch": 2, "c": "버들치 5마리", "d": {"t": "fcnt", "f": ["버들치"], "n": 5}, "a": "\"풍덩아! 진짜 너야? 냇물이 갑자기 탁해졌어. 버들치들이 숨이 차 보여.\"", "b": "\"풍덩이 친구구나! 냇물이 갑자기 탁해졌어. 버들치들이 숨이 차 보여.\"", "o": "jaeyong"},
 {"lv": 5, "i": 2, "ch": 2, "c": "칭호 장착하기", "d": {"t": "title", "n": 1}, "l": "\"마을 사람들한테 소개할게. 이름표부터 달자!\""},
+{"lv": 5, "i": 3, "id": "n1", "ch": 2, "c": "전체채팅 열어 보기", "d": {"t": "open", "w": "chat", "n": 1}, "l": "\"왼쪽 위 전체채팅을 열어 봐. 다른 낚시꾼들 이야기가 다 보여!\""},
 {"lv": 6, "i": 1, "ch": 2, "c": "통발 설치하기", "d": {"t": "trapset", "n": 1}, "a": "\"너 어릴 때 여기 통발 놓고 하루 종일 기다렸던 거 기억나? 상류에서 뭐가 떠내려오는지 보자.\"", "b": "\"풍덩이 어릴 때 여기 통발 놓고 하루 종일 기다렸대. 상류에서 뭐가 떠내려오는지 보자.\"", "o": "jaeyong"},
 {"lv": 6, "i": 2, "ch": 2, "c": "은어 20cm 이상 1마리", "d": {"t": "fcm", "f": ["은어"], "n": 20}, "l": "\"은어는 깨끗한 물에만 살아. 아직 있다는 건 희망이 있다는 거지!\""},
 {"lv": 7, "i": 1, "ch": 2, "c": "통발 수확 1번", "d": {"t": "tr", "n": 1, "s": 1}, "l": "\"통발에 이상한 금빛 껍데기가… 또 그 달팽이인가 봐.\""},
@@ -31898,6 +31905,7 @@ Error generating stack: ` +
     if (!v.story.tut || done.has("4-1") || storyOfLv(2).every((s) => s.id === "n4" || done.has(storyKey(s)))) done.add("2-n4");
     if (!v.story.tut || storyOfLv(3).every((s) => s.id === "n3" || done.has(storyKey(s)))) done.add("3-n3");
     if (!v.story.tut || storyOfLv(4).every((s) => s.id === "n5" || s.id === "n6" || done.has(storyKey(s)))) (done.add("4-n5"), done.add("4-n6"));
+    if ((v.lv ?? 1) > 5 || storyOfLv(5).every((s) => s.id === "n1" || done.has(storyKey(s)))) done.add("5-n1");
     /* 이미 하던 사람은 쓰던 기능을 안 잠금 */
     if ((v.lv ?? 1) > 1 || done.size > 0) v.story.free = 1;
     v.story.done = [...done];
