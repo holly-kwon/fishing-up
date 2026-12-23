@@ -22630,8 +22630,9 @@ Error generating stack: ` +
           (Snd("splash"),
             ys(Date.now()),
             i("waiting"),
-            /* 찌가 물에 닿으면 입질('당기세요') 전까지 지금 스토리 진행 상황을 계속 띄움. 스토리가 없으면 기다리는 중 문구 */
-            (castHintRef.current = storyHintLines(stSaveRef.current)[0] ?? null),
+            /* 찌가 물에 닿으면 입질('당기세요') 전까지 진행 스토리를 계속 띄움 — 낚시로 오르는 미션일 때만.
+               그 밖의 미션·보상 안내는 대기 때만, 낚시 중엔 기다리는 중 문구 */
+            (castHintRef.current = storyHintLines(stSaveRef.current, !0)[0] ?? null),
             m(castHintRef.current ?? "찌를 던졌어요… 입질을 기다리는 중…", castHintRef.current ? 20000 : 3000),
             (() => {
               let now = performance.now(),
@@ -31300,7 +31301,9 @@ Error generating stack: ` +
     return null;
   }
   /* 펫 말풍선용 스토리 안내 (2026-12-23): 받을 보상 → 지금 레벨 미션(다 했으면 아래 레벨 남은 것). 돌아가며 한 줄씩 */
-  function storyHintLines(v) {
+  /* 낚시 중(찌 기다릴 때) 보여 줄 만한 미션 = 낚시로 오르는 것 */
+  const ST_FISHING = ["catch", "fcnt", "fcm", "fall", "fany", "fsum", "pf", "junk", "combo", "big", "zdex", "zfull"];
+  function storyHintLines(v, fishOnly) {
     if (!v?.story) return [];
     let out = [], top = Math.min(50, v.lv ?? 1),
       txt = (s, pre) => {
@@ -31309,16 +31312,16 @@ Error generating stack: ` +
         return fits3(t) ? t : `${pre} ${STORY_CH[s.ch - 1]?.zone ?? ""} 이야기`;
       };
     let n = storyClaimN(v);
-    if (n > 0) out.push(n > 1 ? `스토리 보상 ${n}개 받을 수 있어! 📖 책 눌러 봐` : "스토리 보상 받을 수 있어! 📖 책 눌러 봐");
+    if (n > 0 && !fishOnly) out.push(n > 1 ? `스토리 보상 ${n}개 받을 수 있어! 📖 책 눌러 봐` : "스토리 보상 받을 수 있어! 📖 책 눌러 봐");
     /* 지금 레벨 미션만. 지금 레벨을 다 끝냈을 때만 아래 레벨에 남은 미션 (낮은 레벨부터 하나) */
     let cur = storyCur(v, top);
-    if (cur) {
-      if (!storyOk(v, cur)) out.push(txt(cur, "진행 스토리:"));
-    } else
+    let pick = cur;
+    if (!cur)
       for (let L = 1; L < top; L++) {
         let s = storyCur(v, L);
-        if (s && !storyOk(v, s)) { out.push(txt(s, "진행 스토리:")); break; }
+        if (s && !storyOk(v, s)) { pick = s; break; }
       }
+    if (pick && !storyOk(v, pick) && (!fishOnly || ST_FISHING.includes(pick.d.t))) out.push(txt(pick, "진행 스토리:"));
     return out;
   }
   /* 스토리 경험치: 배율 없이 그대로 (만렙 바퀴 처리는 Yr 와 같음) */
