@@ -2559,3 +2559,9 @@ html.app-tall body > [data-generated-space-root] {
   .-translate-y-1\/2 { transform: translateY(-50%); }
   .-translate-x-1\/2.-translate-y-1\/2 { transform: translate(-50%, -50%); }
 }
+
+/* 스토리 칩: 받을 보상이 있으면 금빛으로 깜빡 (2026-12-23) */
+@keyframes storyBlink {
+  0%, 100% { background: linear-gradient(180deg, #fffaf0 0%, #f3e6cc 100%); box-shadow: 0 2px 6px rgba(10, 30, 60, 0.22); }
+  50% { background: linear-gradient(180deg, #fff3c4 0%, #ffd56a 100%); box-shadow: 0 0 0 2px rgba(255, 214, 102, 0.85), 0 0 12px rgba(255, 190, 60, 0.9); }
+}

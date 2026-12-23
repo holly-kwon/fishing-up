@@ -23701,7 +23701,7 @@ Error generating stack: ` +
                             }),
                           ],
                         }),
-                            /* 스토리 칩: 마을 칩 바로 옆, 크림색 금테로 눈에 띄게. 받을 보상 있으면 책이 통통 + 빨간 점. */
+                            /* 스토리 칩: 마을 칩 바로 옆, 크림색 금테. 책은 늘 통통, 받을 보상 있으면 칩이 깜빡 + 빨간 점. */
                             (() => {
                               let L = Math.min(50, e.lv ?? 1),
                                 list = storyOfLv(L),
@@ -23712,9 +23712,9 @@ Error generating stack: ` +
                                 "aria-label": "스토리 보기",
                                 onClick: () => s("story"),
                                 className: "relative flex min-h-0 shrink-0 items-center rounded-full",
-                                style: { gap: 3, height: 29, padding: "0 9px 0 6px", background: "linear-gradient(180deg,#fffaf0 0%,#f3e6cc 100%)", border: "1px solid #e8c88a", boxShadow: "0 2px 6px rgba(10,30,60,.22)", color: "#6b4a1e" } /* 밝은 색이라 커 보여서 마을 칩(32)보다 3px 작게 (시각 보정) */ /* 마을 칩과 같은 높이 */,
+                                style: { gap: 3, height: 29, padding: "0 9px 0 6px", background: "linear-gradient(180deg,#fffaf0 0%,#f3e6cc 100%)", border: "1px solid #e8c88a", boxShadow: "0 2px 6px rgba(10,30,60,.22)", color: "#6b4a1e", animation: cl ? "storyBlink 1s ease-in-out infinite" : "none" /* 받을 보상 있으면 칩이 깜빡 */ } /* 밝은 색이라 커 보여서 마을 칩(32)보다 3px 작게 (시각 보정) */ /* 마을 칩과 같은 높이 */,
                                 children: [
-                                  r.jsx("img", { src: "assets/story/book.webp", alt: "", style: { width: 16, height: 16, objectFit: "contain", animation: cl ? "storyHop 1s ease-in-out infinite" : "none" } }),
+                                  r.jsx("img", { src: "assets/story/book.webp", alt: "", style: { width: 16, height: 16, objectFit: "contain", animation: "storyHop 1.4s ease-in-out infinite" /* 평소에도 통통 (2026-12-23) */ } }),
                                   r.jsx("span", { className: "font-bold", style: { fontSize: 13, lineHeight: 1, paddingTop: 2 }, children: `${dn}/${list.length}` }),
                                   cl && r.jsx("span", { style: { position: "absolute", top: -2, right: -2, width: 10, height: 10, borderRadius: 999, background: "#ef4444", border: "1.5px solid #fff" } }),
                                 ],
