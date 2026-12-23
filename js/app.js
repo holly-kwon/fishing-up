@@ -23579,8 +23579,8 @@ Error generating stack: ` +
                           "aria-label": "낚시터 이동",
                           onClick: () => s("spot"),
                           className:
-                            "flex min-h-0 items-center gap-1 rounded-full py-1.5 text-left text-white",
-                          style: { ...na, paddingLeft: 6, paddingRight: 8 },
+                            "flex min-h-0 items-center gap-1 rounded-full text-left text-white",
+                          style: { ...na, height: 32, paddingLeft: 7, paddingRight: 9 },
                           children: [
                             r.jsxs("svg", {
                               viewBox: "0 0 24 24",
@@ -23618,10 +23618,10 @@ Error generating stack: ` +
                                 "aria-label": "스토리 보기",
                                 onClick: () => s("story"),
                                 className: `relative flex min-h-0 shrink-0 items-center rounded-full text-white ${cl ? "animate-pulse" : ""}`,
-                                style: { ...na, gap: 2, padding: "4px 7px 4px 4px" },
+                                style: { ...na, gap: 3, height: 32, padding: "0 9px 0 7px" } /* 마을 칩과 같은 높이 */,
                                 children: [
-                                  r.jsx("img", { src: "assets/story/book.webp", alt: "", style: { width: 20, height: 20, objectFit: "contain" } }),
-                                  r.jsx("span", { className: "text-[13px] font-bold", style: { lineHeight: 1, paddingTop: 3 }, children: `${dn}/${list.length}` }),
+                                  r.jsx("img", { src: "assets/story/book.webp", alt: "", style: { width: 16, height: 16, objectFit: "contain" } }),
+                                  r.jsx("span", { className: "text-[14px] font-bold", style: { lineHeight: 1, paddingTop: 2 }, children: `${dn}/${list.length}` }),
                                   cl && r.jsx("span", { style: { position: "absolute", top: -2, right: -2, width: 10, height: 10, borderRadius: 999, background: "#ef4444", border: "1.5px solid #fff" } }),
                                 ],
                               });
@@ -25807,7 +25807,9 @@ Error generating stack: ` +
                   onClick: (ev) => ev.stopPropagation(),
                   style: { width: 276, padding: "42px 16px 16px", borderRadius: 24, background: "linear-gradient(180deg,#fffaf0 0%,#f3e6cc 100%)", border: "2.5px solid #e8c88a", boxShadow: "0 0 0 1px rgba(120,80,20,.3), 0 10px 24px rgba(0,0,0,.45)" },
                   children: [
-                    r.jsx("img", { src: `assets/story/${STORY_NPC[storyPop.s.ch - 1]}.webp`, alt: "", style: { position: "absolute", top: -38, left: "50%", transform: "translateX(-50%)", width: 76, height: 76, borderRadius: 999, background: "#fff7e6", border: "2.5px solid #e8c88a" } }),
+                    r.jsx("div", { style: { position: "absolute", top: -38, left: "50%", transform: "translateX(-50%)", width: 76, height: 76, borderRadius: 999, overflow: "hidden", background: "#fff7e6", border: "2.5px solid #e8c88a" }, children:
+                      r.jsx("img", { src: `assets/story/${STORY_NPC[storyPop.s.ch - 1]}.webp`, alt: "", style: { position: "absolute", left: "-9%", top: "-4%", width: "118%", height: "118%", objectFit: "contain" } }),
+                    }),
                     r.jsx("div", { style: { display: "inline-block", padding: "5px 14px 4px", borderRadius: 999, background: "#e8d3a6", fontSize: 13, fontWeight: 900, color: "#6b4a1e", lineHeight: 1.1 }, children: storyPop.chEnd ? `${STORY_CH[storyPop.s.ch - 1]?.zone ?? ""} 이야기 완료!` : STORY_WHO[storyPop.s.ch - 1] }),
                     r.jsx("div", { className: "mt-2.5 rounded-2xl", style: { padding: "11px 12px", background: "#fff", border: "1px solid #eadfc8", fontSize: 14, fontWeight: 700, color: "#3b2f1e", lineHeight: 1.35, wordBreak: "keep-all" }, children: storyPop.line }),
                     r.jsxs("div", { className: "mt-2.5 flex flex-wrap justify-center gap-1.5", children: [
@@ -31284,10 +31286,10 @@ Error generating stack: ` +
               style: { width: 64 },
               children: [
                 /* 얼굴: 원 배경 위에 그림을 자르지 않고 올림 (몸이 원에 잘리지 않게) */
-                r.jsxs("div", { style: { position: "relative", width: 64, height: 64 }, children: [
-                  r.jsx("div", { style: { position: "absolute", left: 4, right: 4, bottom: 0, top: 8, borderRadius: 999, background: "#fff7e6", border: "2px solid #e8c88a" } }),
-                  r.jsx("img", { src: `assets/story/${STORY_NPC[ch - 1]}.webp`, alt: STORY_WHO[ch - 1], style: { position: "absolute", left: 0, bottom: 0, width: 64, height: 64, objectFit: "contain" } }),
-                ] }),
+                r.jsx("div", { style: { position: "relative", width: 60, height: 60, borderRadius: 999, overflow: "hidden", background: "#fff7e6", border: "2px solid #e8c88a" }, children:
+                  /* 원 모양으로 자름: 그림을 조금 키워 아래로 내려서 몸 끝선이 원 밖으로 나가게 */
+                  r.jsx("img", { src: `assets/story/${STORY_NPC[ch - 1]}.webp`, alt: STORY_WHO[ch - 1], style: { position: "absolute", left: "-9%", top: "-4%", width: "118%", height: "118%", objectFit: "contain" } }),
+                }),
                 r.jsx("div", { style: { marginTop: 3, fontSize: 10, fontWeight: 900, color: "#7a5a2a", textAlign: "center", lineHeight: 1.15, wordBreak: "keep-all" }, children: STORY_WHO[ch - 1] }),
               ],
             }),
