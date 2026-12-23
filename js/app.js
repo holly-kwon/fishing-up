@@ -22453,7 +22453,7 @@ Error generating stack: ` +
       Jg = e && (isLocalTest || e.bossGauge >= 20) ? 1 : 0,
       Wg = e && baitHere(e) <= 0 ? 1 : 0,
       Fg = e && e.bag.length >= ws ? 1 : 0,
-      aquaBadge = e && (!e.aquariumSeen || aquaAllFull(e.aquarium) || aquaNewCmt || dmNew > 0) ? 1 : 0,
+      aquaBadge = e ? dmNew + (!e.aquariumSeen || aquaAllFull(e.aquarium) || aquaNewCmt ? 1 : 0) : 0,
       /* 빨간 배지는 꼭 봐야 할 때만: 도감 새로 등록(숫자, 도감을 열면 사라짐), 미끼가 떨어졌을 때 상점, 수족관 만충·새 댓글. */
       Ig = { dex: Kg, shop: Wg, pet: aquaBadge },
       _s = H.useMemo(() => {
@@ -27208,6 +27208,76 @@ Error generating stack: ` +
     });
   }
 
+  /* 1:1 대화 목록 (2026-12-23): 수족관의 이웃 마실가기 옆 버튼. 서로 이웃만, 새 글이 있는 사람 먼저 */
+  function DmListSheet({ say, onClose }) {
+    let list = useDm() ?? [],
+      [cards, setCards] = H.useState(null),
+      [dm, setDm] = H.useState(null),
+      ids = list.map((x) => x.id).sort().join(",");
+    H.useEffect(() => {
+      FDm.load();
+    }, []);
+    H.useEffect(() => {
+      let on = !0;
+      if (!ids) return setCards([]);
+      window.FOnline.getAquariumVisits(ids.split(","))
+        .then((res) => on && setCards([...(res?.favs ?? [])]))
+        .catch(() => on && setCards("err"));
+      return () => { on = !1; };
+    }, [ids]);
+    let rows = Array.isArray(cards) ? cards.map((c) => ({ ...c, un: list.find((x) => x.id === c.id) })).filter((c) => c.un).sort((a, b) => (b.un.unread ?? 0) - (a.un.unread ?? 0)) : [],
+      note = (txt) => r.jsx("p", { style: { padding: "28px 8px", textAlign: "center", fontSize: 13, fontWeight: 700, color: "#8a7a5c", lineHeight: 1.5, wordBreak: "keep-all" }, children: txt });
+    return r.jsxs("div", {
+      onClick: onClose,
+      style: { position: "absolute", inset: 0, zIndex: 40, display: "flex", alignItems: "center", justifyContent: "center", padding: 14, background: "rgba(4,24,44,.6)" },
+      children: [
+        r.jsxs("div", {
+          role: "dialog",
+          "aria-label": "1:1 대화 목록",
+          onClick: (ev) => ev.stopPropagation(),
+          style: { width: "100%", maxWidth: 380, maxHeight: 440, display: "flex", flexDirection: "column", gap: 9, padding: 13, borderRadius: 22, background: "#f8f0df", border: "2px solid #e8c88a", boxShadow: "0 10px 28px rgba(0,0,0,.45)" },
+          children: [
+            r.jsxs("div", {
+              style: { display: "flex", alignItems: "center", justifyContent: "space-between" },
+              children: [
+                r.jsx("div", { className: "font-display", style: { fontSize: 18, color: "#2a3c5e" }, children: "💬 1:1 대화" }),
+                r.jsx("button", { type: "button", "aria-label": "닫기", onClick: onClose, style: { width: 32, height: 32, minHeight: 0, borderRadius: 999, background: "#fff", border: "1.5px solid #e2cba0", color: "#475569", fontSize: 14, fontWeight: 900 }, children: "✕" }),
+              ],
+            }),
+            r.jsx("div", {
+              className: "aqua-scroll",
+              style: { flex: 1, minHeight: 0, overflowY: "auto", display: "flex", flexDirection: "column", gap: 6 },
+              children:
+                !ids ? note("아직 서로 이웃이 없어요. 두 사람이 서로 ☆ 이웃을 누르면 여기에서 대화할 수 있어요")
+                : cards === "err" ? note("목록을 불러오지 못했어요. 잠시 후 다시 열어주세요.")
+                : !rows.length ? note("불러오는 중…")
+                : rows.map((p) =>
+                    r.jsxs("button", {
+                      type: "button",
+                      "aria-label": `${p.nickname}님과 1:1 대화`,
+                      onClick: () => (Snd("tap"), setDm(p)),
+                      style: { display: "flex", alignItems: "center", gap: 9, width: "100%", minHeight: 0, padding: "8px 12px", borderRadius: 16, background: "#fff", border: "1px solid #eadfc8", flexShrink: 0, textAlign: "left" },
+                      children: [
+                        r.jsx(FrameAvatar, { frame: rankFrameOk(p), size: 42, children: r.jsx(FaceImg, { char: p.char }) }),
+                        r.jsxs("div", {
+                          style: { flex: 1, minWidth: 0 },
+                          children: [
+                            r.jsxs("div", { style: { fontSize: 13.5, fontWeight: 900, color: "#1e293b", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }, children: [p.nickname, r.jsx("span", { style: { marginLeft: 5, fontSize: 11, fontWeight: 700, color: "#94a3b8" }, children: `Lv.${p.lv ?? 1}` })] }),
+                            r.jsx("div", { style: { marginTop: 1, fontSize: 11.5, fontWeight: 700, color: p.un.unread ? "#dc2626" : "#8a7a5c" }, children: p.un.unread ? `새 메시지 ${p.un.unread}개` : "대화하기" }),
+                          ],
+                        }),
+                        r.jsx("span", { style: { fontSize: 18, flexShrink: 0 }, children: "💬" }),
+                      ],
+                    }, p.id),
+                  ),
+            }),
+          ],
+        }),
+        dm && r.jsx(DmSheet, { id: dm.id, name: dm.nickname, say, onClose: () => setDm(null) }),
+      ],
+    });
+  }
+
   /* ============================================================
    * 수족관 마실 (2026-12-23): 추천 수족관 5곳 / 이웃 — supabase/aquarium_visit.sql 의 get_aquarium_visits
    * 구경 중 '다음 집' 은 지금 탭 목록 순서대로 넘어간다
@@ -27220,7 +27290,6 @@ Error generating stack: ` +
       [tab, setTab] = H.useState("favs"),
       [data, setData] = H.useState(null),
       [state, setState] = H.useState(guest ? "guest" : "load") /* load | ok | err | guest */,
-      [dm, setDm] = H.useState(null) /* 1:1 대화를 연 이웃 */,
       dmList = useDm(),
       [visit, setVisit] = H.useState(null) /* { list, i } 구경을 시작할 때의 목록과 지금 자리 */,
       alive = H.useRef(!0),
@@ -27253,7 +27322,7 @@ Error generating stack: ` +
       cur = visit ? visit.list[visit.i] : null,
       note = (txt) => r.jsx("p", { style: { padding: "28px 8px", textAlign: "center", fontSize: 13, fontWeight: 700, color: "#8a7a5c", lineHeight: 1.5, wordBreak: "keep-all" }, children: txt }),
       row = (p, i) => {
-        let fish = [...(p.look?.aquarium ?? [])].filter((x) => xr[x?.fishId]).sort((x, y) => (y.price ?? 0) - (x.price ?? 0)).slice(0, tab === "favs" && dmList ? 2 : 3),
+        let fish = [...(p.look?.aquarium ?? [])].filter((x) => xr[x?.fishId]).sort((x, y) => (y.price ?? 0) - (x.price ?? 0)).slice(0, 3),
           mutual = !!dmList?.some((x) => x.id === p.id);
         return r.jsxs("div", {
           style: { display: "flex", alignItems: "center", gap: 9, padding: "8px 10px", borderRadius: 16, background: "#fff", border: "1px solid #eadfc8", flexShrink: 0 },
@@ -27268,7 +27337,6 @@ Error generating stack: ` +
               ],
             }),
             r.jsx("div", { style: { display: "flex", flexShrink: 0 }, children: fish.length ? fish.map((x, k) => r.jsx("img", { src: xr[x.fishId], alt: "", style: { width: 28, height: 28, objectFit: "contain", marginLeft: k ? -6 : 0 } }, k)) : r.jsx("span", { style: { fontSize: 11, fontWeight: 700, color: "#94a3b8" }, children: "비었어요" }) }),
-            tab === "favs" && r.jsx(DmBtn, { id: p.id, name: p.nickname, say, onOpen: () => setDm(p), style: { width: 34, height: 30, padding: 0, fontSize: 14 } }),
             r.jsx("button", { type: "button", "aria-label": `${p.nickname}님 수족관 구경`, onClick: () => setVisit({ list, i }), style: { padding: "6px 11px", borderRadius: 999, background: "#0ea5e9", color: "#fff", fontSize: 12, fontWeight: 800, flexShrink: 0, whiteSpace: "nowrap" }, children: "구경" }),
           ],
         }, p.id);
@@ -27293,7 +27361,7 @@ Error generating stack: ` +
             r.jsx("div", {
               style: { display: "flex", gap: 6 },
               children: [["favs", `이웃 ${favIds.length}/${FAV_AQ_MAX}`], ["picks", "추천이웃"]].map(([k, label]) =>
-                r.jsx("button", { type: "button", "aria-pressed": tab === k, onClick: () => setTab(k), style: { position: "relative", flex: 1, minHeight: 0, padding: "8px 0", borderRadius: 999, background: tab === k ? "#2a3c5e" : "#fff", border: `1.5px solid ${tab === k ? "#2a3c5e" : "#e2cba0"}`, color: tab === k ? "#fff" : "#475569", fontSize: 13, fontWeight: 800 }, children: [label, k === "favs" && r.jsx(ld, { count: dmUnread(dmList) }, "n")] }, k),
+                r.jsx("button", { type: "button", "aria-pressed": tab === k, onClick: () => setTab(k), style: { position: "relative", flex: 1, minHeight: 0, padding: "8px 0", borderRadius: 999, background: tab === k ? "#2a3c5e" : "#fff", border: `1.5px solid ${tab === k ? "#2a3c5e" : "#e2cba0"}`, color: tab === k ? "#fff" : "#475569", fontSize: 13, fontWeight: 800 }, children: label }, k),
               ),
             }),
             r.jsx("div", {
@@ -27310,7 +27378,6 @@ Error generating stack: ` +
               r.jsx("button", { type: "button", onClick: load, style: { alignSelf: "center", minHeight: 0, padding: "6px 14px", borderRadius: 999, background: "#fff", border: "1.5px solid #e2cba0", color: "#475569", fontSize: 12, fontWeight: 800 }, children: "다른 이웃 보기" }),
           ],
         }),
-        dm && r.jsx(DmSheet, { id: dm.id, name: dm.nickname, say, onClose: () => setDm(null), onBlocked: load }),
         cur &&
           r.jsx("div", {
             onClick: (ev) => ev.stopPropagation(),
@@ -27352,7 +27419,9 @@ Error generating stack: ` +
       [pickPlayer, setPickPlayer] = H.useState(null),
       [visitOpen, setVisitOpen] = H.useState(openVisit) /* 마실가기 창 */,
       [dmOpen, setDmOpen] = H.useState(!1) /* 이 집 주인과 1:1 대화 */,
-      dmN = dmUnread(useDm()),
+      [dmListOpen, setDmListOpen] = H.useState(!1) /* 1:1 대화 목록 */,
+      dmAll = useDm(),
+      dmN = dmUnread(dmAll),
       [social, setSocial] = H.useState({ likes: 0, likedToday: !1, usedToday: 0, comments: [] }),
       /* 서버 방명록·하트를 받기 전에는 0 으로 보이면 이미 한 하트·댓글을 또 할 수 있어 보임 → 받을 때까지 "불러오는 중" + 버튼 막음 */
       [socialReady, setSocialReady] = H.useState(!1),
@@ -27862,14 +27931,21 @@ Error generating stack: ` +
                 }),
               !readOnly &&
                 r.jsx("div", {
-                  style: { display: "flex", justifyContent: "flex-start", order: 1 },
-                  children: r.jsx("button", {
+                  style: { display: "flex", justifyContent: "flex-start", gap: 8, order: 1 },
+                  children: [r.jsx("button", {
                     type: "button",
                     onClick: () => (setDrawer(null), setVisitOpen(!0)),
                     /* 핫타임 칩과 같은 톤: 남색 배경 · 컬러 테두리 · 컬러 글씨 */
                     style: { position: "relative", minHeight: 0, padding: "7px 13px", borderRadius: 999, background: "rgba(13,42,80,.82)", border: "1px solid rgba(253,186,116,.75)", boxShadow: "0 0 10px rgba(251,146,60,.55)", color: "#fed7aa", fontSize: 12.5, fontWeight: 900, lineHeight: 1 },
-                    children: ["🏘️ 이웃 마실가기", r.jsx(ld, { count: dmN }, "n")],
-                  }),
+                    children: "🏘️ 이웃 마실가기",
+                  }, "v"),
+                  dmAll && r.jsx("button", {
+                    type: "button",
+                    "aria-label": "1:1 대화 목록",
+                    onClick: () => (setDrawer(null), setDmListOpen(!0)),
+                    style: { position: "relative", minHeight: 0, padding: "7px 13px", borderRadius: 999, background: "rgba(13,42,80,.82)", border: "1px solid rgba(253,186,116,.75)", boxShadow: "0 0 10px rgba(251,146,60,.55)", color: "#fed7aa", fontSize: 12.5, fontWeight: 900, lineHeight: 1 },
+                    children: ["💬 1:1 대화", r.jsx(ld, { count: dmN }, "n")],
+                  }, "d")],
                 }),
               /* 설명글 바로 아래: 일일 수족관 코인 정산하기 + 목록/어망 버튼 (본인 수족관만 노출) */
               !readOnly &&
@@ -28426,6 +28502,7 @@ Error generating stack: ` +
           }),
           pickPlayer && r.jsx(PlayerCard, { p: pickPlayer, viewerTitle: myTitle, onClose: () => setPickPlayer(null), exitAll: onExitAll }),
           dmOpen && r.jsx(DmSheet, { id: ownerId, name: ownerName, say: a, onClose: () => setDmOpen(!1) }),
+          dmListOpen && r.jsx(DmListSheet, { say: a, onClose: () => setDmListOpen(!1) }),
           visitOpen && r.jsx(AquaVisitSheet, { say: a, viewerTitle: myTitle, onClose: () => setVisitOpen(!1) }),
           modCmt &&
             r.jsx(ChatModSheet, {
