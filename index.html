@@ -16,15 +16,14 @@
         if (standalone) de.classList.add("app-standalone");
         function fit() {
           var w = window.innerWidth, h = window.innerHeight, key;
-          /* 홈 화면 앱(iOS, 상태바 투명): 화면은 맨 위(상태바 밑)부터 그리는데 innerHeight 는 "화면 - 상태바"(예 874 → 812)로 알려 줘서
-             아래 상태바 높이만큼이 비었다 (2026-12-22 진단: ih812 sh874 sat62). 세로 화면이고 차이가 나면 실제 화면 높이로 채운다 */
-          if (standalone && w < 500) {
-            var sh = Math.max(screen.width, screen.height), sw = Math.min(screen.width, screen.height);
-            if (w <= sw + 1 && sh > h + 20) {
-              h = sh;
-              de.style.setProperty("--app-h", sh + "px");
-            } else de.style.removeProperty("--app-h");
-          }
+          /* 아이폰 홈 화면 앱(상태바 투명) 세로: 켤 때는 innerHeight 를 874 로 주다가 나중에 812(화면 - 상태바)로 줄이는데 resize 도 안 온다.
+             그래서 innerHeight 를 안 믿고 늘 실제 화면 높이로 잡는다. 틀만 늘리면 html 의 overflow:hidden 이 812 에서 잘라내므로,
+             html.app-tall 로 html·body 까지 같이 늘린다 (2026-12-23 폰에서 '방법 3'으로 확인. css 의 html.app-tall 참고).
+             안드로이드 홈 화면 앱은 innerHeight 가 맞고 screen 높이에 상태바·내비바가 들어 있어서 쓰지 않는다 */
+          var tall = window.navigator.standalone === true && w < 500 && w <= Math.min(screen.width, screen.height) + 1;
+          if (tall) h = Math.max(screen.width, screen.height);
+          de.classList.toggle("app-tall", tall);
+          if (!tall) de.style.removeProperty("--app-h");
           if (w >= 500) {
             var fz = Math.max(0.4, Math.min(1, (h - 32) / 932, (w - 32) / 430));
             fz = Math.round(fz * 1000) / 1000;
@@ -37,6 +36,7 @@
           } else {
             var z = Math.min(1, w / 375, h / 600);
             z = z < 0.999 ? Math.max(0.5, Math.round(z * 1000) / 1000) : 1;
+            if (tall) de.style.setProperty("--app-h", Math.round((h / z) * 10) / 10 + "px"); /* 작은 폰은 zoom 으로 줄인 만큼 되돌림 */
             key = "z" + z;
             if (key === last) return;
             last = key;
@@ -70,7 +70,7 @@
         });
         window.addEventListener("scroll", function () {
           var a = document.activeElement;
-          if (a && a.dataset && a.dataset.keepViewport === "1") unshift();
+          if ((a && a.dataset && a.dataset.keepViewport === "1") || de.classList.contains("app-tall")) unshift(); /* app-tall: 페이지가 62px 밀리지 않게 */
         }, { passive: true });
         document.addEventListener("focusout", function () { setTimeout(unshift, 60); setTimeout(unshift, 400); });
         if (window.visualViewport) {
@@ -90,7 +90,7 @@
     <link rel="icon" type="image/png" href="assets/icon-512.png?v=2" />
     <link rel="apple-touch-icon" sizes="180x180" href="assets/icon-180.png?v=2" />
     <title>피싱업체</title>
-    <link rel="stylesheet" href="css/style.css?v=8" />
+    <link rel="stylesheet" href="css/style.css?v=9" />
     <style>:root,html,body,*,*::before,*::after{color-scheme:light only;forced-color-adjust:none;-webkit-forced-color-adjust:none;}@media (prefers-color-scheme:dark){:root,html,body{color-scheme:light only;background:#0a2a52 !important;}.sheet-panel{background:#f8f0df !important;color:#1e293b !important;}.ds-card{background:#ffffff !important;color:#1e293b !important;}}html,body{touch-action:manipulation;height:100%;width:100%;margin:0;padding:0;background:#0a2a52;overflow:hidden;overscroll-behavior:none;}img,svg,a,button{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none;}[data-generated-space-root]{position:fixed;inset:0;width:100%;height:100%;overflow:hidden;}.pt-safe{padding-top:env(safe-area-inset-top);}.pb-safe{padding-bottom:env(safe-area-inset-bottom);}@font-face{font-family:"CookieRunJudge";src:url(assets/fonts/cookierun-bold-judge.woff2) format("woff2");font-display:block;}.aqua-scroll{scrollbar-width:thin;scrollbar-color:#c9a96e transparent;}.aqua-scroll::-webkit-scrollbar{width:5px;}.aqua-scroll::-webkit-scrollbar-track{background:transparent;}.aqua-scroll::-webkit-scrollbar-thumb{background:#c9a96e;border-radius:999px;}.chat-scroll{scrollbar-width:thin;scrollbar-color:rgba(203,213,225,.7) transparent;}.chat-scroll::-webkit-scrollbar{width:5px;}.chat-scroll::-webkit-scrollbar-track{background:transparent;}.chat-scroll::-webkit-scrollbar-thumb{background:rgba(203,213,225,.7);border-radius:999px;}@keyframes aquaBubbleRise{0%{transform:translate3d(0,0,0) scale(.85);opacity:0}12%{opacity:.72}85%{opacity:.52}100%{transform:translate3d(var(--bsway,10px),-88dvh,0) scale(1.1);opacity:0}}</style>
     <link rel="preload" href="assets/fonts/cookierun-bold-judge.woff2" as="font" type="font/woff2" crossorigin>
     <!-- 아이폰 사파리는 user-scalable=no 를 무시해서, 두 손가락 확대를 직접 막는다 (두 번 톡 확대는 touch-action 으로) -->

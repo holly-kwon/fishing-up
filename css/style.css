@@ -2375,13 +2375,26 @@ html.app-standalone body > [data-generated-space-root] {
   bottom: auto;
   height: var(--app-h, 100%);
 }
+/* 아이폰 홈 화면 앱: html·body 도 실제 화면 높이로 늘리고 잘라내지 않음 (안 그러면 아래 상태바 높이만큼 남색으로 빔).
+   transform: 창·팝업(fixed)도 늘린 틀을 기준으로. touch-action: 페이지 자체는 안 밀리고 안쪽 목록 스크롤은 그대로 */
+html.app-tall,
+html.app-tall body {
+  height: var(--app-h);
+  overflow: visible;
+}
+html.app-tall body {
+  touch-action: none;
+}
+html.app-tall body > [data-generated-space-root] {
+  transform: translateZ(0);
+}
 
 /* 화면 높이 단위 --vh (2026-12-22): 1dvh 와 같지만, html zoom 이 1이 아니면 index.html 이
    "실제 화면 높이 ÷ zoom ÷ 100" px 로 바꿔 넣는다. dvh 를 그대로 쓰면 zoom 만큼 어긋나서 창이 화면 밖으로 나갔다.
    창(H3) 최대 높이 공통 한도 = --win-max-h (화면 높이의 82%). 화면 높이 기준 크기는 dvh 대신 var(--vh) 로 쓴다 */
 :root {
   --vh: 1dvh;
-  --win-max-h: calc(var(--vh) * 82);
+  --win-max-h: min(calc(var(--vh) * 82), 600px); /* 긴 폰에서 창이 너무 높지 않게 최대 600px (2026-12-23) */
 }
 @supports not (height: 1dvh) {
   :root { --vh: 1vh; }
