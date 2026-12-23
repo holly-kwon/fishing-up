@@ -22972,7 +22972,7 @@ Error generating stack: ` +
             Mr.current.special && "✨ 특수 미끼 효과 (레어 확률↑ · 신화 등장↑)",
             Mr.current.dexBait && "🔮 도감 미끼 효과 (안 잡은 물고기↑)",
             gotBox && `${evConf().tag} ${evConf().itemLong} +1 (${boxN}/${XMAS_GOAL})`,
-            `경험치 +${Math.round(v.exp * (1 + _s.exp))}`,
+            !storyLvOnly(e) && `경험치 +${Math.round(v.exp * (1 + _s.exp))}`,
           ].filter(Boolean),
         }),
         Vi(),
@@ -23271,7 +23271,7 @@ Error generating stack: ` +
           lines: [
             `코인 +${Rt(K)} · 보스 점수 +${bt.pts}점`,
             [gotBait && "특수 미끼 +1", gotPiece && "의상 조각 +1", gotDex && "도감 미끼 +1"].filter(Boolean).join(" · "),
-            `경험치 +${bt.exp}${gotEmperor ? " · 👑 대마왕 프레임 획득!" : ""}`,
+            [!storyLvOnly(e) && `경험치 +${bt.exp}`, gotEmperor && "👑 대마왕 프레임 획득!"].filter(Boolean).join(" · "),
           ].filter(Boolean),
         }),
         gotEmperor && setTitlePop({ kind: "frame", id: "frame_emperor", name: "대마왕 프레임", cond: "상급 보스 1% 확률 드랍" }),
@@ -31928,10 +31928,10 @@ Error generating stack: ` +
   /* 초보마을은 스토리로만 레벨업 (2026-12-23): Lv.1~4 스토리가 남아 있으면 경험치를 그 레벨 끝(1 모자란 값)에서 멈춤.
      보스·칭호 보너스로 레벨이 스토리보다 먼저 오르던 것. 그 레벨 마지막 스토리 보상이 다음 레벨로 올려 줌(storyExpNow).
      이미 하던 사람(story.free)은 그대로 */
+  /* 스토리로만 레벨업하는 중인지 (물고기·보스 결과 카드에서 경험치 글자를 뺌) */
+  const storyLvOnly = (v) => !!v?.story && !v.story.free && storyTut(v) > 0;
   function storyLvHold(v) {
-    if (!v.story || v.story.free) return;
-    let T = storyTut(v);
-    if (T && (v.lv ?? 1) >= T) v.exp = Math.min(v.exp, gr(v.lv) - 1);
+    if (storyLvOnly(v) && (v.lv ?? 1) >= storyTut(v)) v.exp = Math.min(v.exp, gr(v.lv) - 1);
   }
   function storyGiveExp(v, M) {
     v.exp += M;
