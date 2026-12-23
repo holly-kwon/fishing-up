@@ -26969,7 +26969,7 @@ Error generating stack: ` +
     let n = [
       {
         key: "rod",
-        name: "낚싯대 강화",
+        name: "낚싯대",
         icon: r.jsx("img", { src: "assets/design/icon_rod_v3.webp", alt: "", className: "h-11 w-11 object-contain" }),
         lv: t.rod,
         cost: storyFree(t, "upg") ? 0 : upgCost(t.rod, "rod"),
@@ -26977,7 +26977,7 @@ Error generating stack: ` +
       },
       {
         key: "bobberLv",
-        name: "황금 찌 강화",
+        name: "황금 찌",
         icon: r.jsx("img", {
           src: "assets/design/icon_bobber_v3.webp",
           alt: "",
@@ -26989,7 +26989,7 @@ Error generating stack: ` +
       },
       {
         key: "bagLv",
-        name: "대용량 어망 강화",
+        name: "대용량 어망",
         icon: r.jsx("img", {
           src: Ot.bag,
           alt: "",
@@ -27027,7 +27027,7 @@ Error generating stack: ` +
                   className: "min-w-0 flex-1",
                   children: [
                     r.jsxs("div", {
-                      className: "font-black text-slate-800",
+                      className: "whitespace-nowrap font-black text-slate-800",
                       children: [
                         i.name,
                         " ",
@@ -27044,7 +27044,7 @@ Error generating stack: ` +
                   ],
                 }),
                 r.jsxs(Qt, {
-                  ariaLabel: `${i.name} 하기`,
+                  ariaLabel: `${i.name} 강화하기`,
                   disabled: i.lv >= UPG_MAX[i.key] || t.coins < i.cost,
                   onClick: () => {
                     if (i.lv >= UPG_MAX[i.key]) return;
@@ -27058,7 +27058,8 @@ Error generating stack: ` +
                     ),
                       a(`강화 성공! ${i.name} +1`));
                   },
-                  children: i.lv >= UPG_MAX[i.key] ? ["최대 강화 (Lv.", UPG_MAX[i.key], ")"] : i.cost === 0 ? "강화하기 무료" : ["강화하기 ", Rt(i.cost), "코인"],
+                  /* 두 줄: 레벨이 이름 옆에 붙어서 버튼이 넓으면 가림 (2026-12-23) */
+                  children: i.lv >= UPG_MAX[i.key] ? "최대" : r.jsxs("span", { className: "block text-center leading-tight", children: ["강화하기", r.jsx("br", {}), i.cost === 0 ? "무료" : `${Rt(i.cost)}코인`] }),
                 }),
               ],
             },
