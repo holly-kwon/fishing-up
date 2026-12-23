@@ -14939,6 +14939,15 @@ Error generating stack: ` +
     ZONE_UNLOCK_IDS = ["043215c2-cbe5-4b05-ae36-c4346f6fea45"],
     zoneUnlocked = () => isAdmin() || ZONE_UNLOCK_IDS.includes(window.FOnline?.user?.id);
   /* 이름 뒤 조사 '가': 받침 있으면 '이가'(하영이가), 없으면 '가'(예리가) */
+  /* 펫 대사 켜기/끄기 (2026-12-23, 설정). 끄면 펫이 있을 때 대기·던지기·입질 기다리는 동안 말풍선을 숨김.
+     '입질! 당기세요!' 같은 조작 안내와, 펫이 없는 사람(보통 초보)의 캐릭터 대사는 그대로 */
+  function petTalkOn() {
+    try {
+      return window.localStorage.getItem("pisingeobce2-pettalk-v1") !== "off";
+    } catch {
+      return !0;
+    }
+  }
   /* 진동 (안드로이드 등 지원 기기만, 설정에서 끌 수 있음) */
   /* 산호색 리본·버튼 안 글씨 공통: 굵은 흰 글씨 + 글자 뒤에 칠한 진한 외곽선 */
   /* 글씨 외곽선: -webkit-text-stroke + paint-order 를 못 쓰는 구형 안드로이드 크롬(갤럭시 S8 등)에서
@@ -21994,6 +22003,7 @@ Error generating stack: ` +
     stSaveRef.current = e;
     /* 스토리 진행이 바뀌면(미션 물고기·카운트 미션 갱신, 보상 생김) 다음 대사로 바로 알려 줌 (2026-12-23).
        결과 카드가 떠 있으면 말풍선이 숨으니, 대기 상태로 돌아오면 0.6초 뒤 먼저 보여 줌 */
+    let petHush = !!e?.activePet && ["idle", "casting", "waiting"].includes(n) && !petTalkOn();
     let stHintKey = e ? storyHintLines(e).join("|") : "",
       stHintPrev = H.useRef(null),
       stHintPend = H.useRef(null),
@@ -24611,7 +24621,7 @@ Error generating stack: ` +
                   name: Hr.name,
                   signal: q,
                   flip: !0,
-                  speaking: g && n !== "idle" && n !== "result" && n !== "reel" && n !== "boss",
+                  speaking: g && !petHush && n !== "idle" && n !== "result" && n !== "reel" && n !== "boss",
                   speechNonce: k,
                 }),
               }),
@@ -25122,6 +25132,7 @@ Error generating stack: ` +
                 }),
               }),
             g &&
+              !petHush &&
               (n !== "idle" || chatMode === 0) &&
               n !== "reel" &&
               n !== "boss" &&
@@ -34238,13 +34249,14 @@ Error generating stack: ` +
       [st, setSt] = H.useState(() => ({
         ...(window.FSound?.settings() ?? { sfx: !0, bgm: !0 }),
         vibe: readVibe(),
+        pet: petTalkOn(),
       }));
     let row = (label, key, set) =>
       r.jsxs("button", {
         "aria-label": `${label} ${st[key] ? "끄기" : "켜기"}`,
         onClick: () => {
           (set(!st[key]),
-            setSt({ ...(window.FSound?.settings() ?? st), vibe: readVibe() }));
+            setSt({ ...(window.FSound?.settings() ?? st), vibe: readVibe(), pet: petTalkOn() }));
         },
         className:
           "flex min-w-0 items-center justify-between gap-1 rounded-2xl bg-white py-3 font-black whitespace-nowrap text-slate-700 ds-card",
@@ -34259,7 +34271,7 @@ Error generating stack: ` +
       });
     return window.FSound
       ? r.jsxs("div", {
-          style: { display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 8 },
+          style: { display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 8 },
           children: [
             row("효과음", "sfx", (v) => window.FSound.setSfx(v)),
             row("배경음악", "bgm", (v) => window.FSound.setBgm(v)),
@@ -34269,6 +34281,11 @@ Error generating stack: ` +
                 window.localStorage.setItem("pisingeobce2-vibe-v1", v ? "on" : "off");
               } catch {}
               v && vib(40);
+            }),
+            row("펫 대사", "pet", (v) => {
+              try {
+                window.localStorage.setItem("pisingeobce2-pettalk-v1", v ? "on" : "off");
+              } catch {}
             }),
           ],
         })
