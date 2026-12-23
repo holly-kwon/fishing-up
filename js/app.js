@@ -26791,7 +26791,7 @@ Error generating stack: ` +
         return r.jsxs("div", {
           style: { display: "flex", alignItems: "center", gap: 9, padding: "8px 10px", borderRadius: 16, background: "#fff", border: "1px solid #eadfc8", flexShrink: 0 },
           children: [
-            r.jsx("div", { style: { position: "relative", width: 40, height: 40, borderRadius: 999, overflow: "hidden", flexShrink: 0, background: "#e3f0fa", border: "1.5px solid #e8c88a" }, children: r.jsx(FaceImg, { char: p.char }) }),
+            r.jsx(FrameAvatar, { frame: rankFrameOk(p), size: 42, children: r.jsx(FaceImg, { char: p.char }) }) /* 랭킹과 같은 착용 프레임 */,
             r.jsxs("div", {
               style: { flex: 1, minWidth: 0 },
               children: [
@@ -26817,7 +26817,7 @@ Error generating stack: ` +
             r.jsxs("div", {
               style: { display: "flex", alignItems: "center", justifyContent: "space-between" },
               children: [
-                r.jsx("div", { className: "font-display", style: { fontSize: 18, color: "#2a3c5e" }, children: "🏘️ 마실가기" }),
+                r.jsx("div", { className: "font-display", style: { fontSize: 18, color: "#2a3c5e" }, children: "🏘️ 이웃 마실가기" }),
                 r.jsx("button", { type: "button", "aria-label": "닫기", onClick: onClose, style: { width: 32, height: 32, minHeight: 0, borderRadius: 999, background: "#fff", border: "1.5px solid #e2cba0", color: "#475569", fontSize: 14, fontWeight: 900 }, children: "✕" }),
               ],
             }),
@@ -27390,12 +27390,13 @@ Error generating stack: ` +
                 }),
               !readOnly &&
                 r.jsx("div", {
-                  style: { display: "flex", justifyContent: "flex-end", order: 1 },
+                  style: { display: "flex", justifyContent: "flex-start", order: 1 },
                   children: r.jsx("button", {
                     type: "button",
                     onClick: () => (setDrawer(null), setVisitOpen(!0)),
-                    style: { padding: "7px 14px", borderRadius: 999, background: "linear-gradient(180deg,#ffd76a 0%,#ffb020 60%,#f39a00 100%)", border: "1.5px solid #ffe6a3", boxShadow: "0 3px 0 #b86a00", color: "#6a3a00", fontSize: 13, fontWeight: 900 },
-                    children: "🏘️ 마실가기",
+                    /* 핫타임 칩과 같은 톤: 남색 배경 · 컬러 테두리 · 컬러 글씨 */
+                    style: { minHeight: 0, padding: "7px 13px", borderRadius: 999, background: "rgba(13,42,80,.82)", border: "1px solid rgba(253,186,116,.75)", boxShadow: "0 0 10px rgba(251,146,60,.55)", color: "#fed7aa", fontSize: 12.5, fontWeight: 900, lineHeight: 1 },
+                    children: "🏘️ 이웃 마실가기",
                   }),
                 }),
               /* 설명글 바로 아래: 일일 수족관 코인 정산하기 + 목록/어망 버튼 (본인 수족관만 노출) */
