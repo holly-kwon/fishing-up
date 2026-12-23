@@ -30984,8 +30984,8 @@ Error generating stack: ` +
             r.jsxs(Qt, {
               ariaLabel: "전체 팔기",
               disabled: !sellB.length,
-              /* 에픽 이상이 섞여 있으면 먼저 물어봄 */
-              onClick: () => (rareB.length ? (Snd("tap"), setAsk(!0)) : doSell(mx)),
+              /* '전체'로 팔 때만, 에픽 이상이 섞여 있으면 먼저 물어봄 (등급을 고른 건 알고 파는 것) */
+              onClick: () => (mx >= 5 && rareB.length ? (Snd("tap"), setAsk(!0)) : doSell(mx)),
               children: [
                 mx >= 5 ? "전체 팔기 " : `${sellB.length}마리 팔기 `,
                 Rt(q),
@@ -31031,12 +31031,12 @@ Error generating stack: ` +
           role: "group",
           "aria-label": "팔 등급",
           style: { display: "flex", gap: 5, marginBottom: 8 },
-          children: [[0, "일반까지"], [1, "고급까지"], [2, "레어까지"], [3, "에픽까지"], [5, "전체"]].map(([k, nm]) =>
+          children: [[0, "일반까지", ss["일반"]], [1, "고급까지", ss["고급"]], [2, "레어까지", ss["레어"]], [3, "에픽까지", ss["에픽"]], [5, "전체", "#2a3c5e"]].map(([k, nm, col]) =>
             r.jsx("button", {
               type: "button",
               "aria-pressed": mx === k,
               onClick: () => (Snd("tap"), up((v) => ((v.sellMax = k), v))),
-              style: { flex: 1, minHeight: 0, height: 30, padding: 0, borderRadius: 999, border: `2px solid ${mx === k ? "#1f7fc4" : "#e3d9c6"}`, background: mx === k ? "#e6f2fb" : "#fff", color: mx === k ? "#1e5a8a" : "#8a7a5c", fontSize: 11.5, fontWeight: 900, whiteSpace: "nowrap" },
+              style: { flex: 1, minHeight: 0, height: 30, padding: 0, borderRadius: 999, border: `2px solid ${col}`, background: mx === k ? col : "#fff", color: mx === k ? "#fff" : col, fontSize: 11.5, fontWeight: 900, whiteSpace: "nowrap" },
               children: nm,
             }, k),
           ),
