@@ -22641,6 +22641,7 @@ Error generating stack: ` +
       (Dt((M) => {
         /* 구경 낚시(마스터 미해금 마을)는 미끼를 안 씀 */
         if (visitOnly(M)) return M;
+        storyTickCast(M);
         /* 도감 미끼도 특수 미끼처럼 일반 미끼 대신 1개 씀 (둘 다 켜면 둘 다 1개씩) */
         if (rbOn) M.dexBait = (M.dexBait ?? 0) - 1;
         if (rbOn && !v) return M;
@@ -22683,9 +22684,11 @@ Error generating stack: ` +
             })() &&
             Or(waitPlan.current.biteAt - performance.now(), () => {
               /* 특수 미끼를 쓰면 잡동사니가 안 걸림 */
-              let M = !v && Math.random() < 0.1;
+              /* 스토리 전설·신화 미션: 정한 횟수를 채우면 반드시 그 물고기 (잡동사니도 안 걸림) */
+              let sp = visitOnly(e) ? null : storyPityPick(e),
+                M = !sp && !v && Math.random() < 0.1;
               ((Mr.current = {
-                fish: M ? null : ab(e, v, rbOn),
+                fish: M ? null : (sp ?? ab(e, v, rbOn)),
                 junkId: M ? ib() : null,
                 special: v,
                 dexBait: rbOn,
@@ -31400,15 +31403,35 @@ Error generating stack: ` +
     return _stP;
   }
   const ST_FISH_PER_CAST = 0.85 * 0.9;
+  /* 그 레벨 낚시의 30% 안, 최대 60번 던지기(적당히 던지면 잡힘). 최소 20번 */
+  const storyAimCasts = (L) => Math.min(60, Math.max(20, (gr(L) / (0.85 * (0.9 * (storyFishP().e[topZone(L)] || 1) + 0.1 * 8))) * 0.3));
+  /* 전설·신화 1마리 미션 보장 (2026-12-23): 그 스토리 차례에 그 마을에서 던진 횟수를 story.tc[스토리]에 세고,
+     평균의 4/3 (Lv.24부터 80번)째부터는 잡을 때까지 반드시 그 물고기가 걸림. AI 계정 제외 */
+  const storyPityCap = (s) => Math.round((storyAimCasts(s.lv) * 4) / 3);
+  function storyPityList(v) {
+    let out = [];
+    if (autoAssist() || !v?.story) return out;
+    for (let L = 1; L <= Math.min(50, v.lv ?? 1); L++) {
+      let s = storyCur(v, L);
+      if (!s || s.ch !== v.zone || !["fcnt", "fany"].includes(s.d.t) || storyGoal(s) !== 1 || storyOk(v, s)) continue;
+      if (s.d.f.every((nm) => ["전설", "신화"].includes(storyFish(nm)?.grade))) out.push(s);
+    }
+    return out;
+  }
+  function storyTickCast(v) {
+    for (let s of storyPityList(v)) (v.story.tc ??= {})[storyKey(s)] = (v.story.tc[storyKey(s)] ?? 0) + 1;
+  }
+  /* v = 이번에 던지기 전 저장 값이라 +1 */
+  function storyPityPick(v) {
+    let s = storyPityList(v).find((x) => (v.story.tc?.[storyKey(x)] ?? 0) + 1 >= storyPityCap(x));
+    return s ? storyFish(s.d.f[Math.floor(Math.random() * s.d.f.length)]) : null;
+  }
   function storyBoostList(v) {
     let out = [], P = storyFishP();
     for (let L = 1; L <= Math.min(50, v?.lv ?? 1); L++) {
       let s = storyCur(v, L);
       if (!s || storyOk(v, s) || !["fcnt", "fcm", "fall", "fany", "fsum"].includes(s.d.t)) continue;
-      let z = topZone(L),
-        casts = gr(L) / (0.85 * (0.9 * (P.e[z] || 1) + 0.1 * 8)),
-        /* 목표: 그 레벨 낚시의 30% 안, 최대 60번 던지기(적당히 던지면 잡힘). 최소 20번 */
-        T = Math.min(60, Math.max(20, casts * 0.3)) * ST_FISH_PER_CAST,
+      let T = storyAimCasts(L) * ST_FISH_PER_CAST,
         fs = s.d.f.map((nm) => rs.find((f) => f.name === nm)).filter(Boolean),
         left = Math.max(1, storyGoal(s) - storyVal(v, s));
       if (s.d.t === "fcm") {
