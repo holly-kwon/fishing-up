@@ -25933,6 +25933,7 @@ Error generating stack: ` +
                     r.jsx("div", { className: "mt-2.5 rounded-2xl", style: { padding: "11px 12px", background: "#fff", border: "1px solid #eadfc8", fontSize: 14, fontWeight: 700, color: "#3b2f1e", lineHeight: 1.35, wordBreak: "keep-all" }, children: storyPop.line }),
                     r.jsxs("div", { className: "mt-2.5 flex flex-wrap justify-center gap-1.5", children: [
                       r.jsx("span", { style: { fontSize: 12.5, fontWeight: 900, padding: "4px 11px", borderRadius: 999, background: "#e6f2fb", color: "#1e5a8a" }, children: `경험치 +${Rt(storyPop.xp)}` }),
+                      storyPop.coin > 0 && r.jsx("span", { style: { fontSize: 12.5, fontWeight: 900, padding: "4px 11px", borderRadius: 999, background: "#fff6c9", color: "#8a6200" }, children: `코인 +${Rt(storyPop.coin)}` }),
                       storyPop.item && r.jsx("span", { style: { fontSize: 12.5, fontWeight: 900, padding: "4px 11px", borderRadius: 999, background: "#fff1d6", color: "#9a5b10" }, children: storyPop.item }),
                       storyPop.chEnd && r.jsx("span", { style: { fontSize: 12.5, fontWeight: 900, padding: "4px 11px", borderRadius: 999, background: "#fde2d6", color: "#b4462a" }, children: `칭호 '${STORY_TITLES[storyPop.s.ch - 1]}'` }),
                     ] }),
@@ -30986,15 +30987,6 @@ Error generating stack: ` +
   function isAllMaxUpg(s) {
     return !!(s && s.rod >= UPG_MAX.rod && s.bobberLv >= UPG_MAX.bobberLv && s.bagLv >= UPG_MAX.bagLv && s.house >= UPG_MAX.house);
   }
-  /* 일일 퀘스트 코인 (2026-12-23): Lv.10 부터 열린 가장 높은 마을 미끼 한 묶음(20개) 값에 맞춰 늘림.
-     높은 마을은 보스 없이 낚시만 하면 미끼값이 판매가보다 커서(토이마을 한 번 던질 때 약 -400) 퀘스트로 조금 메꿔 줌.
-     물고기 5마리 = 묶음 값 절반, Perfect 3회 = 묶음 값 (Lv.30 토이마을: 7,500 + 15,000). Lv.9 이하는 예전 1,000 · 2,000 */
-  const questCoin = (s, k) => {
-    let lv = s?.lv ?? 1, base = k === "perfect3" ? 2000 : 1000;
-    if (lv < 10) return base;
-    let p = BAIT[topZone(lv)]?.price ?? 0;
-    return Math.max(base, Math.round((k === "perfect3" ? p : p / 2) / 100) * 100);
-  };
   var ps = [
     {
       id: "login",
@@ -31007,7 +30999,7 @@ Error generating stack: ` +
       id: "catch5",
       name: "물고기 5마리 낚기",
       goal: 5,
-      reward: (s) => `코인 +${Rt(questCoin(s, "catch5"))}`,
+      reward: "코인 +1,000",
       get: (t) => t.catches,
     },
     {
@@ -31021,7 +31013,7 @@ Error generating stack: ` +
       id: "perfect3",
       name: "Perfect 판정 3회",
       goal: 3,
-      reward: (s) => `코인 +${Rt(questCoin(s, "perfect3"))}`,
+      reward: "코인 +2,000",
       get: (t) => t.perfect,
     },
     {
@@ -31305,6 +31297,13 @@ Error generating stack: ` +
     storyCur = (v, L) => storyOfLv(L).find((s) => !storyDone(v, s)) ?? null,
     storyExp = (s) => { let all = storyOfLv(s.lv); return Math.round(gr(s.lv) * 0.2 * (STORY_SHARE[all.length]?.[s.i - 1] ?? 1 / all.length)); },
     storyLast = (s) => s.i === storyOfLv(s.lv).length,
+    /* 스토리 코인 (2026-12-23): Lv.10 부터 높은 마을은 보스 없이 낚시만 하면 미끼값이 판매가보다 커서 적자(토이마을 한 번 던질 때 약 -400).
+       레벨 하나의 스토리를 다 하면 그 레벨에 열린 가장 높은 마을 미끼 2묶음(40개) 값, 경험치와 같은 비율로 나눠 줌 (Lv.30 토이마을 레벨당 30,000) */
+    storyCoin = (s) => {
+      if (s.lv < 10) return 0;
+      let all = storyOfLv(s.lv), p = (BAIT[topZone(s.lv)]?.price ?? 0) * 2;
+      return Math.round((p * (STORY_SHARE[all.length]?.[s.i - 1] ?? 1 / all.length)) / 100) * 100;
+    },
     storyItem = (s) => {
       if (!storyLast(s)) return null;
       if (s.lv % 5 === 4 || s.lv === 50) return { label: `의상 조각 +${s.lv >= 30 ? 3 : 2}`, give: (v) => (v.pieces = (v.pieces ?? 0) + (s.lv >= 30 ? 3 : 2)) };
@@ -31440,6 +31439,7 @@ Error generating stack: ` +
               children: [
                 showNum && r.jsx("span", { style: { fontSize: 11, fontWeight: 800, color: ok ? "#e2633c" : "#8a7a5c" }, children: `${Rt(val)} / ${Rt(storyGoal(s))}` }),
                 r.jsx("span", { style: { fontSize: 11, fontWeight: 800, padding: "1px 7px", borderRadius: 999, background: "#e6f2fb", color: "#1e5a8a" }, children: `경험치 +${Rt(storyExp(s))}` }),
+                storyCoin(s) > 0 && r.jsx("span", { style: { fontSize: 11, fontWeight: 800, padding: "1px 7px", borderRadius: 999, background: "#fff6c9", color: "#8a6200" }, children: `코인 +${Rt(storyCoin(s))}` }),
                 it && r.jsx("span", { style: { fontSize: 11, fontWeight: 800, padding: "1px 7px", borderRadius: 999, background: "#fff1d6", color: "#9a5b10" }, children: it.label }),
               ],
             }),
@@ -31462,17 +31462,19 @@ Error generating stack: ` +
     let claim = (s) => {
       if (storyDone(t, s) || !storyOk(t, s)) return;
       let it = storyItem(s),
-        xp = storyExp(s);
+        xp = storyExp(s),
+        cn = storyCoin(s);
       e((v) => {
         storyFixBase(v);
         if (storyDone(v, s) || !storyOk(v, s)) return v;
         v.story.done = [...v.story.done, storyKey(s)];
         storyGiveExp(v, xp);
         it?.give(v);
+        if (cn) v.coins = (v.coins ?? 0) + cn;
         return v;
       });
       Snd("reward");
-      onDone?.({ s, xp, item: it?.label, line: storyLine(t, s), chEnd: s.lv === Math.max(...STORY.filter((x) => x.ch === s.ch).map((x) => x.lv)) && storyLast(s) });
+      onDone?.({ s, xp, coin: cn, item: it?.label, line: storyLine(t, s), chEnd: s.lv === Math.max(...STORY.filter((x) => x.ch === s.ch).map((x) => x.lv)) && storyLast(s) });
     };
     let list = storyOfLv(lv),
       firstOpen = list.findIndex((x) => !storyDone(t, x)),
@@ -31753,9 +31755,9 @@ Error generating stack: ` +
       (e((o) => {
         /* 출석 미끼는 초보 미끼. 목표 물고기 퀘스트 미끼는 그 물고기가 사는 마을 미끼 */
         if ((o.quest.claimed.push(s), s === "login")) o.baits[1] = baitOf(o, 1) + 5;
-        if (s === "catch5") o.coins += questCoin(o, "catch5");
+        if (s === "catch5") o.coins += 1000;
         if (s === "rare1") o.specialBait += 1;
-        if (s === "perfect3") o.coins += questCoin(o, "perfect3");
+        if (s === "perfect3") o.coins += 2000;
         if (s === "upgrade1") o.baits[questZone(o)] = baitOf(o, questZone(o)) + 5;
         if (o.quest.claimed.length >= ps.length && !o.quest.allClaimed) {
           ((o.quest.allClaimed = !0), (o.pieces += 1));
