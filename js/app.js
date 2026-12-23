@@ -21974,6 +21974,10 @@ Error generating stack: ` +
       stHintPrev = H.useRef(null),
       stHintPend = H.useRef(null),
       castHintRef = H.useRef(null);
+    /* 숫자 미션 시작값: 스토리 차례가 바뀌면(보상 받음·레벨업) 그 순간 값을 적음 */
+    H.useEffect(() => {
+      if (e && storyStartNeed(e)) Dt((o) => (storyStartFix(o), o));
+    }, [e]);
     H.useEffect(() => {
       if (stHintPrev.current !== null && stHintKey && stHintKey !== stHintPrev.current) {
         stHintPend.current = stHintKey.split("|")[0];
@@ -22791,7 +22795,7 @@ Error generating stack: ` +
           let firstMig = Z.weeklyRankWeek == null;
           ((Z.weeklyRankWeek = curWk), (Z.weeklyBossScore = firstMig ? (Z.bossScore ?? 0) : 0), (Z.weeklyCombo = firstMig ? (Z.bestCombo ?? 0) : 0));
         }
-        if (K && !autoAssist()) ((Z.combo += 1), (Z.bestCombo = Math.max(Z.bestCombo, Z.combo)), (Z.weeklyCombo = Math.max(Z.weeklyCombo ?? 0, Z.combo)));
+        if (K && !autoAssist()) ((Z.combo += 1), storyComboTick(Z), (Z.bestCombo = Math.max(Z.bestCombo, Z.combo)), (Z.weeklyCombo = Math.max(Z.weeklyCombo ?? 0, Z.combo)));
         else Z.combo = 0;
         /* 콤보 보너스: 5연속마다 코인 (Lv.10부터 연속 수 × 5·최대 100, 그 전엔 × 10·최대 300) */
         if (K && Z.combo % 5 === 0) Z.coins += comboCoin(Z, Z.combo);
@@ -22955,6 +22959,7 @@ Error generating stack: ` +
             /* 잡동사니도 Perfect 일 때만 콤보 (자동 보조 계정은 세지 않음) */
             ((perf && !autoAssist()
               ? ((B.combo += 1),
+                storyComboTick(B),
                 (B.bestCombo = Math.max(B.bestCombo, B.combo)),
                 B.combo % 5 === 0 && (B.coins += comboCoin(B, B.combo)))
               : (B.combo = 0)),
@@ -31065,7 +31070,7 @@ Error generating stack: ` +
 {"lv": 6, "i": 2, "ch": 2, "c": "은어 20cm 이상 1마리", "d": {"t": "fcm", "f": ["은어"], "n": 20}, "l": "\"은어는 깨끗한 물에만 살아. 아직 있다는 건 희망이 있다는 거지!\""},
 {"lv": 7, "i": 1, "ch": 2, "c": "통발 수확 3번 (열린 뒤)", "d": {"t": "tr", "n": 3, "s": 1}, "l": "\"통발에 이상한 금빛 껍데기가… 또 그 달팽이인가 봐.\""},
 {"lv": 7, "i": 2, "ch": 2, "c": "쏘가리 1마리", "d": {"t": "fcnt", "f": ["쏘가리"], "n": 1}, "l": "\"쏘가리 할아버지가 '폭포 위에서 물이 끓는다'고 했대.\""},
-{"lv": 8, "i": 1, "ch": 2, "c": "10콤보 달성", "d": {"t": "combo", "n": 10}, "a": "\"폭포 오르던 그 리듬, 아직 기억하지? 멈추면 안 돼!\"", "b": "\"폭포 오르던 그 리듬, 풍덩이한테 배웠어? 멈추면 안 돼!\"", "o": "jaeyong"},
+{"lv": 8, "i": 1, "ch": 2, "c": "콤보 10번 쌓기", "d": {"t": "combo", "n": 10}, "a": "\"폭포 오르던 그 리듬, 아직 기억하지? 멈추면 안 돼!\"", "b": "\"폭포 오르던 그 리듬, 풍덩이한테 배웠어? 멈추면 안 돼!\"", "o": "jaeyong"},
 {"lv": 8, "i": 2, "ch": 2, "c": "에픽 1마리 (무태장어·폭포 연어·은빛 강꼬치고기)", "d": {"t": "fsum", "f": ["무태장어", "폭포 연어", "은빛 강꼬치고기"], "n": 1}, "l": "\"폭포 아래 큰 녀석이 길을 막고 있었네. 이제 올라갈 수 있어.\""},
 {"lv": 9, "i": 1, "ch": 2, "c": "냇가마을 도감 20종", "d": {"t": "zdex", "z": 2, "n": 20}, "a": "\"물고기들이 돌아와! 어? 바위 밑에 녹슨 상자가… 네가 어릴 때 묻은 보물상자잖아!\"", "b": "\"물고기들이 돌아와! 어? 바위 밑에 녹슨 상자가… 풍덩이가 어릴 때 묻은 보물상자잖아!\"", "o": "jaeyong"},
 {"lv": 9, "i": 2, "ch": 2, "c": "금빛 쏘가리 or 천년 산천어 (전설)", "d": {"t": "fany", "f": ["금빛 쏘가리", "천년 산천어"], "n": 1}, "l": "\"상자를 지키던 전설의 물고기야! 상자 안엔… 달빛마을 소인이 찍힌 편지? '꿈 우체부가 전해 줄게요. — 퐁당'\""},
@@ -31085,7 +31090,7 @@ Error generating stack: ` +
 {"lv": 14, "i": 2, "ch": 3, "c": "보스 3번 처치 (열린 뒤)", "d": {"t": "boss", "n": 3, "s": 1}, "l": "\"황금 달팽이가 별빛을 갉아먹고 있었어요!\""},
 {"lv": 14, "i": 3, "ch": 3, "c": "별의 불사조어 (전설)", "d": {"t": "fcnt", "f": ["별의 불사조어"], "n": 1}, "l": "\"별을 찾았어요! 소원은… '언젠가 셋이 같이 낚시하기'. 그런데 별이 그러네요. '방울이 깊은 바다에서 누굴 기다리고 있어'.\""},
 {"lv": 15, "i": 1, "ch": 4, "c": "고등어 10마리", "d": {"t": "fcnt", "f": ["고등어"], "n": 10}, "a": "\"꼬마 방울이 이렇게 컸나! 크라켄이 나타났다는 소문에 선원들이 다 도망갔네. 저녁거리부터 부탁하지.\"", "b": "\"방울이 친구인가? 크라켄이 나타났다는 소문에 선원들이 다 도망갔네. 저녁거리부터 부탁하지.\"", "o": "yeri"},
-{"lv": 15, "i": 2, "ch": 4, "c": "15콤보 달성", "d": {"t": "combo", "n": 15}, "l": "\"파도가 거칠어. 리듬을 놓치면 배가 뒤집힌다고!\""},
+{"lv": 15, "i": 2, "ch": 4, "c": "콤보 15번 쌓기", "d": {"t": "combo", "n": 15}, "l": "\"파도가 거칠어. 리듬을 놓치면 배가 뒤집힌다고!\""},
 {"lv": 15, "i": 3, "ch": 4, "c": "대왕 문어 1마리", "d": {"t": "fcnt", "f": ["대왕 문어"], "n": 1}, "l": "\"이 문어 말이 크라켄은 사람을 해치지 않는다는군. 방울이가 늘 그렇게 말했지.\""},
 {"lv": 16, "i": 1, "ch": 4, "c": "찌 Lv.8", "d": {"t": "bobberLv", "n": 8}, "l": "\"심해까지 내려가려면 찌부터 튼튼하게!\""},
 {"lv": 16, "i": 2, "ch": 4, "c": "개복치 180cm 이상", "d": {"t": "fcm", "f": ["개복치"], "n": 180}, "l": "\"개복치가 둥둥 떠서 길을 알려 주네. 저쪽이 크라켄 둥지야.\""},
@@ -31104,7 +31109,7 @@ Error generating stack: ` +
 {"lv": 20, "i": 3, "ch": 5, "c": "로봇 게 3마리", "d": {"t": "fcnt", "f": ["로봇 게"], "n": 3}, "l": "\"로봇 게들이 나사를 물고 갔어요! 돌려받아요.\""},
 {"lv": 21, "i": 1, "ch": 5, "c": "코디 하나 사기", "d": {"t": "coordi", "n": 1}, "l": "\"우주복만 입고 다니면 다들 놀라요. 옷 좀 갈아입어요!\""},
 {"lv": 21, "i": 2, "ch": 5, "c": "사이버 문어 1마리", "d": {"t": "fcnt", "f": ["사이버 문어"], "n": 1}, "l": "\"사이버 문어가 회로판을 감고 있어요. 살살 풀어 줘요.\""},
-{"lv": 21, "i": 3, "ch": 5, "c": "20콤보 달성", "d": {"t": "combo", "n": 20}, "l": "\"엔진에 시동을 거는 리듬이에요! 멈추면 안 돼요!\""},
+{"lv": 21, "i": 3, "ch": 5, "c": "콤보 20번 쌓기", "d": {"t": "combo", "n": 20}, "l": "\"엔진에 시동을 거는 리듬이에요! 멈추면 안 돼요!\""},
 {"lv": 22, "i": 1, "ch": 5, "c": "토성 개복치 200cm 이상", "d": {"t": "fcm", "f": ["토성 개복치"], "n": 200}, "l": "\"토성 개복치 고리가 바로 우주선 바퀴 모양이에요!\""},
 {"lv": 22, "i": 2, "ch": 5, "c": "통발 수확 10번 (열린 뒤)", "d": {"t": "tr", "n": 10, "s": 1}, "l": "\"통발에 부품이 쏙쏙 들어와요. 반은 고쳤어요!\""},
 {"lv": 22, "i": 3, "ch": 5, "c": "우주정거장 거북 (에픽)", "d": {"t": "fcnt", "f": ["우주정거장 거북"], "n": 1}, "l": "\"거북 등 위가 정거장이었어요! 근데… 꿀떡이가 없어요.\""},
@@ -31116,7 +31121,7 @@ Error generating stack: ` +
 {"lv": 24, "i": 3, "ch": 5, "c": "꿀떡이 (신화)", "d": {"t": "fcnt", "f": ["꿀떡이"], "n": 1}, "l": "\"꿀떡아! …뭐? 안개 낀 부두에서 이상한 신호가 온다고? 유령 신호라니…\""},
 {"lv": 25, "i": 1, "ch": 6, "c": "안개 송사리 10마리", "d": {"t": "fcnt", "f": ["안개 송사리"], "n": 10}, "l": "\"히익, 사람이다! …아니, 도와줄 거지? 마을 등불이 하나씩 꺼지고 있어.\""},
 {"lv": 25, "i": 2, "ch": 6, "c": "도깨비불 금붕어 3마리", "d": {"t": "fcnt", "f": ["도깨비불 금붕어"], "n": 3}, "l": "\"도깨비불 금붕어로 등불을 다시 켤 수 있어.\""},
-{"lv": 25, "i": 3, "ch": 6, "c": "25콤보 달성", "d": {"t": "combo", "n": 25}, "l": "\"등불은 쉬지 않고 불을 붙여야 해. 빨리빨리!\""},
+{"lv": 25, "i": 3, "ch": 6, "c": "콤보 25번 쌓기", "d": {"t": "combo", "n": 25}, "l": "\"등불은 쉬지 않고 불을 붙여야 해. 빨리빨리!\""},
 {"lv": 26, "i": 1, "ch": 6, "c": "붕대 미꾸라지 + 관뚜껑 가자미 각 1마리", "d": {"t": "fall", "f": ["붕대 미꾸라지", "관뚜껑 가자미"], "n": 1}, "l": "\"미라 할아버지랑 관뚜껑 아줌마가 무서워서 숨었어. 데리고 와 줘.\""},
 {"lv": 26, "i": 2, "ch": 6, "c": "강시 거북 1마리", "d": {"t": "fcnt", "f": ["강시 거북"], "n": 1}, "l": "\"강시 거북은 통통 뛰어서 잡기 어려워.\""},
 {"lv": 26, "i": 3, "ch": 6, "c": "잡동사니 10개 낚기 (열린 뒤)", "d": {"t": "junk", "n": 10, "s": 1}, "l": "\"유령들이 떨어뜨린 물건을 찾아주면 금방 친해질 거야.\""},
@@ -31131,7 +31136,7 @@ Error generating stack: ` +
 {"lv": 29, "i": 3, "ch": 6, "c": "고스트플래티 (신화)", "d": {"t": "fcnt", "f": ["고스트플래티"], "n": 1}, "l": "\"플래티야! 마지막 등불이 켜졌어. …저 멀리서 들리는 깔깔 웃음소리는 뭐지? 장난감들이 우는 소리 같아.\""},
 {"lv": 30, "i": 1, "ch": 7, "c": "종이접기 송사리 10마리", "d": {"t": "fcnt", "f": ["종이접기 송사리"], "n": 10}, "l": "\"어서 와! 태엽 축제 날인데 마을의 태엽이 다 멈췄어.\""},
 {"lv": 30, "i": 2, "ch": 7, "c": "태엽 각시붕어 3마리", "d": {"t": "fcnt", "f": ["태엽 각시붕어"], "n": 3}, "l": "\"태엽 각시붕어를 감아 주면 조금 움직이긴 해.\""},
-{"lv": 30, "i": 3, "ch": 7, "c": "30콤보 달성", "d": {"t": "combo", "n": 30}, "l": "\"태엽은 끝까지 쉬지 않고 감아야 해!\""},
+{"lv": 30, "i": 3, "ch": 7, "c": "콤보 30번 쌓기", "d": {"t": "combo", "n": 30}, "l": "\"태엽은 끝까지 쉬지 않고 감아야 해!\""},
 {"lv": 30, "i": 4, "ch": 7, "c": "물고기 150마리 (열린 뒤)", "d": {"t": "catch", "n": 150, "s": 1}, "l": "\"큰 태엽 열쇠가 없어졌어. 바다에 떨어뜨린 것 같아.\""},
 {"lv": 31, "i": 1, "ch": 7, "c": "고무오리 복어 5마리", "d": {"t": "fcnt", "f": ["고무오리 복어"], "n": 5}, "l": "\"목욕탕 장난감들부터 깨워 보자.\""},
 {"lv": 31, "i": 2, "ch": 7, "c": "집(홈) Lv.2", "d": {"t": "house", "n": 2}, "l": "\"축제 손님 맞을 집도 꾸며야지!\""},
@@ -31151,7 +31156,7 @@ Error generating stack: ` +
 {"lv": 34, "i": 4, "ch": 7, "c": "레고등어 (신화)", "d": {"t": "fcnt", "f": ["레고등어"], "n": 1}, "l": "\"열쇠다! 축제 시작! …그런데 손님들이 배가 고프대. 요리마을 셰프를 불러야겠어.\""},
 {"lv": 35, "i": 1, "ch": 8, "c": "쌀알 송사리 + 깨소금 멸치 각 5마리", "d": {"t": "fall", "f": ["쌀알 송사리", "깨소금 멸치"], "n": 5}, "l": "\"왔구나! 진수성찬 대회가 코앞인데 바다 재료들이 맛을 잃었어. 밥부터 짓자!\""},
 {"lv": 35, "i": 2, "ch": 8, "c": "콩나물 피라미 5마리", "d": {"t": "fcnt", "f": ["콩나물 피라미"], "n": 5}, "l": "\"국물엔 콩나물이지.\""},
-{"lv": 35, "i": 3, "ch": 8, "c": "35콤보 달성", "d": {"t": "combo", "n": 35}, "l": "\"요리는 불 조절! 리듬을 놓치면 탄다!\""},
+{"lv": 35, "i": 3, "ch": 8, "c": "콤보 35번 쌓기", "d": {"t": "combo", "n": 35}, "l": "\"요리는 불 조절! 리듬을 놓치면 탄다!\""},
 {"lv": 35, "i": 4, "ch": 8, "c": "물고기 180마리 (열린 뒤)", "d": {"t": "catch", "n": 180, "s": 1}, "l": "\"재료가 왜 다 밍밍하지… 바닷물이 이상하게 뜨거워.\""},
 {"lv": 36, "i": 1, "ch": 8, "c": "김밥 장어 + 떡볶이 오징어 각 1마리", "d": {"t": "fall", "f": ["김밥 장어", "떡볶이 오징어"], "n": 1}, "l": "\"분식 코스부터 완성!\""},
 {"lv": 36, "i": 2, "ch": 8, "c": "물고기 판매로 누적 30만 코인", "d": {"t": "sold", "n": 300000}, "l": "\"좋은 재료엔 돈이 들지.\""},
@@ -31171,7 +31176,7 @@ Error generating stack: ` +
 {"lv": 39, "i": 4, "ch": 8, "c": "고래밥 (신화)", "d": {"t": "fcnt", "f": ["고래밥"], "n": 1}, "l": "\"우승이다! 상품은… 깨진 보석 왕관 조각? 보석마을 할머니가 찾고 있대.\""},
 {"lv": 40, "i": 1, "ch": 9, "c": "자수정어리 10마리", "d": {"t": "fcnt", "f": ["자수정어리"], "n": 10}, "l": "\"왕관 조각을 가져왔다고? 바다를 다스리던 왕관이 깨져서 바다가 끓기 시작했단다.\""},
 {"lv": 40, "i": 2, "ch": 9, "c": "루비 피라미 + 큐빅 붕어 각 3마리", "d": {"t": "fall", "f": ["루비 피라미", "큐빅 붕어"], "n": 3}, "l": "\"작은 보석부터 다시 박아야지.\""},
-{"lv": 40, "i": 3, "ch": 9, "c": "40콤보 달성", "d": {"t": "combo", "n": 40}, "l": "\"보석 세공은 손이 멈추면 안 돼.\""},
+{"lv": 40, "i": 3, "ch": 9, "c": "콤보 40번 쌓기", "d": {"t": "combo", "n": 40}, "l": "\"보석 세공은 손이 멈추면 안 돼.\""},
 {"lv": 40, "i": 4, "ch": 9, "c": "물고기 200마리 (열린 뒤)", "d": {"t": "catch", "n": 200, "s": 1}, "l": "\"조각이 바다 곳곳에 흩어졌어.\""},
 {"lv": 41, "i": 1, "ch": 9, "c": "티아라 가재 45cm 이상", "d": {"t": "fcm", "f": ["티아라 가재"], "n": 45}, "l": "\"티아라 가재 모양대로 왕관 틀을 잡자.\""},
 {"lv": 41, "i": 2, "ch": 9, "c": "낚싯대 Lv.15", "d": {"t": "rod", "n": 15}, "l": "\"단단한 보석을 낚으려면 낚싯대도 단단해야지.\""},
@@ -31191,7 +31196,7 @@ Error generating stack: ` +
 {"lv": 44, "i": 4, "ch": 9, "c": "다이아귀 (신화)", "d": {"t": "fcnt", "f": ["다이아귀"], "n": 1}, "l": "\"왕관이 완성됐다! …그런데 왕관이 아래를 가리키는구나. 끓는 바다의 시작, 지옥마을이란다.\""},
 {"lv": 45, "i": 1, "ch": 10, "c": "불씨 송사리 10마리", "d": {"t": "fcnt", "f": ["불씨 송사리"], "n": 10}, "l": "\"왕관을 들고 여기까지 오다니. 지옥 문이 금 가서 끓는 물이 새고 있다. 불씨부터 모아라.\""},
 {"lv": 45, "i": 2, "ch": 10, "c": "고추장어 + 가마솥 우럭 각 1마리", "d": {"t": "fall", "f": ["고추장어", "가마솥 우럭"], "n": 1}, "l": "\"지옥 요리사들 재료부터 돌려주거라.\""},
-{"lv": 45, "i": 3, "ch": 10, "c": "45콤보 달성", "d": {"t": "combo", "n": 45}, "l": "\"첫 번째 시험. 끊기지 않는 손.\""},
+{"lv": 45, "i": 3, "ch": 10, "c": "콤보 45번 쌓기", "d": {"t": "combo", "n": 45}, "l": "\"첫 번째 시험. 끊기지 않는 손.\""},
 {"lv": 45, "i": 4, "ch": 10, "c": "물고기 220마리 (열린 뒤)", "d": {"t": "catch", "n": 220, "s": 1}, "l": "\"문틈으로 빠져나간 녀석들을 다시 잡아 와라.\""},
 {"lv": 46, "i": 1, "ch": 10, "c": "저승사자리돔 1마리", "d": {"t": "fcnt", "f": ["저승사자리돔"], "n": 1}, "l": "\"저승사자들이 일손이 모자라 아우성이다.\""},
 {"lv": 46, "i": 2, "ch": 10, "c": "불새치 175cm 이상", "d": {"t": "fcm", "f": ["불새치"], "n": 175}, "l": "\"두 번째 시험. 불꽃 꼬리를 잡아라.\""},
@@ -31233,11 +31238,63 @@ Error generating stack: ` +
     storyFish = (nm) => rs.find((f) => f.name === nm),
     storyFs = (v, nm) => v.fishStats?.[storyFish(nm)?.id] ?? { count: 0, maxCm: 0 },
     storyMine = (v) => [...new Set([...(v.coordiOwned ?? []), ...(v.owned ?? []), ...Object.values(v.ownedBy ?? {}).flat()])];
+  /* 콤보가 1 오를 때마다 누적 콤보 st.cb +1 (콤보 미션은 합계로 셈) */
+  function storyComboTick(v) {
+    stInc(v, "cb");
+  }
+  /* 숫자 미션 (2026-12-23): 누적이 아니라 그 스토리 차례가 된 뒤부터 셈. 차례가 되는 순간의 값을 story.s0[스토리]에 적어 두고 차이를 봄.
+     (예전엔 누적이라 차례가 되자마자 완료로 떴다) */
+  const STORY_CNT = ["catch", "sold", "junk", "pf", "boss", "tr", "combo", "lk", "gb", "av", "fcnt", "fsum", "fall", "fany"];
+  function storyRawN(v, s) {
+    let st = stOf(v), d = s.d;
+    switch (d.t) {
+      case "catch": return [growCatch(v)];
+      case "sold": return [growSold(v)];
+      case "junk": return [st.jk ?? 0];
+      case "pf": return [st.pf ?? 0];
+      case "boss": return [v.bossKills ?? 0];
+      case "tr": return [st.tr ?? 0];
+      case "combo": return [st.cb ?? 0];
+      case "lk": return [st.lk ?? 0];
+      case "gb": return [st.gb ?? 0];
+      case "av": return [st.av ?? 0];
+      default: return d.f.map((nm) => storyFs(v, nm).count ?? 0);
+    }
+  }
+  /* 시작값 적기: 지금 차례인 숫자 미션 중 시작값이 없는 것. 처음(이 버전 전 저장)엔 레벨이 열린 순간 기록(b)이 있으면 그걸로, 없으면 지금 값 */
+  function storyStartFix(v) {
+    if (!v?.story) return !1;
+    let first = !v.story.s0, ch = !1, s0 = { ...(v.story.s0 ?? {}) };
+    for (let L = 1; L <= Math.min(50, v.lv ?? 1); L++) {
+      let c = storyCur(v, L);
+      if (!c || !STORY_CNT.includes(c.d.t) || s0[storyKey(c)]) continue;
+      let raw = storyRawN(v, c), b = v.story.b?.[L] ?? {}, bk = { catch: "c", pf: "pf", boss: "bk", tr: "tr", junk: "jk", gb: "gb" }[c.d.t];
+      s0[storyKey(c)] = first && bk && b[bk] != null ? [Math.min(raw[0], b[bk])] : raw;
+      ch = !0;
+    }
+    if (first) ch = !0;
+    if (ch) v.story.s0 = s0;
+    return ch;
+  }
+  const storyStartNeed = (v) => {
+    if (!v?.story) return !1;
+    if (!v.story.s0) return !0;
+    for (let L = 1; L <= Math.min(50, v.lv ?? 1); L++) { let c = storyCur(v, L); if (c && STORY_CNT.includes(c.d.t) && !v.story.s0[storyKey(c)]) return !0; }
+    return !1;
+  };
   function storyVal(v, s) {
     let d = s.d,
       st = stOf(v),
       b = v.story?.b?.[s.lv] ?? {},
       since = (cur, k) => Math.max(0, cur - (d.s ? (b[k] ?? cur) : 0));
+    if (STORY_CNT.includes(d.t)) {
+      let s0 = v.story?.s0?.[storyKey(s)];
+      if (!s0) return 0;
+      let df = storyRawN(v, s).map((x, k) => Math.max(0, x - (s0[k] ?? x)));
+      if (d.t === "fall") return Math.min(...df);
+      if (d.t === "fany") return df.some((x) => x > 0) ? 1 : 0;
+      return df.reduce((a2, x) => a2 + x, 0);
+    }
     switch (d.t) {
       case "catch": return since(growCatch(v), "c");
       case "sell1": return growSold(v) > 0 ? 1 : 0;
@@ -31247,7 +31304,8 @@ Error generating stack: ` +
       case "boss": return since(v.bossKills ?? 0, "bk");
       case "tr": return since(st.tr ?? 0, "tr");
       case "trapset": return v.trap?.z || (st.ti ?? 0) > 0 || (st.tr ?? 0) > 0 ? 1 : 0;
-      case "combo": return v.bestCombo ?? 0;
+      /* 콤보 미션 (2026-12-23): 연속 최고 콤보가 아니라 그 스토리 차례가 된 뒤 쌓은 콤보 합계 (예전엔 최고 콤보라 받자마자 완료로 떴다) */
+      case "combo": { let c0 = v.story?.cs?.[storyKey(s)]; return c0 == null ? 0 : Math.max(0, (st.cb ?? 0) - c0); }
       case "zdex": return (v.dex ?? []).filter((id) => rs.find((f) => f.id === id)?.zone === d.z).length;
       case "zfull": {
         let n = 0;
@@ -31412,7 +31470,7 @@ Error generating stack: ` +
       val = Math.min(storyVal(v, s), storyGoal(s)),
       ok = !done && val >= storyGoal(s),
       it = storyItem(s),
-      showNum = storyGoal(s) > 1 && !["combo", "bobberLv", "rod", "house", "fcm"].includes(s.d.t);
+      showNum = storyGoal(s) > 1 && !["bobberLv", "rod", "house", "fcm"].includes(s.d.t);
     return r.jsxs("div", {
       className: "flex items-center gap-2.5 rounded-2xl p-3",
       style: { background: done ? "#f1ece0" : "#fff", border: ok ? "2px solid #ef7d55" : "1px solid #eadfc8", opacity: done ? 0.6 : 1, boxShadow: ok ? "0 0 0 3px rgba(239,125,85,.15)" : "0 1px 0 rgba(120,90,40,.12)" },
