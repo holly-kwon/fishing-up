@@ -21952,8 +21952,8 @@ Error generating stack: ` +
           v = window.setTimeout(() => {
             if (!M) return;
             wd.current = !1;
-            /* 스토리 미션 알림 (2026-12-23): 접속 후 첫 대사, 그 뒤 5번에 1번은 지금 할 스토리 미션 */
-            let hint = stHintN.current++ % 5 === 0 ? storyHintLine(stSaveRef.current) : null;
+            /* 스토리 미션 알림 (2026-12-23): 접속 후 첫 대사, 그 뒤 3번에 1번은 지금 할 스토리 미션 */
+            let hint = stHintN.current++ % 3 === 0 ? storyHintLine(stSaveRef.current) : null;
             let B = hint && hint !== xs.current
               ? hint
               : hasPetRef.current
@@ -23653,10 +23653,7 @@ Error generating stack: ` +
                               let L = Math.min(50, e.lv ?? 1),
                                 list = storyOfLv(L),
                                 dn = list.filter((x) => storyDone(e, x)).length,
-                                cl = storyClaimN(e) > 0,
-                                /* 숫자: 지금 할 스토리 미션 진행 수 (예: 종이접기 송사리 5/10). 다 했으면 그 레벨 완료 수 */
-                                cs = (() => { for (let k = 1; k <= L; k++) { let c = storyCur(e, k); if (c) return c; } return null; })(),
-                                numTxt = cs ? `${Math.min(storyVal(e, cs), storyGoal(cs))}/${storyGoal(cs)}` : `${dn}/${list.length}`;
+                                cl = storyClaimN(e) > 0;
                               return r.jsxs("button", {
                                 type: "button",
                                 "aria-label": "스토리 보기",
@@ -23665,7 +23662,7 @@ Error generating stack: ` +
                                 style: { gap: 3, height: 29, padding: "0 9px 0 6px", background: "linear-gradient(180deg,#fffaf0 0%,#f3e6cc 100%)", border: "1px solid #e8c88a", boxShadow: "0 2px 6px rgba(10,30,60,.22)", color: "#6b4a1e" } /* 밝은 색이라 커 보여서 마을 칩(32)보다 3px 작게 (시각 보정) */ /* 마을 칩과 같은 높이 */,
                                 children: [
                                   r.jsx("img", { src: "assets/story/book.webp", alt: "", style: { width: 16, height: 16, objectFit: "contain", animation: cl ? "storyHop 1s ease-in-out infinite" : "none" } }),
-                                  r.jsx("span", { className: "font-bold", style: { fontSize: 13, lineHeight: 1, paddingTop: 2 }, children: numTxt }),
+                                  r.jsx("span", { className: "font-bold", style: { fontSize: 13, lineHeight: 1, paddingTop: 2 }, children: `${dn}/${list.length}` }),
                                   cl && r.jsx("span", { style: { position: "absolute", top: -2, right: -2, width: 10, height: 10, borderRadius: 999, background: "#ef4444", border: "1.5px solid #fff" } }),
                                 ],
                               });
@@ -31284,12 +31281,14 @@ Error generating stack: ` +
   function storyHintLine(v) {
     if (!v?.story) return null;
     if (storyClaimN(v) > 0) return "스토리 보상 받을 수 있어! 📖 책 눌러 봐";
-    for (let L = 1; L <= Math.min(50, v.lv ?? 1); L++) {
+    /* 지금 레벨 미션 먼저, 다 했으면 아래 레벨에 남은 것 */
+    let top = Math.min(50, v.lv ?? 1);
+    for (let L of [top, ...Array.from({ length: top - 1 }, (_, k) => k + 1)]) {
       let s = storyCur(v, L);
       if (!s) continue;
-      let t = `다음 스토리: ${s.c.replace(/ \(열린 뒤\)$/, "")}`, val = storyVal(v, s), g = storyGoal(s);
+      let t = `지금 스토리: ${s.c.replace(/ \(열린 뒤\)$/, "")}`, val = storyVal(v, s), g = storyGoal(s);
       if (g > 1 && !["combo", "bobberLv", "rod", "house"].includes(s.d.t)) t += ` (${Math.min(val, g)}/${g})`;
-      return fits3(t) ? t : `다음 스토리: ${STORY_CH[s.ch - 1]?.zone ?? ""} 이야기 계속!`;
+      return fits3(t) ? t : `지금 스토리: ${STORY_CH[s.ch - 1]?.zone ?? ""} 이야기 계속!`;
     }
     return null;
   }
