@@ -31628,21 +31628,21 @@ Error generating stack: ` +
       id: "catch5",
       name: "물고기 5마리 낚기",
       goal: 5,
-      reward: "코인 +1,000",
+      reward: "코인 +500",
       get: (t) => t.catches,
     },
     {
       id: "rare1",
       name: "레어 이상 1마리",
       goal: 1,
-      reward: "특수 미끼 +1",
+      reward: "낚시미끼 +10",
       get: (t) => t.rare,
     },
     {
       id: "perfect3",
       name: "Perfect 판정 3회",
       goal: 3,
-      reward: "코인 +2,000",
+      reward: "코인 +1,000",
       get: (t) => t.perfect,
     },
     {
@@ -31653,8 +31653,8 @@ Error generating stack: ` +
         return f ? `${f.name} 1마리 낚기 (${os.find((z) => z.id === f.zone)?.name ?? ""})` : "에픽 물고기 1마리 낚기";
       },
       goal: 1,
-      /* 보상은 목표 물고기가 사는 마을의 미끼 +5 */
-      reward: (s) => `${BAIT[questZone(s)].name} +5`,
+      /* 보상: 도감 미끼 +1 (2026-12-23) */
+      reward: "도감 미끼 +1",
       get: (t) => (t.target ? (t.targetCaught ?? 0) : (t.epic ?? 0)),
     },
   ];
@@ -32981,13 +32981,13 @@ Error generating stack: ` +
       i = ps.filter((s) => n.claimed.includes(s.id)).length;
     function l(s) {
       (e((o) => {
-        /* 출석 미끼는 초보 미끼. 목표 물고기 미션 미끼는 그 물고기가 사는 마을 미끼 */
+        /* 일일 미션 보상 (2026-12-23): 접속 낚시미끼 5 · 5마리 코인 500 · 레어 낚시미끼 10 · Perfect 코인 1,000 · 목표 물고기 도감 미끼 1 */
         stInc(o, "dq1");
         if ((o.quest.claimed.push(s), s === "login")) o.baits[1] = baitOf(o, 1) + 5;
-        if (s === "catch5") o.coins += 1000;
-        if (s === "rare1") o.specialBait += 1;
-        if (s === "perfect3") o.coins += 2000;
-        if (s === "upgrade1") o.baits[1] = baitOf(o, 1) + 5;
+        if (s === "catch5") o.coins += 500;
+        if (s === "rare1") o.baits[1] = baitOf(o, 1) + 10;
+        if (s === "perfect3") o.coins += 1000;
+        if (s === "upgrade1") o.dexBait = (o.dexBait ?? 0) + 1;
         if (o.quest.claimed.length >= ps.length && !o.quest.allClaimed) {
           ((o.quest.allClaimed = !0), (o.pieces += 1));
           let W = wqFix(o);
