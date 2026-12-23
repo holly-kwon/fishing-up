@@ -27650,7 +27650,7 @@ Error generating stack: ` +
                     r.jsxs("div", {
                       style: { display: "flex", alignItems: "center", gap: 6 },
                       children: [
-                        r.jsxs("span", { style: { fontSize: 12, fontWeight: 700, color: "#475569" }, children: ["💬 수족관 방명록 (", socialReady ? social.comments.length : "…", ")"] }),
+                        r.jsxs("span", { style: { fontSize: 12, fontWeight: 700, color: "#475569", whiteSpace: "nowrap" }, children: ["💬 방명록 (", socialReady ? social.comments.length : "…", ")"] }),
                         r.jsx("button", {
                           type: "button",
                           onClick: () => setCmtExpanded((v) => !v),
@@ -27661,6 +27661,7 @@ Error generating stack: ` +
                             color: "#475569",
                             fontSize: 10,
                             fontWeight: 700,
+                            whiteSpace: "nowrap",
                           },
                           children: cmtExpanded ? "접기 ▴" : "펼치기 ▾",
                         }),
@@ -27699,6 +27700,7 @@ Error generating stack: ` +
                         color: social.likedToday ? "#e11d48" : "#334155",
                         fontSize: 11,
                         fontWeight: 700,
+                        whiteSpace: "nowrap" /* 좁은 폰에서 두 줄로 안 꺾이게 */,
                         opacity: readOnly && social.usedToday >= 10 && !social.likedToday ? 0.55 : 1,
                       },
                       children: [
@@ -27706,7 +27708,7 @@ Error generating stack: ` +
                         !socialReady
                           ? r.jsx("span", { children: "불러오는 중…" })
                           : readOnly
-                          ? r.jsx("span", { children: social.likedToday ? `하트 완료 (${Rt(social.likes ?? 0)})` : `하트 남기기 (${10 - Math.min(10, social.usedToday ?? 0)}/10)` })
+                          ? r.jsx("span", { children: social.likedToday ? `완료 (${Rt(social.likes ?? 0)})` : `남기기 (${10 - Math.min(10, social.usedToday ?? 0)}/10)` })
                           : r.jsx("span", { children: Rt(social.likes ?? 0) }),
                       ],
                     }),
