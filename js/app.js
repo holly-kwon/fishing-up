@@ -19476,6 +19476,26 @@ Error generating stack: ` +
     }
   }
   var fits3 = (txt) => !!txt && bubbleLines(txt) <= 3;
+  /* 말풍선 폭을 실제 줄 길이에 맞춤 (2026-12-23): 두 줄로 꺾이면 상자가 최대 폭으로 남아 오른쪽이 비어 보였다(글씨가 퍼져 보임).
+     그려진 글씨 줄들의 실제 폭을 재서 상자 폭을 그만큼으로 줄인다 (글꼴을 늦게 받으면 다시 잼) */
+  function fitBubble(el) {
+    if (!el) return;
+    let run = () => {
+      try {
+        el.style.width = "";
+        let rg = document.createRange();
+        rg.selectNodeContents(el);
+        let rs2 = [...rg.getClientRects()];
+        if (rs2.length < 2) return; /* 한 줄이면 이미 딱 맞음 */
+        let l = Math.min(...rs2.map((x) => x.left)), rr = Math.max(...rs2.map((x) => x.right)),
+          box = el.getBoundingClientRect(), k = box.width ? el.offsetWidth / box.width : 1, cs = getComputedStyle(el);
+        el.style.width = Math.ceil((rr - l) * k + parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) + 1) + "px";
+      } catch {}
+    };
+    run();
+    document.fonts?.ready?.then(run);
+  }
+
   function ad(t, e) {
     for (let n = 0; n < 10; n++) {
       let i = Math.random() * 100,
@@ -21313,6 +21333,7 @@ Error generating stack: ` +
       grow: { n: 0 },
       /* 스토리: 끝낸 스토리 키·레벨별 열린 순간 기록 / st: 누적 기록 (스토리 조건용) */
       story: { done: [], b: {} },
+      storyIntro: 0 /* 처음 시작 팝업(등대지기 할아버지) 봤는지 */,
       st: {},
       /* 단골 수족관: 계정 id 최대 20개 (supabase/aquarium_visit.sql 이 이 목록으로 불러옴) */
       favAq: [],
@@ -22027,7 +22048,14 @@ Error generating stack: ` +
     /* 사운드: 저장 값 변화로 레벨업·구매·퀘스트 보상 소리 */
     let sndPrev = H.useRef(null),
       [lvPop, setLvPop] = H.useState(null),
-      [storyPop, setStoryPop] = H.useState(null) /* 스토리 보상 받은 뒤 팝업 */;
+      [storyPop, setStoryPop] = H.useState(null) /* 스토리 보상 받은 뒤 팝업 */,
+      /* 수락 팝업에 띄울 스토리: 지금 레벨 차례, 다 했으면 아래 레벨에 남은 것 중 가장 낮은 것 */
+      introStory = e && !e.storyIntro && e.story ? (() => {
+        let top = Math.min(50, e.lv ?? 1), c = storyCur(e, top);
+        if (c) return c;
+        for (let L = 1; L < top; L++) { let x = storyCur(e, L); if (x) return x; }
+        return null;
+      })() : null;
     H.useEffect(() => {
       if (!lvPop) return;
       let v = window.setTimeout(() => setLvPop(null), 3200);
@@ -23794,19 +23822,19 @@ Error generating stack: ` +
                     /* 오른쪽: 우편함·어망·일일 퀘스트·랭킹·설정 아이콘 가로 줄(우측 정렬) */
                     r.jsxs("div", {
                       className: "relative mr-2.5 flex shrink-0 items-start",
-                      style: { zIndex: topMenu ? 25 : 5, gap: "clamp(6px, 2.35vw, 10px)" /* 흰 원 간격 조금 벌림, 오른쪽 끝 고정이라 왼쪽으로 벌어짐 */, marginRight: 14 /* 산타 GO 알약 오른쪽 끝 = 위 남색 바 오른쪽 끝 */ },
+                      style: { zIndex: topMenu ? 25 : 5, gap: "clamp(5px, 1.8vw, 8px)" /* 흰 원 간격 (2026-12-23 살짝 좁힘, 작은 폰 기준) */, marginRight: 14 /* 산타 GO 알약 오른쪽 끝 = 위 남색 바 오른쪽 끝 */ },
                       children: [
                         /* 통발: 어망 왼쪽. 수확할 게 있으면 개수 표시 */
                         r.jsxs("button", {
                           "aria-label": "통발",
                           onClick: () => (setTopMenu(!1), setTrapPop(!0)),
-                          className: "relative flex h-10 w-10 min-h-0 items-center justify-center rounded-full",
-                          style: ln,
+                          className: "relative flex min-h-0 items-center justify-center rounded-full",
+                          style: { ...ln, width: 36, height: 36 },
                           children: [
-                            r.jsx("img", { src: Ot.trap, alt: "", className: "h-6 w-6 object-contain", style: (e.lv ?? 1) < TRAP_LV && !e.trap ? { opacity: 0.45, filter: "grayscale(1)" } : void 0 }),
+                            r.jsx("img", { src: Ot.trap, alt: "", className: "object-contain", style: { width: 22, height: 22, ...((e.lv ?? 1) < TRAP_LV && !e.trap ? { opacity: 0.45, filter: "grayscale(1)" } : {}) } }),
                             e.trap &&
                               r.jsx("span", {
-                                className: "absolute top-[37px] left-1/2 -translate-x-1/2 rounded-full bg-[#0d2a50] px-1.5 font-sans text-[10px] leading-[14px] font-bold whitespace-nowrap text-white",
+                                className: "absolute left-1/2 -translate-x-1/2 rounded-full bg-[#0d2a50] px-1.5 font-sans text-[10px] leading-[14px] font-bold whitespace-nowrap text-white", style: { top: 33, height: 15, lineHeight: 1, display: "flex", alignItems: "center", paddingTop: 1 } /* 글씨 세로 가운데 (줌 걸린 폰에서 어긋나던 것) */,
                                 /* 가득 차면 FULL */
                                 children: trapReady(e) >= (e.trap.z ? e.trap.n : TRAP_MAX) ? "FULL" : `${trapReady(e)}/${e.trap.z ? e.trap.n : TRAP_MAX}`,
                               }),
@@ -23822,18 +23850,17 @@ Error generating stack: ` +
                         r.jsxs("button", {
                           "aria-label": `어망 ${e.bag.length}/${ws}`,
                           onClick: () => (setTopMenu(!1), s("bag")),
-                          className:
-                            "relative flex h-10 w-10 min-h-0 items-center justify-center rounded-full",
-                          style: ln,
+                          className: "relative flex min-h-0 items-center justify-center rounded-full",
+                          style: { ...ln, width: 36, height: 36 },
                           children: [
                             r.jsx("img", {
                               src: Ot.bag,
                               alt: "",
-                              className: "h-6 w-6 object-contain",
+                              className: "object-contain", style: { width: 22, height: 22 },
                             }),
                             r.jsx("span", {
                               className:
-                                "absolute top-[37px] left-1/2 -translate-x-1/2 rounded-full bg-[#0d2a50] px-1.5 font-sans text-[10px] leading-[14px] font-bold whitespace-nowrap text-white",
+                                "absolute left-1/2 -translate-x-1/2 rounded-full bg-[#0d2a50] px-1.5 font-sans text-[10px] leading-[14px] font-bold whitespace-nowrap text-white", style: { top: 33, height: 15, lineHeight: 1, display: "flex", alignItems: "center", paddingTop: 1 } /* 글씨 세로 가운데 (줌 걸린 폰에서 어긋나던 것) */,
                               children: `${e.bag.length}/${ws}`,
                             }),
                             r.jsx(ld, { count: Fg }),
@@ -23842,15 +23869,14 @@ Error generating stack: ` +
                         r.jsxs("button", {
                           "aria-label": "랭킹",
                           onClick: () => (setTopMenu(!1), setRankChanged(!1), s("rank")),
-                          className:
-                            "relative flex h-10 w-10 min-h-0 items-center justify-center rounded-full",
-                          style: ln,
+                          className: "relative flex min-h-0 items-center justify-center rounded-full",
+                          style: { ...ln, width: 36, height: 36 },
                           children: [
-                            r.jsx("img", { src: Ot.rank, alt: "", className: "h-6 w-6 object-contain" }),
+                            r.jsx("img", { src: Ot.rank, alt: "", className: "object-contain", style: { width: 22, height: 22 } }),
                             /* 어망·통발처럼 아래 알약 (2026-12-22) */
                             r.jsx("span", {
                               className:
-                                "absolute top-[37px] left-1/2 -translate-x-1/2 rounded-full bg-[#0d2a50] px-1.5 font-sans text-[10px] leading-[14px] font-bold whitespace-nowrap text-white",
+                                "absolute left-1/2 -translate-x-1/2 rounded-full bg-[#0d2a50] px-1.5 font-sans text-[10px] leading-[14px] font-bold whitespace-nowrap text-white", style: { top: 33, height: 15, lineHeight: 1, display: "flex", alignItems: "center", paddingTop: 1 } /* 글씨 세로 가운데 (줌 걸린 폰에서 어긋나던 것) */,
                               children: "랭킹",
                             }),
                             r.jsx(ld, { count: rankChanged ? 1 : 0 }),
@@ -23866,13 +23892,13 @@ Error generating stack: ` +
                             "aria-label": here ? `${ec.zone} 이벤트` : `${ec.zone}로 가기`,
                             /* 그 마을 밖: 바로 이동 / 안: 이벤트 창 */
                             onClick: () => (setTopMenu(!1), here ? setSantaPop(!0) : goSanta(k)),
-                            className: "relative flex h-10 w-10 min-h-0 items-center justify-center rounded-full",
-                            style: { ...ln, ...(ki > 0 ? { position: "absolute", right: 0, top: ki * 60 } : {}), animation: e[ec.flag] ? "none" : "evBlink 1.1s ease-in-out infinite" },
+                            className: "relative flex min-h-0 items-center justify-center rounded-full",
+                            style: { ...ln, width: 36, height: 36, ...(ki > 0 ? { position: "absolute", right: 0, top: ki * 60 } : {}), animation: e[ec.flag] ? "none" : "evBlink 1.1s ease-in-out infinite" },
                             children: [
-                              r.jsx("img", { src: ec.icon, alt: "", style: { width: 28, height: 28, objectFit: "contain", pointerEvents: "none" } }),
+                              r.jsx("img", { src: ec.icon, alt: "", style: { width: 25, height: 25, objectFit: "contain", pointerEvents: "none" } }),
                               r.jsx("span", {
-                                className: "absolute top-[37px] left-1/2 -translate-x-1/2 rounded-full font-sans",
-                                style: { padding: "0 6px", background: ec.th.main, color: "#fff", fontSize: 10, fontWeight: 900, lineHeight: "14px", whiteSpace: "nowrap", pointerEvents: "none" },
+                                className: "absolute left-1/2 -translate-x-1/2 rounded-full font-sans",
+                                style: { top: 33, height: 15, display: "flex", alignItems: "center", paddingTop: 1, padding: "1px 6px 0", background: ec.th.main, color: "#fff", fontSize: 10, fontWeight: 900, lineHeight: 1, whiteSpace: "nowrap", pointerEvents: "none" },
                                 children: e[ec.flag] ? `${ec.tag} 완료` : here ? `${santaBoxes(e)}/${XMAS_GOAL}` /* 개수만, 이모지 없음 */ : `${ec.zone.replace("마을", "")} GO` /* 알약 짧게: 산타 GO */,
                               }),
                             ],
@@ -24806,7 +24832,8 @@ Error generating stack: ` +
                 className:
                   "absolute inset-x-0 z-[12] flex justify-center px-6",
                 /* 하단 정렬: 낚시하기 버튼 바로 위에 카드 아래쪽을 붙임. 기록·콤보 줄이 늘면 위로 커져서 버튼을 가리지 않음. 2026-12-22: 버튼과 너무 붙어 보여 30px 올림(96 → 126) */
-                style: { bottom: 126 },
+                /* 2026-12-23: 키 작은 폰(SE 667)에서만 너무 높게 떠서 화면 높이에 따라 내림: 812 이상 126 그대로, 667 이면 약 104 */
+                style: { bottom: "clamp(96px, calc(var(--vh, 1dvh) * 100 - 563px), 126px)" },
                 children: r.jsxs("button", {
                   "aria-label": "결과 카드 닫기",
                   onClick: () => {
@@ -24972,6 +24999,7 @@ Error generating stack: ` +
                           whiteSpace: "normal",
                           wordBreak: "keep-all",
                         },
+                        ref: fitBubble,
                         /* 스토리 안내: 앞머리 '진행 스토리:' 는 파란색 */
                         children: String(b).startsWith("진행 스토리:") ? [r.jsx("span", { style: { color: "#1f74b8" }, children: "진행 스토리:" }, "h"), String(b).slice(7)] : b,
                       }),
@@ -25859,6 +25887,26 @@ Error generating stack: ` +
                         }),
                       ],
                     }),
+                  ],
+                }),
+              }),
+            /* 스토리 수락 팝업 (2026-12-23): 새 유저는 등대지기 할아버지의 첫 스토리, 기존 유저는 지금 진행할 스토리를
+               그 마을 사람이 건넴. 바깥을 눌러도 안 닫히고 버튼으로만 닫힘. 한 번 수락하면 storyIntro=1 */
+            e && !e.storyIntro && introStory &&
+              r.jsx("div", {
+                style: { position: "fixed", inset: 0, zIndex: 9000, background: "rgba(8,12,35,.6)", display: "flex", alignItems: "center", justifyContent: "center" },
+                children: r.jsxs("div", {
+                  className: "relative animate-[pop_.35s_ease-out] text-center",
+                  style: { width: 284, padding: "30px 16px 16px", borderRadius: 24, background: "linear-gradient(180deg,#fffaf0 0%,#f3e6cc 100%)", border: "2.5px solid #e8c88a", boxShadow: "0 0 0 1px rgba(120,80,20,.3), 0 10px 24px rgba(0,0,0,.45)" },
+                  children: [
+                    r.jsx("div", { style: { position: "absolute", top: -38, left: "50%", transform: "translateX(-50%)", width: 76, height: 76, borderRadius: 999, overflow: "hidden", background: "#fff7e6", border: "2.5px solid #e8c88a" }, children:
+                      r.jsx("img", { src: `assets/story/${STORY_NPC[introStory.ch - 1]}.webp`, alt: "", style: { position: "absolute", left: 0, top: 0, width: "100%", height: "100%", objectFit: "cover" } }),
+                    }),
+                    r.jsx("div", { style: { position: "relative", zIndex: 1, display: "inline-block", padding: "5px 14px 4px", borderRadius: 999, background: "#e8d3a6", border: "2px solid #fffaf0", fontSize: 13, fontWeight: 900, color: "#6b4a1e", lineHeight: 1.1 }, children: STORY_WHO[introStory.ch - 1] }),
+                    r.jsx("div", { style: { marginTop: 8, fontSize: 12, fontWeight: 900, color: "#9a6a2a" }, children: `${introStory.ch}장 · ${STORY_CH[introStory.ch - 1]?.title ?? ""} · Lv.${introStory.lv}` }),
+                    r.jsx("div", { className: "mt-2 rounded-2xl", style: { padding: "11px 12px", background: "#fff", border: "1px solid #eadfc8", fontSize: 14, fontWeight: 700, color: "#3b2f1e", lineHeight: 1.35, wordBreak: "keep-all" }, children: storyLine(e, introStory) }),
+                    r.jsxs("div", { className: "mt-2.5", style: { display: "inline-flex", alignItems: "center", gap: 5, padding: "5px 12px", borderRadius: 999, background: "#e6f2fb", color: "#1e5a8a", fontSize: 12.5, fontWeight: 900 }, children: [introStory === STORY[0] ? "첫 스토리: " : "진행 스토리: ", introStory.c.replace(/ \(열린 뒤\)$/, ""), storyGoal(introStory) > 1 ? ` (${Math.min(storyVal(e, introStory), storyGoal(introStory))}/${storyGoal(introStory)})` : ""] }),
+                    r.jsx("div", { className: "mt-3.5 flex justify-center", children: r.jsx(Qt, { tone: "blue", onClick: () => { Snd("tap"); Dt((o) => ((o.storyIntro = 1), o)); }, style: { minWidth: 140 }, children: "좋아요, 시작!" }) }),
                   ],
                 }),
               }),
