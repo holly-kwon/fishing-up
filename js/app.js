@@ -21763,7 +21763,7 @@ Error generating stack: ` +
     }, []);
     /* 통발은 방치형: 게임 화면을 보고 있는 동안은 멈추고, 나가 있는 시간만 쌓인다 (2026-12-22) */
     H.useEffect(() => {
-      if (!e?.trap) return;
+      if (!e || (!e.trap && (e.lv ?? 1) < TRAP_LV)) return;
       let sync = () => Dt((v) => trapPause(v, !document.hidden)),
         away = () => Dt((v) => trapPause(v, !1));
       sync();
@@ -21775,7 +21775,7 @@ Error generating stack: ` +
         document.removeEventListener("visibilitychange", sync);
         window.removeEventListener("pagehide", away);
       };
-    }, [!!e?.trap]);
+    }, [!!e?.trap, (e?.lv ?? 1) >= TRAP_LV]);
     /* 산타마을로 이동 (우상단 버튼·이벤트 창 공용) */
     function goSanta(kind) {
       if (n !== "idle" && n !== "result") return Se("낚시가 끝난 뒤에 이동할 수 있어요");
@@ -29138,8 +29138,8 @@ Error generating stack: ` +
   }
 
   /* ============================================================
-   * 통발 (2026-12-21 로컬 시안): 설치해 두면 20분마다 1번씩 수확, 최대 24번(8시간)까지 쌓임.
-   *   기본(미끼 없이): 잡동사니 1개 + 경험치 (연 가장 높은 마을 일반 물고기 경험치의 50%)
+   * 통발 (2026-12-21 로컬 시안): 20분마다 1번씩 수확, 최대 24번(8시간)까지 쌓임.
+   *   기본(미끼 없이, 2026-12-23부터 설치 없이 늘 깔려 있음 — trapBase): 잡동사니 1개 + 경험치 (연 가장 높은 마을 일반 물고기 경험치의 50%)
    *   마을 미끼를 넣으면: 수확 1번에 미끼 1개, 그 마을 물고기 1마리(일반 70·고급 22·레어 7·에픽 1%) + 그 물고기 경험치
    *   통발 물고기는 도감에 들어가지만 최고 크기 기록·콤보에는 안 들어감. 어망이 가득 차면 남은 건 통발에 그대로 둠
    * ============================================================ */
@@ -29153,9 +29153,16 @@ Error generating stack: ` +
   function trapNow(tr) {
     return tr?.pf ? tr.pf : Date.now();
   }
+  /* 기본 통발: 미끼를 안 넣은 사람(Lv.5부터)은 늘 이 상태. 미끼 통발이 비면 다시 여기로. 쌓이는 건 똑같이 게임 밖에 있을 때만 */
+  function trapBase(v, active) {
+    let now = Date.now();
+    v.trap = (v.lv ?? 1) < TRAP_LV ? null : { at: now, z: 0, n: 0, pf: active ? now : null, hb: active ? now : null };
+    if (v.trap && active) trapPfMine = now;
+    return v;
+  }
   function trapPause(v, active) {
     let tr = v?.trap;
-    if (!tr) return v;
+    if (!tr) return v && (v.lv ?? 1) >= TRAP_LV ? trapBase(v, active) : v;
     let now = Date.now();
     if (tr.pf && tr.pf !== trapPfMine) ((tr.at += Math.max(0, (tr.hb ?? tr.pf) - tr.pf)), (tr.pf = null), (tr.hb = null));
     if (active) {
@@ -29249,19 +29256,23 @@ Error generating stack: ` +
       card = { marginTop: 8, background: "#fff", border: "2px solid #e8dcc4", borderRadius: 16, padding: 10 },
       install = () => {
         if ((t.lv ?? 1) < TRAP_LV) return say(`통발은 Lv.${TRAP_LV}부터 설치할 수 있어요`);
-        if (pick && owned(pick) < useCnt) return say("미끼가 모자라요");
+        if (!pick) return say("넣을 미끼를 골라 주세요");
+        if (useCnt <= 0 || owned(pick) < useCnt) return say("미끼가 모자라요");
+        /* 기본 통발에 잡힌 게 있으면 먼저 수확하고 미끼 통발로 바꿈 */
+        if (ready > 0) collect(!1);
         update((v) => {
-          if (v.trap) return v;
-          if (pick) v.baits = { ...v.baits, [pick]: baitOf(v, pick) - useCnt };
+          if (v.trap?.z) return v;
+          v.baits = { ...v.baits, [pick]: baitOf(v, pick) - useCnt };
           /* 설치는 화면을 보고 있을 때라 바로 멈춘 상태로 시작 (나가면 그때부터 쌓임) */
           let now = Date.now();
-          v.trap = { at: now, z: pick, n: pick ? useCnt : 0, pf: now, hb: now };
+          v.trap = { at: now, z: pick, n: useCnt, pf: now, hb: now };
           stInc(v, "ti");
           trapPfMine = now;
           return v;
         });
         Snd("reward");
-        say(pick ? `통발 설치! ${zoneInfo(pick).name} 미끼 ${useCnt}개` : "통발 설치! 20분마다 잡동사니가 들어와요");
+        say(`통발 설치! ${zoneInfo(pick).name} 미끼 ${useCnt}개`);
+        setPick(0);
       },
       /* sell: 통발 물고기를 어망에 안 넣고 바로 코인으로 (어망 판매와 같은 버프) */
       /* 미끼 추가: 지금 넣어 둔 마을 미끼만, 남은 칸(잡힌 것 포함 24) 안에서. 가득 차서 멈춰 있었다면 지금부터 다시 20분 */
@@ -29286,7 +29297,7 @@ Error generating stack: ` +
         setAddN(1);
       },
       /* 미끼 수거 (2026-12-22): 아직 안 쓴 미끼(넣은 수 − 이미 잡힌 수)를 가방으로 돌려받기. 잡힌 건 통발에 남아 그대로 수확.
-         잡힌 게 없으면 통발을 걷어서 다른 미끼로 다시 설치할 수 있다 */
+         잡힌 게 없으면 기본 통발로 돌아가서 다른 미끼로 다시 설치할 수 있다 */
       unused = tr?.z ? Math.max(0, tr.n - ready) : 0,
       takeBait = () => {
         if (unused <= 0) return;
@@ -29299,7 +29310,7 @@ Error generating stack: ` +
           if (k <= 0) return v;
           v.baits = { ...v.baits, [v.trap.z]: baitOf(v, v.trap.z) + k };
           v.trap.n -= k;
-          if (v.trap.n <= 0) v.trap = null;
+          if (v.trap.n <= 0) trapBase(v, !0);
           return v;
         });
         Snd("tap");
@@ -29361,24 +29372,50 @@ Error generating stack: ` +
           if (z) {
             v.trap.n -= done;
             v.trap.at += done * TRAP_STEP;
-            if (v.trap.n <= 0) v.trap = null;
+            if (v.trap.n <= 0) trapBase(v, !0);
           } else v.trap.at = k >= TRAP_MAX ? trapNow(v.trap) : v.trap.at + done * TRAP_STEP;
           return v;
         });
         Snd("reward");
         setGot(res);
-      },
-      /* 기본 통발 걷기 (2026-12-23): 기본 통발은 수확해도 계속 남아 미끼를 넣을 수 없던 것. 잡힌 게 있으면 먼저 수확하고 걷음 */
-      takeBasic = () => {
-        if (ready > 0) collect(!1);
-        update((v) => {
-          if (v.trap && !v.trap.z) v.trap = null;
-          return v;
-        });
-        if (ready <= 0) Snd("tap");
-        say("기본 통발을 걷었어요! 미끼를 골라 다시 설치하세요");
       };
     let pillBtn = (on) => ({ minHeight: 0, padding: "8px 6px", borderRadius: 12, border: `2px solid ${on ? "#c2873a" : "#e8dcc4"}`, background: on ? "#fff4dc" : "#fff", display: "flex", flexDirection: "column", alignItems: "center", gap: 2, fontSize: 11, fontWeight: 800, color: "#5b3a12" });
+    let picker = r.jsxs("div", {
+                  style: card,
+                  children: [
+                    r.jsx("div", { className: "text-[13px] font-black", style: { color: "#5b3a12" }, children: "미끼 넣기" }),
+                    r.jsxs("div", {
+                      className: "mt-1.5 grid grid-cols-4 gap-1.5",
+                      children: [
+                        ...zones.map((z) =>
+                          r.jsxs("button", {
+                            type: "button",
+                            disabled: owned(z) <= 0,
+                            onClick: () => (setPick(z), setCnt(Math.min(20, owned(z)))),
+                            style: { ...pillBtn(pick === z), opacity: owned(z) > 0 ? 1 : 0.4 },
+                            children: [r.jsx(rg, { size: 28, zone: z }), zoneInfo(z).name.replace("마을", ""), r.jsx("span", { style: { fontSize: 10, color: "#94a3b8" }, children: `${owned(z)}개` })],
+                          }, "z" + z),
+                        ),
+                      ],
+                    }),
+                    pick > 0 &&
+                      r.jsxs("div", {
+                        className: "mt-2 flex items-center justify-center gap-3 text-[13px] font-black",
+                        style: { color: "#5b3a12" },
+                        children: [
+                          r.jsx("button", { type: "button", "aria-label": "미끼 줄이기", onClick: () => setCnt(Math.max(1, useCnt - 1)), style: { minHeight: 0, width: 30, height: 30, borderRadius: 999, border: "2px solid #c2873a", background: "#fff" }, children: "−" }),
+                          r.jsx("span", { children: `미끼 ${useCnt}개 · ${Math.round((useCnt * 20) / 6) / 10}시간` }),
+                          r.jsx("button", { type: "button", "aria-label": "미끼 늘리기", onClick: () => setCnt(Math.min(maxCnt, useCnt + 1)), style: { minHeight: 0, width: 30, height: 30, borderRadius: 999, border: "2px solid #c2873a", background: "#fff" }, children: "+" }),
+                          r.jsx("button", { type: "button", "aria-label": "미끼 최대", onClick: () => setCnt(maxCnt), style: { minHeight: 0, height: 30, padding: "0 10px", borderRadius: 999, border: "2px solid #c2873a", background: "#fff", color: "#c2873a", fontSize: 12, fontWeight: 900 }, children: "최대" }),
+                        ],
+                      }),
+                    r.jsx("div", {
+                      className: "mt-1.5 text-center text-[11px] font-bold text-slate-500",
+                      children: pick ? `${zoneInfo(pick).name} 물고기 · 일반 70% · 고급 22% · 레어 7% · 에픽 1% + 경험치` : "미끼를 넣으면 그 마을 물고기가 잡혀요",
+                    }),
+                    r.jsx(Qt, { ariaLabel: "통발 설치", disabled: !pick || useCnt <= 0, className: "mt-2.5 w-full py-2.5 text-[14px]", onClick: install, children: ready > 0 ? "수확하고 미끼 설치" : "미끼 설치" }),
+                  ],
+                });
     return r.jsx("div", {
       className: "fixed inset-0 flex items-center justify-center p-5 font-sans",
       style: { zIndex: 40, background: "rgba(5,15,35,.55)" },
@@ -29425,7 +29462,7 @@ Error generating stack: ` +
                       className: "flex items-center justify-between text-[13px] font-black",
                       style: { color: "#5b3a12" },
                       children: [
-                        r.jsx("span", { children: tr.z ? `${zoneInfo(tr.z).name} 미끼` : "기본 (미끼 없음)" }),
+                        r.jsx("span", { children: tr.z ? `${zoneInfo(tr.z).name} 미끼` : "기본 통발 · 잡동사니" }),
                         r.jsx("span", { style: { color: "#c2873a" }, children: `${ready} / ${left}` }),
                       ],
                     }),
@@ -29462,16 +29499,6 @@ Error generating stack: ` +
                           }),
                         ],
                       }),
-                    /* 기본 통발: 걷고 미끼 통발로 바꾸기 */
-                    !tr.z &&
-                      r.jsxs("div", {
-                        className: "mt-1.5 flex items-center justify-between gap-2 rounded-xl px-2 py-1",
-                        style: { background: "#fff7e6", border: "1.5px solid #f0d9a8" },
-                        children: [
-                          r.jsx("div", { className: "min-w-0 text-left text-[11px] font-black leading-tight", style: { color: "#7a4a17" }, children: "미끼를 넣고 싶다면" }),
-                          r.jsx("button", { type: "button", "aria-label": "기본 통발 걷기", onClick: takeBasic, style: { minHeight: 0, height: 26, padding: "0 10px", borderRadius: 999, border: "2px solid #c2873a", background: "#fff", color: "#7a4a17", fontSize: 11, fontWeight: 900 }, children: ready > 0 ? "수확하고 통발 걷기" : "통발 걷기" }),
-                        ],
-                      }),
                     /* 미끼 수거: 안 쓴 미끼 돌려받기 */
                     unused > 0 &&
                       r.jsxs("div", {
@@ -29479,7 +29506,7 @@ Error generating stack: ` +
                         style: { background: "#fff7e6", border: "1.5px solid #f0d9a8" },
                         children: [
                           r.jsx("div", { className: "min-w-0 text-left text-[11px] font-black leading-tight", style: { color: "#7a4a17" }, children: `안 쓴 미끼 ${unused}개` }),
-                          r.jsx("button", { type: "button", "aria-label": "미끼 수거", onClick: takeBait, style: { minHeight: 0, height: 26, padding: "0 10px", borderRadius: 999, border: "2px solid #c2873a", background: "#fff", color: "#7a4a17", fontSize: 11, fontWeight: 900 }, children: ready > 0 ? "미끼 수거" : "미끼 수거 · 통발 걷기" }),
+                          r.jsx("button", { type: "button", "aria-label": "미끼 수거", onClick: takeBait, style: { minHeight: 0, height: 26, padding: "0 10px", borderRadius: 999, border: "2px solid #c2873a", background: "#fff", color: "#7a4a17", fontSize: 11, fontWeight: 900 }, children: ready > 0 ? "미끼 수거" : "미끼 수거" }),
                         ],
                       }),
                     /* 지금까지 잡힌 것 미리보기 */
@@ -29556,7 +29583,7 @@ Error generating stack: ` +
                             r.jsx("div", { className: "mt-1 text-center text-[11px] font-bold", style: { color: t.bag.length >= cap ? "#dc2626" : "#64748b" }, children: t.bag.length >= cap ? "어망이 가득 찼어요! 바로 팔기를 눌러 주세요" : `어망 남은 칸 ${cap - t.bag.length} · 바로 팔아도 도감·경험치는 들어와요` }),
                           ],
                         })
-                      : r.jsx(Qt, { ariaLabel: "수확하기", disabled: ready <= 0, className: "mt-2.5 w-full py-2.5 text-[14px]", onClick: () => collect(!1), children: ready > 0 ? `수확하기 (${ready})` : "아직 비어 있어요" }),
+                      : (tr.z || ready > 0) && r.jsx(Qt, { ariaLabel: "수확하기", disabled: ready <= 0, className: "mt-2.5 w-full py-2.5 text-[14px]", onClick: () => collect(!1), children: ready > 0 ? `수확하기 (${ready})` : "아직 비어 있어요" }),
                   ],
                 })
               : (t.lv ?? 1) < TRAP_LV
@@ -29564,47 +29591,13 @@ Error generating stack: ` +
                     style: { ...card, textAlign: "center" },
                     children: [
                       r.jsx("div", { className: "text-[22px]", children: "🔒" }),
-                      r.jsx("div", { className: "text-[14px] font-black", style: { color: "#5b3a12" }, children: `Lv.${TRAP_LV}부터 통발을 설치할 수 있어요` }),
+                      r.jsx("div", { className: "text-[14px] font-black", style: { color: "#5b3a12" }, children: `Lv.${TRAP_LV}부터 통발을 쓸 수 있어요` }),
                       r.jsx("div", { className: "mt-0.5 text-[11px] font-bold text-slate-500", children: `지금 Lv.${t.lv ?? 1} · 낚시로 레벨을 올려 보세요` }),
                     ],
                   })
-              : r.jsxs("div", {
-                  style: card,
-                  children: [
-                    r.jsx("div", { className: "text-[13px] font-black", style: { color: "#5b3a12" }, children: "미끼 고르기" }),
-                    r.jsxs("div", {
-                      className: "mt-1.5 grid grid-cols-4 gap-1.5",
-                      children: [
-                        r.jsxs("button", { type: "button", onClick: () => setPick(0), style: pillBtn(pick === 0), children: [r.jsx("img", { src: Yg.junk_boot, alt: "", style: { width: 28, height: 28, objectFit: "contain" } }), "기본", r.jsx("span", { style: { fontSize: 10, color: "#94a3b8" }, children: "무료" })] }),
-                        ...zones.map((z) =>
-                          r.jsxs("button", {
-                            type: "button",
-                            disabled: owned(z) <= 0,
-                            onClick: () => (setPick(z), setCnt(Math.min(20, owned(z)))),
-                            style: { ...pillBtn(pick === z), opacity: owned(z) > 0 ? 1 : 0.4 },
-                            children: [r.jsx(rg, { size: 28, zone: z }), zoneInfo(z).name.replace("마을", ""), r.jsx("span", { style: { fontSize: 10, color: "#94a3b8" }, children: `${owned(z)}개` })],
-                          }, "z" + z),
-                        ),
-                      ],
-                    }),
-                    pick > 0 &&
-                      r.jsxs("div", {
-                        className: "mt-2 flex items-center justify-center gap-3 text-[13px] font-black",
-                        style: { color: "#5b3a12" },
-                        children: [
-                          r.jsx("button", { type: "button", "aria-label": "미끼 줄이기", onClick: () => setCnt(Math.max(1, useCnt - 1)), style: { minHeight: 0, width: 30, height: 30, borderRadius: 999, border: "2px solid #c2873a", background: "#fff" }, children: "−" }),
-                          r.jsx("span", { children: `미끼 ${useCnt}개 · ${Math.round((useCnt * 20) / 6) / 10}시간` }),
-                          r.jsx("button", { type: "button", "aria-label": "미끼 늘리기", onClick: () => setCnt(Math.min(maxCnt, useCnt + 1)), style: { minHeight: 0, width: 30, height: 30, borderRadius: 999, border: "2px solid #c2873a", background: "#fff" }, children: "+" }),
-                          r.jsx("button", { type: "button", "aria-label": "미끼 최대", onClick: () => setCnt(maxCnt), style: { minHeight: 0, height: 30, padding: "0 10px", borderRadius: 999, border: "2px solid #c2873a", background: "#fff", color: "#c2873a", fontSize: 12, fontWeight: 900 }, children: "최대" }),
-                        ],
-                      }),
-                    r.jsx("div", {
-                      className: "mt-1.5 text-center text-[11px] font-bold text-slate-500",
-                      children: pick ? `${zoneInfo(pick).name} 물고기 · 일반 70% · 고급 22% · 레어 7% · 에픽 1% + 경험치` : "잡동사니(코인) + 경험치",
-                    }),
-                    r.jsx(Qt, { ariaLabel: "통발 설치", disabled: pick > 0 && useCnt <= 0, className: "mt-2.5 w-full py-2.5 text-[14px]", onClick: install, children: "통발 설치" }),
-                  ],
-                }),
+              : null,
+          /* 기본 통발 상태: 바로 아래에서 미끼를 골라 설치 */
+          !got && tr && !tr.z && picker,
         ],
       }),
     });
