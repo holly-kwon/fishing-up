@@ -21948,7 +21948,8 @@ Error generating stack: ` +
        결과 카드가 떠 있으면 말풍선이 숨으니, 대기 상태로 돌아오면 0.6초 뒤 먼저 보여 줌 */
     let stHintKey = e ? storyHintLines(e).join("|") : "",
       stHintPrev = H.useRef(null),
-      stHintPend = H.useRef(null);
+      stHintPend = H.useRef(null),
+      castHintRef = H.useRef(null);
     H.useEffect(() => {
       if (stHintPrev.current !== null && stHintKey && stHintKey !== stHintPrev.current) {
         stHintPend.current = stHintKey.split("|")[0];
@@ -22623,12 +22624,15 @@ Error generating stack: ` +
         (dd.current = performance.now()),
         i("casting"),
         Snd("cast"),
-        m("낚싯줄이 날아갑니다…"),
+        /* 던질 때 말풍선 (2026-12-23): '낚싯줄이 날아갑니다'는 뺌. 스토리 진행이 바뀌었으면 찌가 물에 닿을 때 그 소식을 보여 줌 */
+        (castHintRef.current = stHintPend.current),
+        (stHintPend.current = null),
         Or(640, () => {
           (Snd("splash"),
             ys(Date.now()),
             i("waiting"),
-            m("찌를 던졌어요… 입질을 기다리는 중…"),
+            /* 찌가 물에 닿을 때: 스토리 소식이 있으면 그걸, 없으면 기다리는 중 문구 */
+            m(castHintRef.current ?? "찌를 던졌어요… 입질을 기다리는 중…", castHintRef.current ? 4500 : 3000),
             (() => {
               let now = performance.now(),
                 W = 2200 + Math.random() * 3300,
