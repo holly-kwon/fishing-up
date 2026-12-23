@@ -28296,8 +28296,8 @@ Error generating stack: ` +
       title: "📖 마을 스토리 162개 추가!",
       desc: "🗺️ 마을마다 이어지는 스토리가 생겼어요!\n 레벨이 오를 때마다 새 스토리가 열려요 (총 162개)\n 마을 이동 칩 옆 📖 책 칩을 눌러 확인하세요\n 스토리를 끝내면 경험치와 아이템 보상!\n\n👋 기존에 플레이하던 분들은\n 지금 레벨보다 아래 스토리는 자동 완료되고\n 지금 레벨의 스토리부터 시작돼요\n\n업데이트 기념 선물을 보내드려요! 🎣",
       from: "12-23",
-      until: "12-24",
-      untilLabel: "12월 24일까지",
+      until: "12-23",
+      untilLabel: "12월 23일까지",
       coins: 10000,
     },
     {
@@ -31206,7 +31206,7 @@ Error generating stack: ` +
       style: { background: done ? "#f1ece0" : "#fff", border: ok ? "2px solid #ef7d55" : "1px solid #eadfc8", opacity: done ? 0.6 : 1, boxShadow: ok ? "0 0 0 3px rgba(239,125,85,.15)" : "0 1px 0 rgba(120,90,40,.12)" },
       children: [
         r.jsx("div", {
-          style: { width: 26, height: 26, borderRadius: 999, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 13, fontWeight: 900, color: "#fff", background: done ? "#5aa86b" : locked ? "#b8ad98" : "#2a3c5e" },
+          style: { width: 26, height: 26, borderRadius: 999, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 13, fontWeight: 900, color: "#fff", background: done ? "#5aa86b" : locked ? "#e3d9c6" : "#2a3c5e" },
           children: done ? "✓" : locked ? "🔒" : s.i,
         }),
         r.jsxs("div", {
