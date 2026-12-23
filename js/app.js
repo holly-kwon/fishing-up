@@ -27108,7 +27108,7 @@ Error generating stack: ` +
             }),
             r.jsx("div", {
               style: { display: "flex", gap: 6 },
-              children: [["picks", "추천"], ["favs", `단골 ${favIds.length}/${FAV_AQ_MAX}`]].map(([k, label]) =>
+              children: [["picks", "추천"], ["favs", `이웃 ${favIds.length}/${FAV_AQ_MAX}`]].map(([k, label]) =>
                 r.jsx("button", { type: "button", "aria-pressed": tab === k, onClick: () => setTab(k), style: { flex: 1, minHeight: 0, padding: "8px 0", borderRadius: 999, background: tab === k ? "#2a3c5e" : "#fff", border: `1.5px solid ${tab === k ? "#2a3c5e" : "#e2cba0"}`, color: tab === k ? "#fff" : "#475569", fontSize: 13, fontWeight: 800 }, children: label }, k),
               ),
             }),
@@ -27120,7 +27120,7 @@ Error generating stack: ` +
                 : state === "load" ? note("이웃을 찾는 중…")
                 : state === "err" ? note("목록을 불러오지 못했어요. 잠시 후 다시 열어주세요.")
                 : list.length ? list.map(row)
-                : note(tab === "picks" ? "아직 놀러 갈 수족관이 없어요" : "구경 중에 ☆ 단골을 누르면 여기에 모여요"),
+                : note(tab === "picks" ? "아직 놀러 갈 수족관이 없어요" : "구경 중에 ☆ 이웃을 누르면 여기에 모여요"),
             }),
             tab === "picks" && state === "ok" && picks.length > 0 &&
               r.jsx("button", { type: "button", onClick: load, style: { alignSelf: "center", minHeight: 0, padding: "6px 14px", borderRadius: 999, background: "#fff", border: "1.5px solid #e2cba0", color: "#475569", fontSize: 12, fontWeight: 800 }, children: "다른 이웃 보기" }),
@@ -28030,16 +28030,16 @@ Error generating stack: ` +
                           on = favs.includes(ownerId);
                         return r.jsx("button", {
                           type: "button",
-                          "aria-label": on ? "단골 빼기" : "단골로 등록",
+                          "aria-label": on ? "이웃 빼기" : "이웃으로 등록",
                           "aria-pressed": on,
                           onClick: () => {
-                            if (!on && favs.length >= FAV_AQ_MAX) return a?.(`단골은 ${FAV_AQ_MAX}명까지예요`);
+                            if (!on && favs.length >= FAV_AQ_MAX) return a?.(`이웃은 ${FAV_AQ_MAX}명까지예요`);
                             window.FFavAq?.toggle(ownerId);
                             Snd("tap");
-                            a?.(on ? `${ownerName}님을 단골에서 뺐어요` : `⭐ ${ownerName}님을 단골로 등록했어요`);
+                            a?.(on ? `${ownerName}님을 이웃에서 뺐어요` : `⭐ ${ownerName}님을 이웃으로 등록했어요`);
                           },
                           style: { marginLeft: "auto", padding: "3px 9px", borderRadius: 999, background: on ? "#fff1c9" : "#fff", border: `1.5px solid ${on ? "#f5b820" : "#e2cba0"}`, color: on ? "#a16207" : "#334155", fontSize: 11, fontWeight: 700, whiteSpace: "nowrap" },
-                          children: on ? "★ 단골" : "☆ 단골",
+                          children: on ? "★ 이웃" : "☆ 이웃",
                         });
                       })(),
                     r.jsxs("button", {
