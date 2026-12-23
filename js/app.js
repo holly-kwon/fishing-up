@@ -23341,6 +23341,13 @@ Error generating stack: ` +
                                 fontWeight: 800,
                                 lineHeight: 1,
                                 cursor: "pointer",
+                                /* 긴 칭호도 한 줄 (좁은 폰에서 줄바꿈 방지, 넘치면 … ) */
+                                whiteSpace: "nowrap",
+                                maxWidth: 150,
+                                overflow: "hidden",
+                                textOverflow: "ellipsis",
+                                display: "inline-block",
+                                paddingTop: 5,
                               },
                               children: Pg ? `${titleIcon(Pg)} ${Pg} ▾` : "칭호 없음 ▾",
                             }),
