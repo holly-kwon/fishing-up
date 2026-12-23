@@ -22072,7 +22072,7 @@ Error generating stack: ` +
       [storyOkPop, setStoryOkPop] = H.useState(null) /* 스토리 조건을 채운 순간 뜨는 완료 알림 */,
       /* 수락 팝업에 띄울 스토리: 지금 레벨 차례, 다 했으면 아래 레벨에 남은 것 중 가장 낮은 것 */
       introStory = e && !e.storyIntro && e.story ? (() => {
-        let top = Math.min(50, e.lv ?? 1), c = storyCur(e, top);
+        let top = Math.min(50, e.lv ?? 1), c = storyCur(e, storyMainLv(e));
         if (c) return c;
         for (let L = 1; L < top; L++) { let x = storyCur(e, L); if (x) return x; }
         return null;
@@ -31835,7 +31835,15 @@ Error generating stack: ` +
     return `Lv.${p.lv} 스토리 '${p.c.replace(/ \([^)]*\)$/, "")}' 다음에 열려요`;
   }
   /* 스토리 창·책 버튼에 보일 레벨 */
-  const storyMainLv = (v) => storyTut(v) || Math.min(50, v?.lv ?? 1);
+  /* 보여 줄 레벨 (2026-12-23): 지금 레벨과 같은 마을(장) 안에서 안 끝낸 가장 낮은 레벨부터.
+     마을이 바뀌면 새 마을 스토리가 먼저 — 앞 마을에 남은 것은 스토리 창 위쪽 '밀린 스토리' */
+  const storyMainLv = (v) => {
+    let T = storyTut(v), lv = Math.min(50, v?.lv ?? 1);
+    if (T || !v?.story) return T || lv;
+    let ch = storyOfLv(lv)[0]?.ch;
+    for (let L = 1; L < lv; L++) if (storyOfLv(L)[0]?.ch === ch && storyCur(v, L)) return L;
+    return lv;
+  };
   /* 창 열어 보기 미션: 지금 할 차례일 때만 셈 */
   const storyOpenNeed = (v, w) => { let c = v?.story ? storyCur(v, storyMainLv(v)) : null; return !!c && c.d.t === "open" && c.d.w === w && !storyOk(v, c); };
   /* 튜토리얼에서 눌러야 할 버튼 (CSS 선택자). 받을 보상이 있으면 책 버튼 */
@@ -32179,12 +32187,24 @@ Error generating stack: ` +
     let lv = storyMainLv(t),
       [openOld, setOpenOld] = H.useState(!1),
       [openPast, setOpenPast] = H.useState(!1),
+      [openUp, setOpenUp] = H.useState(!1),
       ch = STORY.find((x) => x.lv === lv)?.ch ?? 1,
       chi = STORY_CH[ch - 1],
       cur = storyCur(t, lv),
       lineS = cur ?? storyOfLv(lv)[storyOfLv(lv).length - 1],
-      old = [];
-    for (let L = 1; L < lv; L++) { let c = storyCur(t, L); if (c) old.push(c); }
+      old = [] /* 앞 마을에 남은 것 */,
+      upper = [] /* 보여 주는 레벨보다 위, 지금 레벨까지 (막혀도 먼저 할 수 있게) */;
+    for (let L = 1; L <= Math.min(50, t.lv ?? 1); L++) { let c = L === lv ? null : storyCur(t, L); if (c) (L < lv ? old : upper).push(c); }
+    let foldList = (rows, open, setOpen, name) => rows.length > 0 && r.jsxs("div", { className: "flex flex-col gap-2", children: [
+      r.jsxs("button", { type: "button", onClick: () => setOpen((o) => !o), className: "flex items-center justify-between rounded-2xl", style: { minHeight: 0, padding: "9px 12px", background: "#fff1d6", border: "1px solid #f0d29a", color: "#9a5b10", fontWeight: 900, fontSize: 13 }, children: [
+        `${open ? "▲" : "▼"} ${name} ${rows.length}개`,
+        rows.some((x) => storyOk(t, x)) && r.jsx("span", { style: { fontSize: 11, padding: "1px 8px", borderRadius: 999, background: "#ef4444", color: "#fff" }, children: "보상 있음" }),
+      ] }),
+      open && rows.map((x) => r.jsxs("div", { children: [
+        r.jsx("div", { style: { fontSize: 11, fontWeight: 800, color: "#8a7a5c", margin: "0 0 3px 4px" }, children: `Lv.${x.lv} · ${x.i}/${storyOfLv(x.lv).length}` }),
+        r.jsx(StoryRow, { v: t, s: x, onClaim: claim, onGo }),
+      ] }, storyKey(x))),
+    ] });
     let claim = (s) => {
       if (storyDone(t, s) || !storyOk(t, s)) return;
       let it = storyItem(s),
@@ -32249,22 +32269,14 @@ Error generating stack: ` +
             }),
           ],
         }),
+        foldList(old, openOld, setOpenOld, "앞 마을에 밀린 스토리"),
         r.jsxs("div", { className: "flex items-center justify-between", style: { padding: "0 2px" }, children: [
           r.jsx("div", { className: "font-black", style: { fontSize: 14, color: "#2a3c5e" }, children: `Lv.${lv} 스토리` }),
           r.jsx("div", { style: { fontSize: 12, fontWeight: 800, color: "#8a7a5c" }, children: `${list.filter((x) => storyDone(t, x)).length} / ${list.length}` }),
         ] }),
         list.map((x, k) => r.jsx(StoryRow, { v: t, s: x, onClaim: claim, onGo, locked: firstOpen >= 0 && k > firstOpen }, storyKey(x))),
-        old.length > 0 && r.jsxs("div", { className: "flex flex-col gap-2", children: [
-          r.jsxs("button", { type: "button", onClick: () => setOpenOld((o) => !o), className: "flex items-center justify-between rounded-2xl", style: { minHeight: 0, padding: "9px 12px", background: "#fff1d6", border: "1px solid #f0d29a", color: "#9a5b10", fontWeight: 900, fontSize: 13 }, children: [
-            `${openOld ? "▲" : "▼"} 밀린 스토리 ${old.length}개`,
-            old.some((x) => storyOk(t, x)) && r.jsx("span", { style: { fontSize: 11, padding: "1px 8px", borderRadius: 999, background: "#ef4444", color: "#fff" }, children: "보상 있음" }),
-          ] }),
-          openOld && old.map((x) => r.jsxs("div", { children: [
-            r.jsx("div", { style: { fontSize: 11, fontWeight: 800, color: "#8a7a5c", margin: "0 0 3px 4px" }, children: `Lv.${x.lv} · ${x.i}/${storyOfLv(x.lv).length}` }),
-            r.jsx(StoryRow, { v: t, s: x, onClaim: claim, onGo }),
-          ] }, storyKey(x))),
-        ] }),
-        nextLv && r.jsxs("div", { className: "flex items-center gap-2.5 rounded-2xl", style: { padding: "10px 12px", background: "rgba(42,60,94,.06)", border: "1px dashed #c9bda4", color: "#8a7a5c", fontSize: 13, fontWeight: 800 }, children: [
+        foldList(upper, openUp, setOpenUp, "다음 레벨 스토리"),
+        nextLv && !upper.length && r.jsxs("div", { className: "flex items-center gap-2.5 rounded-2xl", style: { padding: "10px 12px", background: "rgba(42,60,94,.06)", border: "1px dashed #c9bda4", color: "#8a7a5c", fontSize: 13, fontWeight: 800 }, children: [
           r.jsx("span", { children: "🔒" }), `${nextLv <= (t.lv ?? 1) ? "이 스토리를 끝내면 열려요" : `Lv.${nextLv}에 열려요`} · 스토리 ${storyOfLv(nextLv).length}개`,
         ] }),
         pastCh.length > 0 && r.jsxs("div", { className: "flex flex-col gap-2", children: [
