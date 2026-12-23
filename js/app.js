@@ -23834,7 +23834,7 @@ Error generating stack: ` +
                             r.jsx("img", { src: Ot.trap, alt: "", className: "object-contain", style: { width: 22, height: 22, ...((e.lv ?? 1) < TRAP_LV && !e.trap ? { opacity: 0.45, filter: "grayscale(1)" } : {}) } }),
                             e.trap &&
                               r.jsx("span", {
-                                className: "absolute left-1/2 -translate-x-1/2 rounded-full bg-[#0d2a50] px-1.5 font-sans text-[10px] leading-[14px] font-bold whitespace-nowrap text-white", style: { top: 33, height: 15, lineHeight: 1, display: "flex", alignItems: "center", paddingTop: 1 } /* 글씨 세로 가운데 (줌 걸린 폰에서 어긋나던 것) */,
+                                className: "absolute left-1/2 rounded-full bg-[#0d2a50] px-1.5 font-sans text-[10px] font-bold whitespace-nowrap text-white", style: { transform: "translateX(-50%)" /* 옛 삼성 브라우저는 translate 속성을 몰라서 클래스 대신 transform */, top: 33, height: 15, lineHeight: 1, display: "flex", alignItems: "center", paddingTop: 1 } /* 글씨 세로 가운데 (줌 걸린 폰에서 어긋나던 것) */,
                                 /* 가득 차면 FULL */
                                 children: trapReady(e) >= (e.trap.z ? e.trap.n : TRAP_MAX) ? "FULL" : `${trapReady(e)}/${e.trap.z ? e.trap.n : TRAP_MAX}`,
                               }),
@@ -23860,7 +23860,7 @@ Error generating stack: ` +
                             }),
                             r.jsx("span", {
                               className:
-                                "absolute left-1/2 -translate-x-1/2 rounded-full bg-[#0d2a50] px-1.5 font-sans text-[10px] leading-[14px] font-bold whitespace-nowrap text-white", style: { top: 33, height: 15, lineHeight: 1, display: "flex", alignItems: "center", paddingTop: 1 } /* 글씨 세로 가운데 (줌 걸린 폰에서 어긋나던 것) */,
+                                "absolute left-1/2 rounded-full bg-[#0d2a50] px-1.5 font-sans text-[10px] font-bold whitespace-nowrap text-white", style: { transform: "translateX(-50%)" /* 옛 삼성 브라우저는 translate 속성을 몰라서 클래스 대신 transform */, top: 33, height: 15, lineHeight: 1, display: "flex", alignItems: "center", paddingTop: 1 } /* 글씨 세로 가운데 (줌 걸린 폰에서 어긋나던 것) */,
                               children: `${e.bag.length}/${ws}`,
                             }),
                             r.jsx(ld, { count: Fg }),
@@ -23876,7 +23876,7 @@ Error generating stack: ` +
                             /* 어망·통발처럼 아래 알약 (2026-12-22) */
                             r.jsx("span", {
                               className:
-                                "absolute left-1/2 -translate-x-1/2 rounded-full bg-[#0d2a50] px-1.5 font-sans text-[10px] leading-[14px] font-bold whitespace-nowrap text-white", style: { top: 33, height: 15, lineHeight: 1, display: "flex", alignItems: "center", paddingTop: 1 } /* 글씨 세로 가운데 (줌 걸린 폰에서 어긋나던 것) */,
+                                "absolute left-1/2 rounded-full bg-[#0d2a50] px-1.5 font-sans text-[10px] font-bold whitespace-nowrap text-white", style: { transform: "translateX(-50%)" /* 옛 삼성 브라우저는 translate 속성을 몰라서 클래스 대신 transform */, top: 33, height: 15, lineHeight: 1, display: "flex", alignItems: "center", paddingTop: 1 } /* 글씨 세로 가운데 (줌 걸린 폰에서 어긋나던 것) */,
                               children: "랭킹",
                             }),
                             r.jsx(ld, { count: rankChanged ? 1 : 0 }),
@@ -23897,8 +23897,8 @@ Error generating stack: ` +
                             children: [
                               r.jsx("img", { src: ec.icon, alt: "", style: { width: 25, height: 25, objectFit: "contain", pointerEvents: "none" } }),
                               r.jsx("span", {
-                                className: "absolute left-1/2 -translate-x-1/2 rounded-full font-sans",
-                                style: { top: 33, height: 15, display: "flex", alignItems: "center", paddingTop: 1, padding: "1px 6px 0", background: ec.th.main, color: "#fff", fontSize: 10, fontWeight: 900, lineHeight: 1, whiteSpace: "nowrap", pointerEvents: "none" },
+                                className: "absolute left-1/2 rounded-full font-sans",
+                                style: { transform: "translateX(-50%)", top: 33, height: 15, display: "flex", alignItems: "center", paddingTop: 1, padding: "1px 6px 0", background: ec.th.main, color: "#fff", fontSize: 10, fontWeight: 900, lineHeight: 1, whiteSpace: "nowrap", pointerEvents: "none" },
                                 children: e[ec.flag] ? `${ec.tag} 완료` : here ? `${santaBoxes(e)}/${XMAS_GOAL}` /* 개수만, 이모지 없음 */ : `${ec.zone.replace("마을", "")} GO` /* 알약 짧게: 산타 GO */,
                               }),
                             ],
@@ -24985,15 +24985,16 @@ Error generating stack: ` +
                       },
                   children: r.jsxs("div", {
                     className: "relative animate-[pop_.25s_ease-out]",
-                    style: {
-                      filter: "drop-shadow(0 2px 8px rgba(10,30,60,.12))",
-                      opacity: 0.94,
-                    },
+                    /* 글씨 번짐 (2026-12-23): 반투명(opacity)·filter 그림자를 통째로 걸면 저해상도 폰에서 글씨가 흐려져서 뺌 → 상자 그림자로 */
+                    style: {},
                     children: [
                       r.jsx("div", {
                         className:
-                          "rounded-2xl px-3.5 py-2.5 text-[14px] leading-snug font-bold",
+                          "rounded-2xl px-3.5 py-2.5 text-[14px] leading-snug",
+                        /* Jua 는 굵은 글꼴이 따로 없어 font-bold 면 가짜 굵게(번져 보임) → 보통 굵기 */
                         style: {
+                          fontWeight: 400,
+                          boxShadow: "0 2px 8px rgba(10,30,60,.14)",
                           color: Le,
                           background: "#fff",
                           whiteSpace: "normal",

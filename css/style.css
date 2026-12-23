@@ -2552,3 +2552,10 @@ html.app-tall body > [data-generated-space-root] {
 
 /* 스토리 칩: 보상 있을 때 책 아이콘 통통 */
 @keyframes storyHop { 0%,100% { translate: 0 0; } 50% { translate: 0 -3px; } }
+
+/* 옛 브라우저(갤럭시 S8 기본 브라우저 등)는 translate 속성을 몰라 Tailwind 가운데 맞춤(-translate-x-1/2)이 안 먹었다 (2026-12-23) → transform 으로 대신 */
+@supports not (translate: 0) {
+  .-translate-x-1\/2 { transform: translateX(-50%); }
+  .-translate-y-1\/2 { transform: translateY(-50%); }
+  .-translate-x-1\/2.-translate-y-1\/2 { transform: translate(-50%, -50%); }
+}
