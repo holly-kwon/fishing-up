@@ -31415,7 +31415,9 @@ Error generating stack: ` +
         let f = fs[0], qs = Math.max(0, (f.maxCm - s.d.n) / Math.max(1, f.maxCm - f.minCm));
         out.push({ f, q: Math.max(0, 1 / T - (P.p[f.id] ?? 0) * qs), min: s.d.n });
       } else if (s.d.t === "fcnt" || s.d.t === "fall") {
-        for (let f of fs) if ((storyFs(v, f.name).count ?? 0) < s.d.n) out.push({ f, q: Math.max(0, s.d.n / T - (P.p[f.id] ?? 0)) });
+        /* 스토리 차례가 된 뒤 잡은 수로 봄 (전에 잡아 둔 물고기도 다시 잡아야 하므로 똑같이 더 걸리게) */
+        let s0 = v.story?.s1?.[storyKey(s)], raw = storyRawN(v, s);
+        for (let f of fs) if (((k) => raw[k] - (s0?.[k] ?? raw[k]))(s.d.f.indexOf(f.name)) < s.d.n) out.push({ f, q: Math.max(0, s.d.n / T - (P.p[f.id] ?? 0)) });
       } else {
         let pAll = fs.reduce((a, f) => a + (P.p[f.id] ?? 0), 0), need = s.d.t === "fany" ? 1 : s.d.n;
         let q = Math.max(0, need / T - pAll);
