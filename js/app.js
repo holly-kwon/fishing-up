@@ -16409,8 +16409,8 @@ Error generating stack: ` +
   /* 마을별 미끼: 그 마을에서만 씀(마을에 들어가면 자동으로 그 마을 미끼).
      값은 한 번 던질 때 평균 수입(판매 보너스 없이 초보 310 · 재용 500 · 하영 850 · 예리 1,230)과 거의 같게 잡아
      평소 순수익은 0에 가깝고, 핫타임·강화·펫·칭호 보너스로 돈을 벌게 함.
-     0 = 새싹 미끼(스타터팩): Lv.4 이하 초보마을 전용, Lv.5부터는 못 씀(사재기 방지) */
-  var STARTER_MAX_LV = 4,
+     0 = 새싹 미끼(스타터팩): 2026-12-23 없앰(초보 미끼로 합침). STARTER_MAX_LV 0 = 아무도 못 쓰고 상점에도 안 나옴 */
+  var STARTER_MAX_LV = 0,
     BAIT = {
       0: { name: "새싹 미끼", price: 500, c: { ol: "#6b5a46", fill: "#ffffff", hi: "#ffffff", seg: "#c9bba8" } },
       1: { name: "초보 미끼", price: 1000, c: { ol: "#5a1430", fill: "#ff7aa8", hi: "#ffc4d8", seg: "#c2386b" } },
@@ -16472,7 +16472,7 @@ Error generating stack: ` +
         : isEvZ(s.zone)
           ? { key: s.zone, ...BAIT[s.zone], price: baitCost(santaBaitPrice(s)) }
           : { key: s.zone, ...BAIT[s.zone], price: baitCost(BAIT[s.zone].price) },
-    buyPack = (y, k) => (k === 0 ? (y.starterBait = (y.starterBait ?? 0) + 20) : (y.baits[k] = baitOf(y, k) + 20));
+    buyPack = (y, k) => ((y.baits[k] = baitOf(y, k) + 20), k === 1 && stInc(y, "buy1"));
   var BAIT_IMGS = {
     0: "assets/bait/bait_0.webp",
     1: "assets/bait/bait_1.webp",
@@ -21274,9 +21274,9 @@ Error generating stack: ` +
       coins: 1000,
       /* bait = 예전 공용 미끼(안 씀, 불러올 때 baits로 옮김). baits = 마을별 미끼 */
       bait: 0,
-      baits: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 },
-      /* 새싹 미끼(스타터): Lv.4 이하 초보마을에서만. 처음 시작할 때 20개 */
-      starterBait: 20,
+      /* 처음 시작할 때 초보 미끼 20개 */
+      baits: { 1: 20, 2: 0, 3: 0, 4: 0, 5: 0 },
+      starterBait: 0,
       starterGift: 1,
       specialBait: 0,
       pieces: 0,
@@ -21519,12 +21519,9 @@ Error generating stack: ` +
           for (let O of Object.keys(v.equip)) delete v.equip[O].aura;
           if (!v.fxEquip) v.fxEquip = { jaeyong: {}, hayoung: {}, yeri: {} };
           /* 마을별 미끼 도입: 예전 공용 미끼는 레벨로 열린 가장 높은 마을 미끼로 옮김 */
-          if (M.starterBait === void 0) v.starterBait = 0;
-          /* 새싹 미끼 자동 지급: Lv.4 이하 기존 유저(게스트 포함)는 한 번 20개를 받아 바로 새싹 미끼로 낚시 */
-          if (!M.starterGift) {
-            v.starterGift = 1;
-            if (v.lv <= STARTER_MAX_LV) v.starterBait = Math.max(v.starterBait ?? 0, 20);
-          }
+          /* 새싹 미끼 없앰 (2026-12-23): 남아 있던 것은 지움 */
+          v.starterBait = 0;
+          v.starterGift = 1;
           if (!M.baits) {
             v.baits = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
             v.baits[topZone(v.lv)] = M.bait ?? 0;
@@ -22378,6 +22375,11 @@ Error generating stack: ` +
         Snd("reward");
       }
     }, [stOkKey, l]);
+    /* 튜토리얼 '도감 열어 보기' */
+    H.useEffect(() => {
+      if (l === "dex" && storyOpenNeed(e, "dex")) Dt((v) => stInc(v, "op_dex"));
+    }, [l, !!e]);
+    let tutBtn = e && l == null ? storyTutBtn(e) : null;
     /* 알림을 물고기 카드 바로 위에 붙임 (카드 위 등급 리본 13px + 간격 8px). 카드가 닫혀도 그 자리에 둠 */
     const stOkBox = H.useRef(null),
       resCardBox = H.useRef(null);
@@ -22858,14 +22860,14 @@ Error generating stack: ` +
           Z.dex.push(v.id);
           if (!(Z.dexNew ?? []).includes(v.id)) Z.dexNew = [...(Z.dexNew ?? []), v.id];
         }
-        /* 콤보는 Perfect 연속일 때만 쌓이고, Good 이면 끊김. 자동 보조 계정(autoAssist)은 콤보를 세지 않음 */
+        /* 콤보는 Perfect 연속일 때만 쌓이고, Good 이면 끊김. 자동 보조 계정(autoAssist)은 콤보를 세지 않음(랭킹). 스토리 콤보만 셈 */
         let curWk = currentRankWeek();
         if (Z.weeklyRankWeek !== curWk) {
           let firstMig = Z.weeklyRankWeek == null;
           ((Z.weeklyRankWeek = curWk), (Z.weeklyBossScore = firstMig ? (Z.bossScore ?? 0) : 0), (Z.weeklyCombo = firstMig ? (Z.bestCombo ?? 0) : 0));
         }
         if (K && !autoAssist()) ((Z.combo += 1), storyComboTick(Z), (Z.bestCombo = Math.max(Z.bestCombo, Z.combo)), (Z.weeklyCombo = Math.max(Z.weeklyCombo ?? 0, Z.combo)));
-        else Z.combo = 0;
+        else (K && storyComboTick(Z), (Z.combo = 0));
         /* 콤보 보너스: 5연속마다 코인 (Lv.10부터 연속 수 × 5·최대 100, 그 전엔 × 10·최대 300) */
         if (K && Z.combo % 5 === 0) Z.coins += comboCoin(Z, Z.combo);
         if (v.grade === "신화" && autoAssist()) {
@@ -23036,7 +23038,7 @@ Error generating stack: ` +
                 storyComboTick(B),
                 (B.bestCombo = Math.max(B.bestCombo, B.combo)),
                 B.combo % 5 === 0 && (B.coins += comboCoin(B, B.combo)))
-              : (B.combo = 0)),
+              : (perf && storyComboTick(B), (B.combo = 0))),
             (B.quest.catches += 1),
             M.id === "junk_chest")
           )
@@ -23785,7 +23787,7 @@ Error generating stack: ` +
                         }),
                             /* 스토리 칩: 마을 칩 바로 옆, 크림색 금테. 책은 늘 통통, 받을 보상 있으면 칩이 깜빡 + 빨간 점. */
                             (() => {
-                              let L = Math.min(50, e.lv ?? 1),
+                              let L = storyMainLv(e),
                                 list = storyOfLv(L),
                                 dn = list.filter((x) => storyDone(e, x)).length,
                                 cl = storyClaimN(e) > 0;
@@ -26002,6 +26004,9 @@ Error generating stack: ` +
                   ],
                 }),
               }),
+            /* 튜토리얼에서 눌러야 할 버튼을 반짝이게 */
+            tutBtn &&
+              r.jsx("style", { children: `@keyframes tutGlow{0%,100%{box-shadow:0 0 0 0 rgba(255,209,71,0)}50%{box-shadow:0 0 0 3px #ffd147,0 0 14px 5px rgba(255,209,71,.75)}}${tutBtn}{animation:tutGlow 1.1s ease-in-out infinite;z-index:2}` }),
             storyOkPop &&
               r.jsx("div", {
                 key: "stok" + storyOkPop.at,
@@ -29944,6 +29949,10 @@ Error generating stack: ` +
    * ============================================================ */
   function L3({ s: t, update: e, say: a, tab: n, setTab: i }) {
     let [otherBaits, setOtherBaits] = H.useState(!1);
+    /* 튜토리얼 '상점에서 코디 구경하기' */
+    H.useEffect(() => {
+      if (n === "coordi" && storyOpenNeed(t, "coordi")) e((v) => stInc(v, "op_coordi"));
+    }, [n]);
     /* 상점 탭 (2026-12-22): 미끼 / 코디 / 효과(낚시·배경 토글) / 날개/슈트(날개·슈트 토글).
        효과 탭은 안쪽 값으로 예전 그대로 fx_fish · fx_bg 를 쓴다 */
     let [wsKind, setWsKind] = H.useState("wing") /* 날개/슈트 탭 안 토글 */;
@@ -30398,7 +30407,7 @@ Error generating stack: ` +
                             className: "py-2 text-[13px]",
                             onClick: () => {
                               if (locked || t.coins < b.price) return;
-                              (e((y) => ((y.coins -= b.price), (y.baits[z] = baitOf(y, z) + 20), y)),
+                              (e((y) => ((y.coins -= b.price), buyPack(y, z), y)),
                                 a(`${b.name} 20개 구매! (보유 ${baitOf(t, z) + 20}개)`));
                             },
                             children: locked ? "잠김" : `20개 ${b.price.toLocaleString()}`,
@@ -31164,14 +31173,24 @@ Error generating stack: ` +
    * 낚시 경험치는 Yr 에서 20% 줄임(Lv.50 제외).
    * ============================================================ */
   const STORY_CH = [{"n": 1, "zone": "초보마을", "who": "등대지기 할아버지", "title": "꺼진 등대"}, {"n": 2, "zone": "냇가마을", "who": "여울", "title": "풍덩의 냇가"}, {"n": 3, "zone": "달빛마을", "who": "별배달부", "title": "퐁당의 꿈 편지"}, {"n": 4, "zone": "심해마을", "who": "고래수염 선장", "title": "방울의 크라켄 친구"}, {"n": 5, "zone": "우주마을", "who": "우주비행사 루나", "title": "고장 난 우주선과 꿀떡이"}, {"n": 6, "zone": "유령마을", "who": "등불지기 도깨비 깜빡이", "title": "꺼지는 등불의 밤"}, {"n": 7, "zone": "토이마을", "who": "장난감 가게 토토 아저씨", "title": "멈춘 태엽 축제"}, {"n": 8, "zone": "요리마을", "who": "냄비 셰프", "title": "맛을 잃은 진수성찬 대회"}, {"n": 9, "zone": "보석마을", "who": "보석상 반짝 할머니", "title": "깨진 바다의 왕관"}, {"n": 10, "zone": "지옥마을", "who": "염라대왕", "title": "끓는 바다의 끝"}],
-    STORY = [{"lv": 1, "i": 1, "ch": 1, "c": "물고기 3마리 낚기", "d": {"t": "catch", "n": 3}, "l": "\"어서 오게! 등대 불이 꺼져서 큰일이야. 우선 찌부터 던져 보게.\""},
-{"lv": 1, "i": 2, "ch": 1, "c": "어망에서 물고기 팔기", "d": {"t": "sell1", "n": 1}, "l": "\"잡았으면 팔아야지. 그 돈으로 등대 전구를 살 걸세.\""},
-{"lv": 2, "i": 1, "ch": 1, "c": "붕어 3마리", "d": {"t": "fcnt", "f": ["붕어"], "n": 3}, "l": "\"붕어는 이 부두의 터줏대감이지. 녀석들이 등대 밑을 자꾸 맴돌아.\""},
-{"lv": 2, "i": 2, "ch": 1, "c": "Perfect 5회 (열린 뒤)", "d": {"t": "pf", "n": 5, "s": 1}, "l": "\"초록 칸 한가운데! 손맛이 좋아야 큰 녀석도 낚지.\""},
-{"lv": 3, "i": 1, "ch": 1, "c": "장비 1번 강화하기", "d": {"t": "upg", "n": 1}, "l": "\"낡은 낚싯대로는 안 돼. 손질 좀 하고 오게.\""},
-{"lv": 3, "i": 2, "ch": 1, "c": "초보마을 잡동사니 1개 낚기", "d": {"t": "junk", "n": 1}, "l": "\"어라, 이건 등대 전구 조각이잖나! 누가 바다에 버렸지?\""},
-{"lv": 4, "i": 1, "ch": 1, "c": "수족관에 물고기 넣기", "d": {"t": "aq", "n": 1}, "l": "\"전구를 갉아먹은 녀석을 잡기 전에, 마음에 드는 물고기 하나 키워 보게.\""},
-{"lv": 4, "i": 2, "ch": 1, "c": "보스 1번 처치 (골든애플스네일)", "d": {"t": "boss", "n": 1}, "l": "\"저 황금 달팽이가 범인이야! …잡았다! 그런데 이 병 편지는 뭐지? '냇가가 아파요'?\""},
+    STORY = [{"lv": 1, "i": 1, "id": "n1", "ch": 1, "c": "물고기 1마리 낚기", "d": {"t": "catch", "n": 1}, "l": "\"어서 오게! 등대 불이 꺼져서 큰일이야. 우선 아래 낚시하기를 누르고, 찌가 흔들리면 당겨 보게.\""},
+{"lv": 1, "i": 2, "id": "n2", "ch": 1, "c": "Perfect 1번", "d": {"t": "pf", "n": 1}, "l": "\"바늘이 초록 칸 한가운데 올 때 멈추면 Perfect라네. 경험치도 더 받지!\""},
+{"lv": 1, "i": 3, "id": 2, "ch": 1, "c": "어망에서 물고기 팔기", "d": {"t": "sell1", "n": 1}, "l": "\"잡았으면 팔아야지. 오른쪽 위 어망을 열어 보게. 그 돈으로 등대 전구를 살 걸세.\""},
+{"lv": 1, "i": 4, "id": 1, "ch": 1, "c": "물고기 3마리 낚기", "d": {"t": "catch", "n": 3}, "l": "\"이제 손에 익었구먼. 세 마리만 더 부탁하네!\""},
+{"lv": 2, "i": 1, "id": "n1", "ch": 1, "c": "도감 열어 보기", "d": {"t": "open", "w": "dex", "n": 1}, "l": "\"잡은 물고기는 도감에 적힌다네. 아래 도감을 눌러 보게.\""},
+{"lv": 2, "i": 2, "id": 1, "ch": 1, "c": "붕어 3마리", "d": {"t": "fcnt", "f": ["붕어"], "n": 3}, "l": "\"붕어는 이 부두의 터줏대감이지. 녀석들이 등대 밑을 자꾸 맴돌아.\""},
+{"lv": 2, "i": 3, "id": "n2", "ch": 1, "c": "상점에서 초보 미끼 사기", "d": {"t": "buy1", "n": 1}, "l": "\"미끼가 없으면 낚시도 못 하지. 상점에서 초보 미끼를 사 두게. 마을마다 쓰는 미끼가 다르다네.\""},
+{"lv": 2, "i": 4, "id": 2, "ch": 1, "c": "Perfect 5번", "d": {"t": "pf", "n": 5, "s": 1}, "l": "\"초록 칸 한가운데! 손맛이 좋아야 큰 녀석도 낚지.\""},
+{"lv": 2, "i": 5, "id": "n3", "ch": 1, "c": "물고기 5마리 낚기", "d": {"t": "catch", "n": 5}, "l": "\"등대 밑이 조금 조용해졌어. 다섯 마리만 더 낚아 주게.\""},
+{"lv": 3, "i": 1, "id": 1, "ch": 1, "c": "장비 1번 강화하기", "d": {"t": "upg", "n": 1}, "l": "\"낡은 낚싯대로는 안 돼. 아래 강화에서 손질 좀 하고 오게.\""},
+{"lv": 3, "i": 2, "id": "n1", "ch": 1, "c": "고급 물고기 1마리", "d": {"t": "fsum", "f": ["블루길", "잉어", "숭어", "동자개", "떡붕어", "강준치", "동사리", "뱀장어"], "n": 1}, "l": "\"물고기는 일반, 고급, 레어로 갈수록 귀하다네. 고급 녀석을 하나 보여 주게!\""},
+{"lv": 3, "i": 3, "id": 2, "ch": 1, "c": "초보마을 잡동사니 1개 낚기", "d": {"t": "junk", "n": 1}, "l": "\"어라, 이건 등대 전구 조각이잖나! 누가 바다에 버렸지?\""},
+{"lv": 3, "i": 4, "id": "n2", "ch": 1, "c": "물고기 10마리 낚기", "d": {"t": "catch", "n": 10}, "l": "\"전구 조각이 더 있을지도 몰라. 부지런히 낚아 보세.\""},
+{"lv": 4, "i": 1, "id": 1, "ch": 1, "c": "수족관에 물고기 넣기", "d": {"t": "aq", "n": 1}, "l": "\"전구를 갉아먹은 녀석을 잡기 전에, 마음에 드는 물고기 하나 키워 보게.\""},
+{"lv": 4, "i": 2, "id": "n1", "ch": 1, "c": "상점에서 코디 구경하기", "d": {"t": "open", "w": "coordi", "n": 1}, "l": "\"큰 싸움엔 멋진 옷이지. 상점의 코디 칸을 구경해 보게. 사지 않아도 된다네.\""},
+{"lv": 4, "i": 3, "id": "n2", "ch": 1, "c": "콤보 5번 쌓기", "d": {"t": "combo", "n": 5}, "l": "\"Perfect를 이어 가면 콤보가 쌓인다네. 콤보가 높으면 귀한 녀석도 잘 나오지.\""},
+{"lv": 4, "i": 4, "id": "n3", "ch": 1, "c": "물고기 15마리 낚기", "d": {"t": "catch", "n": 15}, "l": "\"물고기를 낚으면 왼쪽 아래 보스 게이지가 찬다네. 범인을 불러내 보세!\""},
+{"lv": 4, "i": 5, "id": 2, "ch": 1, "c": "보스 1번 처치 (골든애플스네일)", "d": {"t": "boss", "n": 1}, "l": "\"저 황금 달팽이가 범인이야! …잡았다! 그런데 이 병 편지는 뭐지? '냇가가 아파요'?\""},
 {"lv": 5, "i": 1, "ch": 2, "c": "버들치 5마리", "d": {"t": "fcnt", "f": ["버들치"], "n": 5}, "a": "\"풍덩아! 진짜 너야? 냇물이 갑자기 탁해졌어. 버들치들이 숨이 차 보여.\"", "b": "\"풍덩이 친구구나! 냇물이 갑자기 탁해졌어. 버들치들이 숨이 차 보여.\"", "o": "jaeyong"},
 {"lv": 5, "i": 2, "ch": 2, "c": "칭호 장착하기", "d": {"t": "title", "n": 1}, "l": "\"마을 사람들한테 소개할게. 이름표부터 달자!\""},
 {"lv": 6, "i": 1, "ch": 2, "c": "통발 설치하기", "d": {"t": "trapset", "n": 1}, "a": "\"너 어릴 때 여기 통발 놓고 하루 종일 기다렸던 거 기억나? 상류에서 뭐가 떠내려오는지 보자.\"", "b": "\"풍덩이 어릴 때 여기 통발 놓고 하루 종일 기다렸대. 상류에서 뭐가 떠내려오는지 보자.\"", "o": "jaeyong"},
@@ -31476,7 +31495,7 @@ Error generating stack: ` +
   }
   /* 끊기지 않고 Perfect N번: 그 스토리 차례에 그 마을에서 이어진 수. Perfect 가 아니면 0부터, 다 채우면 그대로 둠 */
   function storyStreakTick(v, perf) {
-    if (!v?.story || autoAssist()) return;
+    if (!v?.story) return;
     for (let L = 1; L <= Math.min(50, v.lv ?? 1); L++) {
       let s = storyCur(v, L);
       if (!s || s.d.t !== "streak" || s.ch !== (v.zone ?? 1) || storyOk(v, s)) continue;
@@ -31491,12 +31510,15 @@ Error generating stack: ` +
   }
   /* 숫자 미션 (2026-12-23): 누적이 아니라 그 스토리 차례가 된 뒤부터 셈. 차례가 되는 순간의 값을 story.s0[스토리]에 적어 두고 차이를 봄.
      (예전엔 누적이라 차례가 되자마자 완료로 떴다) */
-  const STORY_CNT = ["catch", "sold", "junk", "pf", "boss", "tr", "combo", "lk", "gb", "av", "fcnt", "fsum", "fall", "fany", "miss", "grade", "hot", "jid"];
+  const STORY_CNT = ["open", "buy1", "catch", "sold", "junk", "pf", "boss", "tr", "combo", "lk", "gb", "av", "fcnt", "fsum", "fall", "fany", "miss", "grade", "hot", "jid"];
   function storyRawN(v, s) {
     let st = stOf(v), d = s.d, zc = st.zc?.[s.ch] ?? {};
     switch (d.t) {
       /* 그 스토리 마을(장 번호 = 마을 번호)에서 한 것만 */
       case "catch": return [zc.c ?? 0];
+      /* 창 열어 보기(w: dex 도감 · coordi 상점 코디) · 초보 미끼 사기 — 튜토리얼 (2026-12-23) */
+      case "open": return [st["op_" + d.w] ?? 0];
+      case "buy1": return [st.buy1 ?? 0];
       case "sold": return [growSold(v)];
       case "junk": return [zc.jk ?? 0];
       case "pf": return [zc.pf ?? 0];
@@ -31594,11 +31616,30 @@ Error generating stack: ` +
     }
     return 0;
   }
+  /* 초보마을 튜토리얼 (2026-12-23): Lv.1~4 스토리는 레벨이 먼저 올라도 순서대로 하나씩. 다 끝내야 다음 레벨 스토리가 열림.
+     story.tut 이 있는 저장만(새로 시작 · Lv.4 이하). 돌려주는 값 = 지금 하는 튜토리얼 레벨, 없으면 0 */
+  function storyTut(v) {
+    if (!v?.story?.tut) return 0;
+    for (let L = 1; L <= Math.min(4, v.lv ?? 1); L++) if (storyOfLv(L).some((s) => !(v.story.done ?? []).includes(storyKey(s)))) return L;
+    return 0;
+  }
+  /* 스토리 창·책 버튼에 보일 레벨 */
+  const storyMainLv = (v) => storyTut(v) || Math.min(50, v?.lv ?? 1);
+  /* 창 열어 보기 미션: 지금 할 차례일 때만 셈 */
+  const storyOpenNeed = (v, w) => { let c = v?.story ? storyCur(v, storyMainLv(v)) : null; return !!c && c.d.t === "open" && c.d.w === w && !storyOk(v, c); };
+  /* 튜토리얼에서 눌러야 할 버튼 (CSS 선택자). 받을 보상이 있으면 책 버튼 */
+  function storyTutBtn(v) {
+    if (!storyTut(v)) return null;
+    let c = storyCur(v, storyMainLv(v));
+    if (!c) return null;
+    if (storyOk(v, c)) return '[aria-label="스토리 보기"]';
+    return { sell1: '[aria-label^="어망 "]', buy1: '[aria-label="상점"]', upg: '[aria-label="강화"]', aq: '[aria-label="펫·수족관"]', boss: '[aria-label="보스전"]', open: c.d.w === "dex" ? '[aria-label="도감"]' : '[aria-label="상점"]' }[c.d.t] ?? null;
+  }
   const storyGoal = (s) => s.d.n,
     storyDone = (v, s) => (v.story?.done ?? []).includes(storyKey(s)),
     storyOk = (v, s) => storyVal(v, s) >= storyGoal(s),
     /* 그 레벨에서 지금 할 차례인 스토리 (다 했으면 null) */
-    storyCur = (v, L) => storyOfLv(L).find((s) => !storyDone(v, s)) ?? null,
+    storyCur = (v, L) => { let T = storyTut(v); return T && L > T ? null : storyOfLv(L).find((s) => !storyDone(v, s)) ?? null; },
     /* 보상 나누는 비중 (2026-12-23): 레벨 합계는 그대로, 이야기는 적게 · 어려울수록 많이. STORY_SHARE 에 없는 개수(5·7·10개)의 레벨에 씀 */
     storyWt = (s) => {
       let d = s.d, gs = (d.f ?? []).map((nm) => storyFish(nm)?.grade);
@@ -31618,7 +31659,8 @@ Error generating stack: ` +
       ps[top] += Math.round(tot / unit) * unit - ps.reduce((a, x) => a + x, 0);
       return ps[s.i - 1];
     },
-    storyExp = (s) => storyPart(s, gr(s.lv) * 0.2, 1),
+    /* 초보마을(Lv.1~4)은 스토리만 해도 레벨이 오르게 80%, 그 뒤는 20% */
+    storyExp = (s) => storyPart(s, gr(s.lv) * (s.lv <= 4 ? 0.8 : 0.2), 1),
     storyLast = (s) => s.i === storyOfLv(s.lv).length,
     /* 스토리 코인 (2026-12-23): Lv.10 부터 높은 마을은 보스 없이 낚시만 하면 미끼값이 판매가보다 커서 적자(토이마을 한 번 던질 때 약 -400).
        레벨 하나의 스토리를 다 하면 그 레벨에 열린 가장 높은 마을 미끼 2묶음(40개) 값, 경험치와 같은 비율로 나눠 줌 (Lv.30 토이마을 레벨당 30,000) */
@@ -31628,6 +31670,8 @@ Error generating stack: ` +
     },
     storyItem = (s) => {
       if (!storyLast(s)) return null;
+      if (s.lv <= 3) return { label: `${BAIT[1].name} +10`, give: (v) => (v.baits = { ...v.baits, 1: baitOf(v, 1) + 10 }) };
+      if (s.lv === 4) return { label: `의상 조각 +2 · ${BAIT[2].name} +10`, give: (v) => ((v.pieces = (v.pieces ?? 0) + 2), (v.baits = { ...v.baits, 2: baitOf(v, 2) + 10 })) };
       if (s.lv % 5 === 4 || s.lv === 50) return { label: `의상 조각 +${s.lv >= 30 ? 3 : 2}`, give: (v) => (v.pieces = (v.pieces ?? 0) + (s.lv >= 30 ? 3 : 2)) };
       if (s.lv < 10) return { label: `${BAIT[topZone(s.lv)]?.name ?? "미끼"} +10`, give: (v) => (v.baits = { ...v.baits, [topZone(v.lv)]: baitOf(v, topZone(v.lv)) + 10 }) };
       let n = s.lv >= 30 ? 3 : 2;
@@ -31740,7 +31784,7 @@ Error generating stack: ` +
     let n = storyClaimN(v);
     if (n > 0 && !fishOnly) out.push(n > 1 ? `스토리 보상 ${n}개 받을 수 있어! 📖 책 눌러 봐` : "스토리 보상 받을 수 있어! 📖 책 눌러 봐");
     /* 지금 레벨 미션만. 지금 레벨을 다 끝냈을 때만 아래 레벨에 남은 미션 (낮은 레벨부터 하나) */
-    let cur = storyCur(v, top);
+    let cur = storyCur(v, storyMainLv(v));
     let pick = cur;
     if (!cur)
       for (let L = 1; L < top; L++) {
@@ -31789,6 +31833,18 @@ Error generating stack: ` +
     v.story.done = [...done];
     v.story.v2 = 1;
   }
+  /* 튜토리얼 18개로 늘린 것 옮기기 (한 번만): 이미 지난 레벨이나 다 끝낸 레벨의 새 스토리는 끝낸 걸로 */
+  function storyMig3(v) {
+    if (v.story.v3) return;
+    let done = new Set(v.story.done ?? []);
+    for (let L = 1; L <= 4; L++) {
+      let all = storyOfLv(L), isNew = (s) => String(s.id).startsWith("n");
+      if ((v.lv ?? 1) > L || all.every((s) => isNew(s) || done.has(storyKey(s)))) all.filter(isNew).forEach((s) => done.add(storyKey(s)));
+    }
+    v.story.done = [...done];
+    if ((v.lv ?? 1) <= 4) v.story.tut = 1;
+    v.story.v3 = 1;
+  }
   /* 열린 레벨의 기준 기록이 없으면 지금 기록으로 채움 (레벨업·처음 불러올 때) */
   function storyFixBase(v) {
     if (!v.story) v.story = { done: [], b: {} };
@@ -31796,6 +31852,7 @@ Error generating stack: ` +
     let snap = null;
     for (let L = 1; L <= Math.min(50, v.lv ?? 1); L++) if (!v.story.b[L]) v.story.b[L] = snap ??= storySnap(v);
     storyMig2(v);
+    storyMig3(v);
     return v;
   }
   const storyBaseMissing = (v) => { for (let L = 1; L <= Math.min(50, v?.lv ?? 1); L++) if (!v?.story?.b?.[L]) return !0; return !1; };
@@ -31846,7 +31903,7 @@ Error generating stack: ` +
     });
   }
   function StoryModal({ s: t, update: e, say: a, onDone }) {
-    let lv = Math.min(50, t.lv ?? 1),
+    let lv = storyMainLv(t),
       [openOld, setOpenOld] = H.useState(!1),
       [openPast, setOpenPast] = H.useState(!1),
       ch = STORY.find((x) => x.lv === lv)?.ch ?? 1,
@@ -31935,7 +31992,7 @@ Error generating stack: ` +
           ] }, storyKey(x))),
         ] }),
         nextLv && r.jsxs("div", { className: "flex items-center gap-2.5 rounded-2xl", style: { padding: "10px 12px", background: "rgba(42,60,94,.06)", border: "1px dashed #c9bda4", color: "#8a7a5c", fontSize: 13, fontWeight: 800 }, children: [
-          r.jsx("span", { children: "🔒" }), `Lv.${nextLv}에 열려요 · 스토리 ${storyOfLv(nextLv).length}개`,
+          r.jsx("span", { children: "🔒" }), `${nextLv <= (t.lv ?? 1) ? "이 스토리를 끝내면 열려요" : `Lv.${nextLv}에 열려요`} · 스토리 ${storyOfLv(nextLv).length}개`,
         ] }),
         pastCh.length > 0 && r.jsxs("div", { className: "flex flex-col gap-2", children: [
           r.jsx("button", { type: "button", onClick: () => setOpenPast((o) => !o), className: "rounded-2xl text-left", style: { minHeight: 0, padding: "9px 12px", background: "#f4efe4", border: "1px solid #e3d8c2", color: "#6b5a3c", fontWeight: 900, fontSize: 13 }, children: `${openPast ? "▲" : "▼"} 지나온 이야기 (${pastCh.length}장)` }),
