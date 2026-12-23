@@ -27931,7 +27931,7 @@ Error generating stack: ` +
                 }),
               !readOnly &&
                 r.jsx("div", {
-                  style: { display: "flex", justifyContent: "flex-start", gap: 8, order: 1 },
+                  style: { display: "flex", justifyContent: "space-between", gap: 8, order: 1 },
                   children: [r.jsx("button", {
                     type: "button",
                     onClick: () => (setDrawer(null), setVisitOpen(!0)),
