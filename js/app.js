@@ -21940,6 +21940,7 @@ Error generating stack: ` +
       wd = H.useRef(!0),
       hasPetRef = H.useRef(!1),
       stHintN = H.useRef(0),
+      stHintI = H.useRef(0),
       stSaveRef = H.useRef(null);
     hasPetRef.current = !!e?.activePet;
     stSaveRef.current = e;
@@ -21952,8 +21953,9 @@ Error generating stack: ` +
           v = window.setTimeout(() => {
             if (!M) return;
             wd.current = !1;
-            /* 스토리 미션 알림 (2026-12-23): 접속 후 첫 대사, 그 뒤 3번에 1번은 지금 할 스토리 미션 */
-            let hint = stHintN.current++ % 3 === 0 ? storyHintLine(stSaveRef.current) : null;
+            /* 스토리 안내 (2026-12-23): 3번 중 2번은 스토리, 1번만 잡담 */
+            let hl = storyHintLines(stSaveRef.current), k = stHintN.current++,
+              hint = hl.length && k % 3 !== 2 ? hl[stHintI.current++ % hl.length] : null;
             let B = hint && hint !== xs.current
               ? hint
               : hasPetRef.current
@@ -31277,20 +31279,27 @@ Error generating stack: ` +
     }
     return null;
   }
-  /* 펫 말풍선용 스토리 미션 한 줄: 받을 보상 → 지금 할 미션(진행 수) */
-  function storyHintLine(v) {
-    if (!v?.story) return null;
-    if (storyClaimN(v) > 0) return "스토리 보상 받을 수 있어! 📖 책 눌러 봐";
-    /* 지금 레벨 미션 먼저, 다 했으면 아래 레벨에 남은 것 */
-    let top = Math.min(50, v.lv ?? 1);
-    for (let L of [top, ...Array.from({ length: top - 1 }, (_, k) => k + 1)]) {
-      let s = storyCur(v, L);
-      if (!s) continue;
-      let t = `지금 스토리: ${s.c.replace(/ \(열린 뒤\)$/, "")}`, val = storyVal(v, s), g = storyGoal(s);
-      if (g > 1 && !["combo", "bobberLv", "rod", "house"].includes(s.d.t)) t += ` (${Math.min(val, g)}/${g})`;
-      return fits3(t) ? t : `지금 스토리: ${STORY_CH[s.ch - 1]?.zone ?? ""} 이야기 계속!`;
-    }
-    return null;
+  /* 펫 말풍선용 스토리 안내 (2026-12-23): 받을 보상 → 지금 레벨 미션(다 했으면 아래 레벨 남은 것). 돌아가며 한 줄씩 */
+  function storyHintLines(v) {
+    if (!v?.story) return [];
+    let out = [], top = Math.min(50, v.lv ?? 1),
+      txt = (s, pre) => {
+        let t = `${pre} ${s.c.replace(/ \(열린 뒤\)$/, "")}`, val = storyVal(v, s), g = storyGoal(s);
+        if (g > 1 && !["combo", "bobberLv", "rod", "house"].includes(s.d.t)) t += ` (${Math.min(val, g)}/${g})`;
+        return fits3(t) ? t : `${pre} ${STORY_CH[s.ch - 1]?.zone ?? ""} 이야기`;
+      };
+    let n = storyClaimN(v);
+    if (n > 0) out.push(n > 1 ? `스토리 보상 ${n}개 받을 수 있어! 📖 책 눌러 봐` : "스토리 보상 받을 수 있어! 📖 책 눌러 봐");
+    /* 지금 레벨 미션만. 지금 레벨을 다 끝냈을 때만 아래 레벨에 남은 미션 (낮은 레벨부터 하나) */
+    let cur = storyCur(v, top);
+    if (cur) {
+      if (!storyOk(v, cur)) out.push(txt(cur, "지금 스토리:"));
+    } else
+      for (let L = 1; L < top; L++) {
+        let s = storyCur(v, L);
+        if (s && !storyOk(v, s)) { out.push(txt(s, "지금 스토리:")); break; }
+      }
+    return out;
   }
   /* 스토리 경험치: 배율 없이 그대로 (만렙 바퀴 처리는 Yr 와 같음) */
   function storyGiveExp(v, M) {
