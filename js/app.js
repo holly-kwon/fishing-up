@@ -23043,7 +23043,7 @@ Error generating stack: ` +
             : x < 0.1
               ? { kind: "specialBait", n: 1, label: "특수 미끼 +1" }
               : x < 0.4
-                ? { kind: "bait", n: 3 + Math.floor(Math.random() * 3) }
+                ? { kind: "bait", n: isEvZ(e.zone) ? 5 : 10 } /* 미끼값이 내려 3~5 → 10 (2026-12-23) */
                 : { kind: "coins", n: Math.round((40 + effZone(e) * 40) * (1 + Math.random() * 1.5)) };
       if (g.kind === "bait") g.label = `${BAIT[e.zone].name} +${g.n}`;
       if (g.kind === "coins") g.label = `코인 +${Rt(g.n)}`;
@@ -23064,7 +23064,7 @@ Error generating stack: ` +
       let x = Math.random();
       if (x < 0.06) return { kind: "pieces", n: 1, icon: "🧩", label: "의상 조각 +1", good: 3 };
       if (x < 0.16) return { kind: "specialBait", n: 1, icon: "✨", label: "특수 미끼 +1", good: 2 };
-      if (x < 0.4) return { kind: "bait", n: 5, icon: "🪱", label: `${BAIT[e.zone].name} +5`, good: 1 };
+      if (x < 0.4) { let n = isEvZ(e.zone) ? 10 : 20; /* 미끼값이 내려 5 → 20 (2026-12-23) */ return { kind: "bait", n, icon: "🪱", label: `${BAIT[e.zone].name} +${n}`, good: 1 }; }
       if (x < 0.78) {
         let n = Math.round((120 + effZone(e) * 80) * (1 + Math.random()));
         return { kind: "coins", n, icon: "🪙", label: `코인 +${Rt(n)}`, good: 1 };
@@ -29351,7 +29351,7 @@ Error generating stack: ` +
     } else if (tr.pf) ((tr.at += now - tr.pf), (tr.pf = null), (tr.hb = null), (trapPfMine = 0));
     return v;
   }
-  /* 판매가 본전 맞춤: 통발 물고기 기대 판매가(버프 전) = 그 마을 미끼 1개 값이 되게 마을별로 곱하는 값 */
+  /* 통발 물고기는 직접 낚은 것과 같은 값. 그 값이 미끼 1개 값보다 싼 마을만 미끼값까지 올림 (2026-12-23, 예전에는 미끼값에 맞춰 깎았음) */
   let trapKCache = {};
   function trapK(z) {
     if (trapKCache[z]) return trapKCache[z];
@@ -29364,7 +29364,7 @@ Error generating stack: ` +
       ev += (pc / 100) * (pool.reduce((a, f) => a + f.w * f.price * 0.7 * ({ 고급: 0.65, 레어: 0.45, 에픽: 0.35 }[f.grade] ?? 1) * (ZONE_SELL[f.zone] ?? 1), 0) / W);
     }
     let unit = (BAIT[z]?.price ?? 0) / 20;
-    return (trapKCache[z] = ev > 0 && unit > 0 ? unit / ev : 1);
+    return (trapKCache[z] = ev > 0 ? Math.max(1, unit / ev) : 1);
   }
   function trapReady(t, now) {
     let tr = t?.trap;
@@ -32373,9 +32373,9 @@ Error generating stack: ` +
     storyItem = (s) => {
       if (!storyLast(s)) return null;
       if (s.lv <= 3) return { label: `${BAIT[1].name} +10`, give: (v) => (v.baits = { ...v.baits, 1: baitOf(v, 1) + 10 }) };
-      if (s.lv === 4) return { label: `의상 조각 +2 · ${BAIT[2].name} +10`, give: (v) => ((v.pieces = (v.pieces ?? 0) + 2), (v.baits = { ...v.baits, 1: baitOf(v, 1) + 10 })) };
+      if (s.lv === 4) return { label: `의상 조각 +2 · ${BAIT[2].name} +25`, give: (v) => ((v.pieces = (v.pieces ?? 0) + 2), (v.baits = { ...v.baits, 1: baitOf(v, 1) + 25 })) };
       if (s.lv % 5 === 4 || s.lv === 50) return { label: `의상 조각 +${s.lv >= 30 ? 3 : 2}`, give: (v) => (v.pieces = (v.pieces ?? 0) + (s.lv >= 30 ? 3 : 2)) };
-      if (s.lv < 10) return { label: `${BAIT[topZone(s.lv)]?.name ?? "미끼"} +10`, give: (v) => (v.baits = { ...v.baits, 1: baitOf(v, 1) + 10 }) };
+      if (s.lv < 10) return { label: `${BAIT[topZone(s.lv)]?.name ?? "미끼"} +25`, give: (v) => (v.baits = { ...v.baits, 1: baitOf(v, 1) + 25 }) }; /* 미끼값이 내려 10 → 25 (2026-12-23) */
       let n = s.lv >= 30 ? 3 : 2;
       return { label: `특수 미끼 +${n}`, give: (v) => (v.specialBait = (v.specialBait ?? 0) + n) };
     },
@@ -32856,7 +32856,7 @@ Error generating stack: ` +
       { id: "dq", name: "일일 미션 전부 완료", unit: "일", steps: [2, 4, 6], pts: 15, get: (w) => (w.dq ?? []).length },
     ],
     WQ_BOX = [
-      { at: 40, label: (v) => `${BAIT[topZone(v.lv)]?.name ?? "미끼"} 20개`, give: (v) => (v.baits = { ...v.baits, 1: baitOf(v, 1) + 20 }) },
+      { at: 40, label: (v) => `${BAIT[topZone(v.lv)]?.name ?? "미끼"} 100개`, give: (v) => (v.baits = { ...v.baits, 1: baitOf(v, 1) + 100 }) },
       { at: 80, label: () => "특수 미끼 5개", give: (v) => (v.specialBait += 5) },
       { at: 120, label: () => "의상 조각 2개", give: (v) => (v.pieces = (v.pieces ?? 0) + 2) },
       { at: 170, label: () => "도감 미끼 3 + 특수 미끼 5", give: (v) => ((v.dexBait = (v.dexBait ?? 0) + 3), (v.specialBait += 5)) },
