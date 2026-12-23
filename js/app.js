@@ -22737,7 +22737,8 @@ Error generating stack: ` +
           Snd("miss"),
           vib([25, 30, 25]),
           window.setTimeout(() => Snd("escape"), 250),
-          v && (v.grade === "전설" || v.grade === "신화") && setRetryFish({ fish: v, special: Mr.current.special, combo: e.combo }),
+          /* 스토리 보장으로 다음에 또 걸리는 물고기면 유료 재도전 창을 안 띄우고 알려 줌 */
+          v && (v.grade === "전설" || v.grade === "신화") && (storyPitySure(e, v) ? Se("괜찮아요! 다음에 던지면 또 걸려요") : setRetryFish({ fish: v, special: Mr.current.special, combo: e.combo })),
           Vi(),
           i("idle"),
           Dt((Z) => ((Z.combo = 0), storyMissTick(Z), Z)));
@@ -25872,6 +25873,10 @@ Error generating stack: ` +
                       className: "font-black",
                       style: { fontSize: 19, color: "#1d3252" },
                       children: "전설 이상 등급 재도전",
+                    }),
+                    storyPityLeft(e) > 0 && r.jsx("div", {
+                      style: { marginTop: 8, padding: "6px 10px", borderRadius: 12, background: "#e6f2fb", color: "#1e5a8a", fontSize: 12, fontWeight: 800, lineHeight: 1.4, wordBreak: "keep-all" },
+                      children: storyPityLeft(e) === 1 ? "스토리 물고기는 다음에 던지면 꼭 걸려요" : `스토리 물고기는 ${storyPityLeft(e)}번 안에 꼭 걸려요`,
                     }),
                     r.jsx("div", {
                       className: "mt-2 text-[13px] font-bold leading-snug text-slate-500",
@@ -31594,6 +31599,10 @@ Error generating stack: ` +
     let f = storyFish(fs[Math.floor(Math.random() * fs.length)]);
     return f && s.d.t === "fcm" ? { ...f, _stMin: s.d.n } : f ?? null;
   }
+  /* 이 물고기가 다음 던지기에도 반드시 걸리는지 (한 종류만 찾는 보장일 때) */
+  const storyPitySure = (v, f) => { if (visitOnly(v)) return !1; let s = storyPityList(v).find((x) => x.d.f && storyPityHit(v, x)); return !!s && s.d.f.length === 1 && s.d.f[0] === f.name; };
+  /* 재도전 창 안내: 지금 마을에서 하는 전설·신화 스토리의 보장까지 남은 던지기 수 (없으면 0) */
+  const storyPityLeft = (v) => { let s = visitOnly(v) ? null : storyPityList(v).find((x) => x.d.f && storyLeg(x)); return s ? Math.max(1, storyPityCap(s) - (v.story.tc?.[storyKey(s)] ?? 0)) : 0; };
   /* 물건 건지기 미션: 그 물건이 따로 더 걸림. 특수 미끼를 쓰면 보장 횟수를 채웠을 때만 */
   function storyJunkPick(v, special) {
     for (let s of storyPityList(v)) if (s.d.t === "jid" && (storyPityHit(v, s) || (!special && Math.random() < 1 / storyAimCasts(s.lv)))) return s.d.j;
