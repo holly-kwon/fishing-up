@@ -2536,3 +2536,6 @@ html.app-standalone body > [data-generated-space-root] {
 @supports not (height: 1dvh) {
   .h-dvh { height: 100vh; }
 }
+
+/* 스토리 칩: 보상 있을 때 책 아이콘 통통 */
+@keyframes storyHop { 0%,100% { translate: 0 0; } 50% { translate: 0 -3px; } }

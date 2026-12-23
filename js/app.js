@@ -16225,13 +16225,13 @@ Error generating stack: ` +
         "타점의 달인": "🎯",
         "피버 마스터": "🔥",
         "구역 정복자": "🗺️",
-        "우주 정복자": "🚀",
-        "유령 퇴치사": "👻",
-        "토이 마스터": "🧸",
-        "미식가": "🍳",
-        "지옥 탈출러": "😈",
+        "우주 탐험대장": "🚀",
+        "도깨비 친구": "👻",
+        "태엽 장인": "🧸",
+        "진수성찬 미식가": "🍳",
+        "염라대왕의 손님": "😈",
         "만렙 낚시왕": "🏅",
-        "보석 감정사": "💎",
+        "왕관 감정사": "💎",
         "장비 장인": "⚒️",
         "신화의 목격자": "🐉",
         "피싱업체 마스터": "👑",
@@ -16242,6 +16242,16 @@ Error generating stack: ` +
         "부자 낚시꾼": "💰",
         "가족 낚시단": "👨‍👩‍👧",
         마린: "⛵",
+        "등대 불 지킴이": "🗼",
+        "냇가 보물사냥꾼": "📦",
+        "꿈 편지 배달부": "💌",
+        "크라켄의 친구": "🐙",
+        "꿀떡이 구조대": "🐷",
+        "등불 지킴이": "🏮",
+        "태엽 축제 영웅": "🎠",
+        "진수성찬 챔피언": "🍲",
+        "왕관 수호자": "👑",
+        "끓는 바다 해결사": "🔥",
       }[t] ??
       (String(t).includes("상어")
         ? "🦈"
@@ -16280,23 +16290,29 @@ Error generating stack: ` +
         { id: "보스 사냥꾼", cond: "보스 30번 처치", ok: adm || (t.bossKills ?? 0) >= 30, prog: [Math.min(t.bossKills ?? 0, 30), 30], sell: 0.04, label: "판매가 +4%" },
         { id: "천 마리 낚시꾼", cond: "물고기 누적 1,000마리", ok: adm || totalCatch >= 1000, prog: [Math.min(totalCatch, 1000), 1000], gauge: 1.2, label: "초록 칸 +1.2" },
         { id: "신화의 목격자", cond: "신화 등급 물고기 2종 이상 획득", ok: adm || myth >= 2, prog: [Math.min(myth, 2), 2], sell: 0.04, label: "판매가 +4%" },
-        { id: "우주 정복자", cond: "우주마을 도감 100% 완성", ok: adm || (t.dexRewards ?? []).includes(5), prog: [(t.dexRewards ?? []).includes(5) ? 1 : 0, 1], rare: 0.04, label: "대어 확률 +4%" },
-        { id: "유령 퇴치사", cond: "유령마을 도감 100% 완성", ok: adm || (t.dexRewards ?? []).includes(6), prog: [(t.dexRewards ?? []).includes(6) ? 1 : 0, 1], rare: 0.04, label: "대어 확률 +4%" },
-        { id: "토이 마스터", cond: "토이마을 도감 100% 완성", ok: adm || (t.dexRewards ?? []).includes(7), prog: [(t.dexRewards ?? []).includes(7) ? 1 : 0, 1], sell: 0.05, label: "판매가 +5%" },
-        { id: "미식가", cond: "요리마을 도감 100% 완성", ok: adm || (t.dexRewards ?? []).includes(8), prog: [(t.dexRewards ?? []).includes(8) ? 1 : 0, 1], exp: 0.05, label: "경험치 +5%" },
-        { id: "보석 감정사", cond: "보석마을 도감 100% 완성", ok: adm || (t.dexRewards ?? []).includes(9), prog: [(t.dexRewards ?? []).includes(9) ? 1 : 0, 1], rare: 0.05, label: "대어 확률 +5%" },
-        { id: "지옥 탈출러", cond: "지옥마을 도감 100% 완성", ok: adm || (t.dexRewards ?? []).includes(10), prog: [(t.dexRewards ?? []).includes(10) ? 1 : 0, 1], gauge: 1.5, label: "초록 칸 +1.5" },
+        { id: "우주 탐험대장", cond: "우주마을 도감 100% 완성", ok: adm || (t.dexRewards ?? []).includes(5), prog: [(t.dexRewards ?? []).includes(5) ? 1 : 0, 1], rare: 0.04, label: "대어 확률 +4%" },
+        { id: "도깨비 친구", cond: "유령마을 도감 100% 완성", ok: adm || (t.dexRewards ?? []).includes(6), prog: [(t.dexRewards ?? []).includes(6) ? 1 : 0, 1], rare: 0.04, label: "대어 확률 +4%" },
+        { id: "태엽 장인", cond: "토이마을 도감 100% 완성", ok: adm || (t.dexRewards ?? []).includes(7), prog: [(t.dexRewards ?? []).includes(7) ? 1 : 0, 1], sell: 0.05, label: "판매가 +5%" },
+        { id: "진수성찬 미식가", cond: "요리마을 도감 100% 완성", ok: adm || (t.dexRewards ?? []).includes(8), prog: [(t.dexRewards ?? []).includes(8) ? 1 : 0, 1], exp: 0.05, label: "경험치 +5%" },
+        { id: "왕관 감정사", cond: "보석마을 도감 100% 완성", ok: adm || (t.dexRewards ?? []).includes(9), prog: [(t.dexRewards ?? []).includes(9) ? 1 : 0, 1], rare: 0.05, label: "대어 확률 +5%" },
+        { id: "염라대왕의 손님", cond: "지옥마을 도감 100% 완성", ok: adm || (t.dexRewards ?? []).includes(10), prog: [(t.dexRewards ?? []).includes(10) ? 1 : 0, 1], gauge: 1.5, label: "초록 칸 +1.5" },
         { id: "신화의 어신", cond: "레벨 30 달성", ok: adm || t.lv >= 30, prog: [Math.min(t.lv, 30), 30], exp: 0.05, rare: 0.02, label: "경험치 +5% · 대어 +2%" },
         /* 레벨 40 칭호 (2026-12-22) */
         { id: "바다의 지배자", cond: "레벨 40 달성", ok: adm || t.lv >= 40, prog: [Math.min(t.lv, 40), 40], rare: 0.04, gauge: 1, label: "대어 확률 +4% · 초록 칸 +1" },
         { id: "만렙 낚시왕", cond: "레벨 50 달성 (만렙)", ok: adm || t.lv >= 50, prog: [Math.min(t.lv, 50), 50], sell: 0.05, rare: 0.03, label: "판매가 +5% · 대어 +3%" },
+        /* 스토리 칭호 (2026-12-23): 마을 이야기를 끝내면 받음. 효과 없는 기념 칭호 */
+        ...STORY_TITLES.map((nm, k) => {
+          let ok = storyChDone(t, k + 1);
+          return { id: nm, cond: `${k + 1}장 ${STORY_CH[k]?.zone ?? ""} 이야기 완료`, ok: adm || ok, prog: [ok ? 1 : 0, 1], story: 1, label: "" };
+        }),
       ];
     },
     calcTitleBonus = (t) => {
       let b = { exp: 0, rare: 0, sell: 0, gauge: 0 };
       if (!t) return b;
       /* 2026-12-22: 해금한 칭호 전부 합산(+종류별 상한) → 장착한 칭호 하나만. 적힌 숫자 그대로 적용 */
-      let cur = t.titleOverride && !isCostumeTitle(t.titleOverride) ? t.titleOverride : null;
+      /* 2026-12-23: 효과 칭호(titleFx)와 보이는 칭호(titleOverride)를 나눔. 기념(스토리) 칭호를 달아도 효과 칭호는 유지 */
+      let cur = t.titleFx !== void 0 ? t.titleFx : t.titleOverride && !isCostumeTitle(t.titleOverride) ? t.titleOverride : null;
       for (let it of getTitles(t, !0)) {
         if (!it.ok || it.id !== cur) continue;
         b.exp += it.exp ?? 0;
@@ -21272,6 +21288,7 @@ Error generating stack: ` +
       owned: [],
       equip: { jaeyong: {}, hayoung: {}, yeri: {} },
       titleOverride: null,
+      titleFx: null /* 효과 칭호 (보이는 칭호 titleOverride 와 따로) */,
       coordiOwned: [],
       /* 캐릭터별 보유 (2026-12-22): 코디·효과는 산 캐릭터만. 날개·슈트(조각템)는 owned 로 계정 공용 */
       ownedBy: { jaeyong: [], hayoung: [], yeri: [] },
@@ -21518,6 +21535,12 @@ Error generating stack: ` +
           if (!M.grow) v.grow = { n: v.lv >= 10 ? 10 : 0 };
           /* 스토리 (2026-12-23, 한 번만): 지금 레벨보다 아래 스토리는 보상 없이 완료, 지금 레벨부터 진행 */
           if (!M.story) v.story = { done: STORY.filter((x) => x.lv < (v.lv ?? 1)).map(storyKey), b: {} };
+          /* 칭호 이름 바꿈 (2026-12-23 스토리 연결): 장착 중이던 예전 이름은 새 이름으로 */
+          if (TITLE_RENAME[v.titleOverride]) v.titleOverride = TITLE_RENAME[v.titleOverride];
+          if (TITLE_RENAME[v.title]) v.title = TITLE_RENAME[v.title];
+          /* 효과 칭호 나눔 (2026-12-23, 한 번만): 지금 단 업적 칭호를 효과 칭호로 */
+          if (M.titleFx === void 0) v.titleFx = v.titleOverride && !isCostumeTitle(v.titleOverride) && !STORY_TITLES.includes(v.titleOverride) ? v.titleOverride : null;
+          if (TITLE_RENAME[v.titleFx]) v.titleFx = TITLE_RENAME[v.titleFx];
           /* 모자 있는 코디는 항상 모자 착용 */
           for (let O of Object.keys(v.coordiEquip ?? {})) {
             let X = v.coordiEquip[O];
@@ -23607,7 +23630,7 @@ Error generating stack: ` +
                             }),
                           ],
                         }),
-                            /* 스토리 칩: 마을 칩 바로 옆. 지금 레벨 스토리 진행 수, 받을 보상 있으면 빨간 점 */
+                            /* 스토리 칩: 마을 칩 바로 옆, 크림색 금테로 눈에 띄게. 받을 보상 있으면 책이 통통 + 빨간 점. */
                             (() => {
                               let L = Math.min(50, e.lv ?? 1),
                                 list = storyOfLv(L),
@@ -23617,10 +23640,10 @@ Error generating stack: ` +
                                 type: "button",
                                 "aria-label": "스토리 보기",
                                 onClick: () => s("story"),
-                                className: `relative flex min-h-0 shrink-0 items-center rounded-full text-white ${cl ? "animate-pulse" : ""}`,
-                                style: { ...na, gap: 3, height: 32, padding: "0 9px 0 7px" } /* 마을 칩과 같은 높이 */,
+                                className: "relative flex min-h-0 shrink-0 items-center rounded-full",
+                                style: { gap: 3, height: 32, padding: "0 10px 0 7px", background: "linear-gradient(180deg,#fffaf0 0%,#f3e6cc 100%)", border: "1.5px solid #e8c88a", boxShadow: "0 2px 8px rgba(10,30,60,.25)", color: "#6b4a1e" } /* 마을 칩과 같은 높이 */,
                                 children: [
-                                  r.jsx("img", { src: "assets/story/book.webp", alt: "", style: { width: 16, height: 16, objectFit: "contain" } }),
+                                  r.jsx("img", { src: "assets/story/book.webp", alt: "", style: { width: 17, height: 17, objectFit: "contain", animation: cl ? "storyHop 1s ease-in-out infinite" : "none" } }),
                                   r.jsx("span", { className: "text-[14px] font-bold", style: { lineHeight: 1, paddingTop: 2 }, children: `${dn}/${list.length}` }),
                                   cl && r.jsx("span", { style: { position: "absolute", top: -2, right: -2, width: 10, height: 10, borderRadius: 999, background: "#ef4444", border: "1.5px solid #fff" } }),
                                 ],
@@ -25652,7 +25675,9 @@ Error generating stack: ` +
                             Snd("tap");
                             titlePop.kind === "frame"
                               ? (Dt((o) => ({ ...o, frame: titlePop.id })), Se(`${titlePop.name} 착용!`))
-                              : (Dt((o) => ({ ...o, titleOverride: titlePop.id })), Se(`칭호 [${titlePop.id}] 장착!`));
+                              : STORY_TITLES.includes(titlePop.id)
+                                ? (Dt((o) => ({ ...o, titleOverride: titlePop.id })), Se(`기념 칭호 [${titlePop.id}] 장착!`))
+                                : (Dt((o) => ({ ...o, titleFx: titlePop.id, titleOverride: o.titleOverride && STORY_TITLES.includes(o.titleOverride) ? o.titleOverride : titlePop.id })), Se(`칭호 [${titlePop.id}] 효과 적용!`));
                             setTitlePop(null);
                           },
                           className: "flex-1 rounded-2xl py-2.5 text-[15px] font-black text-white",
@@ -25815,6 +25840,7 @@ Error generating stack: ` +
                     r.jsxs("div", { className: "mt-2.5 flex flex-wrap justify-center gap-1.5", children: [
                       r.jsx("span", { style: { fontSize: 12.5, fontWeight: 900, padding: "4px 11px", borderRadius: 999, background: "#e6f2fb", color: "#1e5a8a" }, children: `경험치 +${Rt(storyPop.xp)}` }),
                       storyPop.item && r.jsx("span", { style: { fontSize: 12.5, fontWeight: 900, padding: "4px 11px", borderRadius: 999, background: "#fff1d6", color: "#9a5b10" }, children: storyPop.item }),
+                      storyPop.chEnd && r.jsx("span", { style: { fontSize: 12.5, fontWeight: 900, padding: "4px 11px", borderRadius: 999, background: "#fde2d6", color: "#b4462a" }, children: `칭호 '${STORY_TITLES[storyPop.s.ch - 1]}'` }),
                     ] }),
                     r.jsx("div", { className: "mt-3.5 flex justify-center", children: r.jsx(Qt, { tone: "blue", onClick: () => setStoryPop(null), style: { minWidth: 120 }, children: "확인" }) }),
                   ],
@@ -26174,7 +26200,7 @@ Error generating stack: ` +
       story: "스토리",
       rank: "랭킹",
       settings: "설정",
-      titles: "업적 칭호",
+      titles: "칭호",
       frame: "프로필 프레임",
       design: "디자인 시트",
       coordi: "착용 테스트",
@@ -29492,15 +29518,41 @@ Error generating stack: ` +
     });
   }
   function TitleModal({ s: t, update: e, say: a }) {
-    let list = getTitles(t),
+    /* 탭: 효과(업적 칭호, 효과 하나 적용) · 기념(스토리 칭호, 이름만 보임). 기념 칭호를 달아도 효과 칭호 효과는 그대로 */
+    let [tab, setTab] = H.useState("fx"),
+      all = getTitles(t),
+      list = all.filter((it) => (tab === "story" ? it.story : !it.story)),
       bonus = calcTitleBonus(t),
-      cur = t.titleOverride && !isCostumeTitle(t.titleOverride) ? t.titleOverride : null,
+      shown = t.titleOverride && !isCostumeTitle(t.titleOverride) ? t.titleOverride : null,
+      fx = t.titleFx !== void 0 ? t.titleFx : shown && !STORY_TITLES.includes(shown) ? shown : null,
       parts = [];
-    let capTag = () => "";
-    if (bonus.exp) parts.push(`경험치 +${Math.round(bonus.exp * 100)}%${capTag("exp")}`);
-    if (bonus.rare) parts.push(`대어 +${Math.round(bonus.rare * 100)}%${capTag("rare")}`);
-    if (bonus.sell) parts.push(`판매가 +${Math.round(bonus.sell * 100)}%${capTag("sell")}`);
-    if (bonus.gauge) parts.push(`초록칸 +${+bonus.gauge.toFixed(1)}${capTag("gauge")}`);
+    if (bonus.exp) parts.push(`경험치 +${Math.round(bonus.exp * 100)}%`);
+    if (bonus.rare) parts.push(`대어 +${Math.round(bonus.rare * 100)}%`);
+    if (bonus.sell) parts.push(`판매가 +${Math.round(bonus.sell * 100)}%`);
+    if (bonus.gauge) parts.push(`초록칸 +${+bonus.gauge.toFixed(1)}`);
+    let pick = (it) => {
+      Snd("tap");
+      if (tab === "story") {
+        e((o) => ({ ...o, titleOverride: it.id }));
+        a(`기념 칭호 [${it.id}] 장착! 효과 칭호 효과는 그대로예요`);
+      } else {
+        /* 효과 칭호를 고르면, 지금 기념 칭호를 달고 있지 않을 때만 보이는 칭호도 같이 바뀜 */
+        e((o) => ({ ...o, titleFx: it.id, titleOverride: o.titleOverride && STORY_TITLES.includes(o.titleOverride) ? o.titleOverride : it.id }));
+        a(`칭호 [${it.id}] 효과 적용!`);
+      }
+    };
+    let tabs = r.jsx("div", {
+      className: "gap-1.5 rounded-2xl p-1",
+      style: { background: "#e3ecf7", display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))" },
+      children: [["fx", "효과 칭호"], ["story", "기념 칭호"]].map(([k, nm]) =>
+        r.jsx("button", {
+          type: "button",
+          onClick: () => setTab(k),
+          style: { minHeight: 0, padding: "7px 0", borderRadius: 12, fontWeight: 900, fontSize: 13, background: tab === k ? "#fff" : "transparent", color: tab === k ? "#1e3a8a" : "#64748b", boxShadow: tab === k ? "0 1px 3px rgba(15,40,80,.18)" : "none" },
+          children: nm,
+        }, k),
+      ),
+    });
     return r.jsxs("div", {
       className: "flex flex-col gap-2",
       children: [
@@ -29508,30 +29560,28 @@ Error generating stack: ` +
           className: "flex items-center justify-between rounded-2xl bg-white p-3 ds-card",
           children: [
             r.jsxs("div", {
+              style: { minWidth: 0 },
               children: [
-                r.jsx("div", { className: "text-[11px] font-bold text-slate-400", children: "현재 장착 칭호 · 장착한 칭호 효과만 적용돼요" }),
-                r.jsx("div", { className: "text-[15px] font-black text-slate-800", children: cur ? `${titleIcon(cur)} ${cur}` : "칭호 없음 · 아래에서 해금한 칭호를 골라요" }),
-                parts.length > 0 &&
-                  r.jsxs("div", {
-                    className: "mt-1 text-[11px] font-bold",
-                    style: { color: "#1f74b8" },
-                    children: ["적용 중인 효과: ", parts.join(" · ")],
-                  }),
+                r.jsx("div", { className: "text-[11px] font-bold text-slate-400", children: "보이는 칭호" }),
+                r.jsx("div", { className: "text-[15px] font-black text-slate-800", children: shown ? `${titleIcon(shown)} ${shown}` : "칭호 없음" }),
+                r.jsx("div", { className: "mt-1 text-[11px] font-bold", style: { color: "#1f74b8" }, children: fx ? `효과: ${fx} · ${parts.join(" · ") || "효과 없음"}` : "효과 칭호 없음 · 효과 칭호 탭에서 골라요" }),
               ],
             }),
-            cur &&
+            (shown || fx) &&
               r.jsx(yr, {
                 onClick: () => {
                   Snd("tap");
-                  e((o) => ({ ...o, titleOverride: null }));
+                  e((o) => ({ ...o, titleOverride: null, titleFx: null }));
                   a("칭호를 뺐어요");
                 },
                 children: "칭호 빼기",
               }),
           ],
         }),
+        tabs,
+        r.jsx("div", { className: "text-[11px] font-bold text-slate-500", style: { padding: "0 2px" }, children: tab === "story" ? "마을 이야기를 끝내면 받아요. 달면 이름만 바뀌고 효과 칭호 효과는 그대로예요" : "효과는 고른 칭호 하나만 적용돼요" }),
         list.map((it) => {
-          let eq = cur === it.id;
+          let eq = tab === "story" ? shown === it.id : fx === it.id;
           return r.jsxs(
             "div",
             {
@@ -29544,56 +29594,32 @@ Error generating stack: ` +
                       className: "flex flex-wrap items-center gap-1.5 text-[14px] font-black text-slate-800",
                       children: [
                         `${titleIcon(it.id)} ${it.id}`,
-                        r.jsx("span", {
+                        !it.story && r.jsx("span", {
                           className: "rounded-md px-1.5 py-0.5 text-[10px] font-black",
-                          style: {
-                            background: it.ok ? "#e0f2fe" : "#f1f5f9",
-                            color: it.ok ? "#0369a1" : "#64748b",
-                          },
+                          style: { background: it.ok ? "#e0f2fe" : "#f1f5f9", color: it.ok ? "#0369a1" : "#64748b" },
                           children: it.label,
                         }),
                       ],
                     }),
                     r.jsx("div", { className: "text-[11px] font-bold text-slate-400", children: it.cond }),
                     !it.ok &&
-                      it.prog &&
+                      it.prog && !it.story &&
                       r.jsxs("div", {
                         style: { display: "flex", alignItems: "center", gap: 6, marginTop: 4 },
                         children: [
                           r.jsx("div", {
                             style: { width: 110, height: 6, borderRadius: 999, background: "#e2e8f0", overflow: "hidden" },
-                            children: r.jsx("div", {
-                              style: {
-                                width: `${Math.min(100, (it.prog[0] / it.prog[1]) * 100)}%`,
-                                height: "100%",
-                                borderRadius: 999,
-                                background: "linear-gradient(90deg,#fbbf24,#f59e0b)",
-                              },
-                            }),
+                            children: r.jsx("div", { style: { width: `${Math.min(100, (it.prog[0] / it.prog[1]) * 100)}%`, height: "100%", borderRadius: 999, background: "linear-gradient(90deg,#fbbf24,#f59e0b)" } }),
                           }),
-                          r.jsx("span", {
-                            style: { fontSize: 10, fontWeight: 800, color: "#94a3b8" },
-                            children: `${Rt(Math.min(it.prog[0], it.prog[1]))}/${Rt(it.prog[1])}`,
-                          }),
+                          r.jsx("span", { style: { fontSize: 10, fontWeight: 800, color: "#94a3b8" }, children: `${Rt(Math.min(it.prog[0], it.prog[1]))}/${Rt(it.prog[1])}` }),
                         ],
                       }),
                   ],
                   style: { minWidth: 0 },
                 }),
                 it.ok
-                  ? r.jsx(yr, {
-                      selected: eq,
-                      onClick: () => {
-                        Snd("tap");
-                        e((o) => ({ ...o, titleOverride: it.id }));
-                        a(`칭호 [${it.id}] 장착!`);
-                      },
-                      children: eq ? "장착중" : "장착",
-                    })
-                  : r.jsx("span", {
-                      className: "rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-bold text-slate-400",
-                      children: "미해금",
-                    }),
+                  ? r.jsx(yr, { selected: eq, onClick: () => pick(it), children: eq ? (tab === "story" ? "장착중" : "적용중") : tab === "story" ? "장착" : "효과 적용" })
+                  : r.jsx("span", { className: "rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-bold text-slate-400", children: "미해금" }),
               ],
             },
             it.id,
@@ -31093,6 +31119,14 @@ Error generating stack: ` +
 {"lv": 50, "i": 2, "ch": 10, "c": "마을 10곳 도감 100%", "d": {"t": "zfull", "n": 10}, "l": "\"모든 바다의 물고기를 아는 자만이 바다를 다스릴 수 있다.\""},
 {"lv": 50, "i": 3, "ch": 10, "c": "피싱상자 1개 받기", "d": {"t": "box", "n": 1}, "l": "\"만렙 너머의 바다도 보고 오너라.\""},
 {"lv": 50, "i": 4, "ch": 10, "c": "칭호 '바다의 지배자' 장착", "d": {"t": "titleIs", "v": "바다의 지배자", "n": 1}, "l": "\"끓는 바다는 멈췄다. 왕관은 네 것이다, 바다의 지배자여. 등대 할아버지가 등대에 불이 켜졌다고 전하라더구나.\""}];
+  /* 예전 칭호 이름 → 스토리에 맞춘 새 이름 (2026-12-23). 서버 SQL은 저장 값 글자를 그대로 읽어서 따로 고칠 것 없음 */
+  var TITLE_RENAME = {"우주 정복자": "우주 탐험대장", "유령 퇴치사": "도깨비 친구", "토이 마스터": "태엽 장인", "미식가": "진수성찬 미식가", "보석 감정사": "왕관 감정사", "지옥 탈출러": "염라대왕의 손님"},
+    /* 마을 이야기(장)를 끝내면 받는 칭호, 1장~10장 */
+    STORY_TITLES = ["등대 불 지킴이", "냇가 보물사냥꾼", "꿈 편지 배달부", "크라켄의 친구", "꿀떡이 구조대", "등불 지킴이", "태엽 축제 영웅", "진수성찬 챔피언", "왕관 수호자", "끓는 바다 해결사"];
+  function storyChDone(v, ch) {
+    let last = STORY.filter((x) => x.ch === ch).pop();
+    return !!last && (v?.story?.done ?? []).includes(storyKey(last));
+  }
   const zoneBg = (z) => `assets/bg-${["chobo", "jaeyong", "hayoung", "yeri", "space", "ghost", "toy", "food", "jewel", "hell"][z - 1] ?? "chobo"}.webp`,
     STORY_NPC = ["lighthouse", "yeoul", "starpost", "captain", "luna", "kkambak", "toto", "chef", "banjjak", "yeomra"],
     STORY_WHO = ["등대지기 할아버지", "여울", "별배달부", "고래수염 선장", "루나", "깜빡이", "토토 아저씨", "냄비 셰프", "반짝 할머니", "염라대왕"],
@@ -31133,7 +31167,7 @@ Error generating stack: ` +
       case "coordi": { let m = storyMine(v); return ds.filter((c) => m.includes(c.id)).length; }
       case "fx": return storyMine(v).filter((id) => String(id).startsWith("fx_")).length;
       case "title": return v.titleOverride && !isCostumeTitle(v.titleOverride) ? 1 : 0;
-      case "titleIs": return v.titleOverride === d.v ? 1 : 0;
+      case "titleIs": return v.titleOverride === d.v || v.titleFx === d.v ? 1 : 0;
       case "bobberLv": return v.bobberLv ?? 1;
       case "rod": return v.rod ?? 1;
       case "house": return v.house ?? 1;
@@ -31655,7 +31689,7 @@ Error generating stack: ` +
     return ((cache[src] = res), res);
   }
   function rankTitleOk(p) {
-    let t = p?.title;
+    let t = TITLE_RENAME[p?.title] ?? p?.title;
     if (!t || isCostumeTitle(t)) return null;
     /* cb = 영구 최고 콤보(look.bestCombo). best_combo 칸은 이번 주 콤보라 칭호 검사에 쓰면 안 됨.
      * ranking.sql 을 다시 실행하기 전(look.bestCombo 없음)엔 콤보 칭호 검사를 건너뜀 (2026-12-21) */
