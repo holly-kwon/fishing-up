@@ -29367,6 +29367,16 @@ Error generating stack: ` +
         });
         Snd("reward");
         setGot(res);
+      },
+      /* 기본 통발 걷기 (2026-12-23): 기본 통발은 수확해도 계속 남아 미끼를 넣을 수 없던 것. 잡힌 게 있으면 먼저 수확하고 걷음 */
+      takeBasic = () => {
+        if (ready > 0) collect(!1);
+        update((v) => {
+          if (v.trap && !v.trap.z) v.trap = null;
+          return v;
+        });
+        if (ready <= 0) Snd("tap");
+        say("기본 통발을 걷었어요! 미끼를 골라 다시 설치하세요");
       };
     let pillBtn = (on) => ({ minHeight: 0, padding: "8px 6px", borderRadius: 12, border: `2px solid ${on ? "#c2873a" : "#e8dcc4"}`, background: on ? "#fff4dc" : "#fff", display: "flex", flexDirection: "column", alignItems: "center", gap: 2, fontSize: 11, fontWeight: 800, color: "#5b3a12" });
     return r.jsx("div", {
@@ -29450,6 +29460,16 @@ Error generating stack: ` +
                               r.jsx("button", { type: "button", "aria-label": "미끼 추가", onClick: addBait, style: { minHeight: 0, height: 26, padding: "0 10px", borderRadius: 999, background: "#c2873a", color: "#fff", fontSize: 11, fontWeight: 900 }, children: "넣기" }),
                             ],
                           }),
+                        ],
+                      }),
+                    /* 기본 통발: 걷고 미끼 통발로 바꾸기 */
+                    !tr.z &&
+                      r.jsxs("div", {
+                        className: "mt-1.5 flex items-center justify-between gap-2 rounded-xl px-2 py-1",
+                        style: { background: "#fff7e6", border: "1.5px solid #f0d9a8" },
+                        children: [
+                          r.jsx("div", { className: "min-w-0 text-left text-[11px] font-black leading-tight", style: { color: "#7a4a17" }, children: "미끼를 넣고 싶다면" }),
+                          r.jsx("button", { type: "button", "aria-label": "기본 통발 걷기", onClick: takeBasic, style: { minHeight: 0, height: 26, padding: "0 10px", borderRadius: 999, border: "2px solid #c2873a", background: "#fff", color: "#7a4a17", fontSize: 11, fontWeight: 900 }, children: ready > 0 ? "수확하고 통발 걷기" : "통발 걷기" }),
                         ],
                       }),
                     /* 미끼 수거: 안 쓴 미끼 돌려받기 */
