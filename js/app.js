@@ -26725,7 +26725,7 @@ Error generating stack: ` +
         return r.jsxs("div", {
           style: { display: "flex", alignItems: "center", gap: 9, padding: "8px 10px", borderRadius: 16, background: "#fff", border: "1px solid #eadfc8", flexShrink: 0 },
           children: [
-            r.jsx("div", { style: { position: "relative", width: 40, height: 40, borderRadius: 999, overflow: "hidden", flexShrink: 0, background: "#e3f0fa", border: "1.5px solid #e8c88a" }, children: r.jsx(FaceImg, { char: p.char }) }),
+            r.jsx(FrameAvatar, { frame: rankFrameOk(p), size: 42, children: r.jsx(FaceImg, { char: p.char }) }) /* 랭킹과 같은 착용 프레임 */,
             r.jsxs("div", {
               style: { flex: 1, minWidth: 0 },
               children: [
