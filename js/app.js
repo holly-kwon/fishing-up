@@ -27058,8 +27058,8 @@ Error generating stack: ` +
                     ),
                       a(`강화 성공! ${i.name} +1`));
                   },
-                  /* 두 줄: 레벨이 이름 옆에 붙어서 버튼이 넓으면 가림 (2026-12-23) */
-                  children: i.lv >= UPG_MAX[i.key] ? "최대" : r.jsxs("span", { className: "block text-center leading-tight", children: ["강화하기", r.jsx("br", {}), i.cost === 0 ? "무료" : `${Rt(i.cost)}코인`] }),
+                  /* 가격만: 레벨이 이름 옆에 붙어서 버튼이 넓으면 가림 (2026-12-23) */
+                  children: i.lv >= UPG_MAX[i.key] ? "최대" : i.cost === 0 ? "무료" : `${Rt(i.cost)}코인`,
                 }),
               ],
             },
