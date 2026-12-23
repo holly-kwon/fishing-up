@@ -22378,6 +22378,16 @@ Error generating stack: ` +
         Snd("reward");
       }
     }, [stOkKey, l]);
+    /* 알림을 물고기 카드 바로 위에 붙임 (카드 위 등급 리본 13px + 간격 8px). 카드가 닫혀도 그 자리에 둠 */
+    const stOkBox = H.useRef(null),
+      resCardBox = H.useRef(null);
+    H.useLayoutEffect(() => {
+      let bx = stOkBox.current,
+        cd = resCardBox.current;
+      if (!storyOkPop || !bx || !cd) return;
+      let y = cd.getBoundingClientRect().top - (bx.offsetParent?.getBoundingClientRect().top ?? 0) - 21 - bx.offsetHeight;
+      bx.style.top = Math.max(8, Math.round(y)) + "px";
+    }, [storyOkPop, n, R]);
     H.useEffect(() => {
       if (!storyOkPop) return;
       let tm = window.setTimeout(() => setStoryOkPop(null), 5000);
@@ -24904,6 +24914,7 @@ Error generating stack: ` +
             n === "result" &&
               R &&
               r.jsx("div", {
+                ref: resCardBox,
                 className:
                   "absolute inset-x-0 z-[12] flex justify-center px-6",
                 /* 하단 정렬: 낚시하기 버튼 바로 위에 카드 아래쪽을 붙임. 기록·콤보 줄이 늘면 위로 커져서 버튼을 가리지 않음. 2026-12-22: 버튼과 너무 붙어 보여 30px 올림(96 → 126) */
@@ -25995,8 +26006,10 @@ Error generating stack: ` +
               r.jsx("div", {
                 key: "stok" + storyOkPop.at,
                 role: "status",
+                ref: stOkBox,
                 className: "absolute flex justify-center",
-                style: { left: 0, right: 0, top: 184, zIndex: 60, pointerEvents: "none", padding: "0 16px" },
+                /* 물고기 카드가 있으면 카드 바로 위로 옮김(아래 stOkBox 효과), 없으면 이 자리 */
+                style: { left: 0, right: 0, top: "30%", zIndex: 60, pointerEvents: "none", padding: "0 16px" },
                 children: r.jsxs("button", {
                   "aria-label": "스토리 완료! 보상 받으러 가기",
                   onClick: () => (setStoryOkPop(null), s("story")),
@@ -26004,10 +26017,7 @@ Error generating stack: ` +
                   style: { pointerEvents: "auto", gap: 10, maxWidth: 320, padding: "9px 14px 9px 10px", borderRadius: 18, background: "linear-gradient(180deg,#fffaf0 0%,#ffe9b0 100%)", border: "2.5px solid #e6b422", boxShadow: "0 0 0 1px rgba(120,80,20,.3), 0 8px 20px rgba(0,0,0,.4)" },
                   children: [
                     r.jsx("img", { src: "assets/story/book.webp", alt: "", style: { width: 36, height: 36, objectFit: "contain", flexShrink: 0, animation: "storyHop 1.4s ease-in-out infinite" } }),
-                    r.jsxs("span", { style: { minWidth: 0, display: "block" }, children: [
-                      r.jsx(StoryDoneTxt, { s: storyOkPop.s, size: 15.5 }),
-                      r.jsx("span", { style: { display: "block", fontSize: 11.5, fontWeight: 800, color: "#1e5a8a", lineHeight: 1.4 }, children: "눌러서 보상 받기" }),
-                    ] }),
+                    r.jsx(StoryDoneTxt, { s: storyOkPop.s, size: 15.5, sub: "눌러서 보상 받기" }),
                   ],
                 }),
               }),
@@ -26435,20 +26445,7 @@ Error generating stack: ` +
                     children: t,
                   }),
                   t === "랭킹" &&
-                    r.jsx("span", {
-                      style: {
-                        fontSize: 10.5,
-                        fontWeight: 700,
-                        lineHeight: 1.25,
-                        color: "#e0f2fe",
-                        background: "rgba(13,34,74,.72)",
-                        border: "1px solid rgba(186,230,253,.28)",
-                        borderRadius: 10,
-                        padding: "3px 8px",
-                        wordBreak: "keep-all",
-                      },
-                      children: r.jsx(RankSub, {}),
-                    }),
+                    r.jsx(RankSub, {}),
                 ],
               }),
               r.jsx("button", {
@@ -31803,11 +31800,16 @@ Error generating stack: ` +
   }
   const storyBaseMissing = (v) => { for (let L = 1; L <= Math.min(50, v?.lv ?? 1); L++) if (!v?.story?.b?.[L]) return !0; return !1; };
   /* 완료 글자: 스토리 창과 같은 번호 + "물고기 30마리 스토리 완료!" (알림·보상 팝업 공용) */
-  function StoryDoneTxt({ s, size }) {
-    return r.jsxs("span", { style: { display: "block", fontSize: size, fontWeight: 900, color: "#4a3414", lineHeight: 1.35, wordBreak: "keep-all" }, children: [
-      r.jsx("span", { style: { display: "inline-flex", alignItems: "center", justifyContent: "center", width: 22, height: 22, marginRight: 6, borderRadius: 999, background: "#2b3a67", color: "#fff", fontSize: 12.5, fontWeight: 900, lineHeight: 1, verticalAlign: "middle" }, children: s.i }),
-      s.c.replace(/ \(열린 뒤\)$/, "") + " ",
-      r.jsx("span", { style: { color: "#b4462a", whiteSpace: "nowrap" }, children: "스토리 완료!" }),
+  function StoryDoneTxt({ s, size, sub }) {
+    let lh = Math.round(size * 1.35);
+    return r.jsxs("span", { style: { display: "flex", justifyContent: sub ? "flex-start" : "center", gap: 6, fontSize: size, fontWeight: 900, color: "#4a3414", lineHeight: lh + "px", wordBreak: "keep-all" }, children: [
+      r.jsx("span", { style: { flexShrink: 0, height: lh, display: "flex", alignItems: "center" }, children:
+        r.jsx("span", { style: { display: "flex", alignItems: "center", justifyContent: "center", width: 17, height: 17, borderRadius: 999, background: "#2b3a67", color: "#fff", fontSize: 10.5, fontWeight: 900, lineHeight: 1 }, children: s.i }) }),
+      r.jsxs("span", { style: { minWidth: 0, textAlign: "left" }, children: [
+        s.c.replace(/ \(열린 뒤\)$/, "") + " ",
+        r.jsx("span", { style: { color: "#b4462a", whiteSpace: "nowrap" }, children: "스토리 완료!" }),
+        sub && r.jsx("span", { style: { display: "block", fontSize: 11.5, fontWeight: 800, color: "#1e5a8a", lineHeight: 1.4 }, children: sub }),
+      ] }),
     ] });
   }
   function StoryRow({ v, s, onClaim, locked }) {
@@ -32252,7 +32254,11 @@ Error generating stack: ` +
       window.addEventListener("rank-tab", f);
       return () => window.removeEventListener("rank-tab", f);
     }, []);
-    return r.jsxs(r.Fragment, { children: ["매주 월 09:00 초기화", r.jsx("br", {}), k === "combo" ? `콤보 1~3위 도감 미끼 ${COMBO_PRIZE.join("/")}개` : k === "big" ? `대어 1~3위 특수 미끼 ${BIG_PRIZE.join("/")}개` : "보스 1~3위 👑프레임"] });
+    /* 초기화 시각은 글자만, 보상만 박스 (2026-12-23) */
+    return r.jsxs("span", { style: { display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 2, minWidth: 0, fontSize: 10.5, fontWeight: 700, lineHeight: 1.25, color: "#e0f2fe", wordBreak: "keep-all" }, children: [
+      r.jsx("span", { children: "매주 월 09:00 초기화" }),
+      r.jsx("span", { style: { background: "rgba(13,34,74,.72)", border: "1px solid rgba(186,230,253,.28)", borderRadius: 10, padding: "2px 8px" }, children: k === "combo" ? `콤보 1~3위 도감 미끼 ${COMBO_PRIZE.join("/")}개` : k === "big" ? `대어 1~3위 특수 미끼 ${BIG_PRIZE.join("/")}개` : "보스 1~3위 👑프레임" }),
+    ] });
   }
   /* 랭킹에서 다른 플레이어를 누르면 뜨는 정보 팝업: 지금 코디한 모습 + 기본 기록 */
   /* 그림에서 낚싯대 끝 고리(오른쪽 위 첫 불투명 픽셀) 찾기 — 게임 화면과 같은 계산 */
