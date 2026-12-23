@@ -21938,8 +21938,11 @@ Error generating stack: ` +
     }, [dexBaitOn, e?.dexBait]);
     let xs = H.useRef(""),
       wd = H.useRef(!0),
-      hasPetRef = H.useRef(!1);
+      hasPetRef = H.useRef(!1),
+      stHintN = H.useRef(0),
+      stSaveRef = H.useRef(null);
     hasPetRef.current = !!e?.activePet;
+    stSaveRef.current = e;
     (H.useEffect(() => {
       if (n !== "idle" || l) return;
       let v = 0,
@@ -21949,7 +21952,11 @@ Error generating stack: ` +
           v = window.setTimeout(() => {
             if (!M) return;
             wd.current = !1;
-            let B = hasPetRef.current
+            /* 스토리 미션 알림 (2026-12-23): 접속 후 첫 대사, 그 뒤 5번에 1번은 지금 할 스토리 미션 */
+            let hint = stHintN.current++ % 5 === 0 ? storyHintLine(stSaveRef.current) : null;
+            let B = hint && hint !== xs.current
+              ? hint
+              : hasPetRef.current
               ? ad(zr.current, xs.current)
               : (() => {
                   let lines = [
@@ -22512,6 +22519,11 @@ Error generating stack: ` +
       return !1;
     }
     function ab(v, M, dexB) {
+      /* 스토리 물고기 미션: 그 물고기가 따로 더 걸림 (AI 계정 제외) */
+      if (!isEvZ(v.zone) && !autoAssist()) {
+        let sb = storyBoostPick(v);
+        if (sb) return sb;
+      }
       /* 산타마을: 해금된 모든 마을의 물고기가 섞여 나옴 (신화 조건 보너스는 없음) */
       let O = isEvZ(v.zone) ? rs.filter((K) => K.zone <= topZone(v.lv)) : rs.filter((K) => K.zone === v.zone),
         myth = isEvZ(v.zone) ? null : O.find((K) => K.grade === "신화"),
@@ -22691,7 +22703,8 @@ Error generating stack: ` +
         gotBox = santaHere && (!!santaInfo().preview /* 마스터 미리보기: 낚을 때마다 나옴(개수는 저장 안 함) */ || Math.random() < (K ? 0.08 : 0.05) || santaPity(e) + 1 >= SANTA_PITY),
         boxN = santaBoxes(e) + (gotBox && !santaInfo().preview ? 1 : 0);
       let yt =
-          Math.round((v.minCm + Math.random() * (v.maxCm - v.minCm)) * 10) / 10,
+          /* 스토리 크기 미션으로 걸린 물고기(_stMin)는 그 크기 이상 */
+          Math.round(((v._stMin ? Math.min(v.maxCm, Math.max(v.minCm, v._stMin)) : v.minCm) + Math.random() * (v.maxCm - (v._stMin ? Math.min(v.maxCm, Math.max(v.minCm, v._stMin)) : v.minCm))) * 10) / 10,
         Ji = 0.7 + 0.6 * ((yt - v.minCm) / Math.max(1, v.maxCm - v.minCm)),
         /* 판매가 등급 계수: 일반 1 · 고급 0.65 · 레어 0.45 · 에픽 0.35 · 전설·신화 0.3
            (예전엔 레어 이상만 0.35배라 고급이 레어보다 비쌌음 → 등급 순서대로 비싸게) */
@@ -31019,7 +31032,7 @@ Error generating stack: ` +
 {"lv": 22, "i": 1, "ch": 5, "c": "토성 개복치 200cm 이상", "d": {"t": "fcm", "f": ["토성 개복치"], "n": 200}, "l": "\"토성 개복치 고리가 바로 우주선 바퀴 모양이에요!\""},
 {"lv": 22, "i": 2, "ch": 5, "c": "통발 수확 10번 (열린 뒤)", "d": {"t": "tr", "n": 10, "s": 1}, "l": "\"통발에 부품이 쏙쏙 들어와요. 반은 고쳤어요!\""},
 {"lv": 22, "i": 3, "ch": 5, "c": "우주정거장 거북 (에픽)", "d": {"t": "fcnt", "f": ["우주정거장 거북"], "n": 1}, "l": "\"거북 등 위가 정거장이었어요! 근데… 꿀떡이가 없어요.\""},
-{"lv": 23, "i": 1, "ch": 5, "c": "Perfect 80회 (열린 뒤)", "d": {"t": "pf", "n": 80, "s": 1}, "l": "\"꿀떡이는 제 동료예요. 부드럽게 불러야 와요.\""},
+{"lv": 23, "i": 1, "ch": 5, "c": "Perfect 60회 (열린 뒤)", "d": {"t": "pf", "n": 60, "s": 1}, "l": "\"꿀떡이는 제 동료예요. 부드럽게 불러야 와요.\""},
 {"lv": 23, "i": 2, "ch": 5, "c": "은하 가오리 350cm 이상", "d": {"t": "fcm", "f": ["은하 가오리"], "n": 350}, "l": "\"가오리가 꿀떡이 냄새를 맡았대요! 은하수 저편이래요.\""},
 {"lv": 23, "i": 3, "ch": 5, "c": "보스 8번 처치 (열린 뒤)", "d": {"t": "boss", "n": 8, "s": 1}, "l": "\"황금 달팽이가 우주까지! 끓는 바다가 우주에도 새어 나와요.\""},
 {"lv": 24, "i": 1, "ch": 5, "c": "우주마을 도감 35종", "d": {"t": "zdex", "z": 5, "n": 35}, "l": "\"은하 바다가 다시 반짝여요. 거의 다 왔어요.\""},
@@ -31038,7 +31051,7 @@ Error generating stack: ` +
 {"lv": 28, "i": 2, "ch": 6, "c": "저승사자 상어 350cm 이상", "d": {"t": "fcm", "f": ["저승사자 상어"], "n": 350}, "l": "\"저승사자 상어도 등불이 필요하대. 무섭게 생겼지만 착해.\""},
 {"lv": 28, "i": 3, "ch": 6, "c": "유령마을 도감 35종", "d": {"t": "zdex", "z": 6, "n": 35}, "l": "\"유령들이 다 돌아왔어! 마을이 다시 북적여.\""},
 {"lv": 29, "i": 1, "ch": 6, "c": "유령선 고래 (전설)", "d": {"t": "fcnt", "f": ["유령선 고래"], "n": 1}, "l": "\"유령선이 다시 떠올랐다! 선장님 유령이 고맙대.\""},
-{"lv": 29, "i": 2, "ch": 6, "c": "Perfect 120회 (열린 뒤)", "d": {"t": "pf", "n": 120, "s": 1}, "l": "\"마지막 등불은 아주 조심스럽게 켜야 해.\""},
+{"lv": 29, "i": 2, "ch": 6, "c": "Perfect 90회 (열린 뒤)", "d": {"t": "pf", "n": 90, "s": 1}, "l": "\"마지막 등불은 아주 조심스럽게 켜야 해.\""},
 {"lv": 29, "i": 3, "ch": 6, "c": "고스트플래티 (신화)", "d": {"t": "fcnt", "f": ["고스트플래티"], "n": 1}, "l": "\"플래티야! 마지막 등불이 켜졌어. …저 멀리서 들리는 깔깔 웃음소리는 뭐지? 장난감들이 우는 소리 같아.\""},
 {"lv": 30, "i": 1, "ch": 7, "c": "종이접기 송사리 10마리", "d": {"t": "fcnt", "f": ["종이접기 송사리"], "n": 10}, "l": "\"어서 와! 태엽 축제 날인데 마을의 태엽이 다 멈췄어.\""},
 {"lv": 30, "i": 2, "ch": 7, "c": "태엽 각시붕어 3마리", "d": {"t": "fcnt", "f": ["태엽 각시붕어"], "n": 3}, "l": "\"태엽 각시붕어를 감아 주면 조금 움직이긴 해.\""},
@@ -31051,7 +31064,7 @@ Error generating stack: ` +
 {"lv": 32, "i": 1, "ch": 7, "c": "인형뽑기 문어 1마리", "d": {"t": "fcnt", "f": ["인형뽑기 문어"], "n": 1}, "l": "\"인형뽑기 문어가 반짝이는 걸 집었다 놓쳤대!\""},
 {"lv": 32, "i": 2, "ch": 7, "c": "펫 1마리 데려오기", "d": {"t": "pets", "n": 1}, "l": "\"축제엔 친구랑 같이 가야 재밌지.\""},
 {"lv": 32, "i": 3, "ch": 7, "c": "RC 늑대장어 (에픽)", "d": {"t": "fcnt", "f": ["RC 늑대장어"], "n": 1}, "l": "\"RC 늑대장어 리모컨이 열쇠 쪽을 가리켜!\""},
-{"lv": 32, "i": 4, "ch": 7, "c": "Perfect 150회 (열린 뒤)", "d": {"t": "pf", "n": 150, "s": 1}, "l": "\"장난감은 살살 다뤄야 안 부서져.\""},
+{"lv": 32, "i": 4, "ch": 7, "c": "Perfect 100회 (열린 뒤)", "d": {"t": "pf", "n": 100, "s": 1}, "l": "\"장난감은 살살 다뤄야 안 부서져.\""},
 {"lv": 33, "i": 1, "ch": 7, "c": "봉제공룡 상어 230cm 이상", "d": {"t": "fcm", "f": ["봉제공룡 상어"], "n": 230}, "l": "\"봉제공룡 배 속에서 태엽 소리가 들려!\""},
 {"lv": 33, "i": 2, "ch": 7, "c": "보스 12번 처치 (열린 뒤)", "d": {"t": "boss", "n": 12, "s": 1}, "l": "\"황금 달팽이가 태엽 기름을 다 마셔 버렸어!\""},
 {"lv": 33, "i": 3, "ch": 7, "c": "마술상자 잉어 (에픽)", "d": {"t": "fcnt", "f": ["마술상자 잉어"], "n": 1}, "l": "\"마술상자 안에 열쇠 그림자가… 진짜는 더 큰 녀석이 삼켰대.\""},
@@ -31071,7 +31084,7 @@ Error generating stack: ` +
 {"lv": 37, "i": 1, "ch": 8, "c": "빙수 눈꽃어 50cm 이상", "d": {"t": "fcm", "f": ["빙수 눈꽃어"], "n": 50}, "l": "\"디저트는 차갑게! 눈꽃어가 바다를 식혀 준대.\""},
 {"lv": 37, "i": 2, "ch": 8, "c": "스테이크 참치 (에픽)", "d": {"t": "fcnt", "f": ["스테이크 참치"], "n": 1}, "l": "\"메인 요리 재료 확보!\""},
 {"lv": 37, "i": 3, "ch": 8, "c": "수족관 가득 채우기", "d": {"t": "aqfull", "n": 1}, "l": "\"손님들이 구경할 어항도 차려야지.\""},
-{"lv": 37, "i": 4, "ch": 8, "c": "Perfect 180회 (열린 뒤)", "d": {"t": "pf", "n": 180, "s": 1}, "l": "\"칼질은 정확하게!\""},
+{"lv": 37, "i": 4, "ch": 8, "c": "Perfect 130회 (열린 뒤)", "d": {"t": "pf", "n": 130, "s": 1}, "l": "\"칼질은 정확하게!\""},
 {"lv": 38, "i": 1, "ch": 8, "c": "훠궈 꽃게 55cm 이상", "d": {"t": "fcm", "f": ["훠궈 꽃게"], "n": 55}, "l": "\"훠궈 꽃게가 그러는데, 뜨거운 물은 땅 밑 깊은 곳에서 올라온대.\""},
 {"lv": 38, "i": 2, "ch": 8, "c": "보스 14번 처치 (열린 뒤)", "d": {"t": "boss", "n": 14, "s": 1}, "l": "\"황금 달팽이가 대회 재료를 훔쳐 갔어!\""},
 {"lv": 38, "i": 3, "ch": 8, "c": "웨딩케이크 개복치 (에픽)", "d": {"t": "fcnt", "f": ["웨딩케이크 개복치"], "n": 1}, "l": "\"디저트 코스 완성!\""},
@@ -31212,6 +31225,69 @@ Error generating stack: ` +
       let t = s.l ?? (v.char === s.o ? s.a : s.b);
       return String(t ?? "").replace(/^"|"$/g, "").replace(/" "/g, " ");
     };
+  /* 스토리 물고기 잘 걸리게 (2026-12-23 밸런스): 지금 할 차례인 물고기 미션은 그 레벨 낚시의 30%(최대 60번 던지기) 안에 끝나도록
+     그 물고기가 따로 더 걸린다(크기 미션은 그 크기 이상으로). 기본 확률(GRADE_ODDS.base)로 계산, 시뮬레이션 기준 낚시 성공 85% · 잡동사니 10% */
+  var _stP = null;
+  function storyFishP() {
+    if (_stP) return _stP;
+    _stP = { p: {}, e: {} };
+    for (let z = 1; z <= 10; z++) {
+      let L = rs.filter((f) => f.zone === z),
+        gs = Xf.map((g, i) => ({ w: [45, 22, 13, 6, 3, 0.2][i] /* = GRADE_ODDS.base */, l: L.filter((f) => f.grade === g) })).filter((x) => x.l.length),
+        tw = gs.reduce((a, x) => a + x.w, 0);
+      for (let x of gs) {
+        let sw = x.l.reduce((a, f) => a + f.w, 0);
+        for (let f of x.l) _stP.p[f.id] = (x.w / tw) * (f.w / sw);
+      }
+      _stP.e[z] = L.reduce((a, f) => a + (_stP.p[f.id] ?? 0) * f.exp, 0);
+    }
+    return _stP;
+  }
+  const ST_FISH_PER_CAST = 0.85 * 0.9;
+  function storyBoostList(v) {
+    let out = [], P = storyFishP();
+    for (let L = 1; L <= Math.min(50, v?.lv ?? 1); L++) {
+      let s = storyCur(v, L);
+      if (!s || storyOk(v, s) || !["fcnt", "fcm", "fall", "fany", "fsum"].includes(s.d.t)) continue;
+      let z = topZone(L),
+        casts = gr(L) / (0.85 * (0.9 * (P.e[z] || 1) + 0.1 * 8)),
+        /* 목표: 그 레벨 낚시의 30% 안, 최대 60번 던지기(적당히 던지면 잡힘). 최소 20번 */
+        T = Math.min(60, Math.max(20, casts * 0.3)) * ST_FISH_PER_CAST,
+        fs = s.d.f.map((nm) => rs.find((f) => f.name === nm)).filter(Boolean),
+        left = Math.max(1, storyGoal(s) - storyVal(v, s));
+      if (s.d.t === "fcm") {
+        let f = fs[0], qs = Math.max(0, (f.maxCm - s.d.n) / Math.max(1, f.maxCm - f.minCm));
+        out.push({ f, q: Math.max(0, 1 / T - (P.p[f.id] ?? 0) * qs), min: s.d.n });
+      } else if (s.d.t === "fcnt" || s.d.t === "fall") {
+        for (let f of fs) if ((storyFs(v, f.name).count ?? 0) < s.d.n) out.push({ f, q: Math.max(0, s.d.n / T - (P.p[f.id] ?? 0)) });
+      } else {
+        let pAll = fs.reduce((a, f) => a + (P.p[f.id] ?? 0), 0), need = s.d.t === "fany" ? 1 : s.d.n;
+        let q = Math.max(0, need / T - pAll);
+        for (let f of fs) out.push({ f, q: q / fs.length });
+      }
+    }
+    return out;
+  }
+  function storyBoostPick(v) {
+    for (let b of storyBoostList(v)) {
+      if (b.f.zone !== v.zone || b.q <= 0) continue;
+      if (Math.random() < Math.min(0.5, b.q)) return b.min ? { ...b.f, _stMin: b.min } : b.f;
+    }
+    return null;
+  }
+  /* 펫 말풍선용 스토리 미션 한 줄: 받을 보상 → 지금 할 미션(진행 수) */
+  function storyHintLine(v) {
+    if (!v?.story) return null;
+    if (storyClaimN(v) > 0) return "스토리 보상 받을 수 있어! 📖 책 눌러 봐";
+    for (let L = 1; L <= Math.min(50, v.lv ?? 1); L++) {
+      let s = storyCur(v, L);
+      if (!s) continue;
+      let t = `다음 스토리: ${s.c.replace(/ \(열린 뒤\)$/, "")}`, val = storyVal(v, s), g = storyGoal(s);
+      if (g > 1 && !["combo", "bobberLv", "rod", "house"].includes(s.d.t)) t += ` (${Math.min(val, g)}/${g})`;
+      return fits3(t) ? t : `다음 스토리: ${STORY_CH[s.ch - 1]?.zone ?? ""} 이야기 계속!`;
+    }
+    return null;
+  }
   /* 스토리 경험치: 배율 없이 그대로 (만렙 바퀴 처리는 Yr 와 같음) */
   function storyGiveExp(v, M) {
     v.exp += M;
