@@ -16427,7 +16427,7 @@ Error generating stack: ` +
       10: { name: "지옥 미끼", price: 20000, c: { ol: "#5a1a0c", fill: "#ff7a3d", hi: "#ffd27a", seg: "#c2410c" } },
       7: { name: "토이 미끼", price: 15000, c: { ol: "#162d59", fill: "#3b82f6", hi: "#bae6fd", seg: "#1d4ed8" } },
     },
-    /* 레벨로 열린 가장 높은 마을 (퀘스트 미끼 보상은 서 있는 곳이 아니라 이 마을 미끼로 줌) */
+    /* 레벨로 열린 가장 높은 마을 (미션 미끼 보상은 서 있는 곳이 아니라 이 마을 미끼로 줌) */
     topZone = (lv) => os.filter((z) => (lv ?? 1) >= z.minLv).reduce((a, z) => Math.max(a, z.id), 1),
     /* 마을 도감 100% (그 마을 어종 전부 잡음) */
     zoneDexDone = (s, z) => rs.filter((f) => f.zone === z).every((f) => (s?.dex ?? []).includes(f.id)),
@@ -21579,7 +21579,7 @@ Error generating stack: ` +
         } catch {}
       storyFixBase(v);
       if (v.quest.date !== ms()) v.quest = Ug();
-      /* 오늘의 목표 물고기 퀘스트: 열린 마을의 에픽 이하 어종 중 하나, 하루 동안 고정 (전설·신화가 뽑혀 있던 예전 목표는 다시 뽑음) */
+      /* 오늘의 목표 물고기 미션: 열린 마을의 에픽 이하 어종 중 하나, 하루 동안 고정 (전설·신화가 뽑혀 있던 예전 목표는 다시 뽑음) */
       if (!["일반", "고급", "레어", "에픽"].includes(rs.find((f) => f.id === v.quest.target)?.grade) && !v.quest.targetCaught)
         v.quest.target = pickQuestFish(v.lv);
       if (!v.fishStats || !Object.keys(v.fishStats).length) {
@@ -22009,7 +22009,7 @@ Error generating stack: ` +
                     "펫 입양하고 싶다…",
                     "플래티는 말도 한다던데?!",
                     "달빛마을 브금이 그렇게 좋대!",
-                    "일일 퀘스트 놓치지 마!",
+                    "일일 미션 놓치지 마!",
                     "5콤보부터 피버 타임이 열린대!",
                     "핫타임 낚시터로 가볼까?",
                     "펫·수족관에서 귀여운 펫을 만나볼까?",
@@ -22052,7 +22052,7 @@ Error generating stack: ` +
       if (!e) return;
       window.FSound?.bgm(isBoss ? "boss" : e.zone);
     }, [e?.zone, isBoss, !!e]);
-    /* 사운드: 저장 값 변화로 레벨업·구매·퀘스트 보상 소리 */
+    /* 사운드: 저장 값 변화로 레벨업·구매·미션 보상 소리 */
     let sndPrev = H.useRef(null),
       [lvPop, setLvPop] = H.useState(null),
       [storyPop, setStoryPop] = H.useState(null) /* 스토리 보상 받은 뒤 팝업 */,
@@ -22235,7 +22235,7 @@ Error generating stack: ` +
         return ((v = requestAnimationFrame(M)), () => cancelAnimationFrame(v));
       }, []));
     let ws = e ? 14 + (upgLv("bagLv", e.bagLv) - 1) : 14,
-      /* 받을 퀘스트 보상 수: 일일 + 주간 상자 (홈 메뉴 빨간 점·퀘스트 항목 숫자) */
+      /* 받을 미션 보상 수: 일일 + 주간 상자 (홈 메뉴 빨간 점·미션 항목 숫자) */
       Zg = e
         ? ps.filter(
             (v) => v.get(e.quest, e) >= v.goal && !e.quest.claimed.includes(v.id),
@@ -23631,7 +23631,7 @@ Error generating stack: ` +
                                         onClick: () => (setTopMenu(!1), s("quest")),
                                         style: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, padding: "7px 10px", borderRadius: 10, background: "#fff", border: "1px solid #e8dcc4", fontSize: 12, fontWeight: 800, color: "#1d3a5f", whiteSpace: "nowrap" },
                                         children: [
-                                          r.jsxs("span", { style: { display: "inline-flex", alignItems: "center", gap: 6 }, children: [r.jsx("img", { src: Ot.quest, alt: "", style: { width: 18, height: 18, objectFit: "contain" } }), "퀘스트"] }),
+                                          r.jsxs("span", { style: { display: "inline-flex", alignItems: "center", gap: 6 }, children: [r.jsx("img", { src: Ot.quest, alt: "", style: { width: 18, height: 18, objectFit: "contain" } }), "미션"] }),
                                           Zg > 0 &&
                                             r.jsx("span", { style: { minWidth: 17, height: 17, padding: "0 5px", borderRadius: 999, background: "#ef4444", color: "#fff", fontSize: 10, fontWeight: 900, lineHeight: "17px", textAlign: "center" }, children: Zg }),
                                         ],
@@ -23832,7 +23832,7 @@ Error generating stack: ` +
                           }),
                       ],
                     }),
-                    /* 오른쪽: 우편함·어망·일일 퀘스트·랭킹·설정 아이콘 가로 줄(우측 정렬) */
+                    /* 오른쪽: 우편함·어망·일일 미션·랭킹·설정 아이콘 가로 줄(우측 정렬) */
                     r.jsxs("div", {
                       className: "relative mr-2.5 flex shrink-0 items-start",
                       style: { zIndex: topMenu ? 25 : 5, gap: "clamp(5px, 1.8vw, 8px)" /* 흰 원 간격 (2026-12-23 살짝 좁힘, 작은 폰 기준) */, marginRight: 14 /* 산타 GO 알약 오른쪽 끝 = 위 남색 바 오른쪽 끝 */ },
@@ -26029,7 +26029,7 @@ Error generating stack: ` +
               r.jsx("div", {
                 className:
                   "absolute inset-x-0 top-[45%] z-[12] flex justify-center px-6",
-                /* 알림은 퀘스트·상점 같은 창 위에도 보이게 (창 z 20 아래에 숨던 문제, 2026-12-21). 클릭은 통과 */
+                /* 알림은 미션·상점 같은 창 위에도 보이게 (창 z 20 아래에 숨던 문제, 2026-12-21). 클릭은 통과 */
                 style: { zIndex: 10000, pointerEvents: "none" },
                 children: r.jsx("div", {
                   className:
@@ -26301,7 +26301,7 @@ Error generating stack: ` +
       shop: "상점",
       mail: "우편함",
       bag: "어망",
-      quest: "퀘스트",
+      quest: "미션",
       story: "스토리",
       rank: "랭킹",
       settings: "설정",
@@ -28430,7 +28430,7 @@ Error generating stack: ` +
     {
       id: "update_hell_1221",
       title: "🔥 새 마을 3곳 & 만렙 Lv.50 대규모 업데이트!",
-      desc: "🗺️ 새 마을 3곳 오픈!\n 🍳 요리마을 (Lv.35) · 💎 보석마을 (Lv.40) · 🔥 지옥마을 (Lv.45)\n 🐟 물고기 대량 추가 (도감 420종) · 잡동사니 12종\n 😈 지옥마을 보스 '지옥돔'을 잡으면 불꽃 링 프레임\n\n🏅 만렙 Lv.50!\n 만렙 이후 경험치가 꽉 차면 🎁 피싱상자\n (특수 미끼 3 · 도감 미끼 3 · 의상 조각 3)\n ⭐ 레벨업 속도 약 30% 빨라짐\n\n🧺 통발 추가 (Lv.5부터)\n 미끼를 넣어 두면 물고기가 알아서 잡혀요\n\n📋 주간 미션 추가 (미션 8개 × 3단계, 보물상자 보상)\n🏆 매주 대어 대회 시작\n📖 도감 미끼 추가: 아직 못 잡은 물고기가 더 잘 나와요\n\n✨ 편의 개선\n ⏰ 핫타임 칩을 누르면 그 마을로 바로 이동\n 👀 핫타임에 다음 마을 미리 구경 낚시\n 🔴 퀘스트 보상이 생기면 빨간 점으로 알려드려요\n 🎒 가방 → 어망으로 이름 변경, 메뉴 그림 새 단장\n\n⚖️ 밸런스 조정\n 보스 보상 확률제로 변경 · 높은 마을 판매가·상점 가격 조정\n\n업데이트 기념 선물을 보내드려요! 🎣",
+      desc: "🗺️ 새 마을 3곳 오픈!\n 🍳 요리마을 (Lv.35) · 💎 보석마을 (Lv.40) · 🔥 지옥마을 (Lv.45)\n 🐟 물고기 대량 추가 (도감 420종) · 잡동사니 12종\n 😈 지옥마을 보스 '지옥돔'을 잡으면 불꽃 링 프레임\n\n🏅 만렙 Lv.50!\n 만렙 이후 경험치가 꽉 차면 🎁 피싱상자\n (특수 미끼 3 · 도감 미끼 3 · 의상 조각 3)\n ⭐ 레벨업 속도 약 30% 빨라짐\n\n🧺 통발 추가 (Lv.5부터)\n 미끼를 넣어 두면 물고기가 알아서 잡혀요\n\n📋 주간 미션 추가 (미션 8개 × 3단계, 보물상자 보상)\n🏆 매주 대어 대회 시작\n📖 도감 미끼 추가: 아직 못 잡은 물고기가 더 잘 나와요\n\n✨ 편의 개선\n ⏰ 핫타임 칩을 누르면 그 마을로 바로 이동\n 👀 핫타임에 다음 마을 미리 구경 낚시\n 🔴 미션 보상이 생기면 빨간 점으로 알려드려요\n 🎒 가방 → 어망으로 이름 변경, 메뉴 그림 새 단장\n\n⚖️ 밸런스 조정\n 보스 보상 확률제로 변경 · 높은 마을 판매가·상점 가격 조정\n\n업데이트 기념 선물을 보내드려요! 🎣",
       from: "12-21",
       until: "12-28",
       untilLabel: "12월 28일까지",
@@ -30323,7 +30323,7 @@ Error generating stack: ` +
                   ...(otherBaits ? restZones.map(renderBaitCard) : []),
                 ];
               })(),
-              /* 상점 무료 미끼는 뺌: 출석 퀘스트(초보 미끼 +5)와 겹침 */
+              /* 상점 무료 미끼는 뺌: 출석 미션(초보 미끼 +5)와 겹침 */
               /* 특수 미끼 판매: 2개 = 15,000코인 (2026-12-20 10,000→15,000). 보너스를 다 쌓고 4번 낚시터에서 조건까지 맞춰도 한 번에 더 버는 코인이 약 4,900이라,
                  사서 쓰면 코인은 늘 손해(신화 확률을 사는 아이템) */
               /* 특수 미끼 · 도감 미끼 나란히 (도감 미끼 10개 15,000 = 1개 1,500: 일반 미끼보다 비싸게 해서 남는 코인을 쓰는 용도) */
@@ -30578,7 +30578,7 @@ Error generating stack: ` +
             children: [
               r.jsxs("p", {
                 className: "text-[12px] font-bold text-slate-500",
-                children: ["보유 의상 조각 ", t.pieces, "개 · 일일 퀘스트 완료·보스 처치로 획득"],
+                children: ["보유 의상 조각 ", t.pieces, "개 · 일일 미션 완료·보스 처치로 획득"],
               }),
               wsKind === "wing" && fs.map((y) => {
                 let soon = !1,
@@ -30973,7 +30973,7 @@ Error generating stack: ` +
   }
 
   /* ============================================================
-   * 일일 퀘스트 데이터와 화면
+   * 일일 미션 데이터와 화면
    * ============================================================ */
   /* 열린 마을(레벨 기준)의 에픽 이하 어종 중 하나를 고름 (전설·신화 제외) */
   function pickQuestFish(lv) {
@@ -30981,7 +30981,7 @@ Error generating stack: ` +
       l = rs.filter((f) => f.zone <= top && f.grade !== "신화" && f.grade !== "전설");
     return l[Math.floor(Math.random() * l.length)]?.id ?? null;
   }
-  /* 목표 물고기 퀘스트의 마을 (목표가 없으면 열린 가장 높은 마을) */
+  /* 목표 물고기 미션의 마을 (목표가 없으면 열린 가장 높은 마을) */
   function questZone(s) {
     return rs.find((f) => f.id === s?.quest?.target)?.zone ?? topZone(s?.lv);
   }
@@ -31033,7 +31033,7 @@ Error generating stack: ` +
 
   /* ============================================================
    * 성장 미션 (2026-12-23): 처음 시작한 유저용 1회성 단계 미션. 순서대로 하나씩, 보상 받으면 다음 단계.
-   * 진행은 저장 값에 이미 있는 기록으로 판단하고, 저장에는 받은 단계 수(grow.n)만 둔다. 다 받으면 퀘스트 창의 '성장' 탭이 사라짐
+   * 진행은 저장 값에 이미 있는 기록으로 판단하고, 저장에는 받은 단계 수(grow.n)만 둔다. 다 받으면 미션 창의 '성장' 탭이 사라짐
    * ============================================================ */
   const growCatch = (v) => Object.values(v?.perChar ?? {}).reduce((a, c) => a + (c?.catches ?? 0), 0),
     growSold = (v) => Object.values(v?.perChar ?? {}).reduce((a, c) => a + (c?.coins ?? 0), 0),
@@ -31042,7 +31042,7 @@ Error generating stack: ` +
       { name: "어망에서 물고기 팔기", goal: 1, get: (v) => (growSold(v) > 0 ? 1 : 0), label: (v) => `${BAIT[topZone(v.lv)]?.name ?? "미끼"} +10`, give: (v) => (v.baits = { ...v.baits, [topZone(v.lv)]: baitOf(v, topZone(v.lv)) + 10 }) },
       { name: "장비 1번 강화하기", goal: 1, get: (v) => ((v.rod ?? 1) > 1 || (v.bobberLv ?? 1) > 1 || (v.bagLv ?? 1) > 1 || (v.house ?? 1) > 1 ? 1 : 0), label: () => "코인 +1,000", give: (v) => (v.coins += 1000) },
       { name: "수족관에 물고기 넣기", goal: 1, get: (v) => ((v.aquarium?.length ?? 0) > 0 ? 1 : 0), label: () => "특수 미끼 +1", give: (v) => (v.specialBait = (v.specialBait ?? 0) + 1) },
-      { name: "일일 퀘스트 보상 받기", goal: 1, get: (v) => ((v.quest?.claimed?.length ?? 0) > 0 ? 1 : 0), label: () => "코인 +1,000", give: (v) => (v.coins += 1000) },
+      { name: "일일 미션 보상 받기", goal: 1, get: (v) => ((v.quest?.claimed?.length ?? 0) > 0 ? 1 : 0), label: () => "코인 +1,000", give: (v) => (v.coins += 1000) },
       { name: "보스 1번 처치하기", goal: 1, get: (v) => Math.min(v.bossKills ?? 0, 1), label: () => "특수 미끼 +2", give: (v) => (v.specialBait = (v.specialBait ?? 0) + 2) },
       { name: "레벨 5 달성하기", goal: 5, get: (v) => Math.min(v.lv ?? 1, 5), label: () => "코인 +2,000", give: (v) => (v.coins += 2000) },
       { name: "칭호 장착하기 (업적 칭호)", goal: 1, get: (v) => (v.titleOverride && !isCostumeTitle(v.titleOverride) ? 1 : 0), label: () => "의상 조각 +1", give: (v) => (v.pieces = (v.pieces ?? 0) + 1) },
@@ -31720,7 +31720,7 @@ Error generating stack: ` +
       { id: "pf", name: "Perfect 판정", unit: "회", steps: [100, 300, 600], pts: 10, get: (w) => w.pf ?? 0 },
       { id: "bs", name: "보스 처치", unit: "번", steps: [3, 7, 12], pts: 15, get: (w) => w.bs ?? 0 },
       { id: "tr", name: "통발 수확", unit: "번", steps: [10, 30, 60], pts: 10, get: (w) => w.tr ?? 0 },
-      { id: "dq", name: "일일 퀘스트 전부 완료", unit: "일", steps: [2, 4, 6], pts: 15, get: (w) => (w.dq ?? []).length },
+      { id: "dq", name: "일일 미션 전부 완료", unit: "일", steps: [2, 4, 6], pts: 15, get: (w) => (w.dq ?? []).length },
     ],
     WQ_BOX = [
       { at: 40, label: (v) => `${BAIT[topZone(v.lv)]?.name ?? "미끼"} 20개`, give: (v) => (v.baits = { ...v.baits, [topZone(v.lv)]: baitOf(v, topZone(v.lv)) + 20 }) },
@@ -31847,7 +31847,7 @@ Error generating stack: ` +
       i = ps.filter((s) => n.claimed.includes(s.id)).length;
     function l(s) {
       (e((o) => {
-        /* 출석 미끼는 초보 미끼. 목표 물고기 퀘스트 미끼는 그 물고기가 사는 마을 미끼 */
+        /* 출석 미끼는 초보 미끼. 목표 물고기 미션 미끼는 그 물고기가 사는 마을 미끼 */
         if ((o.quest.claimed.push(s), s === "login")) o.baits[1] = baitOf(o, 1) + 5;
         if (s === "catch5") o.coins += 1000;
         if (s === "rare1") o.specialBait += 1;
@@ -31862,7 +31862,7 @@ Error generating stack: ` +
       }),
         a(
           i + 1 >= ps.length
-            ? "오늘의 퀘스트 전부 완료 · 의상 조각 1개 획득!"
+            ? "오늘의 미션 전부 완료 · 의상 조각 1개 획득!"
             : "보상 수령!",
         ));
     }
@@ -31873,7 +31873,7 @@ Error generating stack: ` +
       children: tabList.map(([k, nm]) =>
         r.jsxs("button", {
           type: "button",
-          "aria-label": `${nm} 퀘스트`,
+          "aria-label": `${nm} 미션`,
           onClick: () => setQTab(k),
           className: "relative",
           style: { minHeight: 0, padding: "7px 0", borderRadius: 12, fontWeight: 900, fontSize: 13, background: qTab === k ? "#fff" : "transparent", color: qTab === k ? "#1e3a8a" : "#64748b", boxShadow: qTab === k ? "0 1px 3px rgba(15,40,80,.18)" : "none" },
