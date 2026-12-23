@@ -21257,6 +21257,8 @@ Error generating stack: ` +
       bigMail: null,
       bigLastWeek: null,
       bigLastPos: null,
+      rankLastScore: null /* 주간 보스 점수 (정산 우편에 씀) */,
+      bigLastCm: null /* 주간 대어 기록 cm (정산 우편에 씀) */,
       weeklyCombo: 0,
       weeklyRankWeek: currentRankWeek(),
       emperorFrame: !1,
@@ -22138,6 +22140,8 @@ Error generating stack: ` +
         staleTime: 45000,
       }),
       curLvRank = rankQ.data?.players?.find((p) => p.is_me)?.rank ?? null,
+      /* 내 이번 주 보스 점수 (서버 랭킹 기준). 정산 우편에 '몇 점으로 몇 위'를 쓰려고 순위와 함께 저장 */
+      curLvScore = rankQ.data?.players?.find((p) => p.is_me)?.boss_score ?? null,
       /* 주간 대어 대회 내 순위 (기록이 있을 때만) */
       bigQ = Ys({
         queryKey: ["ranking", "big"],
@@ -22147,6 +22151,7 @@ Error generating stack: ` +
       }),
       bigMe = bigQ.data?.players?.find((p) => p.is_me),
       curBigRank = bigMe && Number(bigMe.big_cm) > 0 ? bigMe.rank : null,
+      curBigCm = bigMe && Number(bigMe.big_cm) > 0 ? Number(bigMe.big_cm) : null,
       [rankChanged, setRankChanged] = H.useState(!1);
     H.useEffect(() => {
       if (e) {
@@ -22181,41 +22186,43 @@ Error generating stack: ` +
       } catch {}
       if (e) {
         let wk = currentRankWeek();
-        if (e.rankLastWeek !== wk || e.rankLastLvPos !== curLvRank) {
+        if (e.rankLastWeek !== wk || e.rankLastLvPos !== curLvRank || (curLvScore != null && e.rankLastScore !== curLvScore)) {
           let settledWin = e.rankLastWeek != null && e.rankLastWeek < wk && e.rankLastLvPos >= 1 && e.rankLastLvPos <= 3,
             settledLose = e.rankLastWeek != null && e.rankLastWeek < wk && !(e.rankLastLvPos >= 1 && e.rankLastLvPos <= 3);
           Dt((Z) => {
             if (settledWin) {
               /* 왕관 프레임은 우편으로 지급: 우편함에서 받으면 이번 주 동안 사용 */
-              Z.rankMail = { week: wk, pos: e.rankLastLvPos };
+              Z.rankMail = { week: wk, pos: e.rankLastLvPos, score: e.rankLastScore ?? null };
             } else if (settledLose) {
               Z.rankCrown = !1;
               if (Z.frame === "frame_crown") Z.frame = "frame_basic";
             }
             Z.rankLastWeek = wk;
             Z.rankLastLvPos = curLvRank;
+            if (curLvScore != null) Z.rankLastScore = curLvScore;
             return Z;
           });
-          if (settledWin) Se(`🏆 주간 보스 랭킹 ${e.rankLastLvPos}위! 우편함에서 랭킹 왕관 프레임을 받아요`);
+          if (settledWin) Se(`🏆 주간 보스 랭킹 ${e.rankLastLvPos}위${e.rankLastScore != null ? ` (${e.rankLastScore}점)` : ""}! 우편함에서 랭킹 왕관 프레임을 받아요`);
           if (settledLose && e.rankCrown) Se("👑 보스 랭킹 4위 이하로 밀려 랭킹 왕관 프레임이 잠겼어요");
         }
       }
-    }, [curLvRank, l, e?.weeklyBossScore]);
+    }, [curLvRank, curLvScore, l, e?.weeklyBossScore]);
     /* 주간 대어 대회 정산: 지난주 마지막으로 본 순위가 1~3위면 이번 주 우편으로 특수 미끼 */
     H.useEffect(() => {
       if (!e || !bigQ.isSuccess) return;
       let wk = currentRankWeek();
-      if (e.bigLastWeek === wk && e.bigLastPos === curBigRank) return;
+      if (e.bigLastWeek === wk && e.bigLastPos === curBigRank && (curBigCm == null || e.bigLastCm === curBigCm)) return;
       let win = e.bigLastWeek != null && e.bigLastWeek < wk && e.bigLastPos >= 1 && e.bigLastPos <= 3,
         pos = e.bigLastPos;
       Dt((Z) => {
-        if (win) Z.bigMail = { week: wk, pos };
+        if (win) Z.bigMail = { week: wk, pos, cm: e.bigLastCm ?? null };
         Z.bigLastWeek = wk;
         Z.bigLastPos = curBigRank;
+        Z.bigLastCm = curBigCm;
         return Z;
       });
-      if (win) Se(`🐟 주간 대어 대회 ${pos}위! 우편함에서 특수 미끼를 받아요`);
-    }, [bigQ.isSuccess, curBigRank, !!e]);
+      if (win) Se(`🐟 주간 대어 대회 ${pos}위${e.bigLastCm ? ` (${e.bigLastCm}cm)` : ""}! 우편함에서 특수 미끼를 받아요`);
+    }, [bigQ.isSuccess, curBigRank, curBigCm, !!e]);
     /* 피싱상자(만렙 뒤 1바퀴마다) 받으면 알림 */
     const boxSeen = H.useRef(null);
     H.useEffect(() => {
@@ -28112,7 +28119,7 @@ Error generating stack: ` +
     return {
       id: "rank_crown_" + rm.week,
       title: `🏆 주간 보스 랭킹 ${rm.pos}위 달성!`,
-      desc: `지난주(${md(wkStart - 7 * 86400000)}~${md(wkStart - 86400000).replace(/^\d+월 /, "")}) 주간 보스 랭킹 ${rm.pos}위를 달성했어요.\n축하 선물로 랭킹 왕관 프레임을 보내드려요.`,
+      desc: `지난주(${md(wkStart - 7 * 86400000)}~${md(wkStart - 86400000).replace(/^\d+월 /, "")}) 주간 보스 랭킹 ${rm.score != null ? `${rm.score}점으로 ` : ""}${rm.pos}위를 달성했어요.\n축하 선물로 랭킹 왕관 프레임을 보내드려요.`,
       untilLabel: `${md(wkStart + 6 * 86400000)}(일)까지`,
       untilMs: kstDayEnd(wkStart + 6 * 86400000),
       crownWeek: rm.week,
@@ -28127,7 +28134,7 @@ Error generating stack: ` +
     return {
       id: "rank_big_" + rm.week,
       title: `🐟 주간 대어 대회 ${rm.pos}위 달성!`,
-      desc: `지난주(${md(wkStart - 7 * 86400000)}~${md(wkStart - 86400000).replace(/^\d+월 /, "")}) 대어 대회(${bf.name})에서 ${rm.pos}위를 했어요.\n축하 선물로 특수 미끼 ${n}개를 보내드려요.`,
+      desc: `지난주(${md(wkStart - 7 * 86400000)}~${md(wkStart - 86400000).replace(/^\d+월 /, "")}) 대어 대회(${bf.name})에서 ${rm.cm ? `${rm.cm}cm로 ` : ""}${rm.pos}위를 했어요.\n축하 선물로 특수 미끼 ${n}개를 보내드려요.`,
       untilLabel: `${md(wkStart + 6 * 86400000)}(일)까지`,
       untilMs: kstDayEnd(wkStart + 6 * 86400000),
       specialBait: n,
