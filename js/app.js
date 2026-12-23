@@ -21266,6 +21266,7 @@ Error generating stack: ` +
       allClaimed: !1,
     }),
     sd = () => ({
+      bornAt: Date.now() /* 캐릭터 만든 시각: 이보다 먼저 보낸 전체 우편은 안 보임 */,
       zoneMig91: 1 /* 새 저장은 이벤트 마을 번호 옮기기 필요 없음 */,
       char: "hayoung",
       lv: 1,
@@ -21553,6 +21554,8 @@ Error generating stack: ` +
               if (fe) for (let cat of Object.keys(fe)) delete fe[cat];
             }
           }
+          /* 만든 시각 기록이 없는 예전 저장은 0 = 우편 전부 그대로 받음 */
+          if (M.bornAt === void 0) v.bornAt = 0;
           /* 성장 미션 (2026-12-23, 한 번만): 예전 저장은 Lv.10 이상이면 이미 다 한 것으로, 그 아래는 1단계부터 */
           if (!M.grow) v.grow = { n: v.lv >= 10 ? 10 : 0 };
           /* 스토리 (2026-12-23, 한 번만): 지금 레벨보다 아래 스토리는 보상 없이 완료, 지금 레벨부터 진행 */
@@ -28527,11 +28530,17 @@ Error generating stack: ` +
     if (left < 86400000) return `${Math.floor(left / 3600000)}시간 남음`;
     return `${Math.floor(left / 86400000)}일 남음`;
   }
+  /* 우편 보낸 시각(한국 시간): from 날짜의 fromHour 시(없으면 0시) */
+  function mailSentAt(m) {
+    let k = new Date(Date.now() + 32400000),
+      [mm, dd] = m.from.split("-").map(Number);
+    return Date.UTC(k.getUTCFullYear() - (mm > k.getUTCMonth() + 1 ? 1 : 0), mm - 1, dd, m.fromHour ?? 0) - 32400000;
+  }
   function activeMails(t) {
     let md = new Date(Date.now() + 32400000).toISOString().slice(5, 10),
       hr = Number(new Date(Date.now() + 32400000).toISOString().slice(11, 13)),
       /* fromHour: 첫날 이 시각(한국 시간)부터 보임 */
-      l = MAIL_LIST.filter((m) => md >= m.from && md <= m.until && !(m.fromHour && md === m.from && hr < m.fromHour));
+      l = MAIL_LIST.filter((m) => md >= m.from && md <= m.until && !(m.fromHour && md === m.from && hr < m.fromHour) && (t?.bornAt ?? 0) <= mailSentAt(m)); /* 보낸 뒤에 만든 캐릭터는 못 받음 (2026-12-23) */
     if (t?.bigMail && t.bigMail.week === currentRankWeek()) l = [bigPrizeMail(t.bigMail), ...l];
     return t?.rankMail && t.rankMail.week === currentRankWeek() ? [rankCrownMail(t.rankMail), ...l] : l;
   }
