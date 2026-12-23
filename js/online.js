@@ -366,7 +366,7 @@
       return null;
     }
   };
-  // 수족관 마실 — { picks: 추천 5곳, favs: 단골 }. favIds: 내 저장의 단골 id 목록
+  // 수족관 마실 — { picks: 추천 5곳, favs: 이웃 }. favIds: 내 저장의 이웃 id 목록
   api.getAquariumVisits = async function (favIds) {
     var res = await sb.rpc("get_aquarium_visits", { fav_ids: favIds || [] });
     if (res.error) throw new Error(res.error.message || "목록을 불러오지 못했어요");

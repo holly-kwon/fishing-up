@@ -21346,7 +21346,7 @@ Error generating stack: ` +
       story: { done: [], b: {} },
       storyIntro: 0 /* 처음 시작 팝업(등대지기 할아버지) 봤는지 */,
       st: {},
-      /* 단골 수족관: 계정 id 최대 20개 (supabase/aquarium_visit.sql 이 이 목록으로 불러옴) */
+      /* 이웃 수족관: 계정 id 최대 20개 (supabase/aquarium_visit.sql 이 이 목록으로 불러옴) */
       favAq: [],
       quest: Ug(),
     }),
@@ -21832,7 +21832,7 @@ Error generating stack: ` +
     comboDt.current = Dt;
     /* 스토리 누적 기록 올리기 (수족관 구경·좋아요·방명록처럼 저장 함수가 없는 화면에서 씀) */
     window.FStoryBump = (k) => comboDt.current((v) => stInc(v, k));
-    /* 단골 수족관: 남의 수족관 화면은 저장 함수를 안 받으므로 여기로 읽고 바꿈 */
+    /* 이웃 수족관: 남의 수족관 화면은 저장 함수를 안 받으므로 여기로 읽고 바꿈 */
     window.FFavAq = {
       list: Array.isArray(e?.favAq) ? e.favAq : [],
       toggle: (id) =>
@@ -27209,7 +27209,7 @@ Error generating stack: ` +
   }
 
   /* ============================================================
-   * 수족관 마실 (2026-12-23): 추천 수족관 5곳 / 단골 — supabase/aquarium_visit.sql 의 get_aquarium_visits
+   * 수족관 마실 (2026-12-23): 추천 수족관 5곳 / 이웃 — supabase/aquarium_visit.sql 의 get_aquarium_visits
    * 구경 중 '다음 집' 은 지금 탭 목록 순서대로 넘어간다
    * ============================================================ */
   const FAV_AQ_MAX = 20,
@@ -27217,7 +27217,7 @@ Error generating stack: ` +
   function AquaVisitSheet({ say, viewerTitle, onClose }) {
     let guest = !!window.FOnline?.isGuest,
       favIds = window.FFavAq?.list ?? [],
-      [tab, setTab] = H.useState("picks"),
+      [tab, setTab] = H.useState("favs"),
       [data, setData] = H.useState(null),
       [state, setState] = H.useState(guest ? "guest" : "load") /* load | ok | err | guest */,
       [dm, setDm] = H.useState(null) /* 1:1 대화를 연 이웃 */,
@@ -27292,7 +27292,7 @@ Error generating stack: ` +
             }),
             r.jsx("div", {
               style: { display: "flex", gap: 6 },
-              children: [["picks", "추천"], ["favs", `이웃 ${favIds.length}/${FAV_AQ_MAX}`]].map(([k, label]) =>
+              children: [["favs", `이웃 ${favIds.length}/${FAV_AQ_MAX}`], ["picks", "추천이웃"]].map(([k, label]) =>
                 r.jsx("button", { type: "button", "aria-pressed": tab === k, onClick: () => setTab(k), style: { position: "relative", flex: 1, minHeight: 0, padding: "8px 0", borderRadius: 999, background: tab === k ? "#2a3c5e" : "#fff", border: `1.5px solid ${tab === k ? "#2a3c5e" : "#e2cba0"}`, color: tab === k ? "#fff" : "#475569", fontSize: 13, fontWeight: 800 }, children: [label, k === "favs" && r.jsx(ld, { count: dmUnread(dmList) }, "n")] }, k),
               ),
             }),
@@ -27304,7 +27304,7 @@ Error generating stack: ` +
                 : state === "load" ? note("이웃을 찾는 중…")
                 : state === "err" ? note("목록을 불러오지 못했어요. 잠시 후 다시 열어주세요.")
                 : list.length ? list.map(row)
-                : note(tab === "picks" ? "아직 놀러 갈 수족관이 없어요" : "구경 중에 ☆ 이웃을 누르면 여기에 모여요"),
+                : note(tab === "picks" ? "아직 놀러 갈 수족관이 없어요" : "아직 이웃이 없어요. 추천이웃을 구경하면서 ☆ 이웃을 누르면 여기에 모여요"),
             }),
             tab === "picks" && state === "ok" && picks.length > 0 &&
               r.jsx("button", { type: "button", onClick: load, style: { alignSelf: "center", minHeight: 0, padding: "6px 14px", borderRadius: 999, background: "#fff", border: "1.5px solid #e2cba0", color: "#475569", fontSize: 12, fontWeight: 800 }, children: "다른 이웃 보기" }),
