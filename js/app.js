@@ -31442,7 +31442,6 @@ Error generating stack: ` +
                 r.jsxs("div", {
                   style: { marginTop: 12, display: "flex", flexDirection: "column", gap: 7 },
                   children: [
-                    sellB.length > rareB.length && r.jsx(Qt, { ariaLabel: "빼고 팔기", className: "w-full py-2 text-[14px]", onClick: () => doSell(2), children: `빼고 팔기 (${sellB.length - rareB.length}마리)` }),
                     r.jsx(Qt, { ariaLabel: "다 팔기", tone: "amber", className: "w-full py-2 text-[14px]", onClick: () => doSell(mx), children: `다 팔기 (${sellB.length}마리)` }),
                     r.jsx("button", { type: "button", onClick: () => setAsk(!1), style: { minHeight: 0, height: 34, background: "none", border: 0, fontSize: 13, fontWeight: 800, color: "#8a7a5c" }, children: "취소" }),
                   ],
