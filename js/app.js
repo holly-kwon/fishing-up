@@ -21402,7 +21402,12 @@ Error generating stack: ` +
       /* 지금 서 있는 이벤트 마을(91 산타·92 새해)에 맞춰 이벤트 이름·그림을 고르게 */
       _evCur = (EV_CUR = e?.zone ?? 0),
       [n, i] = H.useState("idle"),
-      [l, s] = H.useState(null),
+      [l, openWin] = H.useState(null),
+      /* 창 열기: 튜토리얼에서 아직 안 열린 기능이면 안내만 */
+      s = (x) => {
+        let k = typeof x === "string" ? featLock(e, x) : null;
+        k ? Se(k) : openWin(x);
+      },
       [o, c] = H.useState("bait") /* 상점 첫 탭 = 미끼 */,
       [u, d] = H.useState("angry"),
       [bossFlash, setBossFlash] = H.useState(null),
@@ -22239,7 +22244,7 @@ Error generating stack: ` +
       }, []));
     let ws = e ? 14 + (upgLv("bagLv", e.bagLv) - 1) : 14,
       /* 받을 미션 보상 수: 일일 + 주간 상자 (홈 메뉴 빨간 점·미션 항목 숫자) */
-      Zg = e
+      Zg = e && !featLock(e, "quest")
         ? ps.filter(
             (v) => v.get(e.quest, e) >= v.goal && !e.quest.claimed.includes(v.id),
           ).length + wqClaimN(e) + (growCanClaim(e) ? 1 : 0)
@@ -22379,6 +22384,7 @@ Error generating stack: ` +
     /* 튜토리얼 '도감 열어 보기' */
     H.useEffect(() => {
       if (l === "dex" && storyOpenNeed(e, "dex")) Dt((v) => stInc(v, "op_dex"));
+      if (l === "rank" && storyOpenNeed(e, "rank")) Dt((v) => stInc(v, "op_rank"));
     }, [l, !!e]);
     let tutBtn = e && l == null ? storyTutBtn(e) : null;
     /* 알림을 물고기 카드 바로 위에 붙임 (카드 위 등급 리본 13px + 간격 8px). 카드가 닫혀도 그 자리에 둠 */
@@ -23085,6 +23091,7 @@ Error generating stack: ` +
         i("result"));
     }
     function ob() {
+      if (featLock(e, "boss")) return Se(featLock(e, "boss"));
       if (!isLocalTest && e.bossGauge < 20) {
         Se("물고기 20마리를 낚으면 보스를 소환할 수 있어요!");
         return;
@@ -23704,9 +23711,10 @@ Error generating stack: ` +
                                       r.jsxs("button", {
                                         type: "button",
                                         onClick: () => (setTopMenu(!1), s("quest")),
-                                        style: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, padding: "7px 10px", borderRadius: 10, background: "#fff", border: "1px solid #e8dcc4", fontSize: 12, fontWeight: 800, color: "#1d3a5f", whiteSpace: "nowrap" },
+                                        style: { ...(featLock(e, "quest") ? { opacity: 0.55 } : {}), display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, padding: "7px 10px", borderRadius: 10, background: "#fff", border: "1px solid #e8dcc4", fontSize: 12, fontWeight: 800, color: "#1d3a5f", whiteSpace: "nowrap" },
                                         children: [
                                           r.jsxs("span", { style: { display: "inline-flex", alignItems: "center", gap: 6 }, children: [r.jsx("img", { src: Ot.quest, alt: "", style: { width: 18, height: 18, objectFit: "contain" } }), "미션"] }),
+                                          featLock(e, "quest") && r.jsx("span", { "aria-hidden": !0, children: "🔒" }),
                                           Zg > 0 &&
                                             r.jsx("span", { style: { minWidth: 17, height: 17, padding: "0 5px", borderRadius: 999, background: "#ef4444", color: "#fff", fontSize: 10, fontWeight: 900, lineHeight: "17px", textAlign: "center" }, children: Zg }),
                                         ],
@@ -23818,7 +23826,7 @@ Error generating stack: ` +
                           ],
                         }),
                         /* 핫타임 칩: 깜빡일 때(핫타임 중)만 누르면 그 마을로 바로 이동. 다음 핫타임 안내는 알림만 */
-                        e.zone !== hotZone.zone &&
+                        !featLock(e, "spot") && e.zone !== hotZone.zone &&
                           r.jsx(hotZone.on ? "button" : "div", {
                             ...(hotZone.on
                               ? {
@@ -23870,7 +23878,7 @@ Error generating stack: ` +
                                 : `${hotZone.type === "rare" ? "🔥" : "💰"} 핫타임: ${os.find((z) => z.id === hotZone.zone)?.name ?? ""} (${hotZone.leftTxt})`
                               : `⏰ 핫타임 ${hotZone.waitTxt} 뒤 · ${os.find((z) => z.id === hotZone.nextZone)?.name ?? ""}${hotZone.nextZone > openTopZone(e) ? "👀" : hotZone.type === "rare" ? "🔥" : "💰"}`, /* 구경 핫타임(직접 못 연 다음 마을, 마스터 포함)은 마을 이름 뒤에 👀 */
                           }),
-                        e.zone === hotZone.zone &&
+                        !featLock(e, "spot") && e.zone === hotZone.zone &&
                           r.jsx("div", {
                             className: "font-sans",
                             style: {
@@ -23960,14 +23968,14 @@ Error generating stack: ` +
                           className: "relative flex min-h-0 items-center justify-center rounded-full",
                           style: { ...ln, width: 36, height: 36 },
                           children: [
-                            r.jsx("img", { src: Ot.rank, alt: "", className: "object-contain", style: { width: 22, height: 22 } }),
+                            r.jsx("img", { src: Ot.rank, alt: "", className: "object-contain", style: { width: 22, height: 22, ...(featLock(e, "rank") ? { opacity: 0.45, filter: "grayscale(1)" } : {}) } }),
                             /* 어망·통발처럼 아래 알약 (2026-12-22) */
                             r.jsx("span", {
                               className:
                                 "absolute left-1/2 rounded-full bg-[#0d2a50] px-1.5 font-sans text-[10px] font-bold whitespace-nowrap text-white", style: { transform: "translateX(-50%)" /* 옛 삼성 브라우저는 translate 속성을 몰라서 클래스 대신 transform */, top: 33, height: 15, lineHeight: 1, display: "flex", alignItems: "center", paddingTop: 1 } /* 글씨 세로 가운데 (줌 걸린 폰에서 어긋나던 것) */,
                               children: "랭킹",
                             }),
-                            r.jsx(ld, { count: rankChanged ? 1 : 0 }),
+                            featLock(e, "rank") ? r.jsx(LockMark, { style: { right: 0, bottom: 2 } }) : r.jsx(ld, { count: rankChanged ? 1 : 0 }),
                           ],
                         }),
                         /* 이벤트 버튼: 흰 원 안 그림 + 아래 알약, 아이콘 줄 맨 오른쪽. 크기 변화 없이 깜빡임만 (2026-12-22) */
@@ -25173,7 +25181,7 @@ Error generating stack: ` +
                     ? r.jsxs("button", {
                         "aria-label": "보스전",
                         onClick: () => (n === "idle" || n === "result") && ob(),
-                        className: full ? "boss-ready" : void 0,
+                        className: full && !featLock(e, "boss") ? "boss-ready" : void 0,
                         style: {
                           ...round,
                           background: ring(full ? "#ffd23e" : "#f5b301", pct * 360),
@@ -25191,7 +25199,7 @@ Error generating stack: ` +
                               style: { width: "106%", maxWidth: "none", marginTop: 2, filter: full ? void 0 : "saturate(.75)" },
                             }),
                           }),
-                          badge(full ? "!" : `${e.bossGauge}`, full ? "#e0483e" : "#0d2f63"),
+                          featLock(e, "boss") ? badge("🔒", "#0d2f63") : badge(full ? "!" : `${e.bossGauge}`, full ? "#e0483e" : "#0d2f63"),
                         ],
                       })
                     : spacer,
@@ -26226,7 +26234,7 @@ Error generating stack: ` +
                 "aria-pressed": l === v,
                 onClick: () => {
                   let X = l === v ? null : v;
-                  if ((s(X), X === "dex"))
+                  if ((s(X), X === "dex" && !featLock(e, X)))
                     Dt(
                       (B) => ((B.dexSeen = B.dex.length + B.junkDex.length), B),
                     );
@@ -26242,9 +26250,9 @@ Error generating stack: ` +
                         src: O,
                         alt: "",
                         className: "object-contain",
-                        style: { width: 28, height: 28 },
+                        style: { width: 28, height: 28, ...(featLock(e, v) ? { opacity: 0.4, filter: "grayscale(1)" } : {}) },
                       }),
-                      r.jsx(ld, { count: Ig[v] ?? 0 }),
+                      featLock(e, v) ? r.jsx(LockMark, {}) : r.jsx(ld, { count: Ig[v] ?? 0 }),
                     ],
                   }),
                   r.jsx("span", {
@@ -26300,7 +26308,7 @@ Error generating stack: ` +
               l === "mail" && r.jsx(MailModal, { s: e, update: Dt, say: Se }),
               l === "quest" && r.jsx(X3, { s: e, update: Dt, say: Se }),
               l === "story" && r.jsx(StoryModal, { s: e, update: Dt, say: Se, onDone: (p) => setStoryPop(p) }),
-              l === "rank" && r.jsx(Z3, { s: e, openMyAquarium: () => { Dt((v) => ((v.aquariumSeen = !0), (v.aquariumCommentSeenAt = Date.now()), v)); setAquaNewCmt(!1); s("aquarium"); } }),
+              l === "rank" && r.jsx(Z3, { s: e, openMyAquarium: () => { if (featLock(e, "aquarium")) return Se(featLock(e, "aquarium")); Dt((v) => ((v.aquariumSeen = !0), (v.aquariumCommentSeenAt = Date.now()), v)); setAquaNewCmt(!1); s("aquarium"); } }),
               l === "settings" &&
                 r.jsx(K3, {
                   update: Dt,
@@ -26331,6 +26339,7 @@ Error generating stack: ` +
             p: chatPick,
             viewerTitle: e.titleOverride ?? e.title ?? null,
             openMyAquarium: () => {
+              if (featLock(e, "aquarium")) return Se(featLock(e, "aquarium"));
               Dt((v) => ((v.aquariumSeen = !0), (v.aquariumCommentSeenAt = Date.now()), v));
               setAquaNewCmt(!1);
               s("aquarium");
@@ -28249,7 +28258,8 @@ Error generating stack: ` +
     let aq = Array.isArray(t.aquarium) ? t.aquarium : [],
       cap = aquariumCap(t.house),
       totalDaily = aq.reduce((sum, it) => sum + aquaDailyCoin(it.fishId, it.price), 0),
-      aquaNew = !t.aquariumSeen || aquaAllFull(aq) || !!aquaNewCmt;
+      lock = featLock(t, "aquarium"),
+      aquaNew = !lock && (!t.aquariumSeen || aquaAllFull(aq) || !!aquaNewCmt);
     return r.jsxs("div", {
       className: "flex flex-col gap-2",
       children: [
@@ -28274,7 +28284,7 @@ Error generating stack: ` +
                 }),
                 r.jsxs("div", {
                   className: "text-[12px] font-bold text-slate-500",
-                  children: ["전시 ", aq.length, "/", cap, "마리 · 일일 수익 +", Rt(totalDaily), "코인"],
+                  children: lock ? lock : ["전시 ", aq.length, "/", cap, "마리 · 일일 수익 +", Rt(totalDaily), "코인"],
                 }),
               ],
             }),
@@ -28283,8 +28293,8 @@ Error generating stack: ` +
               children: [
                 r.jsx(Qt, {
                   ariaLabel: "수족관 관리하기",
-                  onClick: () => openAquarium?.(),
-                  children: "관리하기",
+                  onClick: () => (lock ? a?.(lock) : openAquarium?.()),
+                  children: lock ? "🔒 잠김" : "관리하기",
                 }),
                 aquaNew &&
                   r.jsx("span", {
@@ -30139,9 +30149,10 @@ Error generating stack: ` +
               yr,
               {
                 selected: y === "fx" ? n === "fx_fish" || n === "fx_bg" : n === y,
-                onClick: () => i(y === "fx" ? (n === "fx_bg" ? "fx_bg" : "fx_fish") : y),
+                /* 코디 칸은 튜토리얼 차례에 열림 */
+                onClick: () => featLock(t, y) ? a(featLock(t, y)) : i(y === "fx" ? (n === "fx_bg" ? "fx_bg" : "fx_fish") : y),
                 compact: !0,
-                children: z,
+                children: featLock(t, y) ? `🔒 ${z}` : z,
               },
               y,
             ),
@@ -31047,6 +31058,7 @@ Error generating stack: ` +
                       className: "py-1.5 text-[12px]",
                       style: { flex: 1 },
                       onClick: () => {
+                        if (featLock(t, "aquarium")) return say?.(featLock(t, "aquarium"));
                         if (dup && !betterThanAq) return say?.("수족관에 더 높은(또는 같은) 가격의 어종이 있어요!");
                         if (!dup && aq.length >= cap) return say?.(`수족관이 가득 찼어요! (최대 ${cap}마리)`);
                         Snd("reward");
@@ -31070,7 +31082,7 @@ Error generating stack: ` +
                         setPickedIdx(null);
                         say?.(betterThanAq ? `🔄 수족관의 ${s.name}을(를) 교체했어요!` : `🐠 ${s.name}을(를) 수족관으로 보냈어요!`);
                       },
-                      children: betterThanAq
+                      children: featLock(t, "aquarium") ? "🔒 수족관" : betterThanAq
                         ? `🔄 수족관 교체 (${isSizeTier ? `+${cmDiff}cm` : `+${Rt(priceDiff)}`})`
                         : dup
                           ? "이미 수족관에 있는 어종이에요"
@@ -31194,9 +31206,11 @@ Error generating stack: ` +
 {"lv": 3, "i": 4, "id": "n2", "ch": 1, "c": "물고기 8마리 낚기", "d": {"t": "catch", "n": 8}, "l": "\"전구 조각이 더 있을지도 몰라. 부지런히 낚아 보세.\""},
 {"lv": 3, "i": 5, "id": "n3", "ch": 1, "c": "보스 1번 도전하기 (져도 돼요)", "d": {"t": "bosstry", "n": 1}, "l": "\"왼쪽 아래 보스 게이지가 꽉 차면 보스전이 열린다네. 져도 괜찮으니 한번 붙어 보게!\""},
 {"lv": 4, "i": 1, "id": "n1", "ch": 1, "c": "상점에서 코디 구경하기", "d": {"t": "open", "w": "coordi", "n": 1}, "l": "\"큰 싸움엔 멋진 옷이지. 상점의 코디 칸을 구경해 보게. 사지 않아도 된다네.\""},
-{"lv": 4, "i": 2, "id": "n2", "ch": 1, "c": "콤보 5번 쌓기", "d": {"t": "combo", "n": 5}, "l": "\"Perfect를 이어 가면 콤보가 쌓인다네. 콤보가 높으면 귀한 녀석도 잘 나오지.\""},
-{"lv": 4, "i": 3, "id": "n3", "ch": 1, "c": "물고기 12마리 낚기", "d": {"t": "catch", "n": 12}, "l": "\"물고기를 낚으면 왼쪽 아래 보스 게이지가 찬다네. 범인을 불러내 보세!\""},
-{"lv": 4, "i": 4, "id": 2, "ch": 1, "c": "보스 1번 처치 (골든애플스네일)", "d": {"t": "boss", "n": 1}, "l": "\"저 황금 달팽이가 범인이야! …잡았다! 그런데 이 병 편지는 뭐지? '냇가가 아파요'?\""},
+{"lv": 4, "i": 2, "id": "n5", "ch": 1, "c": "일일 미션 보상 1번 받기", "d": {"t": "dq1", "n": 1}, "l": "\"오른쪽 위 메뉴를 열면 일일 미션이 있다네. 날마다 들러서 보상을 챙기게!\""},
+{"lv": 4, "i": 3, "id": "n2", "ch": 1, "c": "콤보 5번 쌓기", "d": {"t": "combo", "n": 5}, "l": "\"Perfect를 이어 가면 콤보가 쌓인다네. 콤보가 높으면 귀한 녀석도 잘 나오지.\""},
+{"lv": 4, "i": 4, "id": "n3", "ch": 1, "c": "물고기 12마리 낚기", "d": {"t": "catch", "n": 12}, "l": "\"물고기를 낚으면 왼쪽 아래 보스 게이지가 찬다네. 범인을 불러내 보세!\""},
+{"lv": 4, "i": 5, "id": 2, "ch": 1, "c": "보스 1번 처치 (골든애플스네일)", "d": {"t": "boss", "n": 1}, "l": "\"저 황금 달팽이가 범인이야! …잡았다! 그런데 이 병 편지는 뭐지? '냇가가 아파요'?\""},
+{"lv": 4, "i": 6, "id": "n6", "ch": 1, "c": "랭킹 열어 보기", "d": {"t": "open", "w": "rank", "n": 1}, "l": "\"자네 이름도 저 위에 올려 보게. 랭킹을 구경하고, 이제 냇가로 떠나 보세!\""},
 {"lv": 5, "i": 1, "ch": 2, "c": "버들치 5마리", "d": {"t": "fcnt", "f": ["버들치"], "n": 5}, "a": "\"풍덩아! 진짜 너야? 냇물이 갑자기 탁해졌어. 버들치들이 숨이 차 보여.\"", "b": "\"풍덩이 친구구나! 냇물이 갑자기 탁해졌어. 버들치들이 숨이 차 보여.\"", "o": "jaeyong"},
 {"lv": 5, "i": 2, "ch": 2, "c": "칭호 장착하기", "d": {"t": "title", "n": 1}, "l": "\"마을 사람들한테 소개할게. 이름표부터 달자!\""},
 {"lv": 6, "i": 1, "ch": 2, "c": "통발 설치하기", "d": {"t": "trapset", "n": 1}, "a": "\"너 어릴 때 여기 통발 놓고 하루 종일 기다렸던 거 기억나? 상류에서 뭐가 떠내려오는지 보자.\"", "b": "\"풍덩이 어릴 때 여기 통발 놓고 하루 종일 기다렸대. 상류에서 뭐가 떠내려오는지 보자.\"", "o": "jaeyong"},
@@ -31584,6 +31598,7 @@ Error generating stack: ` +
       case "sold": return growSold(v);
       case "junk": return d.s ? since(st.jk ?? 0, "jk") : Math.max(st.jk ?? 0, v.junkDex?.length ?? 0);
       case "pf": return since(st.pf ?? 0, "pf");
+      case "dq1": return Math.max(st.dq1 ?? 0, v.quest?.claimed?.length ?? 0);
       case "bosstry": return Math.max(st.bt ?? 0, v.bossKills ?? 0);
       case "boss": return since(v.bossKills ?? 0, "bk");
       case "tr": return since(st.tr ?? 0, "tr");
@@ -31630,6 +31645,23 @@ Error generating stack: ` +
     for (let L = 1; L <= Math.min(4, v.lv ?? 1); L++) if (storyOfLv(L).some((s) => !(v.story.done ?? []).includes(storyKey(s)))) return L;
     return 0;
   }
+  /* 튜토리얼 순서대로 기능 열기 (2026-12-23): 값 = 그 기능이 열리는 스토리. 잠겨 있으면 안내 글, 열렸으면 null.
+     story.tut 이 있고 story.free 가 없는 저장(새로 시작한 사람)만 잠김. 채팅·우편함·설정·이벤트 마을은 안 잠금 */
+  const FEAT_AT = { dex: "2-n1", pet: "2-n4", aquarium: "2-n4", shop: "2-n2", gear: "3-1", boss: "3-n3", coordi: "4-n1", quest: "4-n5", rank: "4-n6" };
+  function featLock(v, k) {
+    if (!v?.story?.tut || v.story.free) return null;
+    /* 낚시터는 냇가마을이 열리는 Lv.5 부터. 이벤트 마을에 가 있으면 돌아와야 하므로 열림 */
+    if (k === "spot") return (v.lv ?? 1) < 5 && (v.zone ?? 1) === 1 ? "낚시터는 Lv.5부터 열려요" : null;
+    if (!FEAT_AT[k]) return null;
+    /* 미끼가 다 떨어지면 차례 전이라도 상점을 열어 줌 */
+    if (k === "shop" && baitOf(v, v.zone ?? 1) <= 0) return null;
+    let all = [1, 2, 3, 4].flatMap((L) => storyOfLv(L)),
+      at = all.findIndex((s) => storyKey(s) === FEAT_AT[k]),
+      now = all.findIndex((s) => !(v.story.done ?? []).includes(storyKey(s)));
+    if (now < 0 || now >= at) return null;
+    let p = all[at - 1];
+    return `Lv.${p.lv} 스토리 '${p.c.replace(/ \([^)]*\)$/, "")}' 다음에 열려요`;
+  }
   /* 스토리 창·책 버튼에 보일 레벨 */
   const storyMainLv = (v) => storyTut(v) || Math.min(50, v?.lv ?? 1);
   /* 창 열어 보기 미션: 지금 할 차례일 때만 셈 */
@@ -31640,7 +31672,11 @@ Error generating stack: ` +
     let c = storyCur(v, storyMainLv(v));
     if (!c) return null;
     if (storyOk(v, c)) return '[aria-label="스토리 보기"]';
-    return { sell1: '[aria-label^="어망 "]', buy1: '[aria-label="상점"]', upg: '[aria-label="강화"]', aq: '[aria-label="펫·수족관"]', boss: '[aria-label="보스전"]', bosstry: '[aria-label="보스전"]', open: c.d.w === "dex" ? '[aria-label="도감"]' : '[aria-label="상점"]' }[c.d.t] ?? null;
+    return { sell1: '[aria-label^="어망 "]', buy1: '[aria-label="상점"]', upg: '[aria-label="강화"]', aq: '[aria-label="펫·수족관"]', boss: '[aria-label="보스전"]', bosstry: '[aria-label="보스전"]', dq1: '[aria-label="메뉴 더보기"]', open: { dex: '[aria-label="도감"]', rank: '[aria-label="랭킹"]' }[c.d.w] ?? '[aria-label="상점"]' }[c.d.t] ?? null;
+  }
+  /* 아직 안 열린 기능 아이콘 위 자물쇠 */
+  function LockMark({ size = 13, style }) {
+    return r.jsx("span", { "aria-hidden": !0, style: { position: "absolute", right: -5, bottom: -2, fontSize: size, lineHeight: 1, pointerEvents: "none", ...style }, children: "🔒" });
   }
   const storyGoal = (s) => s.d.n,
     storyDone = (v, s) => (v.story?.done ?? []).includes(storyKey(s)),
@@ -31861,6 +31897,9 @@ Error generating stack: ` +
     let done = new Set(v.story.done ?? []);
     if (!v.story.tut || done.has("4-1") || storyOfLv(2).every((s) => s.id === "n4" || done.has(storyKey(s)))) done.add("2-n4");
     if (!v.story.tut || storyOfLv(3).every((s) => s.id === "n3" || done.has(storyKey(s)))) done.add("3-n3");
+    if (!v.story.tut || storyOfLv(4).every((s) => s.id === "n5" || s.id === "n6" || done.has(storyKey(s)))) (done.add("4-n5"), done.add("4-n6"));
+    /* 이미 하던 사람은 쓰던 기능을 안 잠금 */
+    if ((v.lv ?? 1) > 1 || done.size > 0) v.story.free = 1;
     v.story.done = [...done];
     v.story.v4 = 1;
   }
@@ -32227,6 +32266,7 @@ Error generating stack: ` +
     function l(s) {
       (e((o) => {
         /* 출석 미끼는 초보 미끼. 목표 물고기 미션 미끼는 그 물고기가 사는 마을 미끼 */
+        stInc(o, "dq1");
         if ((o.quest.claimed.push(s), s === "login")) o.baits[1] = baitOf(o, 1) + 5;
         if (s === "catch5") o.coins += 1000;
         if (s === "rare1") o.specialBait += 1;
