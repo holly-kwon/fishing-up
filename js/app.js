@@ -22594,6 +22594,7 @@ Error generating stack: ` +
       v.exp += Math.round(M * (1 + _s.exp + titleBonus.exp + (bdayBuff ? 0.3 : 0)) * (v.lv >= 50 ? 1 : 0.8));
       /* 만렙 Lv.50 (2026-12-21): 그 뒤 경험치는 1레벨 분량(Lv.49→50 필요량)마다 피싱상자 1개
          = 특수 미끼 3 + 도감 미끼 3 + 의상 조각 3. maxLaps = 만렙 뒤 채운 바퀴 수(랭킹용 누적) */
+      storyLvHold(v);
       while (v.lv < 50 && v.exp >= gr(v.lv)) ((v.exp -= gr(v.lv)), (v.lv += 1));
       if (v.lv >= 50) {
         v.lv = 50;
@@ -22900,7 +22901,8 @@ Error generating stack: ` +
         }
         let hn = Xf.indexOf(v.grade);
         if (
-          ((Z.bossGauge = Math.min(20, Z.bossGauge + 1)),
+          (/* 보스가 잠겨 있는 동안은 게이지가 안 오름 (잠금이 풀릴 때 가득 채워 줌) */
+          (Z.bossGauge = featLock(Z, "boss") ? 0 : Math.min(20, Z.bossGauge + 1)),
           (Z.perChar[Z.char].catches += 1),
           stInc(Z, "c"),
           hn >= 2 && stInc(Z, "r"),
@@ -31255,12 +31257,12 @@ Error generating stack: ` +
 {"lv": 3, "i": 2, "id": "n1", "ch": 1, "c": "고급 물고기 1마리", "d": {"t": "fsum", "f": ["블루길", "잉어", "숭어", "동자개", "떡붕어", "강준치", "동사리", "뱀장어"], "n": 1}, "l": "\"물고기는 일반, 고급, 레어로 갈수록 귀하다네. 고급 녀석을 하나 보여 주게!\""},
 {"lv": 3, "i": 3, "id": 2, "ch": 1, "c": "초보마을 잡동사니 1개 낚기", "d": {"t": "junk", "n": 1}, "l": "\"어라, 이건 등대 전구 조각이잖나! 누가 바다에 버렸지?\""},
 {"lv": 3, "i": 4, "id": "n2", "ch": 1, "c": "물고기 4마리 낚기", "d": {"t": "catch", "n": 4}, "l": "\"전구 조각이 더 있을지도 몰라. 부지런히 낚아 보세.\""},
-{"lv": 3, "i": 5, "id": "n3", "ch": 1, "c": "보스 1번 도전하기 (져도 돼요)", "d": {"t": "bosstry", "n": 1}, "l": "\"왼쪽 아래 보스 게이지가 꽉 차면 보스전이 열린다네. 져도 괜찮으니 한번 붙어 보게!\""},
+{"lv": 3, "i": 5, "id": "n3", "ch": 1, "c": "보스 1번 도전하기 (져도 돼요)", "d": {"t": "bosstry", "n": 1, "g": {"bg": 1}}, "l": "\"왼쪽 아래 보스 게이지가 꽉 차면 보스전이 열린다네. 져도 괜찮으니 한번 붙어 보게!\""},
 {"lv": 4, "i": 1, "id": "n1", "ch": 1, "c": "상점에서 코디 구경하기", "d": {"t": "open", "w": "coordi", "n": 1}, "l": "\"큰 싸움엔 멋진 옷이지. 상점의 코디 칸을 구경해 보게. 사지 않아도 된다네.\""},
 {"lv": 4, "i": 2, "id": "n5", "ch": 1, "c": "일일 미션 보상 1번 받기", "d": {"t": "dq1", "n": 1}, "l": "\"오른쪽 위 메뉴를 열면 일일 미션이 있다네. 날마다 들러서 보상을 챙기게!\""},
 {"lv": 4, "i": 3, "id": "n2", "ch": 1, "c": "콤보 5번 쌓기", "d": {"t": "combo", "n": 5}, "l": "\"Perfect를 이어 가면 콤보가 쌓인다네. 콤보가 높으면 귀한 녀석도 잘 나오지.\""},
 {"lv": 4, "i": 4, "id": "n3", "ch": 1, "c": "물고기 6마리 낚기", "d": {"t": "catch", "n": 6}, "l": "\"물고기를 낚으면 왼쪽 아래 보스 게이지가 찬다네. 범인을 불러내 보세!\""},
-{"lv": 4, "i": 5, "id": 2, "ch": 1, "c": "보스 1번 처치 (골든애플스네일)", "d": {"t": "boss", "n": 1}, "l": "\"저 황금 달팽이가 범인이야! …잡았다! 그런데 이 병 편지는 뭐지? '냇가가 아파요'?\""},
+{"lv": 4, "i": 5, "id": 2, "ch": 1, "c": "보스 1번 처치 (골든애플스네일)", "d": {"t": "boss", "n": 1, "g": {"bg": 1}}, "l": "\"저 황금 달팽이가 범인이야! …잡았다! 그런데 이 병 편지는 뭐지? '냇가가 아파요'?\""},
 {"lv": 4, "i": 6, "id": "n6", "ch": 1, "c": "랭킹 열어 보기", "d": {"t": "open", "w": "rank", "n": 1}, "l": "\"자네 이름도 저 위에 올려 보게. 랭킹을 구경하고, 이제 냇가로 떠나 보세!\""},
 {"lv": 5, "i": 1, "ch": 2, "c": "버들치 5마리", "d": {"t": "fcnt", "f": ["버들치"], "n": 5}, "a": "\"풍덩아! 진짜 너야? 냇물이 갑자기 탁해졌어. 버들치들이 숨이 차 보여.\"", "b": "\"풍덩이 친구구나! 냇물이 갑자기 탁해졌어. 버들치들이 숨이 차 보여.\"", "o": "jaeyong"},
 {"lv": 5, "i": 2, "ch": 2, "c": "칭호 장착하기", "d": {"t": "title", "n": 1}, "l": "\"마을 사람들한테 소개할게. 이름표부터 달자!\""},
@@ -31618,17 +31620,23 @@ Error generating stack: ` +
   }
   /* 시작값 적기: 지금 차례인 숫자 미션 중 시작값이 없는 것 → 지금 값. story.s1 (v408 마을별로 바꾸며 s0 → s1; 물고기·판매 등 마을과 상관없는 미션은 s0 시작값을 이어 씀) */
   const STORY_ZT = ["catch", "junk", "pf", "boss", "tr", "combo", "miss", "grade", "jid", "streak"];
+  const storyGiftDue = (v, c) => !!c.d.g && !v.story.g?.[storyKey(c)] && !storyOk(v, c);
   function storyStartFix(v) {
     if (!v?.story) return !1;
     let first = !v.story.s1, ch = !1, s1 = { ...(v.story.s1 ?? {}) };
     for (let L = 1; L <= Math.min(50, v.lv ?? 1); L++) {
       let c = storyCur(v, L), k;
-      if (!c || !STORY_CNT.includes(c.d.t) || s1[(k = storyKey(c))]) continue;
-      if (c.d.g && !v.story.g?.[k]) {
+      if (!c) continue;
+      k = storyKey(c);
+      /* 차례가 되면 한 번 미리 주는 것: sp 특수 미끼 · dx 도감 미끼 · bg 보스 게이지 가득 */
+      if (storyGiftDue(v, c)) {
+        ch = !0;
+        if (c.d.g.bg) v.bossGauge = 20;
         v.story.g = { ...(v.story.g ?? {}), [k]: 1 };
         v.specialBait = (v.specialBait ?? 0) + (c.d.g.sp ?? 0);
         v.dexBait = (v.dexBait ?? 0) + (c.d.g.dx ?? 0);
       }
+      if (!STORY_CNT.includes(c.d.t) || s1[k]) continue;
       s1[k] = first && !STORY_ZT.includes(c.d.t) && v.story.s0?.[k] ? v.story.s0[k] : storyRawN(v, c);
       ch = !0;
     }
@@ -31640,14 +31648,14 @@ Error generating stack: ` +
   const storyGiftMsg = (v) => {
     for (let L = 1; L <= Math.min(50, v?.lv ?? 1); L++) {
       let c = storyCur(v, L), g = c?.d.g;
-      if (g && !v.story?.g?.[storyKey(c)]) return `🎁 스토리 선물! ${[g.sp && `특수 미끼 ${g.sp}개`, g.dx && `도감 미끼 ${g.dx}개`].filter(Boolean).join(" · ")}를 받았어요`;
+      if (c && g && storyGiftDue(v, c)) return g.bg ? "👑 보스 게이지가 가득 찼어요! 보스에게 도전해 보세요" : `🎁 스토리 선물! ${[g.sp && `특수 미끼 ${g.sp}개`, g.dx && `도감 미끼 ${g.dx}개`].filter(Boolean).join(" · ")}를 받았어요`;
     }
     return "";
   };
   const storyStartNeed = (v) => {
     if (!v?.story) return !1;
     if (!v.story.s1) return !0;
-    for (let L = 1; L <= Math.min(50, v.lv ?? 1); L++) { let c = storyCur(v, L); if (c && STORY_CNT.includes(c.d.t) && !v.story.s1[storyKey(c)]) return !0; }
+    for (let L = 1; L <= Math.min(50, v.lv ?? 1); L++) { let c = storyCur(v, L); if (c && ((STORY_CNT.includes(c.d.t) && !v.story.s1[storyKey(c)]) || storyGiftDue(v, c))) return !0; }
     return !1;
   };
   function storyVal(v, s) {
@@ -31917,9 +31925,18 @@ Error generating stack: ` +
     return out;
   }
   /* 스토리 경험치: 배율 없이 그대로 (만렙 바퀴 처리는 Yr 와 같음) */
+  /* 초보마을은 스토리로만 레벨업 (2026-12-23): Lv.1~4 스토리가 남아 있으면 경험치를 그 레벨 끝(1 모자란 값)에서 멈춤.
+     보스·칭호 보너스로 레벨이 스토리보다 먼저 오르던 것. 그 레벨 마지막 스토리 보상이 다음 레벨로 올려 줌(storyExpNow).
+     이미 하던 사람(story.free)은 그대로 */
+  function storyLvHold(v) {
+    if (!v.story || v.story.free) return;
+    let T = storyTut(v);
+    if (T && (v.lv ?? 1) >= T) v.exp = Math.min(v.exp, gr(v.lv) - 1);
+  }
   function storyGiveExp(v, M) {
     v.exp += M;
-    while (v.lv < 50 && v.exp >= gr(v.lv)) ((v.exp -= gr(v.lv)), (v.lv += 1));
+    storyLvHold(v);
+      while (v.lv < 50 && v.exp >= gr(v.lv)) ((v.exp -= gr(v.lv)), (v.lv += 1));
     if (v.lv >= 50) {
       v.lv = 50;
       while (v.exp >= gr(49)) {
