@@ -32411,8 +32411,11 @@ Error generating stack: ` +
     if (pick && !storyOk(v, pick) && (!fishOnly || ST_FISHING.includes(pick.d.t))) {
       /* 그 마을에서만 세는 미션인데 다른 마을에 있으면 (2026-12-23) */
       let zn = STORY_CH[pick.ch - 1]?.zone ?? "";
-      if ([...STORY_ZT, "fcnt", "fcm", "fall", "fany", "fsum"].includes(pick.d.t) && (v.zone ?? 1) !== pick.ch) out.push(`${zn} 스토리 하는 중이야! ${zn}에 가야 진행돼`);
-      else out.push(txt(pick, "진행 스토리:"));
+      if ([...STORY_ZT, "fcnt", "fcm", "fall", "fany", "fsum"].includes(pick.d.t) && (v.zone ?? 1) !== pick.ch) {
+        /* 이벤트마을은 이벤트 하러 간 거라 찌 던질 땐 안 띄우고, 가만히 있을 때만 가볍게. 일반 마을은 스토리가 되는 줄 알고 딴 데서 낚지 않게 그대로 */
+        if (!Object.values(EV_Z).includes(v.zone)) out.push(`${zn} 스토리 하는 중이야! ${zn}에 가야 진행돼`);
+        else if (!fishOnly) out.push("스토리 진행도 잊지 마!");
+      } else out.push(txt(pick, "진행 스토리:"));
     }
     return out;
   }
