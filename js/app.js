@@ -30986,6 +30986,15 @@ Error generating stack: ` +
   function isAllMaxUpg(s) {
     return !!(s && s.rod >= UPG_MAX.rod && s.bobberLv >= UPG_MAX.bobberLv && s.bagLv >= UPG_MAX.bagLv && s.house >= UPG_MAX.house);
   }
+  /* 일일 퀘스트 코인 (2026-12-23): Lv.10 부터 열린 가장 높은 마을 미끼 한 묶음(20개) 값에 맞춰 늘림.
+     높은 마을은 보스 없이 낚시만 하면 미끼값이 판매가보다 커서(토이마을 한 번 던질 때 약 -400) 퀘스트로 조금 메꿔 줌.
+     물고기 5마리 = 묶음 값 절반, Perfect 3회 = 묶음 값 (Lv.30 토이마을: 7,500 + 15,000). Lv.9 이하는 예전 1,000 · 2,000 */
+  const questCoin = (s, k) => {
+    let lv = s?.lv ?? 1, base = k === "perfect3" ? 2000 : 1000;
+    if (lv < 10) return base;
+    let p = BAIT[topZone(lv)]?.price ?? 0;
+    return Math.max(base, Math.round((k === "perfect3" ? p : p / 2) / 100) * 100);
+  };
   var ps = [
     {
       id: "login",
@@ -30998,7 +31007,7 @@ Error generating stack: ` +
       id: "catch5",
       name: "물고기 5마리 낚기",
       goal: 5,
-      reward: "코인 +1,000",
+      reward: (s) => `코인 +${Rt(questCoin(s, "catch5"))}`,
       get: (t) => t.catches,
     },
     {
@@ -31012,7 +31021,7 @@ Error generating stack: ` +
       id: "perfect3",
       name: "Perfect 판정 3회",
       goal: 3,
-      reward: "코인 +2,000",
+      reward: (s) => `코인 +${Rt(questCoin(s, "perfect3"))}`,
       get: (t) => t.perfect,
     },
     {
@@ -31744,9 +31753,9 @@ Error generating stack: ` +
       (e((o) => {
         /* 출석 미끼는 초보 미끼. 목표 물고기 퀘스트 미끼는 그 물고기가 사는 마을 미끼 */
         if ((o.quest.claimed.push(s), s === "login")) o.baits[1] = baitOf(o, 1) + 5;
-        if (s === "catch5") o.coins += 1000;
+        if (s === "catch5") o.coins += questCoin(o, "catch5");
         if (s === "rare1") o.specialBait += 1;
-        if (s === "perfect3") o.coins += 2000;
+        if (s === "perfect3") o.coins += questCoin(o, "perfect3");
         if (s === "upgrade1") o.baits[questZone(o)] = baitOf(o, questZone(o)) + 5;
         if (o.quest.claimed.length >= ps.length && !o.quest.allClaimed) {
           ((o.quest.allClaimed = !0), (o.pieces += 1));
