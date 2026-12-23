@@ -27416,8 +27416,10 @@ Error generating stack: ` +
       FDm.load();
       return () => { alive.current = !1; };
     }, []);
-    let picks = data?.picks ?? [],
-      known = [...(data?.favs ?? []), ...picks],
+    let picks0 = data?.picks ?? [],
+      /* 추천이웃에는 이미 이웃인 사람(서로 이웃 포함)을 안 보여 줌 */
+      picks = picks0.filter((x) => !favIds.includes(x.id) && !dmList?.some((y) => y.id === x.id)),
+      known = [...(data?.favs ?? []), ...picks0],
       favs = favIds.map((id) => known.find((x) => x.id === id)).filter(Boolean),
       list = tab === "picks" ? picks : favs,
       liked = (id) => {
@@ -27477,9 +27479,9 @@ Error generating stack: ` +
                 : state === "load" ? note("이웃을 찾는 중…")
                 : state === "err" ? note("목록을 불러오지 못했어요. 잠시 후 다시 열어주세요.")
                 : list.length ? list.map(row)
-                : note(tab === "picks" ? "아직 놀러 갈 수족관이 없어요" : "아직 이웃이 없어요. 추천이웃을 구경하면서 ☆ 이웃을 누르면 여기에 모여요"),
+                : note(tab === "picks" ? "새로 추천할 이웃이 없어요" : "아직 이웃이 없어요. 추천이웃을 구경하면서 ☆ 이웃을 누르면 여기에 모여요"),
             }),
-            tab === "picks" && state === "ok" && picks.length > 0 &&
+            tab === "picks" && state === "ok" && picks0.length > 0 &&
               r.jsx("button", { type: "button", onClick: load, style: { alignSelf: "center", minHeight: 0, padding: "6px 14px", borderRadius: 999, background: "#fff", border: "1.5px solid #e2cba0", color: "#475569", fontSize: 12, fontWeight: 800 }, children: "다른 이웃 보기" }),
           ],
         }),
