@@ -21518,11 +21518,12 @@ Error generating stack: ` +
             if (v.suitEquip[O] === "suit_platy") v.suitEquip[O] = "suit_cat";
           for (let O of Object.keys(v.equip)) delete v.equip[O].aura;
           if (!v.fxEquip) v.fxEquip = { jaeyong: {}, hayoung: {}, yeri: {} };
-          /* 마을별 미끼 도입: 예전 공용 미끼는 레벨로 열린 가장 높은 마을 미끼로 옮김 */
           /* 새싹 미끼 없앰 (2026-12-23): 남아 있던 것은 지움 */
           v.starterBait = 0;
           v.starterGift = 1;
-          if (!M.baits) {
+          /* 마을별 미끼 도입: 예전 공용 미끼는 레벨로 열린 가장 높은 마을 미끼로 옮김 */
+          /* 로그인으로 새로 시작한 저장은 bait 도 baits 도 없음 → 시작 미끼(sd) 그대로 */
+          if (!M.baits && M.bait !== void 0) {
             v.baits = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
             v.baits[topZone(v.lv)] = M.bait ?? 0;
             v.bait = 0;
@@ -31856,7 +31857,7 @@ Error generating stack: ` +
     return v;
   }
   const storyBaseMissing = (v) => { for (let L = 1; L <= Math.min(50, v?.lv ?? 1); L++) if (!v?.story?.b?.[L]) return !0; return !1; };
-  /* 완료 글자: 스토리 창과 같은 번호 + "물고기 30마리 스토리 완료!" (알림·보상 팝업 공용) */
+  /* 완료 글자: 스토리 창과 같은 번호 + "물고기 30마리 완료!" (알림·보상 팝업 공용) */
   function StoryDoneTxt({ s, size, sub }) {
     let lh = Math.round(size * 1.35);
     return r.jsxs("span", { style: { display: "flex", justifyContent: sub ? "flex-start" : "center", gap: 6, fontSize: size, fontWeight: 900, color: "#4a3414", lineHeight: lh + "px", wordBreak: "keep-all" }, children: [
@@ -31864,7 +31865,7 @@ Error generating stack: ` +
         r.jsx("span", { style: { display: "flex", alignItems: "center", justifyContent: "center", width: 17, height: 17, borderRadius: 999, background: "#2b3a67", color: "#fff", fontSize: 10.5, fontWeight: 900, lineHeight: 1 }, children: s.i }) }),
       r.jsxs("span", { style: { minWidth: 0, textAlign: "left" }, children: [
         s.c.replace(/ \(열린 뒤\)$/, "") + " ",
-        r.jsx("span", { style: { color: "#b4462a", whiteSpace: "nowrap" }, children: "스토리 완료!" }),
+        r.jsx("span", { style: { color: "#b4462a", whiteSpace: "nowrap" }, children: "완료!" }),
         sub && r.jsx("span", { style: { display: "block", fontSize: 11.5, fontWeight: 800, color: "#1e5a8a", lineHeight: 1.4 }, children: sub }),
       ] }),
     ] });
