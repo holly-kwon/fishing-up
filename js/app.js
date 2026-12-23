@@ -21289,6 +21289,7 @@ Error generating stack: ` +
       equip: { jaeyong: {}, hayoung: {}, yeri: {} },
       titleOverride: null,
       titleFx: null /* 효과 칭호 (보이는 칭호 titleOverride 와 따로) */,
+      titleStory: null /* 마지막으로 단 기념 칭호 (효과 칭호를 빼면 이걸로 돌아감) */,
       coordiOwned: [],
       /* 캐릭터별 보유 (2026-12-22): 코디·효과는 산 캐릭터만. 날개·슈트(조각템)는 owned 로 계정 공용 */
       ownedBy: { jaeyong: [], hayoung: [], yeri: [] },
@@ -23344,12 +23345,9 @@ Error generating stack: ` +
                                 /* 긴 칭호도 한 줄 (좁은 폰에서 줄바꿈 방지, 넘치면 … ) */
                                 whiteSpace: "nowrap",
                                 maxWidth: 150,
-                                overflow: "hidden",
-                                textOverflow: "ellipsis",
-                                display: "inline-block",
-                                paddingTop: 5,
                               },
-                              children: Pg ? `${titleIcon(Pg)} ${Pg} ▾` : "칭호 없음 ▾",
+                              /* 알약은 inline-flex 그대로(글씨 세로 가운데), 글씨만 넘치면 … */
+                              children: r.jsx("span", { style: { overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", minWidth: 0 }, children: Pg ? `${titleIcon(Pg)} ${Pg} ▾` : "칭호 없음 ▾" }),
                             }),
                           ],
                         }),
@@ -23648,10 +23646,10 @@ Error generating stack: ` +
                                 "aria-label": "스토리 보기",
                                 onClick: () => s("story"),
                                 className: "relative flex min-h-0 shrink-0 items-center rounded-full",
-                                style: { gap: 3, height: 32, padding: "0 10px 0 7px", background: "linear-gradient(180deg,#fffaf0 0%,#f3e6cc 100%)", border: "1.5px solid #e8c88a", boxShadow: "0 2px 8px rgba(10,30,60,.25)", color: "#6b4a1e" } /* 마을 칩과 같은 높이 */,
+                                style: { gap: 3, height: 29, padding: "0 9px 0 6px", background: "linear-gradient(180deg,#fffaf0 0%,#f3e6cc 100%)", border: "1px solid #e8c88a", boxShadow: "0 2px 6px rgba(10,30,60,.22)", color: "#6b4a1e" } /* 밝은 색이라 커 보여서 마을 칩(32)보다 3px 작게 (시각 보정) */ /* 마을 칩과 같은 높이 */,
                                 children: [
-                                  r.jsx("img", { src: "assets/story/book.webp", alt: "", style: { width: 17, height: 17, objectFit: "contain", animation: cl ? "storyHop 1s ease-in-out infinite" : "none" } }),
-                                  r.jsx("span", { className: "text-[14px] font-bold", style: { lineHeight: 1, paddingTop: 2 }, children: `${dn}/${list.length}` }),
+                                  r.jsx("img", { src: "assets/story/book.webp", alt: "", style: { width: 16, height: 16, objectFit: "contain", animation: cl ? "storyHop 1s ease-in-out infinite" : "none" } }),
+                                  r.jsx("span", { className: "font-bold", style: { fontSize: 13, lineHeight: 1, paddingTop: 2 }, children: `${dn}/${list.length}` }),
                                   cl && r.jsx("span", { style: { position: "absolute", top: -2, right: -2, width: 10, height: 10, borderRadius: 999, background: "#ef4444", border: "1.5px solid #fff" } }),
                                 ],
                               });
@@ -25683,7 +25681,7 @@ Error generating stack: ` +
                             titlePop.kind === "frame"
                               ? (Dt((o) => ({ ...o, frame: titlePop.id })), Se(`${titlePop.name} 착용!`))
                               : STORY_TITLES.includes(titlePop.id)
-                                ? (Dt((o) => ({ ...o, titleOverride: titlePop.id })), Se(`기념 칭호 [${titlePop.id}] 장착!`))
+                                ? (Dt((o) => ({ ...o, titleOverride: titlePop.id, titleStory: titlePop.id })), Se(`기념 칭호 [${titlePop.id}] 장착!`))
                                 : (Dt((o) => ({ ...o, titleFx: titlePop.id, titleOverride: o.titleOverride && STORY_TITLES.includes(o.titleOverride) ? o.titleOverride : titlePop.id })), Se(`칭호 [${titlePop.id}] 효과 적용!`));
                             setTitlePop(null);
                           },
@@ -25837,12 +25835,12 @@ Error generating stack: ` +
                 children: r.jsxs("div", {
                   className: "relative animate-[pop_.35s_ease-out] text-center",
                   onClick: (ev) => ev.stopPropagation(),
-                  style: { width: 276, padding: "42px 16px 16px", borderRadius: 24, background: "linear-gradient(180deg,#fffaf0 0%,#f3e6cc 100%)", border: "2.5px solid #e8c88a", boxShadow: "0 0 0 1px rgba(120,80,20,.3), 0 10px 24px rgba(0,0,0,.45)" },
+                  style: { width: 276, padding: "30px 16px 16px", borderRadius: 24, background: "linear-gradient(180deg,#fffaf0 0%,#f3e6cc 100%)", border: "2.5px solid #e8c88a", boxShadow: "0 0 0 1px rgba(120,80,20,.3), 0 10px 24px rgba(0,0,0,.45)" },
                   children: [
                     r.jsx("div", { style: { position: "absolute", top: -38, left: "50%", transform: "translateX(-50%)", width: 76, height: 76, borderRadius: 999, overflow: "hidden", background: "#fff7e6", border: "2.5px solid #e8c88a" }, children:
                       r.jsx("img", { src: `assets/story/${STORY_NPC[storyPop.s.ch - 1]}.webp`, alt: "", style: { position: "absolute", left: 0, top: 0, width: "100%", height: "100%", objectFit: "cover" } }),
                     }),
-                    r.jsx("div", { style: { display: "inline-block", padding: "5px 14px 4px", borderRadius: 999, background: "#e8d3a6", fontSize: 13, fontWeight: 900, color: "#6b4a1e", lineHeight: 1.1 }, children: storyPop.chEnd ? `${STORY_CH[storyPop.s.ch - 1]?.zone ?? ""} 이야기 완료!` : STORY_WHO[storyPop.s.ch - 1] }),
+                    r.jsx("div", { style: { position: "relative", zIndex: 1, display: "inline-block", padding: "5px 14px 4px", borderRadius: 999, background: "#e8d3a6", border: "2px solid #fffaf0", fontSize: 13, fontWeight: 900, color: "#6b4a1e", lineHeight: 1.1 } /* 사진 아래에 살짝 겹침 */, children: storyPop.chEnd ? `${STORY_CH[storyPop.s.ch - 1]?.zone ?? ""} 이야기 완료!` : STORY_WHO[storyPop.s.ch - 1] }),
                     r.jsx("div", { className: "mt-2.5 rounded-2xl", style: { padding: "11px 12px", background: "#fff", border: "1px solid #eadfc8", fontSize: 14, fontWeight: 700, color: "#3b2f1e", lineHeight: 1.35, wordBreak: "keep-all" }, children: storyPop.line }),
                     r.jsxs("div", { className: "mt-2.5 flex flex-wrap justify-center gap-1.5", children: [
                       r.jsx("span", { style: { fontSize: 12.5, fontWeight: 900, padding: "4px 11px", borderRadius: 999, background: "#e6f2fb", color: "#1e5a8a" }, children: `경험치 +${Rt(storyPop.xp)}` }),
@@ -29539,8 +29537,17 @@ Error generating stack: ` +
     if (bonus.gauge) parts.push(`초록칸 +${+bonus.gauge.toFixed(1)}`);
     let pick = (it) => {
       Snd("tap");
+      /* 이미 단 칭호를 다시 누르면 빼기: 기념을 빼면 효과 칭호 이름으로, 효과를 빼면(보이는 칭호였으면) 전에 단 기념 칭호로 돌아감 */
+      if (tab === "story" && shown === it.id) {
+        e((o) => ({ ...o, titleOverride: o.titleFx ?? null, titleStory: null }));
+        return a(fx ? `기념 칭호를 빼고 [${fx}]로 돌아왔어요` : "기념 칭호를 뺐어요");
+      }
+      if (tab !== "story" && fx === it.id) {
+        e((o) => ({ ...o, titleFx: null, titleOverride: o.titleOverride === it.id ? (o.titleStory ?? null) : o.titleOverride }));
+        return a(t.titleStory && shown === it.id ? `효과 칭호를 빼고 [${t.titleStory}]로 돌아왔어요` : "효과 칭호를 뺐어요");
+      }
       if (tab === "story") {
-        e((o) => ({ ...o, titleOverride: it.id }));
+        e((o) => ({ ...o, titleOverride: it.id, titleStory: it.id }));
         a(`기념 칭호 [${it.id}] 장착! 효과 칭호 효과는 그대로예요`);
       } else {
         /* 효과 칭호를 고르면, 지금 기념 칭호를 달고 있지 않을 때만 보이는 칭호도 같이 바뀜 */
@@ -29574,19 +29581,10 @@ Error generating stack: ` +
                 r.jsx("div", { className: "mt-1 text-[11px] font-bold", style: { color: "#1f74b8" }, children: fx ? `효과: ${fx} · ${parts.join(" · ") || "효과 없음"}` : "효과 칭호 없음 · 효과 칭호 탭에서 골라요" }),
               ],
             }),
-            (shown || fx) &&
-              r.jsx(yr, {
-                onClick: () => {
-                  Snd("tap");
-                  e((o) => ({ ...o, titleOverride: null, titleFx: null }));
-                  a("칭호를 뺐어요");
-                },
-                children: "칭호 빼기",
-              }),
           ],
         }),
         tabs,
-        r.jsx("div", { className: "text-[11px] font-bold text-slate-500", style: { padding: "0 2px" }, children: tab === "story" ? "마을 이야기를 끝내면 받아요. 달면 이름만 바뀌고 효과 칭호 효과는 그대로예요" : "효과는 고른 칭호 하나만 적용돼요" }),
+        r.jsx("div", { className: "text-[11px] font-bold text-slate-500", style: { padding: "0 2px" }, children: tab === "story" ? "마을 이야기를 끝내면 받아요. 달면 이름만 바뀌고 효과 칭호 효과는 그대로예요 · 다시 누르면 빼기" : "효과는 고른 칭호 하나만 적용돼요 · 다시 누르면 빼기" }),
         list.map((it) => {
           let eq = tab === "story" ? shown === it.id : fx === it.id;
           return r.jsxs(
@@ -29625,7 +29623,7 @@ Error generating stack: ` +
                   style: { minWidth: 0 },
                 }),
                 it.ok
-                  ? r.jsx(yr, { selected: eq, onClick: () => pick(it), children: eq ? (tab === "story" ? "장착중" : "적용중") : tab === "story" ? "장착" : "효과 적용" })
+                  ? r.jsx(yr, { selected: eq, onClick: () => pick(it), children: eq ? (tab === "story" ? "장착중 ✕" : "적용중 ✕") : tab === "story" ? "장착" : "효과 적용" })
                   : r.jsx("span", { className: "rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-bold text-slate-400", children: "미해금" }),
               ],
             },
@@ -31267,7 +31265,7 @@ Error generating stack: ` +
             }),
           ],
         }),
-        !locked && !done && r.jsx(Qt, { tone: "amber", disabled: !ok, onClick: () => onClaim(s), className: "shrink-0", style: { minHeight: 34, padding: "0 12px", fontSize: 13 }, children: ok ? "보상 받기" : "진행 중" }),
+        !locked && !done && r.jsx(Qt, { tone: "blue", disabled: !ok, onClick: () => onClaim(s), className: "shrink-0", style: { minHeight: 34, padding: "0 12px", fontSize: 13 }, children: ok ? "보상 받기" : "진행 중" }),
       ],
     });
   }
@@ -31332,7 +31330,7 @@ Error generating stack: ` +
                   /* 원 모양으로 자름: 그림은 얼굴이 가운데 오게 잘라 둠(assets/story) */
                   r.jsx("img", { src: `assets/story/${STORY_NPC[ch - 1]}.webp`, alt: STORY_WHO[ch - 1], style: { position: "absolute", left: 0, top: 0, width: "100%", height: "100%", objectFit: "cover" } }),
                 }),
-                r.jsx("div", { style: { marginTop: 3, fontSize: 10, fontWeight: 900, color: "#7a5a2a", textAlign: "center", lineHeight: 1.15, wordBreak: "keep-all" }, children: STORY_WHO[ch - 1] }),
+                r.jsx("div", { style: { position: "relative", zIndex: 1, marginTop: -8, padding: "3px 7px 2px", borderRadius: 999, background: "#e8d3a6", border: "1.5px solid #fffaf0", fontSize: 10, fontWeight: 900, color: "#6b4a1e", textAlign: "center", lineHeight: 1.15, whiteSpace: "nowrap" } /* 사진 아래에 살짝 겹침 */, children: STORY_WHO[ch - 1] }),
               ],
             }),
             r.jsx("div", {
