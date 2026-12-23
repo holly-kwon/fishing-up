@@ -31506,14 +31506,32 @@ Error generating stack: ` +
     storyOk = (v, s) => storyVal(v, s) >= storyGoal(s),
     /* 그 레벨에서 지금 할 차례인 스토리 (다 했으면 null) */
     storyCur = (v, L) => storyOfLv(L).find((s) => !storyDone(v, s)) ?? null,
-    storyExp = (s) => { let all = storyOfLv(s.lv); return Math.round(gr(s.lv) * 0.2 * (STORY_SHARE[all.length]?.[s.i - 1] ?? 1 / all.length)); },
+    /* 보상 나누는 비중 (2026-12-23): 레벨 합계는 그대로, 이야기는 적게 · 어려울수록 많이. STORY_SHARE 에 없는 개수(5·7·10개)의 레벨에 씀 */
+    storyWt = (s) => {
+      let d = s.d, gs = (d.f ?? []).map((nm) => storyFish(nm)?.grade);
+      if (gs.length && gs.every((g) => g === "신화")) return 12;
+      if (gs.length && gs.every((g) => g === "전설" || g === "신화")) return 9;
+      if (gs.includes("에픽")) return 6;
+      if (d.t === "boss") return d.w ? 7 : 4 + d.n;
+      if (d.t === "streak") return { 3: 3, 4: 5, 5: 7 }[d.n] ?? d.n;
+      if (d.t === "catch") return d.n >= 40 ? 5 : d.n >= 30 ? 4 : 3;
+      if (d.t === "pf") return d.n >= 25 ? 5 : 4;
+      return { say: 1, miss: 2, tr: 3, hot: 3, combo: 4, grade: 4, jid: 4, fcnt: 4, fcm: 4, fall: 5, zdex: 5, zfull: 8 }[d.t] ?? 3;
+    },
+    /* 합계 tot 을 unit 단위로 나눔. 반올림하고 남는 몫은 가장 비중이 큰 스토리에 붙여 합계를 맞춤 */
+    storyPart = (s, tot, unit) => {
+      let all = storyOfLv(s.lv), sh = STORY_SHARE[all.length], ws = all.map((x, k) => sh?.[k] ?? storyWt(x)), sum = ws.reduce((a, x) => a + x, 0),
+        ps = ws.map((x) => Math.round((tot * x) / sum / unit) * unit), top = ws.lastIndexOf(Math.max(...ws));
+      ps[top] += Math.round(tot / unit) * unit - ps.reduce((a, x) => a + x, 0);
+      return ps[s.i - 1];
+    },
+    storyExp = (s) => storyPart(s, gr(s.lv) * 0.2, 1),
     storyLast = (s) => s.i === storyOfLv(s.lv).length,
     /* 스토리 코인 (2026-12-23): Lv.10 부터 높은 마을은 보스 없이 낚시만 하면 미끼값이 판매가보다 커서 적자(토이마을 한 번 던질 때 약 -400).
        레벨 하나의 스토리를 다 하면 그 레벨에 열린 가장 높은 마을 미끼 2묶음(40개) 값, 경험치와 같은 비율로 나눠 줌 (Lv.30 토이마을 레벨당 30,000) */
     storyCoin = (s) => {
       if (s.lv < 10) return 0;
-      let all = storyOfLv(s.lv), p = (BAIT[topZone(s.lv)]?.price ?? 0) * 2;
-      return Math.round((p * (STORY_SHARE[all.length]?.[s.i - 1] ?? 1 / all.length)) / 100) * 100;
+      return storyPart(s, (BAIT[topZone(s.lv)]?.price ?? 0) * 2, 100);
     },
     storyItem = (s) => {
       if (!storyLast(s)) return null;
