@@ -16448,13 +16448,15 @@ Error generating stack: ` +
       isEvZ(s?.zone) ? isAdmin() && !!santaInfo(evKindAt(s.zone)).preview : isAdmin() ? !earnedZone(s, s?.zone ?? 1) : !zoneOpen(s, s?.zone ?? 1),
     /* 일반 유저가 구경 갈 수 있는 마을: 내가 연 마을 바로 다음 1곳, 그 마을이 핫타임일 때만 (2026-12-21) */
     visitNext = (s, id) => !zoneOpen(s, id) && id === openTopZone(s) + 1 && hotPeek(s) === id,
+    /* 핫타임 마을 (2026-12-23): 초보마을은 빼고 냇가마을부터 연 마을 + 바로 다음 마을 1곳을 차례로 돎(마지막 마을까지 열면 다음 마을 없음).
+       초보마을만 연 사람은 0 = 핫타임 없음 (막 시작한 사람이 스토리 중에 헷갈리지 않게) */
+    hotCycZone = (cyc, open) => (open < 2 ? 0 : 2 + (cyc % (Math.min(os.length, open + 1) - 1))),
     /* 핫타임 구경: 핫타임은 연 마을 + 바로 다음 마을 1곳을 차례로 돎. 다음 마을 차례면 그 마을 id (아니면 0) */
     hotPeek = (s) => {
       let now = Date.now(),
         cyc = Math.floor(now / 1200000),
         open = openTopZone(s),
-        n = open < os.length ? open + 1 : open /* 마지막 마을까지 열면 구경 없음. 새 마을이 생기면 자동으로 다시 구경 */,
-        zone = 1 + (cyc % n);
+        zone = hotCycZone(cyc, open);
       return now % 1200000 >= 900000 && zone > open ? zone : 0;
     },
     openTopZone = (s) => Math.max(topZone(s?.lv), dexTopZone(s)) /* 핫타임도 직접 연 마을 안에서만 (마스터 포함) */,
@@ -22610,10 +22612,10 @@ Error generating stack: ` +
       let now = Date.now(),
         cyc = Math.floor(now / 1200000),
         pos = now % 1200000,
-        on = pos >= 900000,
         open = openTopZone(e),
+        on = pos >= 900000 && open >= 2,
         /* 바로 다음 마을(못 연 곳)도 차례에 넣음 → 그 핫타임 동안만 구경 낚시 가능 (2026-12-21) */
-        zone = 1 + (cyc % (open < os.length ? open + 1 : open)) /* 마지막 마을(지금은 지옥)까지 열면 구경 마을 빠짐, 새 마을 추가되면 자동 */,
+        zone = hotCycZone(cyc, open),
         type = Math.floor(cyc / 4) % 2 === 0 ? "rare" : "sell";
       return {
         on,
@@ -23832,7 +23834,7 @@ Error generating stack: ` +
                           ],
                         }),
                         /* 핫타임 칩: 깜빡일 때(핫타임 중)만 누르면 그 마을로 바로 이동. 다음 핫타임 안내는 알림만 */
-                        e.zone !== hotZone.zone &&
+                        hotZone.nextZone > 0 && e.zone !== hotZone.zone &&
                           r.jsx(hotZone.on ? "button" : "div", {
                             ...(hotZone.on
                               ? {
@@ -31220,6 +31222,7 @@ Error generating stack: ` +
 {"lv": 5, "i": 1, "ch": 2, "c": "버들치 5마리", "d": {"t": "fcnt", "f": ["버들치"], "n": 5}, "a": "\"풍덩아! 진짜 너야? 냇물이 갑자기 탁해졌어. 버들치들이 숨이 차 보여.\"", "b": "\"풍덩이 친구구나! 냇물이 갑자기 탁해졌어. 버들치들이 숨이 차 보여.\"", "o": "jaeyong"},
 {"lv": 5, "i": 2, "ch": 2, "c": "칭호 장착하기", "d": {"t": "title", "n": 1}, "l": "\"마을 사람들한테 소개할게. 이름표부터 달자!\""},
 {"lv": 5, "i": 3, "id": "n1", "ch": 2, "c": "전체채팅 열어 보기", "d": {"t": "open", "w": "chat", "n": 1}, "l": "\"왼쪽 위 전체채팅을 열어 봐. 다른 낚시꾼들 이야기가 다 보여!\""},
+{"lv": 5, "i": 4, "id": "n2", "ch": 2, "c": "핫타임 마을에서 1마리", "d": {"t": "hot", "n": 1}, "l": "\"20분마다 5분씩 핫타임이 와! 왼쪽 위에 핫타임이 깜빡이면 눌러서 바로 가 봐.\""},
 {"lv": 6, "i": 1, "ch": 2, "c": "통발 설치하기", "d": {"t": "trapset", "n": 1}, "a": "\"너 어릴 때 여기 통발 놓고 하루 종일 기다렸던 거 기억나? 상류에서 뭐가 떠내려오는지 보자.\"", "b": "\"풍덩이 어릴 때 여기 통발 놓고 하루 종일 기다렸대. 상류에서 뭐가 떠내려오는지 보자.\"", "o": "jaeyong"},
 {"lv": 6, "i": 2, "ch": 2, "c": "은어 20cm 이상 1마리", "d": {"t": "fcm", "f": ["은어"], "n": 20}, "l": "\"은어는 깨끗한 물에만 살아. 아직 있다는 건 희망이 있다는 거지!\""},
 {"lv": 7, "i": 1, "ch": 2, "c": "통발 수확 1번", "d": {"t": "tr", "n": 1, "s": 1}, "l": "\"통발에 이상한 금빛 껍데기가… 또 그 달팽이인가 봐.\""},
@@ -31903,11 +31906,19 @@ Error generating stack: ` +
     if (!v.story.tut || done.has("4-1") || storyOfLv(2).every((s) => s.id === "n4" || done.has(storyKey(s)))) done.add("2-n4");
     if (!v.story.tut || storyOfLv(3).every((s) => s.id === "n3" || done.has(storyKey(s)))) done.add("3-n3");
     if (!v.story.tut || storyOfLv(4).every((s) => s.id === "n5" || s.id === "n6" || done.has(storyKey(s)))) (done.add("4-n5"), done.add("4-n6"));
-    if ((v.lv ?? 1) > 5 || storyOfLv(5).every((s) => s.id === "n1" || done.has(storyKey(s)))) done.add("5-n1");
+    if ((v.lv ?? 1) > 5 || storyOfLv(5).every((s) => s.id === "n1" || s.id === "n2" || done.has(storyKey(s)))) done.add("5-n1");
     /* 이미 하던 사람은 쓰던 기능을 안 잠금 */
     if ((v.lv ?? 1) > 1 || done.size > 0) v.story.free = 1;
     v.story.done = [...done];
     v.story.v4 = 1;
+  }
+  /* Lv.5 에 핫타임 체험을 넣은 것 (한 번만): Lv.5 를 지났거나 나머지를 다 한 저장은 끝낸 걸로 */
+  function storyMig5(v) {
+    if (v.story.v5) return;
+    let done = new Set(v.story.done ?? []);
+    if ((v.lv ?? 1) > 5 || storyOfLv(5).every((s) => s.id === "n2" || done.has(storyKey(s)))) done.add("5-n2");
+    v.story.done = [...done];
+    v.story.v5 = 1;
   }
   /* 열린 레벨의 기준 기록이 없으면 지금 기록으로 채움 (레벨업·처음 불러올 때) */
   function storyFixBase(v) {
@@ -31918,6 +31929,7 @@ Error generating stack: ` +
     storyMig2(v);
     storyMig3(v);
     storyMig4(v);
+    storyMig5(v);
     return v;
   }
   const storyBaseMissing = (v) => { for (let L = 1; L <= Math.min(50, v?.lv ?? 1); L++) if (!v?.story?.b?.[L]) return !0; return !1; };
