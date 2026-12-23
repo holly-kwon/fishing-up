@@ -26927,11 +26927,11 @@ Error generating stack: ` +
     return out;
   }
   const paySum = (m) => [...m.values()].reduce((a, x) => a + x, 0);
-  /* 판매 뒤 붙이는 안내: 방금 300마리를 넘겼으면 공급 해결, 그 뒤로는 지금 몇 % 깎였는지 */
+  /* 판매 뒤 붙이는 안내: 방금 300마리를 넘겼으면 많이 풀렸다고, 그 뒤로는 지금 몇 % 깎였는지 */
   function supplyMsg(n0, k) {
     let n1 = n0 + k;
     if (n1 < SUPPLY_FULL) return "";
-    return `\n${n0 < SUPPLY_FULL ? "물고기 공급이 해결됐어! " : ""}판매가 -${supplyOff(n1)}%`;
+    return `\n${n0 < SUPPLY_FULL ? "물고기가 많이 풀렸어요! " : ""}판매가 -${supplyOff(n1)}%`;
   }
   /* 보스 코인은 하루 9번 이길 때까지. 저장: bossDay { d, n } */
   function bossCoinN(v) {
@@ -28187,6 +28187,12 @@ Error generating stack: ` +
                       r.jsx("button", { type: "button", onClick: () => setDrawer(null), style: { fontSize: 12, fontWeight: 700, color: "#64748b", padding: "2px 6px" }, children: "닫기 ✕" }),
                     ],
                   }),
+                  /* 300마리를 넘게 팔았으면 풀어줄 때도 깎인다고 미리 알림 */
+                  drawer === "list" && !readOnly && supplyN(t) >= SUPPLY_FULL &&
+                    r.jsxs("div", {
+                      style: { display: "flex", justifyContent: "space-between", gap: 6, flexShrink: 0, padding: "4px 8px", borderRadius: 10, background: "#fff1d6", color: "#8a4b14", fontSize: 11, fontWeight: 800 },
+                      children: [r.jsx("span", { children: "물고기가 많이 풀렸어요! 밤 12시에 다시 제값" }), r.jsx("span", { style: { whiteSpace: "nowrap" }, children: `판매가 -${supplyOff(supplyN(t))}%` })],
+                    }),
                   r.jsx("div", {
                     className: "aqua-scroll",
                     style: { flex: 1, minHeight: 0, overflowY: "auto", overflowX: "hidden", display: "flex", flexDirection: "column", gap: 6, paddingRight: 6 },
@@ -28235,7 +28241,7 @@ Error generating stack: ` +
                                           supplyAdd(v, 1);
                                           return v;
                                         });
-                                        a(`${f?.name ?? "물고기"} 풀어주기 완료! (+${Rt(totalPay)}코인${accrued > 0 ? `, 누적 ${Rt(accrued)} 포함` : ""})`);
+                                        a(`${f?.name ?? "물고기"} 풀어주기 완료! (+${Rt(totalPay)}코인${accrued > 0 ? `, 누적 ${Rt(accrued)} 포함` : ""})${supplyMsg(supplyN(t), 1).replace("\n", " ")}`);
                                       },
                                       style: {
                                         padding: "5px 10px",
@@ -29419,7 +29425,9 @@ Error generating stack: ` +
       ready = trapReady(t),
       caught = tr?.caught ?? [],
       sellN0 = supplyN(t),
-      sellSum = caught.filter((it) => it.f).reduce((a, it, i) => a + Math.round(it.p * sellFn({ fishId: it.f }) * supplyMul(sellN0 + i)), 0),
+      /* 어망처럼 비싼 물고기부터 제값으로 침 */
+      trapSort = (l) => { let w = (it) => (it.f ? it.p * sellFn({ fishId: it.f }) : 0); return [...l].sort((a, b) => w(b) - w(a)); },
+      sellSum = trapSort(caught.filter((it) => it.f)).reduce((a, it, i) => a + Math.round(it.p * sellFn({ fishId: it.f }) * supplyMul(sellN0 + i)), 0),
       /* 받을 경험치 합 (물고기 경험치 / 잡동사니는 연 가장 높은 마을 일반 물고기 경험치의 50%) — 수확할 때와 같은 계산 */
       junkExp = Math.round(rs.filter((f) => f.zone === topZone(t.lv) && f.grade === "일반").reduce((a, f, _, arr) => a + f.exp / arr.length, 0) * 0.5),
       expSum = caught.reduce((a, it) => a + expOf(it.f ? (rs.find((x) => x.id === it.f)?.exp ?? 0) : junkExp), 0),
@@ -29500,7 +29508,7 @@ Error generating stack: ` +
           let z = v.trap.z,
             top = topZone(v.lv),
             baseExp = Math.round((rs.filter((f) => f.zone === top && f.grade === "일반").reduce((a, f, _, arr) => a + f.exp / arr.length, 0)) * 0.5),
-            list = v.trap.caught,
+            list = sell ? trapSort(v.trap.caught) : v.trap.caught,
             done = 0;
           for (let it of list) {
             if (it.f) {
@@ -31397,7 +31405,7 @@ Error generating stack: ` +
           style: { display: "flex", justifyContent: "space-between", gap: 8, marginBottom: 8, padding: "6px 10px", borderRadius: 12, background: supplyN(t) < SUPPLY_FULL ? "#e3f0fa" : "#fff1d6", fontSize: 12, fontWeight: 800, color: supplyN(t) < SUPPLY_FULL ? "#1e5a8a" : "#9a4a12", lineHeight: 1.4 },
           children: supplyN(t) < SUPPLY_FULL
             ? [r.jsx("span", { children: "오늘 제값에 판 물고기" }, "a"), r.jsx("span", { children: `${supplyN(t)}/${SUPPLY_FULL}` }, "b")]
-            : [r.jsx("span", { children: "물고기 공급이 해결됐어! 밤 12시에 다시 제값" }, "a"), r.jsx("span", { style: { whiteSpace: "nowrap" }, children: `판매가 -${supplyOff(supplyN(t))}%` }, "b")],
+            : [r.jsx("span", { children: "물고기가 많이 풀렸어요! 밤 12시에 다시 제값" }, "a"), r.jsx("span", { style: { whiteSpace: "nowrap" }, children: `판매가 -${supplyOff(supplyN(t))}%` }, "b")],
         }),
         r.jsx("div", {
           role: "group",
