@@ -31273,7 +31273,7 @@ Error generating stack: ` +
 {"lv": 5, "i": 7, "id": "n2", "ch": 2, "c": "핫타임 마을에서 1마리", "d": {"t": "hot", "n": 1}, "l": "\"20분마다 5분씩 핫타임이 와! 왼쪽 위에 핫타임이 깜빡이면 눌러서 바로 가 봐.\""},
 {"lv": 6, "i": 1, "id": 1, "ch": 2, "c": "통발 설치하기", "d": {"t": "trapset", "n": 1}, "a": "\"너 어릴 때 여기 통발 놓고 하루 종일 기다렸던 거 기억나? 상류에서 뭐가 떠내려오는지 보자.\"", "b": "\"풍덩이 어릴 때 여기 통발 놓고 하루 종일 기다렸대. 상류에서 뭐가 떠내려오는지 보자.\"", "o": "jaeyong"},
 {"lv": 6, "i": 2, "id": "n1", "ch": 2, "c": "물고기 12마리 낚기", "d": {"t": "catch", "n": 12}, "l": "\"통발은 기다리면 돼. 그동안 우리는 낚싯대로 살펴보자!\""},
-{"lv": 6, "i": 3, "id": 2, "ch": 2, "c": "은어 20cm 이상 1마리", "d": {"t": "fcm", "f": ["은어"], "n": 20}, "l": "\"은어는 깨끗한 물에만 살아. 아직 있다는 건 희망이 있다는 거지!\""},
+{"lv": 6, "i": 3, "id": 2, "ch": 2, "c": "은어 20cm 이상 1마리", "d": {"t": "fcm", "f": ["은어"], "n": 20, "cap": 10}, "l": "\"은어는 깨끗한 물에만 살아. 아직 있다는 건 희망이 있다는 거지!\""},
 {"lv": 6, "i": 4, "id": "n2", "ch": 2, "c": "냇가마을 잡동사니 2개 낚기", "d": {"t": "junk", "n": 2}, "l": "\"누가 냇물에 물건을 버렸나 봐. 건져서 깨끗하게 해 주자.\""},
 {"lv": 6, "i": 5, "id": "n3", "ch": 2, "c": "Perfect 8번", "d": {"t": "pf", "n": 8}, "l": "\"폭포까지 가려면 손놀림이 정확해야 해. 연습하고 가자!\""},
 {"lv": 7, "i": 1, "id": 1, "ch": 2, "c": "통발 수확 1번", "d": {"t": "tr", "n": 1, "s": 1}, "l": "\"통발에 이상한 금빛 비늘이… 또 그 대마왕인가 봐.\""},
@@ -31841,7 +31841,7 @@ Error generating stack: ` +
   /* 스토리 보장 (2026-12-23): 그 스토리 차례에 그 마을에서 던진 횟수를 story.tc[스토리]에 세고, 정한 횟수째부터는
      다 채울 때까지 반드시 그 물고기·물건이 걸림. 전설·신화는 평균의 4/3 (Lv.24부터 80번), 나머지는 최대 50번. AI 계정 제외 */
   const storyLeg = (s) => !!s.d.f?.every((nm) => ["전설", "신화"].includes(storyFish(nm)?.grade)),
-    storyPityCap = (s) => { let n = Math.round((storyAimCasts(s.lv) * 4) / 3); return storyLeg(s) ? n : Math.min(50, n); };
+    storyPityCap = (s) => { if (s.d.cap) return s.d.cap; /* 그 스토리만 따로 정한 확정 횟수 (은어 10번) */ let n = Math.round((storyAimCasts(s.lv) * 4) / 3); return storyLeg(s) ? n : Math.min(50, n); };
   function storyPityList(v) {
     let out = [];
     if (autoAssist() || !v?.story) return out;
@@ -31879,7 +31879,7 @@ Error generating stack: ` +
     for (let L = 1; L <= Math.min(50, v?.lv ?? 1); L++) {
       let s = storyCur(v, L);
       if (!s || storyOk(v, s) || !["fcnt", "fcm", "fall", "fany", "fsum"].includes(s.d.t)) continue;
-      let T = storyAimCasts(L) * ST_FISH_PER_CAST,
+      let T = (s.d.cap ? s.d.cap * 0.75 : storyAimCasts(L)) * ST_FISH_PER_CAST,
         fs = s.d.f.map((nm) => rs.find((f) => f.name === nm)).filter(Boolean),
         left = Math.max(1, storyGoal(s) - storyVal(v, s));
       if (s.d.t === "fcm") {
