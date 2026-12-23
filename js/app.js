@@ -23304,15 +23304,17 @@ Error generating stack: ` +
       Snd("coins");
       return `${nm} 판매! +${Rt(M)}코인`;
     }
-    function cb(quiet) {
-      if (!e.bag.length) return;
+    /* mx: 이 등급까지만 팔기 (0 일반 … 5 신화 = 전체) */
+    function cb(quiet, mx = 5) {
+      let sellB = e.bag.filter((B) => gradeIdx(B) <= mx);
+      if (!sellB.length) return;
       let v = sellMult(),
-        M = Math.round(e.bag.reduce((X, B) => X + B.price * v(B), 0)),
-        O = e.bag.length;
+        M = Math.round(sellB.reduce((X, B) => X + B.price * v(B), 0)),
+        O = sellB.length;
       (Dt((X) => {
         ((X.coins += M), (X.quest.sold += M));
-        for (let B of X.bag) X.perChar[B.by].coins += Math.round(B.price * v(B));
-        return ((X.bag = []), X);
+        for (let B of X.bag) if (gradeIdx(B) <= mx && X.perChar[B.by]) X.perChar[B.by].coins += Math.round(B.price * v(B));
+        return ((X.bag = X.bag.filter((B) => gradeIdx(B) > mx)), X);
       }),
         Snd("coins"),
         quiet || Se(`${O}마리 판매! +${Rt(M)}코인`));
@@ -26349,7 +26351,7 @@ Error generating stack: ` +
               l === "frame" && r.jsx(FrameModal, { s: e, update: Dt, say: Se }),
               l === "shop" &&
                 r.jsx(L3, { s: e, update: Dt, say: Se, tab: o, setTab: c }),
-              l === "bag" && r.jsx(G3, { s: e, update: Dt, say: Se, bagCap: ws, sellAll: () => cb(!0), sellOne: sellOne, quote: (() => { let v = sellMult(); return Math.round(e.bag.reduce((X, B) => X + B.price * v(B), 0)); })() }),
+              l === "bag" && r.jsx(G3, { s: e, update: Dt, say: Se, bagCap: ws, sellAll: (mx) => cb(!0, mx), sellOne: sellOne, quoteOf: (mx) => { let v = sellMult(); return Math.round(e.bag.reduce((X, B) => X + (gradeIdx(B) <= mx ? B.price * v(B) : 0), 0)); } }),
               l === "mail" && r.jsx(MailModal, { s: e, update: Dt, say: Se }),
               l === "quest" && r.jsx(X3, { s: e, update: Dt, say: Se }),
               l === "story" && r.jsx(StoryModal, { s: e, update: Dt, say: Se, onDone: (p) => setStoryPop(p), onGo: storyGo }),
@@ -30932,10 +30934,24 @@ Error generating stack: ` +
   /* ============================================================
    * 어망 화면
    * ============================================================ */
-  function G3({ s: t, update: up, say, bagCap: e, sellAll: a, sellOne, quote }) {
-    let n = t.bag.reduce((i, l) => i + l.price, 0),
+  /* 어망 물고기의 등급 번호 (일반 0 … 신화 5) */
+  function gradeIdx(b) {
+    return Xf.indexOf(rs.find((f) => f.id === b.fishId)?.grade);
+  }
+  function G3({ s: t, update: up, say, bagCap: e, sellAll: a, sellOne, quoteOf }) {
+    let mx = t.sellMax ?? 5 /* 전체 팔기 등급 (2026-12-23): 고른 등급까지만 팔고 저장에 기억 */,
+      sellB = t.bag.filter((b) => gradeIdx(b) <= mx),
+      rareB = sellB.filter((b) => gradeIdx(b) >= 3),
+      n = sellB.reduce((i, l) => i + l.price, 0),
       /* 실제로 받는 금액(버프 포함)과 그중 버프로 더 받는 금액 */
-      q = quote ?? n,
+      q = quoteOf(mx),
+      [ask, setAsk] = H.useState(!1),
+      doSell = (m0) => {
+        let m = a(m0);
+        setAsk(!1);
+        setPickedIdx(null);
+        m && setSellMsg(m);
+      },
       [sellMsg, setSellMsg] = H.useState(""),
       [pickedIdx, setPickedIdx] = H.useState(null);
     H.useEffect(() => {
@@ -30967,13 +30983,11 @@ Error generating stack: ` +
             }),
             r.jsxs(Qt, {
               ariaLabel: "전체 팔기",
-              disabled: !t.bag.length,
-              onClick: () => {
-                let m = a();
-                m && setSellMsg(m);
-              },
+              disabled: !sellB.length,
+              /* 에픽 이상이 섞여 있으면 먼저 물어봄 */
+              onClick: () => (rareB.length ? (Snd("tap"), setAsk(!0)) : doSell(mx)),
               children: [
-                "전체 팔기 ",
+                mx >= 5 ? "전체 팔기 " : `${sellB.length}마리 팔기 `,
                 Rt(q),
                 q > n &&
                   r.jsxs("span", {
@@ -30989,6 +31003,7 @@ Error generating stack: ` +
                 className:
                   "absolute right-0 z-10 animate-[pop_.25s_ease-out] rounded-2xl px-3 py-2 font-sans text-[13px] font-bold whitespace-nowrap text-white",
                 style: {
+                  right: 0,
                   top: "calc(100% + 8px)",
                   background: "#0d2f63",
                   boxShadow: "0 4px 12px rgba(10,30,60,.3)",
@@ -31012,6 +31027,49 @@ Error generating stack: ` +
               }),
           ],
         }),
+        r.jsx("div", {
+          role: "group",
+          "aria-label": "팔 등급",
+          style: { display: "flex", gap: 5, marginBottom: 8 },
+          children: [[0, "일반까지"], [1, "고급까지"], [2, "레어까지"], [3, "에픽까지"], [5, "전체"]].map(([k, nm]) =>
+            r.jsx("button", {
+              type: "button",
+              "aria-pressed": mx === k,
+              onClick: () => (Snd("tap"), up((v) => ((v.sellMax = k), v))),
+              style: { flex: 1, minHeight: 0, height: 30, padding: 0, borderRadius: 999, border: `2px solid ${mx === k ? "#1f7fc4" : "#e3d9c6"}`, background: mx === k ? "#e6f2fb" : "#fff", color: mx === k ? "#1e5a8a" : "#8a7a5c", fontSize: 11.5, fontWeight: 900, whiteSpace: "nowrap" },
+              children: nm,
+            }, k),
+          ),
+        }),
+        ask &&
+          rareB.length > 0 &&
+          r.jsx("div", {
+            role: "dialog",
+            "aria-label": "판매 확인",
+            className: "fixed inset-0 flex items-center justify-center p-5 font-sans",
+            style: { zIndex: 60, background: "rgba(5,15,35,.55)" },
+            onClick: () => setAsk(!1),
+            children: r.jsxs("div", {
+              onClick: (ev) => ev.stopPropagation(),
+              style: { width: "100%", maxWidth: 300, background: "#fffaf0", borderRadius: 22, padding: 16, textAlign: "center", boxShadow: "0 12px 30px rgba(10,30,60,.35)" },
+              children: [
+                r.jsx("div", { style: { fontSize: 17, fontWeight: 900, color: "#3b2f1e" }, children: "귀한 물고기가 있어요!" }),
+                r.jsx("div", {
+                  style: { marginTop: 8, display: "flex", justifyContent: "center", gap: 8, fontSize: 15, fontWeight: 900 },
+                  children: [3, 4, 5].map((g) => [g, rareB.filter((b) => gradeIdx(b) === g).length]).filter(([, c]) => c > 0).map(([g, c]) => r.jsx("span", { style: { color: ss[Xf[g]] }, children: `${Xf[g]} ${c}마리` }, g)),
+                }),
+                r.jsx("div", { style: { marginTop: 6, fontSize: 13, fontWeight: 700, color: "#8a7a5c" }, children: "정말 팔까요?" }),
+                r.jsxs("div", {
+                  style: { marginTop: 12, display: "flex", flexDirection: "column", gap: 7 },
+                  children: [
+                    sellB.length > rareB.length && r.jsx(Qt, { ariaLabel: "빼고 팔기", className: "w-full py-2 text-[14px]", onClick: () => doSell(2), children: `빼고 팔기 (${sellB.length - rareB.length}마리)` }),
+                    r.jsx(Qt, { ariaLabel: "다 팔기", tone: "amber", className: "w-full py-2 text-[14px]", onClick: () => doSell(mx), children: `다 팔기 (${sellB.length}마리)` }),
+                    r.jsx("button", { type: "button", onClick: () => setAsk(!1), style: { minHeight: 0, height: 34, background: "none", border: 0, fontSize: 13, fontWeight: 800, color: "#8a7a5c" }, children: "취소" }),
+                  ],
+                }),
+              ],
+            }),
+          }),
         !t.bag.length &&
           r.jsxs("div", {
             style: { flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 8, color: "#8a7350", fontWeight: 800, fontSize: 15 },
@@ -31271,7 +31329,7 @@ Error generating stack: ` +
 {"lv": 4, "i": 4, "id": "n3", "ch": 1, "c": "물고기 6마리 낚기", "d": {"t": "catch", "n": 6}, "l": "\"물고기를 낚으면 왼쪽 아래 보스 게이지가 찬다네. 범인을 불러내 보세!\""},
 {"lv": 4, "i": 5, "id": 2, "ch": 1, "c": "보스 1번 처치 (초급 물고기대마왕)", "d": {"t": "boss", "n": 1, "g": {"bg": 1}}, "l": "\"물고기대마왕이 범인이야! …잡았다! 그런데 이 병 편지는 뭐지? '냇가가 아파요'?\""},
 {"lv": 4, "i": 6, "id": "n6", "ch": 1, "c": "랭킹 열어 보기", "d": {"t": "open", "w": "rank", "n": 1}, "l": "\"자네 이름도 저 위에 올려 보게. 랭킹을 구경하고, 이제 냇가로 떠나 보세!\""},
-{"lv": 5, "i": 1, "id": 1, "ch": 2, "c": "버들치 5마리", "d": {"t": "fcnt", "f": ["버들치"], "n": 5}, "a": "\"풍덩아! 진짜 너야? 냇물이 갑자기 탁해졌어. 버들치들이 숨이 차 보여.\"", "b": "\"풍덩이 친구구나! 냇물이 갑자기 탁해졌어. 버들치들이 숨이 차 보여.\"", "o": "jaeyong"},
+{"lv": 5, "i": 1, "id": 1, "ch": 2, "c": "버들치 5마리", "d": {"t": "fcnt", "f": ["버들치"], "n": 5, "cap": 10}, "a": "\"풍덩아! 진짜 너야? 냇물이 갑자기 탁해졌어. 버들치들이 숨이 차 보여.\"", "b": "\"풍덩이 친구구나! 냇물이 갑자기 탁해졌어. 버들치들이 숨이 차 보여.\"", "o": "jaeyong"},
 {"lv": 5, "i": 2, "id": 2, "ch": 2, "c": "칭호 장착하기", "d": {"t": "title", "n": 1}, "l": "\"마을 사람들한테 소개할게. 이름표부터 달자!\""},
 {"lv": 5, "i": 3, "id": "n3", "ch": 2, "c": "물고기 10마리 낚기", "d": {"t": "catch", "n": 10}, "l": "\"이름표가 잘 어울리네! 물이 맑아질 때까지 몇 마리만 더 살펴봐 줘.\""},
 {"lv": 5, "i": 4, "id": "n1", "ch": 2, "c": "전체채팅 열어 보기", "d": {"t": "open", "w": "chat", "n": 1}, "l": "\"왼쪽 위 전체채팅을 열어 봐. 다른 낚시꾼들 이야기가 다 보여!\""},
@@ -31281,23 +31339,23 @@ Error generating stack: ` +
 {"lv": 6, "i": 1, "id": 1, "ch": 2, "c": "통발 설치하기", "d": {"t": "trapset", "n": 1}, "a": "\"너 어릴 때 여기 통발 놓고 하루 종일 기다렸던 거 기억나? 상류에서 뭐가 떠내려오는지 보자.\"", "b": "\"풍덩이 어릴 때 여기 통발 놓고 하루 종일 기다렸대. 상류에서 뭐가 떠내려오는지 보자.\"", "o": "jaeyong"},
 {"lv": 6, "i": 2, "id": "n1", "ch": 2, "c": "물고기 12마리 낚기", "d": {"t": "catch", "n": 12}, "l": "\"통발은 기다리면 돼. 그동안 우리는 낚싯대로 살펴보자!\""},
 {"lv": 6, "i": 3, "id": 2, "ch": 2, "c": "은어 20cm 이상 1마리", "d": {"t": "fcm", "f": ["은어"], "n": 20, "cap": 10}, "l": "\"은어는 깨끗한 물에만 살아. 아직 있다는 건 희망이 있다는 거지!\""},
-{"lv": 6, "i": 4, "id": "n2", "ch": 2, "c": "냇가마을 잡동사니 2개 낚기", "d": {"t": "junk", "n": 2}, "l": "\"누가 냇물에 물건을 버렸나 봐. 건져서 깨끗하게 해 주자.\""},
+{"lv": 6, "i": 4, "id": "n2", "ch": 2, "c": "냇가마을 잡동사니 2개 낚기", "d": {"t": "junk", "n": 2, "cap": 10}, "l": "\"누가 냇물에 물건을 버렸나 봐. 건져서 깨끗하게 해 주자.\""},
 {"lv": 6, "i": 5, "id": "n3", "ch": 2, "c": "Perfect 8번", "d": {"t": "pf", "n": 8}, "l": "\"폭포까지 가려면 손놀림이 정확해야 해. 연습하고 가자!\""},
 {"lv": 7, "i": 1, "id": 1, "ch": 2, "c": "통발 수확 1번", "d": {"t": "tr", "n": 1, "s": 1}, "l": "\"통발에 이상한 금빛 비늘이… 또 그 대마왕인가 봐.\""},
 {"lv": 7, "i": 2, "id": "n1", "ch": 2, "c": "물고기 12마리 낚기", "d": {"t": "catch", "n": 12}, "l": "\"대마왕이 다녀간 뒤로 물고기들이 숨었어. 다들 괜찮은지 보자.\""},
-{"lv": 7, "i": 3, "id": 2, "ch": 2, "c": "쏘가리 1마리", "d": {"t": "fcnt", "f": ["쏘가리"], "n": 1}, "l": "\"쏘가리 할아버지가 '폭포 위에서 물이 끓는다'고 했대.\""},
+{"lv": 7, "i": 3, "id": 2, "ch": 2, "c": "쏘가리 1마리", "d": {"t": "fcnt", "f": ["쏘가리"], "n": 1, "cap": 10}, "l": "\"쏘가리 할아버지가 '폭포 위에서 물이 끓는다'고 했대.\""},
 {"lv": 7, "i": 4, "id": "n2", "ch": 2, "c": "콤보 8번 쌓기", "d": {"t": "combo", "n": 8}, "l": "\"폭포는 물살이 세. 흐름을 놓치지 않는 연습이 필요해!\""},
 {"lv": 7, "i": 5, "id": "n3", "ch": 2, "c": "레어 이상 3마리", "d": {"t": "grade", "n": 3}, "l": "\"폭포 위에서 내려온 귀한 물고기들이야. 만나 보고 가자!\""},
 {"lv": 8, "i": 1, "id": 1, "ch": 2, "c": "콤보 10번 쌓기", "d": {"t": "combo", "n": 10}, "a": "\"폭포 오르던 그 리듬, 아직 기억하지? 멈추면 안 돼!\"", "b": "\"폭포 오르던 그 리듬, 풍덩이한테 배웠어? 멈추면 안 돼!\"", "o": "jaeyong"},
 {"lv": 8, "i": 2, "id": "n1", "ch": 2, "c": "특수 미끼 2번 사용하기", "d": {"t": "useb", "k": "sb", "n": 2, "g": {"sp": 2}}, "l": "\"특수 미끼 2개 줄게! 오른쪽 아래 미끼 버튼에서 켜고 던져 봐. 귀한 물고기가 더 잘 걸려!\""},
-{"lv": 8, "i": 3, "id": 2, "ch": 2, "c": "에픽 1마리 (무태장어·폭포 연어·은빛 강꼬치고기)", "d": {"t": "fsum", "f": ["무태장어", "폭포 연어", "은빛 강꼬치고기"], "n": 1}, "l": "\"폭포 아래 큰 녀석이 길을 막고 있었네. 이제 올라갈 수 있어.\""},
+{"lv": 8, "i": 3, "id": 2, "ch": 2, "c": "에픽 1마리 (무태장어·폭포 연어·은빛 강꼬치고기)", "d": {"t": "fsum", "f": ["무태장어", "폭포 연어", "은빛 강꼬치고기"], "n": 1, "cap": 10}, "l": "\"폭포 아래 큰 녀석이 길을 막고 있었네. 이제 올라갈 수 있어.\""},
 {"lv": 9, "i": 1, "id": "n1", "ch": 2, "c": "도감 미끼 3번 사용하기", "d": {"t": "useb", "k": "db", "n": 3, "g": {"dx": 3}}, "l": "\"도감 미끼 3개야. 켜고 던지면 아직 안 잡은 물고기가 더 잘 나와. 도감 채울 때 딱이지!\""},
 {"lv": 9, "i": 2, "id": 1, "ch": 2, "c": "냇가마을 도감 20종", "d": {"t": "zdex", "z": 2, "n": 20}, "a": "\"물고기들이 돌아와! 어? 바위 밑에 녹슨 상자가… 네가 어릴 때 묻은 보물상자잖아!\"", "b": "\"물고기들이 돌아와! 어? 바위 밑에 녹슨 상자가… 풍덩이가 어릴 때 묻은 보물상자잖아!\"", "o": "jaeyong"},
 {"lv": 9, "i": 3, "id": "n2", "ch": 2, "c": "특수+도감 미끼 같이 2번 사용하기", "d": {"t": "useb", "k": "xb", "n": 2, "g": {"sp": 2, "dx": 2}}, "l": "\"이번엔 두 미끼를 한꺼번에 켜 봐! 아직 못 잡은 귀한 물고기를 노리는 비법이야.\""},
 {"lv": 9, "i": 4, "id": 2, "ch": 2, "c": "금빛 쏘가리 or 천년 산천어 (전설)", "d": {"t": "fany", "f": ["금빛 쏘가리", "천년 산천어"], "n": 1}, "l": "\"상자를 지키던 전설의 물고기야! 상자 안엔… 달빛마을 소인이 찍힌 편지? '꿈 우체부가 전해 줄게요. — 퐁당'\""},
-{"lv": 10, "i": 1, "ch": 3, "c": "반딧불 송사리 5마리", "d": {"t": "fcnt", "f": ["반딧불 송사리"], "n": 5}, "l": "\"쉿, 다들 자는 시간이에요. 그 편지… 퐁당 씨 글씨네요? 반딧불 송사리로 길을 밝혀 줄래요?\""},
+{"lv": 10, "i": 1, "ch": 3, "c": "반딧불 송사리 5마리", "d": {"t": "fcnt", "f": ["반딧불 송사리"], "n": 5, "cap": 10}, "l": "\"쉿, 다들 자는 시간이에요. 그 편지… 퐁당 씨 글씨네요? 반딧불 송사리로 길을 밝혀 줄래요?\""},
 {"lv": 10, "i": 2, "ch": 3, "c": "물고기 10마리", "d": {"t": "catch", "n": 10, "s": 1}, "l": "\"제 가방이 뒤집혀서 꿈 편지가 바다에 흩어졌어요. 퐁당 씨 편지도 거기 섞였어요…\""},
-{"lv": 10, "i": 3, "ch": 3, "c": "달맞이 피라미 3마리", "d": {"t": "fcnt", "f": ["달맞이 피라미"], "n": 3}, "l": "\"피라미들이 편지를 물고 다녀요! 하나씩 돌려받아요.\""},
+{"lv": 10, "i": 3, "ch": 3, "c": "달맞이 피라미 3마리", "d": {"t": "fcnt", "f": ["달맞이 피라미"], "n": 3, "cap": 10}, "l": "\"피라미들이 편지를 물고 다녀요! 하나씩 돌려받아요.\""},
 {"lv": 11, "i": 1, "ch": 3, "c": "수족관 3칸 채우기", "d": {"t": "aq", "n": 3}, "l": "\"편지를 물고 온 물고기들, 잠깐 수족관에서 쉬게 해요.\""},
 {"lv": 11, "i": 2, "ch": 3, "c": "다른 사람 수족관 구경하기", "d": {"t": "av", "n": 1}, "l": "\"다른 집 어항에도 편지를 문 물고기가 있을지 몰라요.\""},
 {"lv": 11, "i": 3, "ch": 3, "c": "수족관에 좋아요 누르기", "d": {"t": "lk", "n": 1}, "l": "\"찾았다! 고마운 이웃에게 마음을 남겨요.\""},
@@ -31867,13 +31925,13 @@ Error generating stack: ` +
   /* 스토리 보장 (2026-12-23): 그 스토리 차례에 그 마을에서 던진 횟수를 story.tc[스토리]에 세고, 정한 횟수째부터는
      다 채울 때까지 반드시 그 물고기·물건이 걸림. 전설·신화는 평균의 4/3 (Lv.24부터 80번), 나머지는 최대 50번. AI 계정 제외 */
   const storyLeg = (s) => !!s.d.f?.every((nm) => ["전설", "신화"].includes(storyFish(nm)?.grade)),
-    storyPityCap = (s) => { if (s.d.cap) return s.d.cap; /* 그 스토리만 따로 정한 확정 횟수 (은어 10번) */ let n = Math.round((storyAimCasts(s.lv) * 4) / 3); return storyLeg(s) ? n : Math.min(50, n); };
+    storyPityCap = (s) => { if (s.d.cap) return s.d.cap; /* 그 스토리만 따로 정한 확정 횟수 (Lv.5~10 전설 빼고 10번) */ let n = Math.round((storyAimCasts(s.lv) * 4) / 3); return storyLeg(s) ? n : Math.min(50, n); };
   function storyPityList(v) {
     let out = [];
     if (autoAssist() || !v?.story) return out;
     for (let L = 1; L <= Math.min(50, v.lv ?? 1); L++) {
       let s = storyCur(v, L);
-      if (s && s.ch === v.zone && (["fcnt", "fany", "fcm", "fall", "fsum", "jid"].includes(s.d.t) || (L <= 4 && s.d.t === "junk")) && !storyOk(v, s)) out.push(s);
+      if (s && s.ch === v.zone && (["fcnt", "fany", "fcm", "fall", "fsum", "jid"].includes(s.d.t) || ((L <= 4 || s.d.cap) && s.d.t === "junk")) && !storyOk(v, s)) out.push(s);
     }
     return out;
   }
@@ -31897,7 +31955,7 @@ Error generating stack: ` +
   const storyPityLeft = (v) => { let s = visitOnly(v) ? null : storyPityList(v).find((x) => x.d.f && storyLeg(x)); return s ? Math.max(1, storyPityCap(s) - (v.story.tc?.[storyKey(s)] ?? 0)) : 0; };
   /* 물건 건지기 미션: 그 물건이 따로 더 걸림. 특수 미끼를 쓰면 보장 횟수를 채웠을 때만 */
   function storyJunkPick(v, special) {
-    for (let s of storyPityList(v)) if ((s.d.t === "jid" || s.d.t === "junk") && (storyPityHit(v, s) || (!special && Math.random() < 1 / storyAimCasts(s.lv)))) return s.d.j ?? "any"; /* "any" = 아무 잡동사니나 (초보마을) */
+    for (let s of storyPityList(v)) if ((s.d.t === "jid" || s.d.t === "junk") && (storyPityHit(v, s) || (!special && Math.random() < 1 / (s.d.cap ? s.d.cap * 0.75 : storyAimCasts(s.lv))))) return s.d.j ?? "any"; /* "any" = 아무 잡동사니나 (초보마을) */
     return null;
   }
   function storyBoostList(v) {
