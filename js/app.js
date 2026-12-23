@@ -23653,7 +23653,10 @@ Error generating stack: ` +
                               let L = Math.min(50, e.lv ?? 1),
                                 list = storyOfLv(L),
                                 dn = list.filter((x) => storyDone(e, x)).length,
-                                cl = storyClaimN(e) > 0;
+                                cl = storyClaimN(e) > 0,
+                                /* 숫자: 지금 할 스토리 미션 진행 수 (예: 종이접기 송사리 5/10). 다 했으면 그 레벨 완료 수 */
+                                cs = (() => { for (let k = 1; k <= L; k++) { let c = storyCur(e, k); if (c) return c; } return null; })(),
+                                numTxt = cs ? `${Math.min(storyVal(e, cs), storyGoal(cs))}/${storyGoal(cs)}` : `${dn}/${list.length}`;
                               return r.jsxs("button", {
                                 type: "button",
                                 "aria-label": "스토리 보기",
@@ -23662,7 +23665,7 @@ Error generating stack: ` +
                                 style: { gap: 3, height: 29, padding: "0 9px 0 6px", background: "linear-gradient(180deg,#fffaf0 0%,#f3e6cc 100%)", border: "1px solid #e8c88a", boxShadow: "0 2px 6px rgba(10,30,60,.22)", color: "#6b4a1e" } /* 밝은 색이라 커 보여서 마을 칩(32)보다 3px 작게 (시각 보정) */ /* 마을 칩과 같은 높이 */,
                                 children: [
                                   r.jsx("img", { src: "assets/story/book.webp", alt: "", style: { width: 16, height: 16, objectFit: "contain", animation: cl ? "storyHop 1s ease-in-out infinite" : "none" } }),
-                                  r.jsx("span", { className: "font-bold", style: { fontSize: 13, lineHeight: 1, paddingTop: 2 }, children: `${dn}/${list.length}` }),
+                                  r.jsx("span", { className: "font-bold", style: { fontSize: 13, lineHeight: 1, paddingTop: 2 }, children: numTxt }),
                                   cl && r.jsx("span", { style: { position: "absolute", top: -2, right: -2, width: 10, height: 10, borderRadius: 999, background: "#ef4444", border: "1.5px solid #fff" } }),
                                 ],
                               });
