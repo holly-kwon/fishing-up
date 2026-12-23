@@ -16351,7 +16351,7 @@ Error generating stack: ` +
        (이전 값 5: 0.92, 6: 0.9, 7: 0.88, 8: 0.78, 9: 0.7) */
     /* 2026-12-23 전면 조정: 놓치는 물고기까지 넣어 다시 계산. 하루 470번 던지는 보통 사람 순수익(판매+보스-미끼) = 냇가 2만, 달빛 3만 … 지옥 10만.
        미끼는 냇가부터 모두 1,000. 하루 300마리까지 제값(supplyMul), 보스 코인은 하루 9번(BOSS_COIN_MAX) */
-    ZONE_SELL = { 2: 0.4, 3: 0.4, 4: 0.33, 5: 0.28, 6: 0.28, 7: 0.28, 8: 0.29, 9: 0.26, 10: 0.24 },
+    ZONE_SELL = { 2: 0.4, 3: 0.4, 4: 0.33, 5: 0.28, 6: 0.28, 7: 0.25, 8: 0.23, 9: 0.19, 10: 0.17 },
     comboCoin = (t, c) => (earlyCoin(t) ? Math.min(300, c * 10) : Math.min(100, c * 5));
 
   /* ============================================================
@@ -16421,26 +16421,28 @@ Error generating stack: ` +
       ],
     });
   }
-  /* 마을별 미끼: 그 마을에서만 씀(마을에 들어가면 자동으로 그 마을 미끼).
+  /* 낚시미끼 하나로 통일 (2026-12-23): 모든 마을 공용. 저장은 baits[1], 이벤트 미끼(91·92)만 따로 (baitKey).
+     예전 마을별 미끼 수는 저장의 baitsOld 에 남겨 둠. 아래는 예전 설명.
+     마을별 미끼: 그 마을에서만 씀(마을에 들어가면 자동으로 그 마을 미끼).
      값은 한 번 던질 때 평균 수입(판매 보너스 없이 초보 310 · 재용 500 · 하영 850 · 예리 1,230)과 거의 같게 잡아
      평소 순수익은 0에 가깝고, 핫타임·강화·펫·칭호 보너스로 돈을 벌게 함.
      0 = 새싹 미끼(스타터팩): 2026-12-23 없앰(초보 미끼로 합침). STARTER_MAX_LV 0 = 아무도 못 쓰고 상점에도 안 나옴 */
   var STARTER_MAX_LV = 0,
     BAIT = {
       0: { name: "새싹 미끼", price: 500, c: { ol: "#6b5a46", fill: "#ffffff", hi: "#ffffff", seg: "#c9bba8" } },
-      1: { name: "초보 미끼", price: 1000, c: { ol: "#5a1430", fill: "#ff7aa8", hi: "#ffc4d8", seg: "#c2386b" } },
-      2: { name: "냇가 미끼", price: 1000, c: { ol: "#14451c", fill: "#6fd36a", hi: "#c9f5c1", seg: "#2f9a3a" } },
-      3: { name: "달빛 미끼", price: 1000, c: { ol: "#2a0845", fill: "#c28cff", hi: "#ecdcff", seg: "#7d3fd0" } },
-      4: { name: "심해 미끼", price: 1000, c: { ol: "#5a3a00", fill: "#ffd23f", hi: "#fff1b0", seg: "#d19a00" } },
+      1: { name: "낚시미끼", price: 1000, c: { ol: "#5a1430", fill: "#ff7aa8", hi: "#ffc4d8", seg: "#c2386b" } },
+      2: { name: "낚시미끼", price: 1000, c: { ol: "#14451c", fill: "#6fd36a", hi: "#c9f5c1", seg: "#2f9a3a" } },
+      3: { name: "낚시미끼", price: 1000, c: { ol: "#2a0845", fill: "#c28cff", hi: "#ecdcff", seg: "#7d3fd0" } },
+      4: { name: "낚시미끼", price: 1000, c: { ol: "#5a3a00", fill: "#ffd23f", hi: "#fff1b0", seg: "#d19a00" } },
       /* 이벤트 마을 번호 (2026-12-21): 낚시 마을은 1~89, 이벤트는 91(산타)·92(새해)… */
       91: { name: "산타 미끼", price: 1000, c: { ol: "#2b1418", fill: "#ffffff", hi: "#ffffff", seg: "#e8445c" } },
       92: { name: "새해 미끼", price: 1000, c: { ol: "#2b1418", fill: "#ffffff", hi: "#ffffff", seg: "#e8445c" } },
-      5: { name: "우주 미끼", price: 1000, c: { ol: "#1c2a44", fill: "#b9c6d8", hi: "#eef4ff", seg: "#36d6ff" } },
-      6: { name: "유령 미끼", price: 1000, c: { ol: "#2a2340", fill: "#e9e6ff", hi: "#ffffff", seg: "#8fe3d0" } },
-      8: { name: "요리 미끼", price: 1000, c: { ol: "#7a3e0a", fill: "#f5b85a", hi: "#ffe7b0", seg: "#e8578a" } },
-      9: { name: "보석 미끼", price: 1000, c: { ol: "#2d4a6b", fill: "#dff3ff", hi: "#ffffff", seg: "#8fc8ee" } },
-      10: { name: "지옥 미끼", price: 1000, c: { ol: "#5a1a0c", fill: "#ff7a3d", hi: "#ffd27a", seg: "#c2410c" } },
-      7: { name: "토이 미끼", price: 1000, c: { ol: "#162d59", fill: "#3b82f6", hi: "#bae6fd", seg: "#1d4ed8" } },
+      5: { name: "낚시미끼", price: 1000, c: { ol: "#1c2a44", fill: "#b9c6d8", hi: "#eef4ff", seg: "#36d6ff" } },
+      6: { name: "낚시미끼", price: 1000, c: { ol: "#2a2340", fill: "#e9e6ff", hi: "#ffffff", seg: "#8fe3d0" } },
+      8: { name: "낚시미끼", price: 1000, c: { ol: "#7a3e0a", fill: "#f5b85a", hi: "#ffe7b0", seg: "#e8578a" } },
+      9: { name: "낚시미끼", price: 1000, c: { ol: "#2d4a6b", fill: "#dff3ff", hi: "#ffffff", seg: "#8fc8ee" } },
+      10: { name: "낚시미끼", price: 1000, c: { ol: "#5a1a0c", fill: "#ff7a3d", hi: "#ffd27a", seg: "#c2410c" } },
+      7: { name: "낚시미끼", price: 1000, c: { ol: "#162d59", fill: "#3b82f6", hi: "#bae6fd", seg: "#1d4ed8" } },
     },
     /* 레벨로 열린 가장 높은 마을 (미션 미끼 보상은 서 있는 곳이 아니라 이 마을 미끼로 줌) */
     topZone = (lv) => os.filter((z) => (lv ?? 1) >= z.minLv).reduce((a, z) => Math.max(a, z.id), 1),
@@ -16474,8 +16476,11 @@ Error generating stack: ` +
         zone = hotCycZone(cyc, open);
       return now % 1200000 >= 900000 && zone > open ? zone : 0;
     },
+    /* 초보마을은 냇가마을이 열린 사람만 40% (하루 약 1만). 처음 시작한 사람은 제값: 낮추면 미끼값도 못 벎 (2026-12-23) */
+    zoneSell = (s, z) => (z === 1 && openTopZone(s) >= 2 ? 0.4 : (ZONE_SELL[z] ?? 1)),
     openTopZone = (s) => Math.max(topZone(s?.lv), dexTopZone(s)) /* 핫타임도 직접 연 마을 안에서만 (마스터 포함) */,
-    baitOf = (s, z) => s?.baits?.[z] ?? 0,
+    baitKey = (z) => (isEvZ(z) ? z : 1),
+    baitOf = (s, z) => s?.baits?.[baitKey(z)] ?? 0,
     /* 새싹 미끼를 지금 쓸 수 있나: Lv.4 이하 + 초보마을 */
     starterOk = (s) => (s?.lv ?? 1) <= STARTER_MAX_LV && s?.zone === 1,
     /* 지금 마을에서 던질 수 있는 미끼 수 (초보마을 Lv.4 이하는 새싹 미끼 포함) */
@@ -16488,20 +16493,22 @@ Error generating stack: ` +
         ? { key: 0, ...BAIT[0] }
         : isEvZ(s.zone)
           ? { key: s.zone, ...BAIT[s.zone], price: baitCost(santaBaitPrice(s)) }
-          : { key: s.zone, ...BAIT[s.zone], price: s.zone === 1 && storyFree(s, "buy1") ? 0 : baitCost(BAIT[s.zone].price) },
-    buyPack = (y, k) => ((y.baits[k] = baitOf(y, k) + 20), k === 1 && stInc(y, "buy1"));
+          : { key: 1, ...BAIT[1], price: storyFree(s, "buy1") ? 0 : baitCost(BAIT[1].price) },
+    /* 한 묶음 개수: 이벤트 미끼 10개, 낚시미끼 20개 */
+    packN = (k) => (isEvZ(k) ? 10 : 20),
+    buyPack = (y, k) => ((y.baits[baitKey(k)] = baitOf(y, k) + packN(k)), baitKey(k) === 1 && stInc(y, "buy1"));
   var BAIT_IMGS = {
     0: "assets/bait/bait_0.webp",
     1: "assets/bait/bait_1.webp",
-    2: "assets/bait/bait_2.webp",
-    3: "assets/bait/bait_3.webp",
-    4: "assets/bait/bait_4.webp",
-    5: "assets/bait/bait_5.webp",
-    6: "assets/bait/bait_6.webp",
-    7: "assets/bait/bait_7.webp",
-    8: "assets/bait/bait_8.webp",
-    9: "assets/bait/bait_9.webp?v=3",
-    10: "assets/bait/bait_10.webp",
+    2: "assets/bait/bait_1.webp",
+    3: "assets/bait/bait_1.webp",
+    4: "assets/bait/bait_1.webp",
+    5: "assets/bait/bait_1.webp",
+    6: "assets/bait/bait_1.webp",
+    7: "assets/bait/bait_1.webp",
+    8: "assets/bait/bait_1.webp",
+    9: "assets/bait/bait_1.webp",
+    10: "assets/bait/bait_1.webp",
     /* 이벤트 미끼: 1/1~1/14 새해 미끼(붉은 양), 그 밖엔 산타 미끼 */
     91: "assets/bait/bait_santa.webp",
     92: "assets/bait/bait_ny.webp",
@@ -21548,7 +21555,7 @@ Error generating stack: ` +
           /* 로그인으로 새로 시작한 저장은 bait 도 baits 도 없음 → 시작 미끼(sd) 그대로 */
           if (!M.baits && M.bait !== void 0) {
             v.baits = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
-            v.baits[topZone(v.lv)] = M.bait ?? 0;
+            v.baits[1] = M.bait ?? 0;
             v.bait = 0;
           }
           /* 이벤트 마을 번호 분리 (2026-12-21): 예전 이벤트 마을 9 → 산타 91 (새해 미끼는 아직 받은 사람 없음).
@@ -21557,6 +21564,19 @@ Error generating stack: ` +
             v.zoneMig91 = 1;
             if (v.baits && v.baits[9] != null) ((v.baits[91] = (v.baits[91] ?? 0) + (v.baits[9] ?? 0)), delete v.baits[9]);
             if (v.zone === 9) v.zone = 91;
+          }
+          /* 낚시미끼 통일 (2026-12-23): 마을 미끼 2~10을 모두 1번에 더함. 비싸게 산 만큼 예전 가격 비율로 곱해 줌(냇가 2.5배 ~ 지옥 20배). 옛 버전이나 우편으로 다시 생겨도 불러올 때마다 합침 */
+          if (v.baits) {
+            let ks = Object.keys(v.baits).filter((k) => +k >= 2 && +k <= 10 && v.baits[k] > 0);
+            if (ks.length) {
+              if (!v.baitsOld) v.baitsOld = { ...v.baits };
+              v.baits = { ...v.baits, 1: ks.reduce((a, k) => a + Math.ceil((v.baits[k] * (OLD_BAIT_COIN[k] ?? 1000)) / 1000), v.baits[1] ?? 0) };
+              for (let k of ks) v.baits[k] = 0;
+            }
+            /* 이벤트 미끼는 기간이 끝나면 없앰 (산타 1/1~, 새해 1/15~ 다음 12/17 전까지) */
+            let md = ms().slice(5);
+            if (v.baits[91] && md < "12-17") v.baits[91] = 0;
+            if (v.baits[92] && md > "01-14" && md < "12-17") v.baits[92] = 0;
           }
           /* 강화 한도: 예전에 최대치를 넘겨 올린 단계는 최대 단계로 맞춤 */
           for (let k of Object.keys(UPG_MAX)) if ((v[k] ?? 1) > UPG_MAX[k]) v[k] = UPG_MAX[k];
@@ -22458,7 +22478,8 @@ Error generating stack: ` +
           ["rod", "rod"],
           ["bobberLv", "bobberLv"],
           ["bagLv", "bagLv"],
-        ].some(([k, b]) => e[k] < UPG_MAX[k] && (storyFree(e, "upg") || e.coins >= upgCost(e[k], b)))
+        ].some(([k, b]) => e[k] < UPG_MAX[k] && (storyFree(e, "upg") || e.coins >= upgCost(e[k], b))) ||
+        (e && e.lv >= SINK_LV && (e.sinkLv ?? 0) < UPG_MAX.sinkLv && e.coins >= upgCost(e.sinkLv, "sinkLv"))
           ? 1
           : 0,
       $g = e && e.house < UPG_MAX.house && e.coins >= upgCost(e.house, "house") ? 1 : 0,
@@ -22507,7 +22528,7 @@ Error generating stack: ` +
             : ({ 레어: 10, 에픽: 16, 전설: 20, 신화: 24 }[g] ?? (e?.zone >= 5 && e?.zone <= 10 ? { 일반: 6, 고급: 8 }[g] ?? 0 : 0)) /* 우주·유령·토이는 일반·고급 칸도 살짝 움직임 */;
         if (!A) return 50;
         let h = gaugeHalf(g),
-          c = 50 + A * Math.sin(((performance.now() - kr.current) / (e?.zone >= 8 ? 1550 : e?.zone === 7 ? 1650 : e?.zone === 6 ? 1800 : e?.zone === 5 ? 2000 : 2400)) * 2 * Math.PI) /* 우주·유령·토이 단계별 빠르게 */;
+          c = 50 + A * Math.sin(((performance.now() - kr.current) / (e?.zone >= 8 ? 1550 : e?.zone === 7 ? 1650 : e?.zone === 6 ? 1800 : e?.zone === 5 ? 2000 : 2400)) * sinkSlow(e, g) * 2 * Math.PI) /* 우주·유령·토이 단계별 빠르게 */;
         return Math.min(99 - h, Math.max(1 + h, c));
       };
     H.useEffect(() => {
@@ -22567,7 +22588,7 @@ Error generating stack: ` +
       let M =
           (cn[v] ?? cn["일반"]).period *
           (n === "boss" ? [1, 0.85, 0.72][bossStage(cd)] * (bossTier?.speedMult ?? 1) : e.zone >= 8 ? 0.7 : e.zone === 7 ? 0.74 : e.zone === 6 ? 0.8 : e.zone === 5 ? 0.87 : 1) /* 우주 15%·유령 20%·토이 26% 빠르게 */,
-        O = ((performance.now() - kr.current) % M) / M;
+        O = (((performance.now() - kr.current) * (n === "boss" ? 1 : sinkSlow(e, v))) % M) / M;
       return O < 0.5 ? O * 200 : 200 - O * 200;
     }
     if (!e)
@@ -22760,7 +22781,7 @@ Error generating stack: ` +
         if (v) M.specialBait -= 1;
         /* 초보마을 Lv.4 이하는 새싹 미끼부터 씀 */
         else if (starterOk(M) && (M.starterBait ?? 0) > 0) M.starterBait -= 1;
-        else M.baits[M.zone] = (M.baits[M.zone] ?? 0) - 1;
+        else M.baits[baitKey(M.zone)] = baitOf(M, M.zone) - 1;
         return M;
       }),
         window.clearTimeout(viTimerRef.current),
@@ -22881,7 +22902,7 @@ Error generating stack: ` +
         Ji = 0.7 + 0.6 * ((yt - v.minCm) / Math.max(1, v.maxCm - v.minCm)),
         /* 판매가 등급 계수: 일반 1 · 고급 0.65 · 레어 0.45 · 에픽 0.35 · 전설·신화 0.3
            (예전엔 레어 이상만 0.35배라 고급이 레어보다 비쌌음 → 등급 순서대로 비싸게) */
-        ce = Math.round(v.price * 0.7 * ({ 고급: 0.65, 레어: 0.45, 에픽: 0.35, 전설: 0.3, 신화: 0.3 }[v.grade] ?? 1) * Ji * (K ? perfSell(e) : 1) * (ZONE_SELL[v.zone] ?? 1)) /* 퍼펙트 판매가 Lv.10부터 ×1.3 → ×1.2 (2026-12-20) */,
+        ce = Math.round(v.price * 0.7 * ({ 고급: 0.65, 레어: 0.45, 에픽: 0.35, 전설: 0.3, 신화: 0.3 }[v.grade] ?? 1) * Ji * (K ? perfSell(e) : 1) * zoneSell(e, v.zone)) /* 퍼펙트 판매가 Lv.10부터 ×1.3 → ×1.2 (2026-12-20) */,
         visit = visitOnly(e),
         ue = !visit && !e.dex.includes(v.id),
         /* 크기 기록: 이 물고기 내 최고 길이를 넘으면 신기록, 크기 범위 상위 10%면 월척 */
@@ -23033,7 +23054,7 @@ Error generating stack: ` +
       if (!g) return;
       setPetGift(null);
       petGiftAt.current = Date.now();
-      Dt((y) => (g.kind === "bait" ? (y.baits[y.zone] = baitOf(y, y.zone) + g.n) : (y[g.kind] = (y[g.kind] ?? 0) + g.n), y));
+      Dt((y) => (g.kind === "bait" ? (y.baits[baitKey(y.zone)] = baitOf(y, y.zone) + g.n) : (y[g.kind] = (y[g.kind] ?? 0) + g.n), y));
       Snd("coins");
       vib(30);
       Se(`${(Hr?.name ?? "펫").split(" (")[0]}가 물어온 선물! ${g.label}`);
@@ -23057,7 +23078,7 @@ Error generating stack: ` +
       if (!chestGame || chestGame.pick !== null) return;
       let g = chestGame.prizes[k];
       setChestGame({ ...chestGame, pick: k });
-      Dt((y) => (g.kind === "bait" ? (y.baits[y.zone] = baitOf(y, y.zone) + g.n) : (y[g.kind] = (y[g.kind] ?? 0) + g.n), y));
+      Dt((y) => (g.kind === "bait" ? (y.baits[baitKey(y.zone)] = baitOf(y, y.zone) + g.n) : (y[g.kind] = (y[g.kind] ?? 0) + g.n), y));
       Snd(g.good >= 2 ? "catchRare" : g.good ? "coins" : "junk");
       vib(g.good ? [40, 30, 60] : 30);
     }
@@ -25702,7 +25723,7 @@ Error generating stack: ` +
                       children: `보유 코인 ${e.coins.toLocaleString()}`,
                     }),
                     r.jsx(Qt, {
-                      ariaLabel: `${baitPack(e).name} 20개 사기`,
+                      ariaLabel: `${baitPack(e).name} ${packN(baitPack(e).key)}개 사기`,
                       className: "mt-3 w-full py-2.5 text-[15px]",
                       disabled: e.coins < baitPack(e).price,
                       onClick: () => {
@@ -25710,9 +25731,9 @@ Error generating stack: ` +
                         Dt((y) => { let pr = baitPack(y).price; return y.coins < pr ? y : ((y.coins -= pr), buyPack(y, pk.key), y); });
                         Snd("coins");
                         setBaitAsk(!1);
-                        Se(`${pk.name} 20개 구매! 바로 던져 보세요`);
+                        Se(`${pk.name} ${packN(pk.key)}개 구매! 바로 던져 보세요`);
                       },
-                      children: `${baitPack(e).key === 0 ? "스타터팩 " : ""}20개 ${baitPack(e).price === 0 ? "무료로 받기" : `사기 (${baitPack(e).price.toLocaleString()}코인)`}`,
+                      children: `${baitPack(e).key === 0 ? "스타터팩 " : ""}${packN(baitPack(e).key)}개 ${baitPack(e).price === 0 ? "무료로 받기" : `사기 (${baitPack(e).price.toLocaleString()}코인)`}`,
                     }),
                     r.jsx("button", {
                       type: "button",
@@ -25720,11 +25741,10 @@ Error generating stack: ` +
                       style: { minHeight: 0 },
                       onClick: () => {
                         setBaitAsk(!1);
-                        if (isEvZ(e.zone)) return setSantaPop(!0);
                         c("bait");
                         s("shop");
                       },
-                      children: isEvZ(e.zone) ? "이벤트 창에서 보기" : "상점에서 보기",
+                      children: "상점에서 보기",
                     }),
                   ],
                 }),
@@ -26873,12 +26893,19 @@ Error generating stack: ` +
 
   /* ---- 강화 한도·효과 곡선 (끝없는 강화로 밸런스가 무너지지 않게) ----
      10단계까지는 예전과 같은 효과·가격, 그 뒤로는 효과는 조금씩만 늘고 가격은 크게 오르며 최대 단계에서 멈춤 */
-  const UPG_MAX = { rod: 20, bobberLv: 20, bagLv: 30, house: 8 };
+  const UPG_MAX = { rod: 20, bobberLv: 20, bagLv: 30, house: 8, sinkLv: 10 };
+  /* 느림보 추 (2026-12-23, Lv.30부터): 에픽 이상이 걸리면 바늘과 칸이 단계당 2%씩 느려짐(최대 20%). 보스전은 그대로. 0강에서 시작 */
+  const SINK_LV = 30;
+  function sinkSlow(v, g) {
+    return g === "에픽" || g === "전설" || g === "신화" ? 1 - 0.02 * Math.max(0, Math.min(UPG_MAX.sinkLv, v?.sinkLv ?? 0)) : 1;
+  }
   /* 수족관 증축: 초반은 그대로, 4단계부터 올림 (전설·신화 고정 수익으로 후반이 금방 뚫려서) */
   const AQUA_UPG_COSTS = [0, 3000, 7000, 15000, 35000, 70000, 120000, 200000];
   function aquariumCap(lv) {
     return 2 + Math.max(1, Math.min(UPG_MAX.house, lv ?? 1));
   }
+  /* 미끼값을 1,000으로 통일하기 전 마을 미끼값. 스토리 코인·코인 묶음처럼 미끼값에 맞춰 주던 금액을 그대로 지키는 데 씀 */
+  var OLD_BAIT_COIN = { 1: 1000, 2: 2500, 3: 5000, 4: 7000, 5: 11000, 6: 13000, 7: 15000, 8: 16000, 9: 18000, 10: 20000 };
   /* 물고기 공급 (2026-12-23): 하루(밤 12시 기준) 300마리까지 제값, 그 뒤 10마리마다 10%씩 내려가 최대 -80%.
      모든 판매(어망·통발·수족관)에 같이 적용. 저장: sellDay { d, n } */
   const SUPPLY_FULL = 300,
@@ -26954,6 +26981,8 @@ Error generating stack: ` +
     return !1;
   }
   function upgCost(lv, key) {
+    /* 느림보 추: 1만 5천부터 1만씩 비싸짐, 10강까지 합계 60만 */
+    if (key === "sinkLv") return 15000 + 10000 * Math.max(0, lv ?? 0);
     if (key === "house") return AQUA_UPG_COSTS[Math.max(1, lv)] ?? 0;
     if (UPG_LATE[key]?.[lv]) return UPG_LATE[key][lv];
     let n = Math.max(1, lv) - 1,
@@ -26976,7 +27005,7 @@ Error generating stack: ` +
   const FISH_YELLOW_K = 0.72;
   /* 강화 설명용: 낚싯대 보너스로 노란 칸이 막대에서 얼마나 넓어졌나(%) */
   function rodGaugePct(rod) {
-    return Math.round(rodGauge(rod) * FISH_YELLOW_K * 2);
+    return (rodGauge(rod) * FISH_YELLOW_K * 2).toFixed(1);
   }
   /* 황금 찌: 레어 이상 가중치 보너스. 10단계까지 +3%씩, 그 뒤 +1.5%씩 (20단계 최대 +42%) */
   function bobberRare(lv) {
@@ -27044,6 +27073,15 @@ Error generating stack: ` +
         cost: storyFree(t, "upg") ? 0 : upgCost(t.bagLv, "bagLv"),
         desc: t.bagLv >= UPG_MAX.bagLv ? `어망 칸 ${14 + t.bagLv - 1}` : `어망 칸 ${14 + t.bagLv - 1} → ${14 + t.bagLv}`,
       },
+      {
+        key: "sinkLv",
+        name: "느림보 추",
+        icon: r.jsx("img", { src: "assets/design/icon_sinker_v3.webp", alt: "", className: "h-11 w-11 object-contain" }),
+        lv: t.sinkLv ?? 0,
+        lock: t.lv < SINK_LV && !(t.sinkLv > 0),
+        cost: upgCost(t.sinkLv ?? 0, "sinkLv"),
+        desc: `에픽 이상일 때 게이지 속도 ${t.sinkLv > 0 ? "-" : ""}${(t.sinkLv ?? 0) * 2}%${(t.sinkLv ?? 0) < UPG_MAX.sinkLv ? ` → -${((t.sinkLv ?? 0) + 1) * 2}%` : ""}`,
+      },
     ];
     return r.jsxs("div", {
       className: "flex flex-col gap-2",
@@ -27090,13 +27128,13 @@ Error generating stack: ` +
                 }),
                 r.jsxs(Qt, {
                   ariaLabel: `${i.name} 강화하기`,
-                  disabled: i.lv >= UPG_MAX[i.key] || t.coins < i.cost,
+                  disabled: i.lock || i.lv >= UPG_MAX[i.key] || t.coins < i.cost,
                   onClick: () => {
-                    if (i.lv >= UPG_MAX[i.key]) return;
+                    if (i.lock || i.lv >= UPG_MAX[i.key]) return;
                     (e(
                       (l) => (
-                        (l.coins -= storyFree(l, "upg") ? 0 : upgCost(l[i.key], i.key)),
-                        (l[i.key] = Math.min(UPG_MAX[i.key], l[i.key] + 1)),
+                        (l.coins -= i.key !== "sinkLv" && storyFree(l, "upg") ? 0 : upgCost(l[i.key], i.key)),
+                        (l[i.key] = Math.min(UPG_MAX[i.key], (l[i.key] ?? 0) + 1)),
                         (l.quest.upgrade += 1),
                         l
                       ),
@@ -27104,7 +27142,7 @@ Error generating stack: ` +
                       a(`강화 성공! ${i.name} +1`));
                   },
                   /* 가격만: 레벨이 이름 옆에 붙어서 버튼이 넓으면 가림 (2026-12-23) */
-                  children: i.lv >= UPG_MAX[i.key] ? "최대" : i.cost === 0 ? "무료" : `${Rt(i.cost)}코인`,
+                  children: i.lock ? `Lv.${SINK_LV}부터` : i.lv >= UPG_MAX[i.key] ? "최대" : i.cost === 0 ? "무료" : `${Rt(i.cost)}코인`,
                 }),
               ],
             },
@@ -28872,7 +28910,8 @@ Error generating stack: ` +
   }
   /* 산타 미끼 값 = 해금된 가장 높은 마을의 미끼 값 (예리 7,000 · 우주 11,000) */
   function santaBaitPrice(t) {
-    return BAIT[topZone(t?.lv)]?.price ?? 1000;
+    /* 이벤트 미끼는 10개 1,000코인: 1개 값이 낚시미끼의 2배 (2026-12-23) */
+    return BAIT[1].price;
   }
   /* 산타마을은 해금된 가장 높은 마을 기준으로 코인·보스 세기를 계산 */
   function effZone(t) {
@@ -28921,21 +28960,12 @@ Error generating stack: ` +
   /* 우편함 목록: 기간 내 모든 유저에게 노출, 수령 여부는 s.mailClaimed 로 관리 */
   const MAIL_LIST = [
     {
-      id: "update_hell_1221",
-      title: "🔥 새 마을 3곳 & 만렙 Lv.50 대규모 업데이트!",
-      desc: "🗺️ 새 마을 3곳 오픈!\n 🍳 요리마을 (Lv.35) · 💎 보석마을 (Lv.40) · 🔥 지옥마을 (Lv.45)\n 🐟 물고기 대량 추가 (도감 420종) · 잡동사니 12종\n 😈 지옥마을 보스 '지옥돔'을 잡으면 불꽃 링 프레임\n\n🏅 만렙 Lv.50!\n 만렙 이후 경험치가 꽉 차면 🎁 피싱상자\n (특수 미끼 3 · 도감 미끼 3 · 의상 조각 3)\n ⭐ 레벨업 속도 약 30% 빨라짐\n\n🧺 통발 추가 (Lv.5부터)\n 미끼를 넣어 두면 물고기가 알아서 잡혀요\n\n📋 주간 미션 추가 (미션 8개 × 3단계, 보물상자 보상)\n🏆 매주 대어 대회 시작\n📖 도감 미끼 추가: 아직 못 잡은 물고기가 더 잘 나와요\n\n✨ 편의 개선\n ⏰ 핫타임 칩을 누르면 그 마을로 바로 이동\n 👀 핫타임에 다음 마을 미리 구경 낚시\n 🔴 미션 보상이 생기면 빨간 점으로 알려드려요\n 🎒 가방 → 어망으로 이름 변경, 메뉴 그림 새 단장\n\n⚖️ 밸런스 조정\n 보스 보상 확률제로 변경 · 높은 마을 판매가·상점 가격 조정\n\n업데이트 기념 선물을 보내드려요! 🎣",
-      from: "12-21",
-      until: "12-28",
-      untilLabel: "12월 28일까지",
-      coins: 10000,
-    },
-    {
-      id: "update_dex_1220",
-      title: "📖 도감 추가 & 마을 이동·레벨업 개선!",
-      desc: "🐟 우주·유령·토이마을 물고기 20종씩 추가 (도감 270종)\n🗺️ 앞 마을 도감을 다 채우면 레벨이 모자라도 다음 마을로 이동 가능\n⭐ 레벨업 속도를 도감 채우는 속도에 맞게 조정\n\n업데이트 기념 선물을 보내드려요! 🎣",
-      from: "12-20",
-      until: "12-27",
-      untilLabel: "12월 27일까지",
+      id: "update_bait_1223",
+      title: "📖 스토리 & 낚시미끼 통합 업데이트!",
+      desc: "📖 마을 스토리 395개!\n 마을 사람들 이야기를 따라가며 보상을 받아요\n 왼쪽 위 책 버튼에서 볼 수 있어요\n 초보마을은 스토리로 하나씩 배우며 시작해요\n\n🪱 미끼가 하나로!\n 마을 미끼가 모두 '낚시미끼'로 합쳐졌어요\n 어느 마을에서나 쓰고, 20개에 1,000코인\n 갖고 있던 미끼는 예전 가격만큼 더 많이 바꿔 드려요\n (냇가 1개 → 2.5개, 토이 1개 → 15개, 지옥 1개 → 20개)\n 🎅 산타 미끼는 10개에 1,000코인, 이제 상점에서도 살 수 있어요\n\n🧺 통발이 쉬워졌어요\n 미끼만 넣으면 열린 마을 중 가장 높은 마을 물고기가 잡혀요\n\n🐌 새 장비 '느림보 추' (Lv.30부터)\n 에픽 이상이 걸리면 게이지가 느려져요 (최대 20%)\n\n💰 코인 조정\n 미끼값이 내려간 만큼 물고기 판매가와 스토리·보스 코인도 낮아졌어요\n 하루 300마리까지 제값, 그 뒤로는 판매가가 조금씩 내려가요\n 보스 코인은 하루 9번 이길 때까지 받아요\n 둘 다 밤 12시에 다시 채워져요\n\n업데이트 기념 선물을 보내드려요! 🎁",
+      from: "12-23",
+      until: "12-26",
+      untilLabel: "12월 26일까지",
       coins: 10000,
     },
     {
@@ -28949,16 +28979,6 @@ Error generating stack: ` +
       coins: 10000,
       santaBait: 20,
       evZ: 92 /* 새해 미끼 */,
-    },
-    {
-      id: "santa_open_1217",
-      title: "🎅 산타마을 오픈 기념 선물!",
-      desc: "12월 17일 산타마을 이벤트 오픈을 기념해\n선물을 보내드려요.",
-      from: "12-17",
-      until: "12-31",
-      untilLabel: "12월 31일까지",
-      coins: 10000,
-      santaBait: 20,
     },
   ];
   function localMailKey() {
@@ -29036,9 +29056,12 @@ Error generating stack: ` +
     }
     if (!end) return m.untilLabel ?? "";
     let left = end - now;
-    if (left <= 3600000) return "곧 마감";
-    if (left < 86400000) return `${Math.floor(left / 3600000)}시간 남음`;
-    return `${Math.floor(left / 86400000)}일 남음`;
+    /* 남은 시간 (2026-12-23): 3d 2h · 하루 안쪽 5h 20m · 1시간 안쪽 12m 30s */
+    left = Math.max(0, left);
+    let d = Math.floor(left / 86400000),
+      h = Math.floor((left % 86400000) / 3600000),
+      mi = Math.floor((left % 3600000) / 60000);
+    return d > 0 ? `${d}d ${h}h` : h > 0 ? `${h}h ${mi}m` : `${mi}m ${Math.floor((left % 60000) / 1000)}s`;
   }
   /* 우편 보낸 시각(한국 시간): from 날짜의 fromHour 시(없으면 0시) */
   function mailSentAt(m) {
@@ -29065,6 +29088,12 @@ Error generating stack: ` +
     return activeMails(t).filter((m) => !got.has(m.id)).length;
   }
   function MailModal({ s: t, update, say }) {
+    let [, tick] = H.useState(0);
+    /* 남은 시간이 1초마다 줄어들게 */
+    H.useEffect(() => {
+      let id = setInterval(() => tick((v) => v + 1), 1000);
+      return () => clearInterval(id);
+    }, []);
     let list = activeMails(t),
       got = [...new Set([...(t?.mailClaimed ?? []), ...readLocalClaimedMails()])],
       unclaimed = list.filter((m) => !got.includes(m.id)).length,
@@ -29367,11 +29396,14 @@ Error generating stack: ` +
       }
     }
     tr.caught = c.slice(0, Math.max(k, 0));
+    /* 새 마을이 열리면 다음 수확부터 그 마을 물고기 (이미 잡힌 것은 그대로) */
+    if (tr.z) tr.z = openTopZone(v);
     return v;
   }
   function TrapPop({ s: t, update, say, close, cap, addExp, expOf, sellFn }) {
     let [, tick] = H.useState(0),
-      [pick, setPick] = H.useState(0),
+      /* 마을은 안 고름: 늘 연 마을 중 가장 높은 마을 (2026-12-23) */
+      pick = openTopZone(t),
       [cnt, setCnt] = H.useState(20),
       [got, setGot] = H.useState(null),
       [peek, setPeek] = H.useState(-1),
@@ -29381,7 +29413,7 @@ Error generating stack: ` +
       return () => clearInterval(id);
     }, []);
     H.useEffect(() => {
-      if (t.trap && (t.trap.caught?.length ?? 0) < trapReady(t)) update((v) => trapSync(v));
+      if (t.trap && ((t.trap.caught?.length ?? 0) < trapReady(t) || (t.trap.z && t.trap.z !== pick))) update((v) => trapSync(v));
     });
     let tr = t.trap,
       ready = trapReady(t),
@@ -29391,7 +29423,6 @@ Error generating stack: ` +
       /* 받을 경험치 합 (물고기 경험치 / 잡동사니는 연 가장 높은 마을 일반 물고기 경험치의 50%) — 수확할 때와 같은 계산 */
       junkExp = Math.round(rs.filter((f) => f.zone === topZone(t.lv) && f.grade === "일반").reduce((a, f, _, arr) => a + f.exp / arr.length, 0) * 0.5),
       expSum = caught.reduce((a, it) => a + expOf(it.f ? (rs.find((x) => x.id === it.f)?.exp ?? 0) : junkExp), 0),
-      zones = os.filter((o) => zoneOpen(t, o.id)).map((o) => o.id),
       owned = (z) => baitOf(t, z),
       maxCnt = pick ? Math.min(TRAP_MAX, owned(pick)) : TRAP_MAX,
       useCnt = Math.min(cnt, maxCnt),
@@ -29402,13 +29433,12 @@ Error generating stack: ` +
       card = { marginTop: 8, background: "#fff", border: "2px solid #e8dcc4", borderRadius: 16, padding: 10 },
       install = () => {
         if ((t.lv ?? 1) < TRAP_LV) return say(`통발은 Lv.${TRAP_LV}부터 설치할 수 있어요`);
-        if (!pick) return say("넣을 미끼를 골라 주세요");
         if (useCnt <= 0 || owned(pick) < useCnt) return say("미끼가 모자라요");
         /* 기본 통발에 잡힌 게 있으면 먼저 수확하고 미끼 통발로 바꿈 */
         if (ready > 0) collect(!1);
         update((v) => {
           if (v.trap?.z) return v;
-          v.baits = { ...v.baits, [pick]: baitOf(v, pick) - useCnt };
+          v.baits = { ...v.baits, [baitKey(pick)]: baitOf(v, pick) - useCnt };
           /* 설치는 화면을 보고 있을 때라 바로 멈춘 상태로 시작 (나가면 그때부터 쌓임) */
           let now = Date.now();
           v.trap = { at: now, z: pick, n: useCnt, pf: now, hb: now };
@@ -29417,8 +29447,7 @@ Error generating stack: ` +
           return v;
         });
         Snd("reward");
-        say(`통발 설치! ${zoneInfo(pick).name} 미끼 ${useCnt}개`);
-        setPick(0);
+        say(`통발 설치! ${zoneInfo(pick).name} · 낚시미끼 ${useCnt}개`);
       },
       /* sell: 통발 물고기를 어망에 안 넣고 바로 코인으로 (어망 판매와 같은 버프) */
       /* 미끼 추가: 지금 넣어 둔 마을 미끼만, 남은 칸(잡힌 것 포함 24) 안에서. 가득 차서 멈춰 있었다면 지금부터 다시 20분 */
@@ -29433,13 +29462,13 @@ Error generating stack: ` +
             k = Math.min(addUse, TRAP_MAX - v.trap.n, baitOf(v, z));
           if (k <= 0) return v;
           let wasFull = trapReady(v) >= v.trap.n;
-          v.baits = { ...v.baits, [z]: baitOf(v, z) - k };
+          v.baits = { ...v.baits, [baitKey(z)]: baitOf(v, z) - k };
           if (wasFull) v.trap.at = trapNow(v.trap) - trapReady(v) * TRAP_STEP;
           v.trap.n += k;
           return v;
         });
         Snd("reward");
-        say(`${zoneInfo(tr.z).name} 미끼 ${addUse}개 추가!`);
+        say(`낚시미끼 ${addUse}개 추가!`);
         setAddN(1);
       },
       /* 미끼 수거 (2026-12-22): 아직 안 쓴 미끼(넣은 수 − 이미 잡힌 수)를 가방으로 돌려받기. 잡힌 건 통발에 남아 그대로 수확.
@@ -29454,13 +29483,13 @@ Error generating stack: ` +
           trapSync(v);
           let k = Math.max(0, v.trap.n - trapReady(v));
           if (k <= 0) return v;
-          v.baits = { ...v.baits, [v.trap.z]: baitOf(v, v.trap.z) + k };
+          v.baits = { ...v.baits, [baitKey(v.trap.z)]: baitOf(v, v.trap.z) + k };
           v.trap.n -= k;
           if (v.trap.n <= 0) trapBase(v, !0);
           return v;
         });
         Snd("tap");
-        say(`${zoneInfo(z0).name} 미끼 ${k0}개 돌려받았어요`);
+        say(`낚시미끼 ${k0}개 돌려받았어요`);
       },
       collect = (sell) => {
         let res = { fish: [], junk: [], coins: 0, exp: 0, kept: 0, sold: !!sell };
@@ -29530,21 +29559,8 @@ Error generating stack: ` +
     let picker = r.jsxs("div", {
                   style: card,
                   children: [
-                    r.jsx("div", { className: "text-[13px] font-black", style: { color: "#5b3a12" }, children: "미끼를 넣으면 그 마을 물고기가 잡혀요" }),
-                    r.jsxs("div", {
-                      className: "mt-1.5 grid gap-1", style: { gridTemplateColumns: "repeat(5, minmax(0, 1fr))" },
-                      children: [
-                        ...zones.map((z) =>
-                          r.jsxs("button", {
-                            type: "button",
-                            disabled: owned(z) <= 0,
-                            onClick: () => (setPick(z), setCnt(Math.min(20, owned(z)))),
-                            style: { ...pillBtn(pick === z), padding: "4px 2px", gap: 0, lineHeight: 1.25, opacity: owned(z) > 0 ? 1 : 0.4 },
-                            children: [r.jsx(rg, { size: 22, zone: z }), zoneInfo(z).name.replace("마을", ""), r.jsx("span", { style: { fontSize: 10, color: "#94a3b8" }, children: `${owned(z)}개` })],
-                          }, "z" + z),
-                        ),
-                      ],
-                    }),
+                    r.jsx("div", { className: "text-[13px] font-black", style: { color: "#5b3a12" }, children: `낚시미끼를 넣으면 ${zoneInfo(pick).name} 물고기가 잡혀요` }),
+                    r.jsx("div", { className: "mt-1 text-[11px] font-bold text-slate-500", children: `보유 ${owned(pick)}개 · 새 마을이 열리면 자동으로 바뀌어요` }),
                     pick > 0 &&
                       r.jsxs("div", {
                         className: "mt-2 flex items-center justify-center gap-1.5 text-[12px] font-black",
@@ -29615,7 +29631,7 @@ Error generating stack: ` +
                       className: "flex items-center justify-between text-[13px] font-black",
                       style: { color: "#5b3a12" },
                       children: [
-                        r.jsx("span", { children: tr.z ? `${zoneInfo(tr.z).name} 미끼` : "기본 통발 · 잡동사니" }),
+                        r.jsx("span", { children: tr.z ? `${zoneInfo(tr.z).name} 통발` : "기본 통발 · 잡동사니" }),
                         r.jsx("span", { style: { color: "#c2873a" }, children: `${ready} / ${left}` }),
                       ],
                     }),
@@ -29634,13 +29650,13 @@ Error generating stack: ` +
                           r.jsxs("div", {
                             className: "min-w-0 text-left leading-tight",
                             children: [
-                              r.jsx("div", { className: "text-[11px] font-black", style: { color: "#7a4a17" }, children: `미끼 추가 (보유 ${owned(tr.z)})` }),
+                              r.jsx("div", { className: "text-[11px] font-black", style: { color: "#7a4a17" }, children: ["미끼 추가 ", r.jsx("span", { style: { whiteSpace: "nowrap" }, children: `(보유 ${owned(tr.z)})` })] }),
                               addMax <= 0 && r.jsx("div", { className: "text-[10px] font-bold", style: { color: "#b45309" }, children: room <= 0 ? "미끼 24개 꽉 참 · 수확하면 넣을 수 있어요" : "보유 미끼 없음 · 상점에서 사세요" }),
                             ],
                           }),
                           addMax > 0 && r.jsxs("div", {
-                            className: "flex items-center gap-1.5 text-[12px] font-black",
-                            style: { color: "#5b3a12" },
+                            className: "flex shrink-0 items-center gap-1.5 text-[12px] font-black",
+                            style: { color: "#5b3a12", whiteSpace: "nowrap" },
                             children: [
                               r.jsx("button", { type: "button", "aria-label": "추가 미끼 줄이기", onClick: () => setAddN(Math.max(1, addUse - 1)), style: { minHeight: 0, width: 24, height: 24, borderRadius: 999, border: "2px solid #c2873a", background: "#fff" }, children: "−" }),
                               r.jsx("span", { style: { minWidth: 18, textAlign: "center" }, children: addUse }),
@@ -29676,7 +29692,7 @@ Error generating stack: ` +
                             ],
                           }),
                           /* 한 줄 가로 스크롤 (순서 = 어망으로 들어가는 순서), 누르면 물고기 카드 */
-                          !(pick > 0 && !tr.z) && r.jsx("div", {
+                          r.jsx("div", {
                             className: "mt-1",
                             style: { overflowX: "auto", WebkitOverflowScrolling: "touch", maskImage: caught.length > 7 ? "linear-gradient(90deg,#000 85%,transparent)" : void 0, WebkitMaskImage: caught.length > 7 ? "linear-gradient(90deg,#000 85%,transparent)" : void 0 },
                             children: r.jsx("div", {
@@ -29695,7 +29711,7 @@ Error generating stack: ` +
                               }),
                             }),
                           }),
-                          peek >= 0 && caught[peek] && !(pick > 0 && !tr.z) &&
+                          peek >= 0 && caught[peek] &&
                             (() => {
                               let it = caught[peek],
                                 f = it.f && rs.find((x) => x.id === it.f),
@@ -29851,18 +29867,18 @@ Error generating stack: ` +
               r.jsxs("div", {
                 className: "min-w-0 flex-1 text-left",
                 children: [
-                  r.jsx("div", { className: "text-[13px] font-black", style: { color: `${evConf().th.deep}` }, children: `${BAIT[ez].name} 20개` }),
+                  r.jsx("div", { className: "text-[13px] font-black", style: { color: `${evConf().th.deep}` }, children: `${BAIT[ez].name} ${packN(ez)}개` }),
                   r.jsxs("div", { className: "text-[11px] font-bold text-slate-500", children: [`보유 ${baitOf(t, ez)}개`, r.jsx("br", {}), `· ${ec.zone} 전용`] }),
                 ],
               }),
               r.jsx(Qt, {
-                ariaLabel: `${BAIT[ez].name} 20개 사기`,
+                ariaLabel: `${BAIT[ez].name} ${packN(ez)}개 사기`,
                 className: "shrink-0 px-3 py-1.5 text-[13px]",
                 disabled: t.coins < price || !si.on,
                 onClick: () => {
                   update((v) => (v.coins < price ? v : ((v.coins -= price), buyPack(v, ez), v)));
                   Snd("coins");
-                  say(`${BAIT[ez].name} 20개 구매!`);
+                  say(`${BAIT[ez].name} ${packN(ez)}개 구매!`);
                 },
                 children: `${price.toLocaleString()}코인`,
               }),
@@ -30389,7 +30405,6 @@ Error generating stack: ` +
    * 상점 화면 — 코디 / 이펙트 / 미끼 / 교환 탭
    * ============================================================ */
   function L3({ s: t, update: e, say: a, tab: n, setTab: i }) {
-    let [otherBaits, setOtherBaits] = H.useState(!1);
     /* 튜토리얼 '상점에서 코디 구경하기' */
     H.useEffect(() => {
       if (n === "coordi" && storyOpenNeed(t, "coordi")) e((v) => stInc(v, "op_coordi"));
@@ -30812,16 +30827,13 @@ Error generating stack: ` +
                 }),
               /* 현재 마을 미끼만 상단에 강조 노출 (산타마을일 때는 산타 미끼), 나머지 마을 미끼는 토글로 펼쳐서 구매 */
               ...(() => {
-                let allZones = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
-                  inSanta = isEvZ(t.zone) && santaInfo().on,
-                  curZone = inSanta ? t.zone : allZones.includes(t.zone) ? t.zone : topZone(t.lv),
-                  restZones = allZones.filter((z) => z !== curZone),
+                let
                   renderBaitCard = (z) => {
                     let isSanta = isEvZ(z),
                       b = isSanta ? { ...BAIT[z], price: baitCost(santaBaitPrice(t)) } : { ...BAIT[z], price: z === 1 && storyFree(t, "buy1") ? 0 : baitCost(BAIT[z].price) },
                       zn = isSanta ? zoneInfo(z) : os.find((o) => o.id === z),
                       locked = !isSanta && !zoneOpen(t, z),
-                      here = z === t.zone && !(z === 1 && starterOk(t) && (t.starterBait ?? 0) > 0);
+                      here = baitKey(t.zone) === z;
                     return r.jsxs(
                       "div",
                       {
@@ -30835,24 +30847,24 @@ Error generating stack: ` +
                               r.jsxs("div", {
                                 className: "font-black text-slate-800",
                                 style: { fontSize: 14 },
-                                children: [b.name, here && r.jsx("span", { className: "ml-1 text-[11px] font-bold", style: { color: b.c.seg }, children: "지금 마을" })],
+                                children: [b.name, here && r.jsx("span", { className: "ml-1 text-[11px] font-bold", style: { color: b.c.seg }, children: "사용 중" }), isSanta && r.jsx("span", { className: "ml-1 whitespace-nowrap text-[11px] font-bold", style: { color: "#e8445c" }, children: `⏰ ${mailLeft({ until: z === EV_Z.ny ? "01-14" : "12-31" })}` })],
                               }),
                               r.jsx("div", {
                                 className: "text-[12px] font-bold text-slate-500",
-                                children: locked ? `🔒 ${zn?.name} 개방 시 살 수 있어요` : `${zn?.name} 전용 · 보유 ${baitOf(t, z)}개`,
+                                children: locked ? `🔒 ${zn?.name} 개방 시 살 수 있어요` : `${isSanta ? `${zn?.name} 전용` : "모든 마을"} · 보유 ${baitOf(t, z)}개`,
                               }),
                             ],
                           }),
                           r.jsx(Qt, {
-                            ariaLabel: `${b.name} 20개 사기`,
+                            ariaLabel: `${b.name} ${packN(z)}개 사기`,
                             disabled: locked || t.coins < b.price,
                             className: "py-2 text-[13px]",
                             onClick: () => {
                               if (locked || t.coins < b.price) return;
                               (e((y) => ((y.coins -= z === 1 && b.price === 0 && !storyFree(y, "buy1") ? baitCost(BAIT[z].price) : b.price), buyPack(y, z), y)),
-                                a(`${b.name} 20개 구매! (보유 ${baitOf(t, z) + 20}개)`));
+                                a(`${b.name} ${packN(z)}개 구매! (보유 ${baitOf(t, z) + packN(z)}개)`));
                             },
-                            children: locked ? "잠김" : b.price === 0 ? "20개 무료" : `20개 ${b.price.toLocaleString()}`,
+                            children: locked ? "잠김" : b.price === 0 ? "20개 무료" : `${packN(z)}개 ${b.price.toLocaleString()}`,
                           }),
                         ],
                       },
@@ -30860,21 +30872,8 @@ Error generating stack: ` +
                     );
                   };
                 return [
-                  renderBaitCard(curZone),
-                  r.jsxs(
-                    "button",
-                    {
-                      type: "button",
-                      onClick: () => setOtherBaits((v) => !v),
-                      className: "flex items-center justify-between rounded-2xl bg-white/80 px-3.5 py-2.5 text-[12px] font-black text-slate-600 ds-card active:scale-[0.99]",
-                      children: [
-                        r.jsx("span", { children: `다른 마을 미끼 보기 (${restZones.length}종)` }),
-                        r.jsx("span", { className: "text-[11px] text-slate-400", children: otherBaits ? "접기 ▲" : "펼치기 ▼" }),
-                      ],
-                    },
-                    "bait-toggle",
-                  ),
-                  ...(otherBaits ? restZones.map(renderBaitCard) : []),
+                  /* 낚시미끼 + 지금 열려 있는 이벤트 미끼(어느 마을에서든 보임, 이벤트가 끝나면 사라짐). 지금 마을에서 쓰는 미끼가 맨 위 */
+                  ...[1, ...evKindsOn().map((k) => EV_Z[k])].sort((a, b) => (b === baitKey(t.zone)) - (a === baitKey(t.zone))).map(renderBaitCard),
                 ];
               })(),
               /* 상점 무료 미끼는 뺌: 출석 미션(초보 미끼 +5)와 겹침 */
@@ -31614,7 +31613,7 @@ Error generating stack: ` +
       id: "login",
       name: "오늘 접속하기",
       goal: 1,
-      reward: "초보 미끼 +5",
+      reward: "낚시미끼 +5",
       get: () => 1,
     },
     {
@@ -31660,7 +31659,7 @@ Error generating stack: ` +
     growSold = (v) => Object.values(v?.perChar ?? {}).reduce((a, c) => a + (c?.coins ?? 0), 0),
     GROW = [
       { name: "물고기 3마리 낚기", goal: 3, get: (v) => growCatch(v), label: () => "코인 +500", give: (v) => (v.coins += 500) },
-      { name: "어망에서 물고기 팔기", goal: 1, get: (v) => (growSold(v) > 0 ? 1 : 0), label: (v) => `${BAIT[topZone(v.lv)]?.name ?? "미끼"} +10`, give: (v) => (v.baits = { ...v.baits, [topZone(v.lv)]: baitOf(v, topZone(v.lv)) + 10 }) },
+      { name: "어망에서 물고기 팔기", goal: 1, get: (v) => (growSold(v) > 0 ? 1 : 0), label: (v) => `${BAIT[topZone(v.lv)]?.name ?? "미끼"} +10`, give: (v) => (v.baits = { ...v.baits, 1: baitOf(v, 1) + 10 }) },
       { name: "장비 1번 강화하기", goal: 1, get: (v) => ((v.rod ?? 1) > 1 || (v.bobberLv ?? 1) > 1 || (v.bagLv ?? 1) > 1 || (v.house ?? 1) > 1 ? 1 : 0), label: () => "코인 +1,000", give: (v) => (v.coins += 1000) },
       { name: "수족관에 물고기 넣기", goal: 1, get: (v) => ((v.aquarium?.length ?? 0) > 0 ? 1 : 0), label: () => "특수 미끼 +1", give: (v) => (v.specialBait = (v.specialBait ?? 0) + 1) },
       { name: "일일 미션 보상 받기", goal: 1, get: (v) => ((v.quest?.claimed?.length ?? 0) > 0 ? 1 : 0), label: () => "코인 +1,000", give: (v) => (v.coins += 1000) },
@@ -31689,7 +31688,7 @@ Error generating stack: ` +
 {"lv": 2, "i": 1, "id": "n1", "ch": 1, "c": "도감 열어 보기", "d": {"t": "open", "w": "dex", "n": 1}, "l": "\"잡은 물고기는 도감에 적힌다네. 아래 도감을 눌러 보게.\""},
 {"lv": 2, "i": 2, "id": 1, "ch": 1, "c": "붕어 3마리", "d": {"t": "fcnt", "f": ["붕어"], "n": 3}, "l": "\"붕어는 이 부두의 터줏대감이지. 녀석들이 등대 밑을 자꾸 맴돌아.\""},
 {"lv": 2, "i": 3, "id": "n4", "ch": 1, "c": "수족관에 물고기 넣기", "d": {"t": "aq", "n": 1}, "l": "\"잡은 붕어를 다 팔지는 말게. 아래 펫·수족관에 한 마리 넣어 키워 보게.\""},
-{"lv": 2, "i": 4, "id": "n2", "ch": 1, "c": "상점에서 초보 미끼 사기", "d": {"t": "buy1", "n": 1}, "l": "\"미끼가 없으면 낚시도 못 하지. 상점에서 초보 미끼를 사 두게. 마을마다 쓰는 미끼가 다르다네.\""},
+{"lv": 2, "i": 4, "id": "n2", "ch": 1, "c": "상점에서 낚시미끼 사기", "d": {"t": "buy1", "n": 1}, "l": "\"미끼가 없으면 낚시도 못 하지. 상점에서 낚시미끼를 사 두게. 어느 마을에서나 쓸 수 있다네.\""},
 {"lv": 2, "i": 5, "id": 2, "ch": 1, "c": "Perfect 3번", "d": {"t": "pf", "n": 3, "s": 1}, "l": "\"초록 칸 한가운데! 손맛이 좋아야 큰 녀석도 낚지.\""},
 {"lv": 3, "i": 1, "id": 1, "ch": 1, "c": "장비 1번 강화하기", "d": {"t": "upg", "n": 1}, "l": "\"낡은 낚싯대로는 안 돼. 아래 강화에서 손질 좀 하고 오게.\""},
 {"lv": 3, "i": 2, "id": "n1", "ch": 1, "c": "고급 물고기 1마리", "d": {"t": "fsum", "f": ["블루길", "잉어", "숭어", "동자개", "떡붕어", "강준치", "동사리", "뱀장어"], "n": 1}, "l": "\"물고기는 일반, 고급, 레어로 갈수록 귀하다네. 고급 녀석을 하나 보여 주게!\""},
@@ -32361,15 +32360,15 @@ Error generating stack: ` +
        레벨 하나의 스토리를 다 하면 그 레벨에 열린 가장 높은 마을 미끼 2묶음(40개) 값, 경험치와 같은 비율로 나눠 줌 (Lv.30 토이마을 레벨당 30,000) */
     storyCoin = (s) => {
       if (s.lv < 10) return 0;
-      /* 미끼값을 1,000으로 내려도 스토리 코인은 예전 금액 그대로 (2026-12-23) */
-      return storyPart(s, ({ 3: 5000, 4: 7000, 5: 11000, 6: 13000, 7: 15000, 8: 16000, 9: 18000, 10: 20000 }[topZone(s.lv)] ?? 0) * 2, 100);
+      /* 비싼 미끼값을 메워 주던 코인이라, 미끼값을 1,000으로 내리면서 예전의 4분의 1로 줄임 (2026-12-23) */
+      return storyPart(s, (OLD_BAIT_COIN[topZone(s.lv)] ?? 0) * 0.5, 100);
     },
     storyItem = (s) => {
       if (!storyLast(s)) return null;
       if (s.lv <= 3) return { label: `${BAIT[1].name} +10`, give: (v) => (v.baits = { ...v.baits, 1: baitOf(v, 1) + 10 }) };
-      if (s.lv === 4) return { label: `의상 조각 +2 · ${BAIT[2].name} +10`, give: (v) => ((v.pieces = (v.pieces ?? 0) + 2), (v.baits = { ...v.baits, 2: baitOf(v, 2) + 10 })) };
+      if (s.lv === 4) return { label: `의상 조각 +2 · ${BAIT[2].name} +10`, give: (v) => ((v.pieces = (v.pieces ?? 0) + 2), (v.baits = { ...v.baits, 1: baitOf(v, 1) + 10 })) };
       if (s.lv % 5 === 4 || s.lv === 50) return { label: `의상 조각 +${s.lv >= 30 ? 3 : 2}`, give: (v) => (v.pieces = (v.pieces ?? 0) + (s.lv >= 30 ? 3 : 2)) };
-      if (s.lv < 10) return { label: `${BAIT[topZone(s.lv)]?.name ?? "미끼"} +10`, give: (v) => (v.baits = { ...v.baits, [topZone(v.lv)]: baitOf(v, topZone(v.lv)) + 10 }) };
+      if (s.lv < 10) return { label: `${BAIT[topZone(s.lv)]?.name ?? "미끼"} +10`, give: (v) => (v.baits = { ...v.baits, 1: baitOf(v, 1) + 10 }) };
       let n = s.lv >= 30 ? 3 : 2;
       return { label: `특수 미끼 +${n}`, give: (v) => (v.specialBait = (v.specialBait ?? 0) + n) };
     },
@@ -32850,7 +32849,7 @@ Error generating stack: ` +
       { id: "dq", name: "일일 미션 전부 완료", unit: "일", steps: [2, 4, 6], pts: 15, get: (w) => (w.dq ?? []).length },
     ],
     WQ_BOX = [
-      { at: 40, label: (v) => `${BAIT[topZone(v.lv)]?.name ?? "미끼"} 20개`, give: (v) => (v.baits = { ...v.baits, [topZone(v.lv)]: baitOf(v, topZone(v.lv)) + 20 }) },
+      { at: 40, label: (v) => `${BAIT[topZone(v.lv)]?.name ?? "미끼"} 20개`, give: (v) => (v.baits = { ...v.baits, 1: baitOf(v, 1) + 20 }) },
       { at: 80, label: () => "특수 미끼 5개", give: (v) => (v.specialBait += 5) },
       { at: 120, label: () => "의상 조각 2개", give: (v) => (v.pieces = (v.pieces ?? 0) + 2) },
       { at: 170, label: () => "도감 미끼 3 + 특수 미끼 5", give: (v) => ((v.dexBait = (v.dexBait ?? 0) + 3), (v.specialBait += 5)) },
@@ -32980,7 +32979,7 @@ Error generating stack: ` +
         if (s === "catch5") o.coins += 1000;
         if (s === "rare1") o.specialBait += 1;
         if (s === "perfect3") o.coins += 2000;
-        if (s === "upgrade1") o.baits[questZone(o)] = baitOf(o, questZone(o)) + 5;
+        if (s === "upgrade1") o.baits[1] = baitOf(o, 1) + 5;
         if (o.quest.claimed.length >= ps.length && !o.quest.allClaimed) {
           ((o.quest.allClaimed = !0), (o.pieces += 1));
           let W = wqFix(o);
