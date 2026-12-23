@@ -23832,7 +23832,7 @@ Error generating stack: ` +
                           ],
                         }),
                         /* 핫타임 칩: 깜빡일 때(핫타임 중)만 누르면 그 마을로 바로 이동. 다음 핫타임 안내는 알림만 */
-                        !featLock(e, "spot") && e.zone !== hotZone.zone &&
+                        e.zone !== hotZone.zone &&
                           r.jsx(hotZone.on ? "button" : "div", {
                             ...(hotZone.on
                               ? {
@@ -23884,7 +23884,7 @@ Error generating stack: ` +
                                 : `${hotZone.type === "rare" ? "🔥" : "💰"} 핫타임: ${os.find((z) => z.id === hotZone.zone)?.name ?? ""} (${hotZone.leftTxt})`
                               : `⏰ 핫타임 ${hotZone.waitTxt} 뒤 · ${os.find((z) => z.id === hotZone.nextZone)?.name ?? ""}${hotZone.nextZone > openTopZone(e) ? "👀" : hotZone.type === "rare" ? "🔥" : "💰"}`, /* 구경 핫타임(직접 못 연 다음 마을, 마스터 포함)은 마을 이름 뒤에 👀 */
                           }),
-                        !featLock(e, "spot") && e.zone === hotZone.zone &&
+                        e.zone === hotZone.zone &&
                           r.jsx("div", {
                             className: "font-sans",
                             style: {
@@ -31653,12 +31653,10 @@ Error generating stack: ` +
     return 0;
   }
   /* 튜토리얼 순서대로 기능 열기 (2026-12-23): 값 = 그 기능이 열리는 스토리. 잠겨 있으면 안내 글, 열렸으면 null.
-     story.tut 이 있고 story.free 가 없는 저장(새로 시작한 사람)만 잠김. 채팅·우편함·설정·이벤트 마을은 안 잠금 */
+     story.tut 이 있고 story.free 가 없는 저장(새로 시작한 사람)만 잠김. 낚시터·채팅·우편함·설정·이벤트 마을은 안 잠금 */
   const FEAT_AT = { dex: "2-n1", pet: "2-n4", aquarium: "2-n4", shop: "2-n2", gear: "3-1", boss: "3-n3", coordi: "4-n1", quest: "4-n5", rank: "4-n6" };
   function featLock(v, k) {
     if (!v?.story?.tut || v.story.free) return null;
-    /* 낚시터는 냇가마을이 열리는 Lv.5 부터. 이벤트 마을에 가 있으면 돌아와야 하므로 열림 */
-    if (k === "spot") return (v.lv ?? 1) < 5 && (v.zone ?? 1) === 1 ? "낚시터는 Lv.5부터 열려요" : null;
     if (!FEAT_AT[k]) return null;
     /* 미끼가 다 떨어지면 차례 전이라도 상점을 열어 줌 */
     if (k === "shop" && baitOf(v, v.zone ?? 1) <= 0) return null;
