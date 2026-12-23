@@ -6,7 +6,8 @@
 -- 조작 방지:
 --   - get_ranking 은 부른 사람 본인의 줄은 이상 수치 검사를 건너뛰므로, 본인 줄(is_me)은 기록하지 않는다.
 --     본인 기록은 다른 사람이 그 탭을 열 때 들어간다.
---   - 마스터(is_admin)와 AI 계정 5명(app.js AUTO_IDS)은 명예의 전당에 오르지 않는다.
+--     단, 마스터(is_admin)는 믿을 수 있는 계정이라 본인이 열어도 기록한다 (2026-12-23).
+--   - AI 계정 5명(app.js AUTO_IDS)은 명예의 전당에 오르지 않는다.
 -- 표 hall_of_fame 은 이 함수만 읽고 쓴다(RLS 켜고 정책 없음).
 
 create table if not exists public.hall_of_fame (
@@ -52,11 +53,10 @@ begin
     return;
   end if;
 
-  -- 지금 그 탭 1위 (본인·마스터·AI 제외)
+  -- 지금 그 탭 1위 (AI 제외, 본인 줄은 마스터일 때만)
   select g.* into c
   from public.get_ranking(kind_in) g
-  where not g.is_me
-    and not coalesce(g.is_admin, false)
+  where (not g.is_me or coalesce(g.is_admin, false))
     and g.id not in ('118e3cdd-9fda-4b45-8b70-708503b3564c'::uuid, '1c08629b-b8ab-44ff-8264-75f8840fe2dd'::uuid, 'e86440a3-ee59-4106-9983-3c3dd08f9c87'::uuid, 'b9db4655-4240-4093-a4c9-ff7e50f4dd0c'::uuid, '0d7ff288-9a86-4907-9b04-e86db43a8bf2'::uuid)
   order by g.rank
   limit 1;
