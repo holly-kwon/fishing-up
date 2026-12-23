@@ -29254,7 +29254,7 @@ Error generating stack: ` +
   }
   /* 산타마을 이벤트 창: 선물상자 수·프레임 교환·산타 미끼 구입·산타마을 바로가기 */
   /* 새해 출석 도장판 (1/1 9시 ~ 1/14, 하루 1칸, 7칸). 보상 값은 임시안 — 확정 전 */
-  var NY_ATT = [{ c: 2000 }, { b: 5 }, { c: 2000 }, { b: 5 }, { c: 2000 }, { b: 5 }, { box: 3 }];
+  var NY_ATT = [{ c: 2000 }, { b: 20 }, { c: 2000 }, { b: 20 }, { c: 2000 }, { b: 20 }, { box: 3 }];
   function nyAttDays(t, si) {
     return t.nyAtt?.y === si.year ? t.nyAtt.d : [];
   }
