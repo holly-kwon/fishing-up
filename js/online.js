@@ -356,6 +356,22 @@
     } catch (e) {}
     return null;
   };
+  // 랭킹 50위 밖 사람 정보 — DB 함수 get_player_card (supabase/aquarium_visit.sql). 없으면 null
+  api.getPlayerCard = async function (id) {
+    if (!id || api.isGuest) return null;
+    try {
+      var res = await sb.rpc("get_player_card", { target_id: id });
+      return res.error ? null : res.data || null;
+    } catch (e) {
+      return null;
+    }
+  };
+  // 수족관 마실 — { picks: 추천 5곳, favs: 단골 }. favIds: 내 저장의 단골 id 목록
+  api.getAquariumVisits = async function (favIds) {
+    var res = await sb.rpc("get_aquarium_visits", { fav_ids: favIds || [] });
+    if (res.error) throw new Error(res.error.message || "목록을 불러오지 못했어요");
+    return { picks: (res.data && res.data.picks) || [], favs: (res.data && res.data.favs) || [] };
+  };
   api.likeAquarium = async function (ownerId) {
     var res = await sb.rpc("like_aquarium", { target_id: ownerId });
     if (res.error) throw new Error(res.error.message || "하트 전송 실패");
