@@ -22667,13 +22667,6 @@ Error generating stack: ` +
     /* 물고기 고르기: 먼저 등급을 뽑고(아래 표, %), 그 등급 안에서 물고기 w 비율로 고름.
        신화는 늘 조금씩 나오고, 낚시터마다 정해진 조건을 맞추면 훨씬 잘 나옴:
        햇살 거북(c16) 특수 미끼 · 개천용(j16) 10콤보 · 달려용(h16) 5콤보 · 심청어(f19) 특수 미끼 + 5콤보 · 꿀떡이(s30) 특수 미끼 + 10콤보 · 고스트플래티(g30) 특수 미끼 + 15콤보 */
-    const GRADE_ODDS = {
-      /* 신화 살짝 하향: 기본 0.2 · 콤보 0.35 · 특수 2 · 조건+특수 4 (조건만은 아래에서 1.2) */
-      base: [45, 22, 13, 6, 3, 0.2],
-      combo: [40, 21, 16, 8, 4, 0.35],
-      special: [19, 18, 34, 18, 9, 2],
-      condSpecial: [21, 20, 25, 13, 7, 4],
-    };
     function mythCond(id, v, M) {
       if (id === "c16") return M;
       if (id === "j16") return v.combo >= 10;
@@ -26945,6 +26938,23 @@ Error generating stack: ` +
     let b = upgLv("bobberLv", lv);
     return b <= 10 ? (b - 1) * 0.03 : 0.27 + (b - 10) * 0.015;
   }
+  /* 등급 확률표 [일반, 고급, 레어, 에픽, 전설, 신화] — 낚시와 강화 설명이 같이 씀 */
+  const GRADE_ODDS = {
+    /* 신화 살짝 하향: 기본 0.2 · 콤보 0.35 · 특수 2 · 조건+특수 4 (조건만은 아래에서 1.2) */
+    base: [45, 22, 13, 6, 3, 0.2],
+    combo: [40, 21, 16, 8, 4, 0.35],
+    special: [19, 18, 34, 18, 9, 2],
+    condSpecial: [21, 20, 25, 13, 7, 4],
+  };
+  /* 강화 설명용: 황금 찌로 레어 이상(레어·에픽·전설)이 실제로 몇 % 더 나오나. 일반 미끼 기본 확률표 기준.
+     가중치 +42% 로 적으면 42% 확률로 나오는 줄 알아서, 실제로 더해지는 만큼만 적음 (2026-12-23) */
+  function bobberRarePct(lv) {
+    let o = GRADE_ODDS.base,
+      big = o[2] + o[3] + o[4],
+      rest = o[0] + o[1] + o[5],
+      p = (b) => (big * (1 + b)) / (rest + big * (1 + b));
+    return ((p(bobberRare(lv)) - p(0)) * 100).toFixed(1);
+  }
   /* 수족관 하우스: 판매가 20단계 최대 +7% (판매 버프 최대: 칭호 5%(Lv.10 미만 15%) + 펫 8% + 집 7%, 핫타임 별도) */
   function houseSell(lv) {
     return ((upgLv("house", lv) - 1) * 0.07) / 19;
@@ -26975,7 +26985,7 @@ Error generating stack: ` +
         }),
         lv: t.bobberLv,
         cost: storyFree(t, "upg") ? 0 : upgCost(t.bobberLv, "bobberLv"),
-        desc: `레어 이상 등장 가중치 +${Math.round(bobberRare(t.bobberLv) * 100)}%${t.bobberLv < UPG_MAX.bobberLv ? ` → +${Math.round(bobberRare(t.bobberLv + 1) * 100)}%` : ""}`,
+        desc: `레어 이상 확률 +${bobberRarePct(t.bobberLv)}%${t.bobberLv < UPG_MAX.bobberLv ? ` → +${bobberRarePct(t.bobberLv + 1)}%` : ""}`,
       },
       {
         key: "bagLv",
