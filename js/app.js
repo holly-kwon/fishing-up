@@ -21944,6 +21944,18 @@ Error generating stack: ` +
       stSaveRef = H.useRef(null);
     hasPetRef.current = !!e?.activePet;
     stSaveRef.current = e;
+    /* 스토리 진행이 바뀌면(미션 물고기·카운트 미션 갱신, 보상 생김) 다음 대사로 바로 알려 줌 (2026-12-23).
+       결과 카드가 떠 있으면 말풍선이 숨으니, 대기 상태로 돌아오면 0.6초 뒤 먼저 보여 줌 */
+    let stHintKey = e ? storyHintLines(e).join("|") : "",
+      stHintPrev = H.useRef(null),
+      stHintPend = H.useRef(null);
+    H.useEffect(() => {
+      if (stHintPrev.current !== null && stHintKey && stHintKey !== stHintPrev.current) {
+        stHintPend.current = stHintKey.split("|")[0];
+        wd.current = !0;
+      }
+      stHintPrev.current = stHintKey;
+    }, [stHintKey]);
     (H.useEffect(() => {
       if (n !== "idle" || l) return;
       let v = 0,
@@ -21955,8 +21967,11 @@ Error generating stack: ` +
             wd.current = !1;
             /* 스토리 안내 (2026-12-23): 3번 중 2번은 스토리, 1번만 잡담 */
             let hl = storyHintLines(stSaveRef.current), k = stHintN.current++,
-              hint = hl.length && k % 3 !== 2 ? hl[stHintI.current++ % hl.length] : null;
-            let B = hint && hint !== xs.current
+              cand = hl.length && k % 3 !== 2 ? hl[stHintI.current++ % hl.length] : null,
+              /* 갱신 알림은 바로, 평소 안내는 같은 대사 연속 금지 */
+              hint = stHintPend.current ?? (cand && cand !== xs.current ? cand : null);
+            stHintPend.current = null;
+            let B = hint
               ? hint
               : hasPetRef.current
               ? ad(zr.current, xs.current)
@@ -24952,7 +24967,8 @@ Error generating stack: ` +
                           whiteSpace: "normal",
                           wordBreak: "keep-all",
                         },
-                        children: b,
+                        /* 스토리 안내: 앞머리 '진행 스토리:' 는 파란색 */
+                        children: String(b).startsWith("진행 스토리:") ? [r.jsx("span", { style: { color: "#1f74b8" }, children: "진행 스토리:" }, "h"), String(b).slice(7)] : b,
                       }),
                       r.jsx("span", {
                         "aria-hidden": !0,
@@ -31293,11 +31309,11 @@ Error generating stack: ` +
     /* 지금 레벨 미션만. 지금 레벨을 다 끝냈을 때만 아래 레벨에 남은 미션 (낮은 레벨부터 하나) */
     let cur = storyCur(v, top);
     if (cur) {
-      if (!storyOk(v, cur)) out.push(txt(cur, "지금 스토리:"));
+      if (!storyOk(v, cur)) out.push(txt(cur, "진행 스토리:"));
     } else
       for (let L = 1; L < top; L++) {
         let s = storyCur(v, L);
-        if (s && !storyOk(v, s)) { out.push(txt(s, "지금 스토리:")); break; }
+        if (s && !storyOk(v, s)) { out.push(txt(s, "진행 스토리:")); break; }
       }
     return out;
   }
