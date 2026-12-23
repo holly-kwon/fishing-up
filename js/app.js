@@ -31027,7 +31027,7 @@ Error generating stack: ` +
     growSold = (v) => Object.values(v?.perChar ?? {}).reduce((a, c) => a + (c?.coins ?? 0), 0),
     GROW = [
       { name: "물고기 3마리 낚기", goal: 3, get: (v) => growCatch(v), label: () => "코인 +500", give: (v) => (v.coins += 500) },
-      { name: "가방에서 물고기 팔기", goal: 1, get: (v) => (growSold(v) > 0 ? 1 : 0), label: (v) => `${BAIT[topZone(v.lv)]?.name ?? "미끼"} +10`, give: (v) => (v.baits = { ...v.baits, [topZone(v.lv)]: baitOf(v, topZone(v.lv)) + 10 }) },
+      { name: "어망에서 물고기 팔기", goal: 1, get: (v) => (growSold(v) > 0 ? 1 : 0), label: (v) => `${BAIT[topZone(v.lv)]?.name ?? "미끼"} +10`, give: (v) => (v.baits = { ...v.baits, [topZone(v.lv)]: baitOf(v, topZone(v.lv)) + 10 }) },
       { name: "장비 1번 강화하기", goal: 1, get: (v) => ((v.rod ?? 1) > 1 || (v.bobberLv ?? 1) > 1 || (v.bagLv ?? 1) > 1 || (v.house ?? 1) > 1 ? 1 : 0), label: () => "코인 +1,000", give: (v) => (v.coins += 1000) },
       { name: "수족관에 물고기 넣기", goal: 1, get: (v) => ((v.aquarium?.length ?? 0) > 0 ? 1 : 0), label: () => "특수 미끼 +1", give: (v) => (v.specialBait = (v.specialBait ?? 0) + 1) },
       { name: "일일 퀘스트 보상 받기", goal: 1, get: (v) => ((v.quest?.claimed?.length ?? 0) > 0 ? 1 : 0), label: () => "코인 +1,000", give: (v) => (v.coins += 1000) },
@@ -31050,7 +31050,7 @@ Error generating stack: ` +
    * ============================================================ */
   const STORY_CH = [{"n": 1, "zone": "초보마을", "who": "등대지기 할아버지", "title": "꺼진 등대"}, {"n": 2, "zone": "냇가마을", "who": "여울", "title": "풍덩의 냇가"}, {"n": 3, "zone": "달빛마을", "who": "별배달부", "title": "퐁당의 꿈 편지"}, {"n": 4, "zone": "심해마을", "who": "고래수염 선장", "title": "방울의 크라켄 친구"}, {"n": 5, "zone": "우주마을", "who": "우주비행사 루나", "title": "고장 난 우주선과 꿀떡이"}, {"n": 6, "zone": "유령마을", "who": "등불지기 도깨비 깜빡이", "title": "꺼지는 등불의 밤"}, {"n": 7, "zone": "토이마을", "who": "장난감 가게 토토 아저씨", "title": "멈춘 태엽 축제"}, {"n": 8, "zone": "요리마을", "who": "냄비 셰프", "title": "맛을 잃은 진수성찬 대회"}, {"n": 9, "zone": "보석마을", "who": "보석상 반짝 할머니", "title": "깨진 바다의 왕관"}, {"n": 10, "zone": "지옥마을", "who": "염라대왕", "title": "끓는 바다의 끝"}],
     STORY = [{"lv": 1, "i": 1, "ch": 1, "c": "물고기 3마리 낚기", "d": {"t": "catch", "n": 3}, "l": "\"어서 오게! 등대 불이 꺼져서 큰일이야. 우선 찌부터 던져 보게.\""},
-{"lv": 1, "i": 2, "ch": 1, "c": "가방에서 물고기 팔기", "d": {"t": "sell1", "n": 1}, "l": "\"잡았으면 팔아야지. 그 돈으로 등대 전구를 살 걸세.\""},
+{"lv": 1, "i": 2, "ch": 1, "c": "어망에서 물고기 팔기", "d": {"t": "sell1", "n": 1}, "l": "\"잡았으면 팔아야지. 그 돈으로 등대 전구를 살 걸세.\""},
 {"lv": 2, "i": 1, "ch": 1, "c": "붕어 3마리", "d": {"t": "fcnt", "f": ["붕어"], "n": 3}, "l": "\"붕어는 이 부두의 터줏대감이지. 녀석들이 등대 밑을 자꾸 맴돌아.\""},
 {"lv": 2, "i": 2, "ch": 1, "c": "Perfect 5회 (열린 뒤)", "d": {"t": "pf", "n": 5, "s": 1}, "l": "\"초록 칸 한가운데! 손맛이 좋아야 큰 녀석도 낚지.\""},
 {"lv": 3, "i": 1, "ch": 1, "c": "장비 1번 강화하기", "d": {"t": "upg", "n": 1}, "l": "\"낡은 낚싯대로는 안 돼. 손질 좀 하고 오게.\""},
