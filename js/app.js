@@ -21557,7 +21557,7 @@ Error generating stack: ` +
             }
           }
           /* 만든 시각 기록이 없는 예전 저장은 0 = 우편 전부 그대로 받음 */
-          if (M.bornAt === void 0) v.bornAt = 0;
+          if (M.bornAt === void 0) v.bornAt = M.lv === void 0 && !M.perChar ? Date.now() : 0;
           /* 성장 미션 (2026-12-23, 한 번만): 예전 저장은 Lv.10 이상이면 이미 다 한 것으로, 그 아래는 1단계부터 */
           if (!M.grow) v.grow = { n: v.lv >= 10 ? 10 : 0 };
           /* 스토리 (2026-12-23, 한 번만): 지금 레벨보다 아래 스토리는 보상 없이 완료, 지금 레벨부터 진행 */
@@ -28645,11 +28645,16 @@ Error generating stack: ` +
       [mm, dd] = m.from.split("-").map(Number);
     return Date.UTC(k.getUTCFullYear() - (mm > k.getUTCMonth() + 1 ? 1 : 0), mm - 1, dd, m.fromHour ?? 0) - 32400000;
   }
+  /* 캐릭터 만든 시각: 저장의 bornAt, 없으면(0) 로그인 계정이 만들어진 시각 (2026-12-23: 새 계정이 bornAt 0 으로 저장돼 예전 우편이 다 보이던 것) */
+  function mailBorn(t) {
+    let ca = Date.parse(window.FOnline?.user?.created_at ?? "");
+    return Math.max(t?.bornAt ?? 0, Number.isFinite(ca) ? ca : 0);
+  }
   function activeMails(t) {
     let md = new Date(Date.now() + 32400000).toISOString().slice(5, 10),
       hr = Number(new Date(Date.now() + 32400000).toISOString().slice(11, 13)),
       /* fromHour: 첫날 이 시각(한국 시간)부터 보임 */
-      l = MAIL_LIST.filter((m) => md >= m.from && md <= m.until && !(m.fromHour && md === m.from && hr < m.fromHour) && (t?.bornAt ?? 0) <= mailSentAt(m)); /* 보낸 뒤에 만든 캐릭터는 못 받음 (2026-12-23) */
+      l = MAIL_LIST.filter((m) => md >= m.from && md <= m.until && !(m.fromHour && md === m.from && hr < m.fromHour) && mailBorn(t) <= mailSentAt(m)); /* 보낸 뒤에 만든 캐릭터는 못 받음 (2026-12-23) */
     if (t?.bigMail && t.bigMail.week === currentRankWeek()) l = [bigPrizeMail(t.bigMail), ...l];
     if (t?.comboMail && t.comboMail.week === currentRankWeek()) l = [comboPrizeMail(t.comboMail), ...l];
     return t?.rankMail && t.rankMail.week === currentRankWeek() ? [rankCrownMail(t.rankMail), ...l] : l;
