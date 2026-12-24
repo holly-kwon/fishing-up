@@ -30535,10 +30535,13 @@ Error generating stack: ` +
                             "rounded-md px-2 py-0.5 text-[10px] font-black text-white",
                           style: {
                             borderRadius: 6,
-                            background: h.type === "rare" ? "#f97316" : "#10b981",
+                            background: i.id > openTopZone(t) ? "#3b82f6" : h.type === "rare" ? "#f97316" : "#10b981",
                           },
+                          /* 아직 안 연 다음 마을은 기록·보상 없는 구경이라 대어·판매 글자 대신 구경 (첫 화면 칩과 같게) */
                           children:
-                            h.type === "rare"
+                            i.id > openTopZone(t)
+                              ? `👀 핫타임 · 구경 (${h.leftTxt})`
+                              : h.type === "rare"
                               ? `🔥 핫타임 · 대어2배 (${h.leftTxt})`
                               : `💰 핫타임 · 이 마을 어종 판매+20% (${h.leftTxt})`,
                         }),
