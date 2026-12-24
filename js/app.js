@@ -18441,17 +18441,6 @@ Error generating stack: ` +
         ready: !0,
       },
       {
-        id: "fx_amb_snow",
-        cat: "ambiance",
-        name: "눈송이",
-        desc: "하얀 눈송이가 살랑살랑 내려요",
-        cost: 250000,
-        color: "#e0f2fe",
-        particle: "assets/fx/amb_snow.webp",
-        scene: "snow",
-        ready: !0,
-      },
-      {
         id: "fx_amb_bubble",
         cat: "ambiance",
         name: "비눗방울",
@@ -18571,6 +18560,17 @@ Error generating stack: ` +
         color: "#a9d4f5",
         particle: "assets/fx/droplet.webp",
         scene: "rain",
+        ready: !0,
+      },
+      {
+        id: "fx_amb_snow",
+        cat: "ambiance",
+        name: "눈송이",
+        desc: "하얀 눈송이가 살랑살랑 내려요",
+        cost: 250000,
+        color: "#e0f2fe",
+        particle: "assets/fx/amb_snow.webp",
+        scene: "snow",
         ready: !0,
       },
       {
@@ -18902,6 +18902,8 @@ Error generating stack: ` +
   }
   /* 하늘이 이미 어두운 마을 (달빛·심해·우주·유령·보석·지옥). 나머지는 낮 하늘이라 별똥별·오로라가 안 보여서 하늘 위쪽을 해질녘처럼 어둡게 함 */
   const DARK_SKY = [3, 4, 5, 6, 9, 10];
+  /* 끼면 화면이 밤처럼 어두워지는 배경효과 */
+  const NIGHT_SCENE = ["firefly", "meteor", "lantern", "aurora"];
   function AmbScene({ item: t, night: e, dark = !1, k = 1 }) {
     let mini = k < 0.5,
       /* 배경과 직접 합성(닷지·스크린)하므로 이 두 장면을 감싸는 칸에는 z-index 를 주지 않는다. 주면 합성이 끊겨 그냥 그림을 얹은 것처럼 보임 */
@@ -31906,8 +31908,8 @@ Error generating stack: ` +
                         ],
                       }),
                       r.jsx("div", { style: SHOP_GRID, children: Pf.filter((q) => q.cat === y && (!q.mst || isAdmin()))
-                        /* 싼 것부터 (준비 중은 맨 뒤) */
-                        .sort((a, b) => !a.ready - !b.ready || (a.cost ?? 0) - (b.cost ?? 0))
+                        /* 싼 것부터 (준비 중은 맨 뒤). 배경효과는 낮 장면 먼저, 화면이 밤이 되는 장면은 뒤 (2026-12-24) */
+                        .sort((a, b) => !a.ready - !b.ready || NIGHT_SCENE.includes(a.scene) - NIGHT_SCENE.includes(b.scene) || (a.cost ?? 0) - (b.cost ?? 0))
                         .map((q) => {
                         let at = q.ready && u(q.id),
                           jt = f[q.cat] === q.id;
