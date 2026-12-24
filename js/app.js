@@ -22163,13 +22163,13 @@ Error generating stack: ` +
     return left > 0 ? `D-${left}` : "D-DAY";
   };
   /* 할인 표시: 원래 값에 줄 긋고 -N% (할인이 없으면 아무것도 안 그림). part: "was" 줄 그은 값만, "badge" 는 -N% 만 */
-  function CutTag({ was, now, unit = "", part, dday }) {
+  function CutTag({ was, now, unit = "", part }) {
     if (!(now < was)) return null;
     return r.jsxs("span", {
       style: { display: "inline-flex", alignItems: "center", gap: 4, whiteSpace: "nowrap", lineHeight: 1.15 },
       children: [
         part !== "badge" && r.jsx("span", { style: { fontSize: 11, fontWeight: 700, color: "#94a3b8", textDecoration: "line-through" }, children: Rt(was) + unit }),
-        part !== "was" && r.jsx("span", { style: { fontSize: 10, fontWeight: 900, color: "#fff", background: "#e5484d", borderRadius: 6, padding: "2px 4px" }, children: `-${Math.round((1 - now / was) * 100)}%${dday ? ` · ${dday}` : ""}` }),
+        part !== "was" && r.jsx("span", { style: { fontSize: 10, fontWeight: 900, color: "#fff", background: "#e5484d", borderRadius: 6, padding: "2px 4px" }, children: `-${Math.round((1 - now / was) * 100)}%` }),
       ],
     });
   }
@@ -22205,7 +22205,7 @@ Error generating stack: ` +
       ],
     });
   }
-  function ShopCard({ thumb, name, chip, own, on: worn, price, was, now, dday, wasUnit, icon, soon, buy = "구매", disabled, label, onClick, onTry, trying, tryText = "입어보기", wornText = "벗기" }) {
+  function ShopCard({ thumb, name, chip, own, on: worn, price, was, now, wasUnit, icon, soon, buy = "구매", disabled, label, onClick, onTry, trying, tryText = "입어보기", wornText = "벗기" }) {
     let tag = (txt, bg, col) => r.jsx("span", { style: { fontSize: 10, fontWeight: 900, padding: "2px 6px", borderRadius: 8, background: bg, color: col, lineHeight: 1.15, wordBreak: "keep-all", display: "inline-block" }, children: txt });
     return r.jsxs("div", {
       className: "bg-white ds-card",
@@ -22215,7 +22215,7 @@ Error generating stack: ` +
           style: { display: "flex", gap: 8, alignItems: "center", minWidth: 0 },
           children: [
             /* 카드가 좁아서 -90% 는 그림 왼쪽 위에, 줄 그은 원래 값은 값 위에 */
-            r.jsxs("div", { style: { flexShrink: 0, position: "relative" }, children: [thumb, !soon && !own && r.jsx("div", { style: { position: "absolute", left: -2, top: -3, zIndex: 2, display: "flex" }, children: r.jsx(CutTag, { was, now, dday, part: "badge" }) })] }),
+            r.jsxs("div", { style: { flexShrink: 0, position: "relative" }, children: [thumb, !soon && !own && r.jsx("div", { style: { position: "absolute", left: -2, top: -3, zIndex: 2, display: "flex" }, children: r.jsx(CutTag, { was, now, part: "badge" }) })] }),
             r.jsxs("div", {
               style: { flex: 1, minWidth: 0, display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 5 },
               children: [
@@ -32145,7 +32145,6 @@ Error generating stack: ` +
                 price: Rt(cost2),
                 was: cost0,
                 now: cost2,
-                dday: onSale("fa:" + id2) && shopCut(100) === 100 ? saleDday() : "",
                 wornText: id2 === "smile" ? "착용 중" : void 0,
                 disabled: (id2 === "smile" && on2) || (!own2 && t.coins < cost2),
                 label: `${nm2.endsWith("표정") ? nm2 : nm2 + " 표정"} ${on2 ? (id2 === "smile" ? "착용 중" : "벗기") : own2 ? "착용" : `구매 ${Rt(cost2)}코인`}`,
@@ -32181,7 +32180,6 @@ Error generating stack: ` +
                     price: Rt(jt),
                     was: nd(y),
                     now: jt,
-                    dday: onSale("co:" + y.id) && shopCut(100) === 100 ? saleDday() : "",
                     disabled: !G && !z && t.coins < jt,
                     label: `${y.name} 코디 ${G ? "벗기" : z ? "착용" : `구매 ${Rt(jt)}코인`}`,
                     onClick: () => (tryOff("coordi", "suit"), G ? E(y) : w(y, q)),
@@ -32232,7 +32230,6 @@ Error generating stack: ` +
                             price: Rt(shopNow("fx:" + q.id, q.cost)),
                             was: q.cost,
                             now: shopNow("fx:" + q.id, q.cost),
-                            dday: onSale("fx:" + q.id) && shopCut(100) === 100 ? saleDday() : "",
                             disabled: !at && t.coins < shopNow("fx:" + q.id, q.cost),
                             label: `${q.name} ${at ? (jt ? "벗기" : "착용하기") : `구매 ${Rt(shopNow("fx:" + q.id, q.cost))}코인`}`,
                             onClick: () => (tryOff(q.cat), m(q)),
