@@ -25074,7 +25074,8 @@ Error generating stack: ` +
                     bottom: 0,
                     width: "52%",
                     height: "9%",
-                    transform: "translate(-50%, 28%)",
+                    /* 그림자 가운데가 발바닥 선이 아니라 발 가운데에 오게 (2026-12-24, 28% → 8%) */
+                    transform: "translate(-50%, 8%)",
                     borderRadius: "50%",
                     background:
                       "radial-gradient(ellipse at 50% 55%, rgba(25,15,5,.5) 0%, rgba(25,15,5,.32) 45%, rgba(25,15,5,0) 72%)",
