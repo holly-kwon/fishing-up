@@ -18639,7 +18639,8 @@ Error generating stack: ` +
   /* 장면형 배경 분위기 (2026-12-24): 별똥별·풍등·보슬비·오로라. k = 크기 배율(게임 1 · 프로필 .6 · 상점 미리보기 .3)
      위치는 전부 상자 비율(%)이라 어느 크기에서도 같은 구도. 움직임은 transform·opacity 만 써서 가벼움 */
   /* 오로라 (2026-12-24): 그림 한 장 대신 빛 커튼을 매 프레임 그림. 커튼 줄기가 물결 따라 접히고,
-     접힌 자리는 빛이 겹쳐 더 밝아짐. 작은 캔버스(가로 220)를 키워 쓰고 초당 24번만 그려 가벼움.
+     접힌 자리는 빛이 겹쳐 더 밝아짐. 보통은 아래 셰이더(auroraGL)로 그리고,
+     WebGL 이 없는 기기만 작은 캔버스(가로 220)를 키워 씀.
      main = 스크린, bloom = 흐린 컬러 닷지(빛 번짐), refl = 물에 비친 빛 */
   let auroraStrips = null;
   function getAuroraStrips() {
@@ -18654,12 +18655,69 @@ Error generating stack: ` +
       return ((x.fillStyle = g), x.fillRect(0, 0, 1, 128), c);
     }));
   }
+  /* 선명한 오로라 (2026-12-24): 화면 픽셀마다 빛을 계산하는 셰이더. 작은 그림을 늘리지 않아 안 깨짐.
+     검은 바탕으로 내보내고 스크린으로 합성(검정은 안 보임). 끝에 아주 약한 입자를 섞어 색 띠가 안 생기게 함 */
+  const AURORA_FS = `
+    precision highp float;
+    uniform vec2 r; uniform float t;
+    float h1(vec2 p){ p = fract(p * vec2(.1031, .1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
+    float ns(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*f*(f*(f*6.-15.)+10.);
+      return mix(mix(h1(i), h1(i+vec2(1,0)), f.x), mix(h1(i+vec2(0,1)), h1(i+vec2(1,1)), f.x), f.y); }
+    vec3 band(vec2 p, float base, float amp, float len, float sp, float ph, vec3 lo, vec3 mid, vec3 hi){
+      float q = t * sp * .22 + ph;
+      float x = p.x + .035 * sin(p.x * 8. + q * 1.3) + .02 * sin(p.y * 4. + q);
+      float a = x * 5. + q, b = x * 11.3 - q * 1.35;
+      float yb = base + amp * sin(a) + amp * .36 * sin(b) + amp * .3 * (ns(vec2(x * 7., q * .8)) - .5);
+      float steep = abs(cos(a) + .8 * cos(b));
+      float d = p.y - yb;
+      float ray = .5 * ns(vec2(x * 11. + q * .7, q * .5 + ph)) + .32 * ns(vec2(x * 30. - q, q * .8)) + .18 * ns(vec2(x * 74. + q * 1.4, q));
+      ray = smoothstep(.16, .86, ray);
+      float slow = .5 + .5 * sin(x * 4.1 - q * 1.1 + ph * 2.);
+      float L = len * (.5 + .75 * ray) * (.75 + .25 * slow);
+      float up = max(d, 0.) / L;
+      float body = smoothstep(-.03, .045, d) * exp(-up * 2.1) * (.28 + .95 * ray);
+      float rim = exp(-pow((d - .03) / .035, 2.)) * (.25 + .6 * ray);
+      float mist = exp(-pow(d / .16, 2.)) * .16;
+      vec3 c = mix(lo, mid, smoothstep(.12, .75, up)); c = mix(c, hi, smoothstep(.6, 1.7, up));
+      return (c * body + mix(lo, vec3(.85, 1., .92), .35) * rim * .55 + lo * mist) * (.42 + .58 * slow) * (.8 + .32 * steep);
+    }
+    void main(){
+      vec2 p = gl_FragCoord.xy / r;
+      vec3 g = vec3(.2, 1., .36), te = vec3(.05, .8, .66), v = vec3(.56, .28, 1.), pk = vec3(1., .34, .8);
+      vec3 c = band(p, .44, .075, .34, .75, 2.1, pk * .85, v, vec3(.25, .3, 1.)) * .7
+             + band(p, .27, .095, .40, 1., 0., g, te, v)
+             + band(p, .13, .045, .26, 1.25, 4.2, g, te, v) * .55;
+      c *= smoothstep(0., .1, p.y) * smoothstep(1., .72, p.y);
+      c = 1. - exp(-c * 1.25);
+      c += (h1(gl_FragCoord.xy + fract(t) * 61.) - .5) / 160. * step(.004, max(c.r, max(c.g, c.b)));
+      gl_FragColor = vec4(max(c, 0.), 1.);
+    }`;
+  function auroraGL(cv) {
+    let gl = cv.getContext("webgl", { alpha: !1, antialias: !1, depth: !1, powerPreference: "low-power" });
+    if (!gl) return null;
+    let mk = (type, src) => { let o = gl.createShader(type); return (gl.shaderSource(o, src), gl.compileShader(o), o); }, pr2 = gl.createProgram();
+    (gl.attachShader(pr2, mk(gl.VERTEX_SHADER, "attribute vec2 a; void main(){ gl_Position = vec4(a, 0., 1.); }")), gl.attachShader(pr2, mk(gl.FRAGMENT_SHADER, AURORA_FS)), gl.linkProgram(pr2));
+    if (!gl.getProgramParameter(pr2, gl.LINK_STATUS)) return { bad: !0 };
+    (gl.useProgram(pr2), gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()), gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW));
+    let loc = gl.getAttribLocation(pr2, "a");
+    (gl.enableVertexAttribArray(loc), gl.vertexAttribPointer(loc, 2, gl.FLOAT, !1, 0, 0));
+    let ur = gl.getUniformLocation(pr2, "r"), ut = gl.getUniformLocation(pr2, "t"), dpr = Math.min(1.5, window.devicePixelRatio || 1);
+    return {
+      draw(sec) {
+        let w = Math.max(1, Math.round(cv.clientWidth * dpr)), h = Math.max(1, Math.round(cv.clientHeight * dpr));
+        if (cv.width !== w || cv.height !== h) ((cv.width = w), (cv.height = h));
+        (gl.viewport(0, 0, w, h), gl.uniform2f(ur, w, h), gl.uniform1f(ut, sec), gl.drawArrays(gl.TRIANGLES, 0, 3));
+      },
+      end: () => gl.getExtension("WEBGL_lose_context")?.loseContext(),
+    };
+  }
   function AuroraCv({ mini, k }) {
     let main = H.useRef(null), bloom = H.useRef(null), refl = H.useRef(null);
     H.useEffect(() => {
       let W = mini ? 90 : 220, Hh = mini ? 80 : 190, raf = 0, last = 0,
         [green, pink] = getAuroraStrips(),
-        cx = main.current.getContext("2d"),
+        glx = auroraGL(main.current),
+        cx = glx ? null : main.current.getContext("2d"),
         outs = [bloom.current, refl.current].filter(Boolean).map((c) => c.getContext("2d")),
         /* [색, 바닥 높이, 물결 높이, 줄기 길이, 빠르기, 위상, 밝기] */
         bands = [
@@ -18672,9 +18730,16 @@ Error generating stack: ` +
         vn = (v) => { let a = Math.floor(v), f = v - a; return ((f = f * f * (3 - 2 * f)), hs(a) * (1 - f) + hs(a + 1) * f); },
         draw = (now) => {
           raf = requestAnimationFrame(draw);
-          if (now - last < 41) return;
+          if (now - last < (glx ? 32 : 41)) return;
           last = now;
           let t = now / 1000;
+          if (glx) {
+            if (glx.bad) return;
+            glx.draw((t % 3600) + 20);
+            /* 번짐·물 비침은 어차피 흐려서 작은 캔버스로 충분 */
+            for (let o of outs) o.drawImage(main.current, 0, 0, W, Hh);
+            return;
+          }
           (cx.clearRect(0, 0, W, Hh), (cx.globalCompositeOperation = "lighter"));
           for (let [strip, by, amp, len, sp, ph, br] of bands) {
             let n = mini ? 90 : 230, tt = t * sp * 0.32 + ph;
@@ -18692,15 +18757,15 @@ Error generating stack: ` +
           for (let o of outs) (o.clearRect(0, 0, W, Hh), o.drawImage(main.current, 0, 0));
         };
       raf = requestAnimationFrame(draw);
-      return () => cancelAnimationFrame(raf);
+      return () => (cancelAnimationFrame(raf), glx?.end?.());
     }, []);
     let cv = (ref, style) => Lt.jsx("canvas", { ref, width: mini ? 90 : 220, height: mini ? 80 : 190, style: { position: "absolute", left: 0, width: "100%", ...style } }),
       box = mini ? { top: "-4%", height: "84%" } : { top: "-3%", height: "41%" };
     return Lt.jsxs(Lt.Fragment, {
       children: [
         cv(bloom, { ...box, mixBlendMode: "color-dodge", filter: `blur(${10 * k}px)`, opacity: 0.75 }),
-        cv(main, { ...box, mixBlendMode: "screen", filter: `blur(${0.8 * k}px)` }),
-        !mini && cv(refl, { top: "44%", height: "34%", mixBlendMode: "color-dodge", transform: "scaleY(-1)", filter: `blur(${7 * k}px)`, opacity: 0.38, WebkitMaskImage: "linear-gradient(0deg, transparent, #000 45%, transparent)", maskImage: "linear-gradient(0deg, transparent, #000 45%, transparent)" }),
+        cv(main, { ...box, mixBlendMode: "screen" }),
+        !mini && cv(refl, { top: "44%", height: "34%", mixBlendMode: "color-dodge", transform: "scaleY(-1)", filter: `blur(${9 * k}px)`, opacity: 0.28, WebkitMaskImage: "linear-gradient(0deg, transparent, #000 45%, transparent)", maskImage: "linear-gradient(0deg, transparent, #000 45%, transparent)" }),
       ],
     });
   }
