@@ -17884,7 +17884,7 @@ Error generating stack: ` +
       p = FACE_POS[k];
     if (!p) return null;
     let c = /(jaeyong|hayoung|yeri)\.webp$/.exec(k)[1];
-    return Y.jsx("img", { "data-face": 1, src: `assets/face2/${faceOk(face)}_${c}.svg?v=1`, alt: "", draggable: !1, style: { position: "absolute", left: `${p[5]}%`, top: `${p[6]}%`, width: `${p[3] * 280}%`, height: "auto", maxWidth: "none", pointerEvents: "none", ...(p[4] ? { clipPath: "inset(26% 0 0 0)" } : {}) } });
+    return Y.jsx("img", { "data-face": 1, src: `assets/face2/${faceOk(face)}_${c}.svg?v=2`, alt: "", draggable: !1, style: { position: "absolute", left: `${p[5]}%`, top: `${p[6]}%`, width: `${p[3] * 280}%`, height: "auto", maxWidth: "none", pointerEvents: "none", ...(p[4] ? { clipPath: "inset(26% 0 0 0)" } : {}) } });
   }
   function sn({ char: t, equip: e, alt: a, shoes: n, coordi: i, face }) {
     let l = we[t],
@@ -31146,7 +31146,7 @@ Error generating stack: ` +
       style: { position: "absolute", inset: 0, overflow: "hidden" },
       children: [
         r.jsx("img", { src: `assets/nf/face/${c}.webp?v=1`, alt: "", draggable: !1, style: { position: "absolute", inset: 0, width: "100%", height: "100%", maxWidth: "none", objectFit: "cover" } }),
-        r.jsx("img", { src: `assets/face2/${faceOk(face)}_${c}.svg?v=1`, alt: "", draggable: !1, style: { position: "absolute", left: `${p[0]}%`, top: `${p[1]}%`, width: `${p[2]}%`, height: "auto", maxWidth: "none" } }),
+        r.jsx("img", { src: `assets/face2/${faceOk(face)}_${c}.svg?v=2`, alt: "", draggable: !1, style: { position: "absolute", left: `${p[0]}%`, top: `${p[1]}%`, width: `${p[2]}%`, height: "auto", maxWidth: "none" } }),
       ],
     });
   }
