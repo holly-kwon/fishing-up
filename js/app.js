@@ -31224,7 +31224,7 @@ Error generating stack: ` +
         (n === "fx_fish" || n === "fx_bg" || n === "piece") &&
           r.jsx("div", {
             /* 선택한 쪽이 눈에 띄게: 진한 바탕 + 남색 선택 칸 (2026-12-24, 예전 크림 바탕 + 흰 칸) */
-            style: { display: "flex", gap: 4, marginBottom: 8, background: "#e6d0a3", border: "1.5px solid #d3b57c", borderRadius: 999, padding: 3 },
+            style: { display: "flex", gap: 4, marginTop: 12, marginBottom: 8, background: "#e6d0a3", border: "1.5px solid #d3b57c", borderRadius: 999, padding: 3 },
             children: (n === "piece"
               ? [
                   ["wing", "날개", wsKind === "wing", () => setWsKind("wing")],
@@ -31249,7 +31249,7 @@ Error generating stack: ` +
                     fontWeight: 900,
                     background: on ? "#33456f" : "transparent",
                     color: on ? "#fff" : "#6b4a18",
-                    boxShadow: on ? "0 2px 0 #1f2c4d" : "none",
+                    boxShadow: "none",
                   },
                   children: label,
                 },
