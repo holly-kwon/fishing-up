@@ -18907,7 +18907,25 @@ Error generating stack: ` +
   /* 물속 물고기 그림자 (2026-12-24): 위에서 내려다본 모양(날씬한 등, 얇은 꼬리, 양옆 작은 지느러미). 옆모습으로 그리면 누워서 오는 것처럼 보임. 검정 말고 물색 파랑(사용자 의견).
      입질 1.5초 전에 옆에서 나타나 몸을 흔들며 다가와, 찌 앞에서 살피다가 덥석 문다.
      크기는 매번 조금씩 다르지만 등급과 상관없음(힌트 아님) */
-  function FishShadow({ delay, dark }) {
+  /* 마을별 그림자 색·진하기: 배경 그림의 물색을 재서 맞춤 (2026-12-24). 물이 거의 검은 유령, 어두운 심해만 밝은 쪽. 새 마을은 여기에 한 줄 추가 */
+  const FISH_TINT = {
+    1: ["#0b4b7a", 0.58] /* 초보 */,
+    2: ["#03222b", 0.66] /* 냇가 */,
+    3: ["#02052a", 0.8] /* 달빛 */,
+    4: ["#86d6ea", 0.6] /* 심해 */,
+    5: ["#040822", 0.74] /* 우주 */,
+    6: ["#35566e", 0.42] /* 유령 */,
+    7: ["#0a5a80", 0.58] /* 토이 */,
+    8: ["#8f4f6c", 0.5] /* 요리 */,
+    9: ["#030e16", 0.74] /* 보석 */,
+    10: ["#100203", 0.8] /* 지옥 */,
+    11: ["#2c5b92", 0.6] /* 천국 */,
+    91: ["#0c4155", 0.64] /* 산타 */,
+    92: ["#08344a", 0.7] /* 새해 */,
+  };
+  function FishShadow({ delay, zone, night }) {
+    /* 낮 마을에서 밤 배경효과를 끼면 물이 어두워지므로 짙은 남색으로 */
+    const tint = night && !DARK_SKY.includes(zone) ? ["#0a1030", 0.62] : FISH_TINT[zone] || FISH_TINT[1];
     let ref = H.useRef(null);
     H.useEffect(() => {
       let cv = ref.current;
@@ -18955,7 +18973,7 @@ Error generating stack: ` +
         });
         (x.setTransform(dpr, 0, 0, dpr, 0, 0), x.clearRect(0, 0, W, H));
         x.translate(92, 62);
-        (y.setTransform(dpr, 0, 0, dpr, 0, 0), y.clearRect(0, 0, W, H), y.translate(92, 62), (y.fillStyle = dark ? "#7cc4f2" : "#0b4b7a"));
+        (y.setTransform(dpr, 0, 0, dpr, 0, 0), y.clearRect(0, 0, W, H), y.translate(92, 62), (y.fillStyle = tint[0]));
         /* 위에서 본 등: 앞이 둥글고 뒤로 가늘어지는 몸 + 세로로 선 꼬리라 얇게 보이는 끝 */
         y.beginPath();
         for (let i = 0; i <= N; i++) { let w = wide(i / N), n = nor[i]; y[i ? "lineTo" : "moveTo"](pts[i][0] + n[0] * w, pts[i][1] + n[1] * w); }
@@ -18967,7 +18985,7 @@ Error generating stack: ` +
         /* 옆지느러미: 양쪽으로 똑같이, 뒤로 누운 작은 잎 */
         for (let sd of [1, -1]) oval(13, 2 * size, sd * (wide(13 / N) + 0.9 * size), 3.9 * size, 1.25 * size, sd * (0.5 + pad));
         let fade = Math.min(1, t / 0.45) * (0.62 + 0.38 * Math.min(1, u));
-        (x.setTransform(1, 0, 0, 1, 0, 0), (x.globalAlpha = (dark ? 0.31 : 0.58) * fade), x.drawImage(sh, 0, 0));
+        (x.setTransform(1, 0, 0, 1, 0, 0), (x.globalAlpha = tint[1] * fade), x.drawImage(sh, 0, 0));
         x.globalAlpha = 1;
       };
       raf = requestAnimationFrame(draw);
@@ -25670,7 +25688,8 @@ Error generating stack: ` +
                   style: { left: `${un.x}%`, top: `${un.y}%` },
                   children: r.jsx(FishShadow, {
                     delay: Math.max(0, waitPlan.current.biteAt - performance.now() - 1500),
-                    dark: DARK_SKY.includes(e.zone) || NIGHT_SCENE.includes(zd?.scene),
+                    zone: e.zone,
+                    night: NIGHT_SCENE.includes(zd?.scene),
                   }),
                 },
                 `shadow-${fd}`,
@@ -28020,7 +28039,7 @@ Error generating stack: ` +
       {
         key: "sinkLv",
         name: "느림보 추",
-        icon: r.jsx("img", { src: "assets/design/icon_sinker_v3.webp", alt: "", className: "h-11 w-11 object-contain" }),
+        icon: r.jsx("img", { src: "assets/design/icon_sinker_v4.webp", alt: "", className: "h-11 w-11 object-contain" }),
         lv: t.sinkLv ?? 0,
         lock: t.lv < SINK_LV && !(t.sinkLv > 0),
         cost: upgCost(t.sinkLv ?? 0, "sinkLv"),
