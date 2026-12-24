@@ -16818,7 +16818,7 @@ Error generating stack: ` +
       settings: "assets/design/icon_settings_v3.webp",
       trap: "assets/design/icon_trap_v3.webp?v=2",
       coin: "assets/design/icon_coin.webp?v=2",
-      piece: "assets/design/icon_piece.webp?v=2" /* 교환조각 (2026-12-22) */,
+      piece: "assets/design/icon_piece.webp?v=3" /* 교환조각 (2026-12-22) */,
       cog: "assets/design/icon_cog.webp",
       fish: "assets/design/icon_fish.webp",
     },
