@@ -20091,7 +20091,7 @@ Error generating stack: ` +
         ready: !0,
       },
       /* 2026-12-24 추가 예정 코디: 캐릭터별 그림이 오면 이미지 주소를 넣고 ready: !0, 모자가 있으면 hatName 도 */
-      { id: "pajama", name: "달빛 잠옷", desc: "", items: [], price: 60000, ready: !1 },
+      { id: "pajama", name: "달빛 잠옷", title: "달빛 잠옷", desc: "달·별 무늬 잠옷 + 구름 슬리퍼", hatName: "방울 잠옷 모자", items: [], price: 60000, ready: !0 },
       { id: "hanbok", name: "한복", desc: "", items: [], price: 90000, ready: !1 },
       { id: "chef", name: "꼬마 셰프", desc: "", items: [], price: 90000, ready: !1 },
       { id: "astronaut", name: "우주비행사", desc: "", items: [], price: 120000, ready: !1 },
@@ -20103,6 +20103,11 @@ Error generating stack: ` +
        나머지는 아이템 값 합(최대 10,000) */
     nd = (t) => t.price ?? Math.min(10000, t.items.reduce((e, a) => e + (mr(a)?.cost ?? 0), 0)),
     X5 = {
+      pajama: {
+        jaeyong: { hat: "assets/coordi/pajamahat_jaeyong.webp?v=1" },
+        hayoung: { hat: "assets/coordi/pajamahat_hayoung.webp?v=1" },
+        yeri: { hat: "assets/coordi/pajamahat_yeri.webp?v=1" },
+      },
       santa: {
         jaeyong: { hat: fx },
         hayoung: { hat: dx },
@@ -20191,6 +20196,12 @@ Error generating stack: ` +
     return n.hat ?? n.plain;
   }
   var Z5 = {
+    /* 방울 모자가 왼쪽으로 나와서 캔버스를 양옆 120px 넓힘 */
+    pajama: {
+      jaeyong: { left: 120 / 745, right: 120 / 745 },
+      hayoung: { left: 120 / 624, right: 120 / 624 },
+      yeri: { left: 120 / 734, right: 120 / 734 },
+    },
     resort: {
       jaeyong: { left: 0.16241610738255033, right: 0.1597315436241611 },
       hayoung: { left: 0.1907051282051282, right: 0.19391025641025642 },
@@ -21504,6 +21515,9 @@ Error generating stack: ` +
   /* 상점 썸네일용 측정값 — [얼굴 가운데 x, 발끝 y, 그림 너비, 그림 높이], 모두 "눈~발끝 거리"를 1로 잡은 값.
    * 그림이 바뀌면 다시 재서 넣어야 함 (눈 두 개 가운데·발끝을 기준으로 맞춤) */
   var SHOP_THUMB = {
+    "assets/coordi/pajamahat_jaeyong.webp": [0.590, 1.823, 1.721, 1.856],
+    "assets/coordi/pajamahat_hayoung.webp": [0.668, 1.943, 1.609, 1.978],
+    "assets/coordi/pajamahat_yeri.webp": [0.752, 1.922, 1.795, 1.957],
     "assets/coordi/angelhat_hayoung.webp": [0.444, 1.949, 1.167, 1.987],
     "assets/coordi/angelhat_jaeyong.webp": [0.373, 1.784, 1.275, 1.818],
     "assets/coordi/angelhat_yeri.webp": [0.527, 1.914, 1.347, 1.949],
