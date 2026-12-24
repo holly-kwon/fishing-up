@@ -22003,7 +22003,7 @@ Error generating stack: ` +
         }
         window.clearInterval(id);
         setBossLeft(0);
-        Dt((yt) => ((yt.bossGauge = isLocalTest ? 20 : 0), stInc(yt, "bt"), yt));
+        Dt((yt) => ((yt.bossGauge = isLocalTest || bossTier?.easy ? 20 : 0), stInc(yt, "bt"), yt));
         Snd("escape");
         bossLoseCard("시간 초과", bossHpRef.current);
       }, 200);
@@ -23733,6 +23733,13 @@ Error generating stack: ` +
       }
       setBossPick(!0);
     }
+    /* Lv.5 스토리 보스 (2026-12-24): 그 스토리 차례에 냇가마을 초급만 쉽게. 져도 보스 게이지를 안 비움(easy). 보상은 초급과 같음 */
+    function storyTier(bt) {
+      let c = bt.tier === 1 && e.zone === 2 && (e.lv ?? 1) >= 5 ? storyCur(e, 5) : null;
+      return c?.id === "n6" && !storyOk(e, c)
+        ? { ...bt, easy: 1, desc: "스토리 보스 · 기회 5번 · 더 쉬워요", hearts: 5, time: 30, speedMult: 1.4, halfMult: 1.4 }
+        : bt;
+    }
     /* 보스 패배 결과 카드 (기회를 다 씀 · 시간 초과) — 예전엔 가운데 문구만 잠깐 떠서 결과 없이 끝난 것처럼 보였음 */
     function bossLoseCard(head, hp) {
       let bt = bossTier ?? BOSS_TIERS[1];
@@ -23743,7 +23750,7 @@ Error generating stack: ` +
         gradeLabel: `BOSS · ${bt.label}`,
         boss: !0,
         title: `${jo(bt.name, "이", "가")} 도망갔어요`,
-        lines: [`${head} · 보스 체력 ${Math.max(1, Math.round(hp))}% 남음`, "보상 없음 · 물고기 20마리를 낚으면 다시 도전"],
+        lines: [`${head} · 보스 체력 ${Math.max(1, Math.round(hp))}% 남음`, bt.easy ? "보스 게이지는 그대로예요 · 바로 다시 도전해요" : "보상 없음 · 물고기 20마리를 낚으면 다시 도전"],
       }),
         S(!1),
         i("result"));
@@ -23776,7 +23783,7 @@ Error generating stack: ` +
         setBossFlash("miss");
         window.setTimeout(() => setBossFlash(null), 420);
         if (left <= 0) {
-          Dt((yt) => ((yt.bossGauge = isLocalTest ? 20 : 0), stInc(yt, "bt"), yt));
+          Dt((yt) => ((yt.bossGauge = isLocalTest || bossTier?.easy ? 20 : 0), stInc(yt, "bt"), yt));
           Snd("escape");
           bossLoseCard("기회를 다 썼어요", cd);
           return;
@@ -26178,7 +26185,7 @@ Error generating stack: ` +
                     }),
                     r.jsx("div", {
                       style: { display: "flex", flexDirection: "column", gap: 8 },
-                      children: BOSS_TIERS.map((bt) =>
+                      children: BOSS_TIERS.map(storyTier).map((bt) =>
                         r.jsxs(
                           "button",
                           {
