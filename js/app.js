@@ -30757,7 +30757,8 @@ Error generating stack: ` +
                       }),
                     ["hat", "wing", "body"].map((y) => {
                       if (b && (y === "hat" || y === "body")) return null;
-                      let z = s[y] ? mr(s[y]) : void 0;
+                      /* 날개는 날개 목록(fs)에 있음: 예전엔 mr 만 찾아 날개를 껴도 칩이 안 나왔음 (2026-12-24) */
+                      let z = s[y] ? (mr(s[y]) ?? (y === "wing" ? fs.find((w) => w.id === s[y]) : void 0)) : void 0;
                       return z
                         ? r.jsxs(
                             "span",
@@ -30766,7 +30767,7 @@ Error generating stack: ` +
                                 "flex items-center gap-1 rounded-full bg-sky-100 py-0.5 pr-2 pl-0.5 text-[11px] font-black text-slate-700",
                               children: [
                                 r.jsx("img", {
-                                  src: He[z.id],
+                                  src: He[z.id] ?? z.body,
                                   alt: "",
                                   className: "h-6 w-6 object-contain",
                                 }),
