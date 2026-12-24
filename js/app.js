@@ -18904,7 +18904,7 @@ Error generating stack: ` +
   const DARK_SKY = [3, 4, 5, 6, 9, 10];
   /* 끼면 화면이 밤처럼 어두워지는 배경효과 */
   const NIGHT_SCENE = ["firefly", "meteor", "lantern", "aurora"];
-  /* 물속 물고기 그림자 (2026-12-24): 헤엄치는 물고기 모양을 직접 그림.
+  /* 물속 물고기 그림자 (2026-12-24): 통통하고 귀여운 물고기 모양. 검정 말고 물색에 스미는 옅은 파랑(사용자 의견).
      입질 1.5초 전에 옆에서 나타나 몸을 흔들며 다가와, 찌 앞에서 살피다가 덥석 문다.
      크기는 매번 조금씩 다르지만 등급과 상관없음(힌트 아님) */
   function FishShadow({ delay, dark }) {
@@ -18914,7 +18914,7 @@ Error generating stack: ` +
       if (!cv || window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches) return;
       let W = 260, H = 190, dpr = Math.min(2, window.devicePixelRatio || 1), x = cv.getContext("2d");
       ((cv.width = W * dpr), (cv.height = H * dpr));
-      let R = Math.random, size = 0.92 + R() * 0.3, t0 = performance.now() + delay, raf = 0,
+      let R = Math.random, size = 1.02 + R() * 0.2, t0 = performance.now() + delay, raf = 0,
         /* 오른쪽~앞쪽 물에서 나타남 (왼쪽은 선착장) */
         ang = 0.12 + R() * 0.75, dist = 98 + R() * 14,
         A = [Math.cos(ang) * dist, Math.sin(ang) * dist * 0.78],
@@ -18928,9 +18928,9 @@ Error generating stack: ` +
         },
         /* 미끄러지듯 다가옴 → 찌 앞에서 살핌 → 덥석 */
         prog = (t) => t < 1.05 ? 0.8 * (1 - Math.pow(1 - t / 1.05, 2)) : t < 1.32 ? 0.8 + 0.03 * ((t - 1.05) / 0.27) : 0.83 + 0.17 * Math.min(1, Math.pow((t - 1.32) / 0.18, 1.6)),
-        N = 16, len = 54 * size, wob = R() * 6, last = 0, phase = 0, prev = 0,
+        N = 16, len = 33 * size, wob = R() * 6, last = 0, phase = 0, prev = 0,
         /* 머리 0 → 꼬리자루 1 의 몸 두께 */
-        wide = (u) => len * 0.165 * Math.pow(Math.sin(Math.PI * Math.pow(u * 0.93 + 0.045, 0.62)), 0.85) + 0.7;
+        wide = (u) => len * 0.31 * Math.pow(Math.sin(Math.PI * Math.pow(u * 0.9 + 0.035, 0.74)), 0.62) + 0.6;
       let draw = (now) => {
         raf = requestAnimationFrame(draw);
         if (now < t0 || now - last < 15) return;
@@ -18938,12 +18938,12 @@ Error generating stack: ` +
         last = now;
         let u = prog(Math.min(t, 1.5)), sp = Math.max(0, (u - prev) / Math.max(dt, 0.004));
         prev = u;
-        phase += dt * (6 + Math.min(sp, 3) * 10);
+        phase += dt * (5 + Math.min(sp, 3) * 6);
         let span = dist, pts = [];
         for (let i = 0; i <= N; i++) {
           let q = i / N, [px, py] = at(u - (q * len) / span), [qx, qy] = at(u - (q * len) / span + 0.02),
             dx = qx - px, dy = qy - py, L = Math.hypot(dx, dy) || 1,
-            sway = Math.sin(phase - q * 4.4 + wob) * (0.5 + 5.6 * q * q) * size;
+            sway = Math.sin(phase - q * 4.4 + wob) * (0.2 + 2.6 * q * q) * size;
           pts.push([px - (dy / L) * sway, py + (dx / L) * sway]);
         }
         let nor = pts.map((_, i) => {
@@ -18965,30 +18965,24 @@ Error generating stack: ` +
           /* 갈라진 꼬리지느러미 */
           let [tx, ty] = pts[N], n = nor[N], k = size * g, flick = Math.cos(phase - 4.4 + wob) * 3.2 * size,
             P = (f, sd) => [tx + n[2] * f * k + n[0] * (sd * k + flick * (f / 15)), ty + n[3] * f * k + n[1] * (sd * k + flick * (f / 15))];
-          (x.quadraticCurveTo(...P(7, 2.5), ...P(16, 9.5)), x.quadraticCurveTo(...P(11.5, 3), ...P(10, 0)), x.quadraticCurveTo(...P(11.5, -3), ...P(16, -9.5)), x.quadraticCurveTo(...P(7, -2.5), ...P(0, -0.8)));
+          (x.bezierCurveTo(...P(3, 3), ...P(6, 9), ...P(11, 7.5)), x.bezierCurveTo(...P(14.5, 6), ...P(12, 2), ...P(9.5, 0)), x.bezierCurveTo(...P(12, -2), ...P(14.5, -6), ...P(11, -7.5)), x.bezierCurveTo(...P(6, -9), ...P(3, -3), ...P(0, -0.8)));
           for (let i = N; i >= 0; i--) { let w = wide(i / N) * g, [px, py] = pts[i], m = nor[i]; x.lineTo(px - m[0] * w, py - m[1] * w); }
           x.closePath();
           /* 가슴지느러미 두 장: 살살 저음 */
           for (let sd of [1, -1]) {
-            let i = 5, [px, py] = pts[i], m = nor[i], w = wide(i / N) * 0.8, o = (8.5 + Math.sin(phase * 0.8) * 1.6) * k,
+            let i = 6, [px, py] = pts[i], m = nor[i], w = wide(i / N) * 0.9, o = (6.5 + Math.sin(phase * 0.8) * 1.6) * k,
               Q = (f, z) => [px + m[2] * f * k + m[0] * sd * z, py + m[3] * f * k + m[1] * sd * z];
-            (x.moveTo(...Q(-3, w * 0.9)), x.quadraticCurveTo(...Q(3, w + o * 0.62), ...Q(12, w + o * 0.66)), x.quadraticCurveTo(...Q(13, w + o * 0.5), ...Q(10.5, w + o * 0.34)), x.quadraticCurveTo(...Q(7, w + o * 0.1), ...Q(5, w * 0.7)), x.closePath());
+            (x.moveTo(...Q(-2, w * 0.8)), x.bezierCurveTo(...Q(0, w + o * 0.5), ...Q(6, w + o * 0.7), ...Q(7, w + o * 0.3)), x.bezierCurveTo(...Q(7.5, w), ...Q(5, w * 0.8), ...Q(3, w * 0.7)), x.closePath());
           }
         };
         let fade = Math.min(1, t / 0.45) * (0.62 + 0.38 * Math.min(1, u));
         /* 깊은 물의 번진 그늘 → 또렷한 몸 */
-        (x.save(), x.translate(3, 5), (x.globalAlpha = 0.2 * fade), body(1.22), (x.fillStyle = dark ? "#02060f" : "#0a2a4a"), x.fill("nonzero"), x.restore());
-        ((x.globalAlpha = (dark ? 0.78 : 0.6) * fade), body(1), (x.fillStyle = dark ? "#040a18" : "#08223f"), x.fill("nonzero"));
-        /* 등 가운데가 더 짙음 */
-        ((x.globalAlpha = 0.3 * fade), (x.lineCap = "round"), (x.lineJoin = "round"), (x.strokeStyle = "#020a18"), (x.lineWidth = 6.5 * size), x.beginPath());
-        for (let i = 2; i < N - 3; i++) x[i > 2 ? "lineTo" : "moveTo"](...pts[i]);
+        (x.save(), x.translate(3, 5), (x.globalAlpha = 0.14 * fade), body(1.2), (x.fillStyle = dark ? "#5fa8e0" : "#0f5f8c"), x.fill("nonzero"), x.restore());
+        ((x.globalAlpha = (dark ? 0.42 : 0.68) * fade), body(1), (x.fillStyle = dark ? "#7cc4f2" : "#0b4b7a"), x.fill("nonzero"));
+        /* 등에 비친 물빛 하나 */
+        ((x.globalAlpha = 0.3 * fade), (x.lineCap = "round"), (x.strokeStyle = "#d6f3ff"), (x.lineWidth = 3 * size), x.beginPath());
+        for (let i = 4; i <= 7; i++) { let m = nor[i], sd = m[1] < 0 ? 1 : -1, w = wide(i / N) * 0.42 * sd; x[i > 4 ? "lineTo" : "moveTo"](pts[i][0] + m[0] * w, pts[i][1] + m[1] * w); }
         x.stroke();
-        /* 어두운 물에서는 등에 달빛이 살짝 */
-        if (dark) {
-          ((x.globalAlpha = 0.42 * fade), (x.strokeStyle = "#8fd8ff"), (x.lineWidth = 1.2), x.beginPath());
-          for (let i = 1; i <= N - 1; i++) { let w = wide(i / N) * 0.92, m = nor[i], sd = m[1] < 0 ? 1 : -1; x[i > 1 ? "lineTo" : "moveTo"](pts[i][0] + m[0] * w * sd, pts[i][1] + m[1] * w * sd); }
-          x.stroke();
-        }
         x.globalAlpha = 1;
       };
       raf = requestAnimationFrame(draw);
