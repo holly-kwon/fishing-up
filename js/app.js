@@ -22136,9 +22136,9 @@ Error generating stack: ` +
       children,
     });
   }
-  /* 주간 할인 (2026-12-25): 매주 월요일 오전 9시(랭킹과 같은 때)에 코디 2(하나는 6만 이상)·표정 1·효과 1 이 10% 할인. 모두에게 같음.
+  /* 주간 할인 (2026-12-25): 매주 월요일 오전 9시(랭킹과 같은 때)에 코디 2(하나는 6만 이상)·표정 1·효과 1 이 10% (10만 이상은 15%) 할인. 모두에게 같음.
      섞어 둔 순서를 주차 번호대로 돌아서, 한 바퀴 다 돌기 전에는 같은 상품이 다시 안 나옴 */
-  const SALE_OFF = 0.1;
+  const saleOff = (p) => (p >= 100000 ? 0.15 : 0.1); /* 원래 값 10만 이상은 15%. 20%로 하면 10만짜리가 9만짜리 할인가보다 싸짐 */
   const weekSale = (() => {
     let memo = null;
     let mix = (k) => { let h = 2166136261; for (let i = 0; i < k.length; i++) h = Math.imul(h ^ k.charCodeAt(i), 16777619); h = Math.imul(h ^ (h >>> 15), 2246822507); return (h ^ (h >>> 13)) >>> 0; };
@@ -22155,7 +22155,7 @@ Error generating stack: ` +
   })();
   const onSale = (key) => weekSale().keys.includes(key);
   /* 상점 실제 값 */
-  const shopNow = (key, p) => { let cut = shopCut(p); if (cut < p) return cut; /* 90% 계정은 주간 할인과 안 겹침 */ return p > 0 && onSale(key) ? Math.round(p * (1 - SALE_OFF)) : p; };
+  const shopNow = (key, p) => { let cut = shopCut(p); if (cut < p) return cut; /* 90% 계정은 주간 할인과 안 겹침 */ return p > 0 && onSale(key) ? Math.round(p * (1 - saleOff(p))) : p; };
   /* 주간 할인이 끝나는 날까지 (한국 날짜 기준) */
   const saleDday = () => {
     let day = (ms) => Math.floor((ms + 32400000) / 86400000),
