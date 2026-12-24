@@ -14937,7 +14937,9 @@ Error generating stack: ` +
   var AUTO_IDS = ["118e3cdd-9fda-4b45-8b70-708503b3564c", "1c08629b-b8ab-44ff-8264-75f8840fe2dd", "e86440a3-ee59-4106-9983-3c3dd08f9c87", "b9db4655-4240-4093-a4c9-ff7e50f4dd0c" /* 티니핑 (2026-12-21) */, "0d7ff288-9a86-4907-9b04-e86db43a8bf2" /* 낚시하는김대리 (2026-12-23) */],
     autoAssist = () => AUTO_IDS.includes(window.FOnline?.user?.id),
     ZONE_UNLOCK_IDS = ["043215c2-cbe5-4b05-ae36-c4346f6fea45"],
-    zoneUnlocked = () => isAdmin() || ZONE_UNLOCK_IDS.includes(window.FOnline?.user?.id);
+    zoneUnlocked = () => isAdmin() || ZONE_UNLOCK_IDS.includes(window.FOnline?.user?.id),
+    /* 꿀떡(체리) 계정은 상점 물건 전부 90% 할인: 미끼·코디·표정·효과는 코인, 날개·슈트는 교환조각 (2026-12-25, 라이브만) */
+    shopCut = (p) => (p > 0 && ZONE_UNLOCK_IDS.includes(window.FOnline?.user?.id) ? Math.max(1, Math.round(p * 0.1)) : p);
   /* 이름 뒤 조사 '가': 받침 있으면 '이가'(하영이가), 없으면 '가'(예리가) */
   /* 펫 대사 켜기/끄기 (2026-12-23, 설정). 끄면 펫이 있을 때 대기·던지기·입질 기다리는 동안 말풍선을 숨김.
      '입질! 당기세요!' 같은 조작 안내와, 펫이 없는 사람(보통 초보)의 캐릭터 대사는 그대로 */
@@ -16576,7 +16578,7 @@ Error generating stack: ` +
         ? { key: 0, ...BAIT[0] }
         : isEvZ(s.zone)
           ? { key: s.zone, ...BAIT[s.zone], price: santaBaitPrice(s) }
-          : { key: 1, ...BAIT[1], price: storyFree(s, "buy1") ? 0 : BAIT[1].price },
+          : { key: 1, ...BAIT[1], price: storyFree(s, "buy1") ? 0 : shopCut(BAIT[1].price) },
     /* 한 묶음 개수: 이벤트 미끼 10개, 낚시미끼 20개 */
     packN = (k) => (isEvZ(k) ? 10 : 20),
     buyPack = (y, k) => ((y.baits[baitKey(k)] = baitOf(y, k) + packN(k)), baitKey(k) === 1 && stInc(y, "buy1"));
@@ -22134,7 +22136,18 @@ Error generating stack: ` +
       children,
     });
   }
-  function ShopCard({ thumb, name, chip, own, on: worn, price, icon, soon, buy = "구매", disabled, label, onClick, onTry, trying, tryText = "입어보기", wornText = "벗기" }) {
+  /* 할인 표시: 할인 받는 계정에만 원래 값에 줄 긋고 -90% (그 밖에는 아무것도 안 그림) */
+  function CutTag({ was, unit = "", part }) {
+    if (!(shopCut(was) < was)) return null;
+    return r.jsxs("span", {
+      style: { display: "inline-flex", alignItems: "center", gap: 4, whiteSpace: "nowrap", lineHeight: 1.15 },
+      children: [
+        part !== "badge" && r.jsx("span", { style: { fontSize: 11, fontWeight: 700, color: "#94a3b8", textDecoration: "line-through" }, children: Rt(was) + unit }),
+        part !== "was" && r.jsx("span", { style: { fontSize: 10, fontWeight: 900, color: "#fff", background: "#e5484d", borderRadius: 6, padding: "2px 4px" }, children: "-90%" }),
+      ],
+    });
+  }
+  function ShopCard({ thumb, name, chip, own, on: worn, price, was, wasUnit, icon, soon, buy = "구매", disabled, label, onClick, onTry, trying, tryText = "입어보기", wornText = "벗기" }) {
     let tag = (txt, bg, col) => r.jsx("span", { style: { fontSize: 10, fontWeight: 900, padding: "2px 6px", borderRadius: 8, background: bg, color: col, lineHeight: 1.15, wordBreak: "keep-all", display: "inline-block" }, children: txt });
     return r.jsxs("div", {
       className: "bg-white ds-card",
@@ -22143,12 +22156,14 @@ Error generating stack: ` +
         r.jsxs("div", {
           style: { display: "flex", gap: 8, alignItems: "center", minWidth: 0 },
           children: [
-            r.jsx("div", { style: { flexShrink: 0 }, children: thumb }),
+            /* 카드가 좁아서 -90% 는 그림 왼쪽 위에, 줄 그은 원래 값은 값 위에 */
+            r.jsxs("div", { style: { flexShrink: 0, position: "relative" }, children: [thumb, !soon && !own && r.jsx("div", { style: { position: "absolute", left: -2, top: -3, zIndex: 2, display: "flex" }, children: r.jsx(CutTag, { was, part: "badge" }) })] }),
             r.jsxs("div", {
               style: { flex: 1, minWidth: 0, display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 5 },
               children: [
                 r.jsx("div", { style: { fontSize: 13, fontWeight: 900, color: "#1e293b", lineHeight: 1.2, wordBreak: "keep-all" }, children: name }),
                 chip && tag(chip, "#ede9fe", "#6d28d9"),
+                !soon && !own && r.jsx(CutTag, { was, unit: wasUnit, part: "was" }),
                 !soon &&
                   (own
                     ? tag("보유", "#d1fae5", "#047857")
@@ -29933,7 +29948,7 @@ Error generating stack: ` +
   /* 산타 미끼 값 = 해금된 가장 높은 마을의 미끼 값 (예리 7,000 · 우주 11,000) */
   function santaBaitPrice(t) {
     /* 이벤트 미끼는 10개 1,000코인: 1개 값이 낚시미끼의 2배 (2026-12-23) */
-    return BAIT[1].price;
+    return shopCut(BAIT[1].price);
   }
   /* 산타마을은 해금된 가장 높은 마을 기준으로 코인·보스 세기를 계산 */
   function effZone(t) {
@@ -31510,14 +31525,14 @@ Error generating stack: ` +
       if (!y.ready) return;
       let z = u(y.id),
         G = f[y.cat] === y.id;
-      if (!z && t.coins < y.cost) {
-        a(`코인이 ${Rt(y.cost - t.coins)}개 더 필요해요`);
+      if (!z && t.coins < shopCut(y.cost)) {
+        a(`코인이 ${Rt(shopCut(y.cost) - t.coins)}개 더 필요해요`);
         return;
       }
       (e((q) => {
         if (!q.fxEquip) q.fxEquip = { jaeyong: {}, hayoung: {}, yeri: {} };
         if (!z) {
-          q.coins -= y.cost;
+          q.coins -= shopCut(y.cost);
           if (!q.ownedBy) q.ownedBy = { jaeyong: [], hayoung: [], yeri: [] };
           if (!q.ownedBy[q.char]) q.ownedBy[q.char] = [];
           if (!q.ownedBy[q.char].includes(y.id)) q.ownedBy[q.char].push(y.id);
@@ -31539,7 +31554,7 @@ Error generating stack: ` +
     }
     function w(y, z) {
       let G = j(y),
-        q = nd(y);
+        q = shopCut(nd(y));
       if (!G && t.coins < q) {
         a(`코인이 ${Rt(q - t.coins)}개 더 필요해요`);
         return;
@@ -31579,13 +31594,13 @@ Error generating stack: ` +
     function T(y) {
       let z = u(y.id),
         G = s.wing === y.id;
-      if (!z && t.pieces < y.pieces) {
-        a(`교환조각이 ${y.pieces - t.pieces}개 더 필요해요`);
+      if (!z && t.pieces < shopCut(y.pieces)) {
+        a(`교환조각이 ${shopCut(y.pieces) - t.pieces}개 더 필요해요`);
         return;
       }
       (e((q) => {
         if (!z) {
-          if (((q.pieces -= y.pieces), !q.owned.includes(y.id)))
+          if (((q.pieces -= shopCut(y.pieces)), !q.owned.includes(y.id)))
             q.owned.push(y.id);
         }
         if (G) delete q.equip[q.char].wing;
@@ -31601,13 +31616,13 @@ Error generating stack: ` +
     function N(y) {
       let z = g(y),
         G = b === y.id;
-      if (!z && t.pieces < y.pieces) {
-        a(`교환조각이 ${y.pieces - t.pieces}개 더 필요해요`);
+      if (!z && t.pieces < shopCut(y.pieces)) {
+        a(`교환조각이 ${shopCut(y.pieces) - t.pieces}개 더 필요해요`);
         return;
       }
       (e((q) => {
         if (!z) {
-          if (((q.pieces -= y.pieces), !q.owned.includes(y.id)))
+          if (((q.pieces -= shopCut(y.pieces)), !q.owned.includes(y.id)))
             q.owned.push(y.id);
         }
         return ((q.suitEquip[q.char] = G ? null : y.id), q);
@@ -31621,7 +31636,8 @@ Error generating stack: ` +
     let C = d ? Ta(d.id, t.char, d.hat) : void 0,
       A = d ? Mg(d.id) : void 0;
     /* 표정 사기·끼기: 캐릭터별. 활짝 웃음은 처음부터 있음 */
-    function faceDo([id2, nm2, cost2], own2, on2) {
+    function faceDo([id2, nm2, cost0], own2, on2) {
+      let cost2 = shopCut(cost0);
       if (!own2 && t.coins < cost2) {
         a(`코인이 ${Rt(cost2 - t.coins)}개 더 필요해요`);
         return;
@@ -31939,7 +31955,7 @@ Error generating stack: ` +
                 let
                   renderBaitCard = (z) => {
                     let isSanta = isEvZ(z),
-                      b = isSanta ? { ...BAIT[z], price: santaBaitPrice(t) } : { ...BAIT[z], price: z === 1 && storyFree(t, "buy1") ? 0 : BAIT[z].price },
+                      b = isSanta ? { ...BAIT[z], price: santaBaitPrice(t) } : { ...BAIT[z], price: z === 1 && storyFree(t, "buy1") ? 0 : shopCut(BAIT[z].price) },
                       zn = isSanta ? zoneInfo(z) : os.find((o) => o.id === z),
                       locked = !isSanta && !zoneOpen(t, z),
                       here = baitKey(t.zone) === z;
@@ -31962,6 +31978,7 @@ Error generating stack: ` +
                                 className: "text-[12px] font-bold text-slate-500",
                                 children: locked ? `🔒 ${zn?.name} 개방 시 살 수 있어요` : `${isSanta ? `${zn?.name} 전용` : "모든 마을"} · 보유 ${baitOf(t, z)}개`,
                               }),
+                              !locked && b.price > 0 && r.jsx(CutTag, { was: BAIT[z].price }),
                             ],
                           }),
                           r.jsx(Qt, {
@@ -31970,7 +31987,7 @@ Error generating stack: ` +
                             className: "py-2 text-[13px]",
                             onClick: () => {
                               if (locked || t.coins < b.price) return;
-                              (e((y) => ((y.coins -= z === 1 && b.price === 0 && !storyFree(y, "buy1") ? BAIT[z].price : b.price), buyPack(y, z), y)),
+                              (e((y) => ((y.coins -= z === 1 && b.price === 0 && !storyFree(y, "buy1") ? shopCut(BAIT[z].price) : b.price), buyPack(y, z), y)),
                                 a(`${b.name} ${packN(z)}개 구매! (보유 ${baitOf(t, z) + packN(z)}개)`));
                             },
                             children: locked ? "잠김" : b.price === 0 ? "20개 무료" : `${packN(z)}개 ${b.price.toLocaleString()}`,
@@ -31998,17 +32015,18 @@ Error generating stack: ` +
                       r.jsxs("div", { className: "flex items-center gap-1.5 font-black text-slate-800 text-[14px]", children: [r.jsx(rg, { size: 30, purple: !0 }), "특수 미끼"] }),
                       r.jsx("div", { className: "mt-1 text-[11.5px] font-bold text-slate-500", style: { wordBreak: "keep-all" }, children: "레어 확률↑ · 신화 물고기 등장↑" }),
                       r.jsxs("div", { className: "mt-1 text-[11px] font-bold text-slate-400", children: ["보유 ", t.specialBait ?? 0, "개"] }),
+                      r.jsx(CutTag, { was: 15000 }),
                       r.jsx("div", { style: { flex: 1 } }),
                       r.jsx(Qt, {
                         ariaLabel: "특수 미끼 2개 사기",
-                        disabled: t.coins < 15000,
+                        disabled: t.coins < shopCut(15000),
                         className: "mt-2 w-full py-2 text-[12.5px]",
                         onClick: () => {
-                          if (t.coins < 15000) return;
-                          (e((y) => ((y.coins -= 15000), (y.specialBait = (y.specialBait ?? 0) + 2), y)),
+                          if (t.coins < shopCut(15000)) return;
+                          (e((y) => ((y.coins -= shopCut(15000)), (y.specialBait = (y.specialBait ?? 0) + 2), y)),
                             a(`특수 미끼 2개 구매! (보유 ${(t.specialBait ?? 0) + 2}개)`));
                         },
-                        children: "2개 15,000",
+                        children: `2개 ${Rt(shopCut(15000))}`,
                       }),
                     ],
                   }),
@@ -32018,17 +32036,18 @@ Error generating stack: ` +
                       r.jsxs("div", { className: "flex items-center gap-1.5 font-black text-slate-800 text-[14px]", children: [r.jsx(rg, { size: 30, purple: "dex" }), "도감 미끼"] }),
                       r.jsx("div", { className: "mt-1 text-[11.5px] font-bold text-slate-500", style: { wordBreak: "keep-all" }, children: "아직 안 잡은 물고기 등장↑" }),
                       r.jsxs("div", { className: "mt-1 text-[11px] font-bold text-slate-400", children: ["보유 ", t.dexBait ?? 0, "개"] }),
+                      r.jsx(CutTag, { was: 15000 }),
                       r.jsx("div", { style: { flex: 1 } }),
                       r.jsx(Qt, {
                         ariaLabel: "도감 미끼 10개 사기",
-                        disabled: t.coins < 15000,
+                        disabled: t.coins < shopCut(15000),
                         className: "mt-2 w-full py-2 text-[12.5px]",
                         onClick: () => {
-                          if (t.coins < 15000) return;
-                          (e((y) => ((y.coins -= 15000), (y.dexBait = (y.dexBait ?? 0) + 10), y)),
+                          if (t.coins < shopCut(15000)) return;
+                          (e((y) => ((y.coins -= shopCut(15000)), (y.dexBait = (y.dexBait ?? 0) + 10), y)),
                             a(`도감 미끼 10개 구매! (보유 ${(t.dexBait ?? 0) + 10}개)`));
                         },
-                        children: "10개 15,000",
+                        children: `10개 ${Rt(shopCut(15000))}`,
                       }),
                     ],
                   }),
@@ -32040,7 +32059,8 @@ Error generating stack: ` +
           r.jsx("div", {
             style: SHOP_GRID,
             children: FACES.map((x2) => {
-              let [id2, nm2, cost2] = x2,
+              let [id2, nm2, cost0] = x2,
+                cost2 = shopCut(cost0),
                 own2 = c || id2 === "smile" || mineIds.includes("face_" + id2),
                 on2 = faceOk(f.face) === id2;
               return r.jsx(ShopCard, {
@@ -32049,6 +32069,7 @@ Error generating stack: ` +
                 own: own2,
                 on: on2,
                 price: Rt(cost2),
+                was: cost0,
                 wornText: id2 === "smile" ? "착용 중" : void 0,
                 disabled: (id2 === "smile" && on2) || (!own2 && t.coins < cost2),
                 label: `${nm2.endsWith("표정") ? nm2 : nm2 + " 표정"} ${on2 ? (id2 === "smile" ? "착용 중" : "벗기") : own2 ? "착용" : `구매 ${Rt(cost2)}코인`}`,
@@ -32070,7 +32091,7 @@ Error generating stack: ` +
                   /* 모자 있는 코디는 항상 모자까지 같이 착용 (모자 쓰기 토글 없음) */
                   q = !!y.hatName,
                   at = y.ready ? Ta(y.id, t.char, q) : void 0,
-                  jt = nd(y);
+                  jt = shopCut(nd(y));
                 return r.jsx(
                   ShopCard,
                   {
@@ -32082,6 +32103,7 @@ Error generating stack: ` +
                     on: G,
                     soon: !y.ready,
                     price: Rt(jt),
+                    was: nd(y),
                     disabled: !G && !z && t.coins < jt,
                     label: `${y.name} 코디 ${G ? "벗기" : z ? "착용" : `구매 ${Rt(jt)}코인`}`,
                     onClick: () => (tryOff("coordi", "suit"), G ? E(y) : w(y, q)),
@@ -32129,9 +32151,10 @@ Error generating stack: ` +
                             own: at,
                             on: jt,
                             soon: !q.ready,
-                            price: Rt(q.cost),
-                            disabled: !at && t.coins < q.cost,
-                            label: `${q.name} ${at ? (jt ? "벗기" : "착용하기") : `구매 ${Rt(q.cost)}코인`}`,
+                            price: Rt(shopCut(q.cost)),
+                            was: q.cost,
+                            disabled: !at && t.coins < shopCut(q.cost),
+                            label: `${q.name} ${at ? (jt ? "벗기" : "착용하기") : `구매 ${Rt(shopCut(q.cost))}코인`}`,
                             onClick: () => (tryOff(q.cat), m(q)),
                             trying: pv[q.cat] === q.id,
                             onTry: () => tryOn(q.cat, q.id),
@@ -32219,7 +32242,7 @@ Error generating stack: ` +
                             r.jsxs("div", {
                               className: "mt-1 text-[14px] font-black",
                               style: { color: "#8a5a10" },
-                              children: [r.jsx("img", { src: Ot.piece, alt: "", style: { width: 18, height: 18, display: "inline-block", verticalAlign: "-3px", marginRight: 3 } }), y.pieces, "개"],
+                              children: [r.jsx("img", { src: Ot.piece, alt: "", style: { width: 18, height: 18, display: "inline-block", verticalAlign: "-3px", marginRight: 3 } }), shopCut(y.pieces), "개 ", r.jsx(CutTag, { was: y.pieces, unit: "개" })],
                             }),
                         ],
                       }),
@@ -32227,7 +32250,7 @@ Error generating stack: ` +
                         style: { width: 74, flexShrink: 0, display: "flex", flexDirection: "column", gap: 6 },
                         children: [
                           !z && r.jsx(MiniBtn, { w: "100%", label: `${y.name} 입어보기`, on: pv.wing === y.id, onClick: () => tryOn("wing", y.id), children: pv.wing === y.id ? "되돌리기" : "입어보기" }),
-                          r.jsx(MiniBtn, { w: "100%", label: `${y.name} ${z ? (G ? "벗기" : "착용") : "교환"}`, disabled: !z && t.pieces < y.pieces, tone: G ? "dark" : "blue", onClick: () => (tryOff("wing"), T(y)), children: G ? "벗기" : z ? "착용" : "교환" }),
+                          r.jsx(MiniBtn, { w: "100%", label: `${y.name} ${z ? (G ? "벗기" : "착용") : "교환"}`, disabled: !z && t.pieces < shopCut(y.pieces), tone: G ? "dark" : "blue", onClick: () => (tryOff("wing"), T(y)), children: G ? "벗기" : z ? "착용" : "교환" }),
                         ],
                       }),
                     ],
@@ -32246,11 +32269,13 @@ Error generating stack: ` +
                     name: y.name,
                     own: z,
                     on: G,
-                    price: `${y.pieces}개`,
+                    price: `${shopCut(y.pieces)}개`,
+                    was: y.pieces,
+                    wasUnit: "개",
                     icon: Ot.piece,
                     buy: "교환",
-                    disabled: !z && t.pieces < y.pieces,
-                    label: `${y.name} ${z ? (G ? "벗기" : "착용") : `교환조각 ${y.pieces}개로 교환`}`,
+                    disabled: !z && t.pieces < shopCut(y.pieces),
+                    label: `${y.name} ${z ? (G ? "벗기" : "착용") : `교환조각 ${shopCut(y.pieces)}개로 교환`}`,
                     onClick: () => (tryOff("coordi", "suit"), N(y)),
                     trying: pv.suit === y.id,
                     onTry: () => tryOn("suit", y.id),
