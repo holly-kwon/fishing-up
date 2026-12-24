@@ -18425,7 +18425,8 @@ Error generating stack: ` +
         desc: "분홍 꽃잎이 바람에 흩날려요",
         cost: 250000,
         color: "#f9a8d4",
-        particle: "assets/fx/petal.webp",
+        particle: "assets/fx/amb_petal.webp",
+        scene: "petal",
         ready: !0,
       },
       {
@@ -18435,7 +18436,8 @@ Error generating stack: ` +
         desc: "따뜻한 빛이 둥실둥실 떠다녀요",
         cost: 250000,
         color: "#d9f99d",
-        particle: "assets/fx/firefly.webp",
+        particle: "assets/fx/amb_firefly.webp",
+        scene: "firefly",
         ready: !0,
       },
       {
@@ -18445,7 +18447,8 @@ Error generating stack: ` +
         desc: "하얀 눈송이가 살랑살랑 내려요",
         cost: 250000,
         color: "#e0f2fe",
-        particle: "assets/wing/particle_snow.webp",
+        particle: "assets/fx/amb_snow.webp",
+        scene: "snow",
         ready: !0,
       },
       {
@@ -18455,7 +18458,8 @@ Error generating stack: ` +
         desc: "투명한 방울이 위로 떠올라요",
         cost: 250000,
         color: "#bae6fd",
-        particle: "assets/wing/particle_bubble.webp",
+        particle: "assets/fx/amb_bubble.webp",
+        scene: "bubble",
         ready: !0,
       },
       /* 2026-12-24 새 효과. mst: !0 을 넣으면 마스터 계정에만 보임. ready: !1 은 상점에 "준비 중"으로만 보임 */
@@ -18533,6 +18537,7 @@ Error generating stack: ` +
         particle: "assets/fx/leaf_red.webp",
         particles: ["assets/fx/leaf_red.webp", "assets/fx/leaf_orange.webp", "assets/fx/leaf_gold.webp"],
         big: 1.6,
+        scene: "leaf",
         ready: !0,
       },
       {
@@ -18542,7 +18547,7 @@ Error generating stack: ` +
         desc: "가끔 하늘에 별똥별이 지나가요",
         cost: 300000,
         color: "#bfe3ff",
-        particle: "assets/fx/meteor.webp",
+        particle: "assets/fx/meteor_white.webp",
         scene: "meteor",
         ready: !0,
       },
@@ -18633,36 +18638,257 @@ Error generating stack: ` +
     }));
   /* 장면형 배경 분위기 (2026-12-24): 별똥별·풍등·보슬비·오로라. k = 크기 배율(게임 1 · 프로필 .6 · 상점 미리보기 .3)
      위치는 전부 상자 비율(%)이라 어느 크기에서도 같은 구도. 움직임은 transform·opacity 만 써서 가벼움 */
-  function AmbScene({ item: t, night: e, k = 1 }) {
+  /* 오로라 (2026-12-24): 그림 한 장 대신 빛 커튼을 매 프레임 그림. 커튼 줄기가 물결 따라 접히고,
+     접힌 자리는 빛이 겹쳐 더 밝아짐. 작은 캔버스(가로 220)를 키워 쓰고 초당 24번만 그려 가벼움.
+     main = 스크린, bloom = 흐린 컬러 닷지(빛 번짐), refl = 물에 비친 빛 */
+  let auroraStrips = null;
+  function getAuroraStrips() {
+    return (auroraStrips ??= [
+      [[0, "120,255,200", 0], [0.05, "150,255,195", 0.8], [0.13, "50,255,140", 0.85], [0.32, "20,235,160", 0.5], [0.52, "70,150,255", 0.32], [0.74, "160,90,255", 0.26], [0.9, "255,90,215", 0.12], [1, "255,90,215", 0]],
+      [[0, "255,120,220", 0], [0.05, "255,170,235", 0.7], [0.12, "235,95,235", 0.7], [0.35, "140,95,255", 0.42], [0.65, "70,130,255", 0.22], [1, "60,120,255", 0]],
+    ].map((stops) => {
+      let c = document.createElement("canvas");
+      ((c.width = 1), (c.height = 128));
+      let x = c.getContext("2d"), g = x.createLinearGradient(0, 128, 0, 0);
+      for (let [p, rgb, a] of stops) g.addColorStop(p, `rgba(${rgb},${a})`);
+      return ((x.fillStyle = g), x.fillRect(0, 0, 1, 128), c);
+    }));
+  }
+  function AuroraCv({ mini, k }) {
+    let main = H.useRef(null), bloom = H.useRef(null), refl = H.useRef(null);
+    H.useEffect(() => {
+      let W = mini ? 90 : 220, Hh = mini ? 80 : 190, raf = 0, last = 0,
+        [green, pink] = getAuroraStrips(),
+        cx = main.current.getContext("2d"),
+        outs = [bloom.current, refl.current].filter(Boolean).map((c) => c.getContext("2d")),
+        /* [색, 바닥 높이, 물결 높이, 줄기 길이, 빠르기, 위상, 밝기] */
+        bands = [
+          [pink, 0.6, 0.09, 0.55, 0.75, 2.1, 0.8],
+          [green, 0.74, 0.11, 0.62, 1, 0, 1],
+          [green, 0.9, 0.05, 0.42, 1.25, 4.2, 0.55],
+        ],
+        /* 불규칙한 빛살(부드러운 난수) */
+        hs = (n) => { let q = Math.sin(n * 127.1) * 43758.5453; return q - Math.floor(q); },
+        vn = (v) => { let a = Math.floor(v), f = v - a; return ((f = f * f * (3 - 2 * f)), hs(a) * (1 - f) + hs(a + 1) * f); },
+        draw = (now) => {
+          raf = requestAnimationFrame(draw);
+          if (now - last < 41) return;
+          last = now;
+          let t = now / 1000;
+          (cx.clearRect(0, 0, W, Hh), (cx.globalCompositeOperation = "lighter"));
+          for (let [strip, by, amp, len, sp, ph, br] of bands) {
+            let n = mini ? 90 : 230, tt = t * sp * 0.32 + ph;
+            for (let i = 0; i < n; i++) {
+              let u = i / (n - 1),
+                /* 옆으로 접히는 커튼: x 가 되돌아오는 자리에서 빛이 겹침 */
+                x = (u * 1.3 - 0.15 + 0.062 * Math.sin(u * 13 + tt * 1.5) + 0.012 * Math.sin(u * 27 - tt * 2.1)) * W,
+                y = (by + amp * Math.sin(u * 5.2 + tt) + amp * 0.38 * Math.sin(u * 12.5 - tt * 1.35)) * Hh,
+                ray = 0.62 * vn(u * 15 + tt * 1.1 + ph * 9) + 0.38 * vn(u * 46 - tt * 1.7 + ph * 5),
+                slow = 0.55 + 0.45 * Math.sin(u * 4.1 - tt * 1.15 + ph),
+                h = Hh * len * (0.62 + 0.38 * ray) * (0.72 + 0.28 * slow);
+              ((cx.globalAlpha = br * (0.22 + 0.78 * ray) * (0.42 + 0.58 * slow)), cx.drawImage(strip, x, y - h, (W / n) * 2.1, h));
+            }
+          }
+          for (let o of outs) (o.clearRect(0, 0, W, Hh), o.drawImage(main.current, 0, 0));
+        };
+      raf = requestAnimationFrame(draw);
+      return () => cancelAnimationFrame(raf);
+    }, []);
+    let cv = (ref, style) => Lt.jsx("canvas", { ref, width: mini ? 90 : 220, height: mini ? 80 : 190, style: { position: "absolute", left: 0, width: "100%", ...style } }),
+      box = mini ? { top: "-4%", height: "84%" } : { top: "-3%", height: "41%" };
+    return Lt.jsxs(Lt.Fragment, {
+      children: [
+        cv(bloom, { ...box, mixBlendMode: "color-dodge", filter: `blur(${10 * k}px)`, opacity: 0.75 }),
+        cv(main, { ...box, mixBlendMode: "screen", filter: `blur(${0.8 * k}px)` }),
+        !mini && cv(refl, { top: "44%", height: "34%", mixBlendMode: "color-dodge", transform: "scaleY(-1)", filter: `blur(${7 * k}px)`, opacity: 0.38, WebkitMaskImage: "linear-gradient(0deg, transparent, #000 45%, transparent)", maskImage: "linear-gradient(0deg, transparent, #000 45%, transparent)" }),
+      ],
+    });
+  }
+  /* 입자형 배경효과 (2026-12-24): 벚꽃·단풍·눈·반딧불이·비눗방울·풍등을 캔버스 한 장에 그림.
+     멀리 있는 것은 작고 느리게, 초점 맞는 것은 또렷하게, 코앞은 크고 흐리게(아웃포커스). 초당 30번 */
+  const PT_SRC = {
+    petal: ["amb_petal", "amb_petal2"],
+    leaf: ["leaf_red", "leaf_orange", "leaf_gold"],
+    snow: ["amb_snow"],
+    firefly: ["amb_firefly"],
+    bubble: ["amb_bubble"],
+    lantern: ["lantern_gold", "lantern_peach"],
+  };
+  const ptCache = {};
+  function ptSprite(n) {
+    if (ptCache[n]) return ptCache[n];
+    let o = (ptCache[n] = { ok: !1 }), im = new Image();
+    im.onload = () => {
+      let mk = (w) => { let c = document.createElement("canvas"); return ((c.width = c.height = w), c); },
+        put = (src, w, pad) => { let c = mk(w), x = c.getContext("2d"); return ((x.imageSmoothingQuality = "high"), x.drawImage(src, w * pad, w * pad, w * (1 - 2 * pad), w * (1 - 2 * pad)), c); },
+        /* 사파리는 캔버스 흐림 필터가 없어서, 작게 줄였다가 두 번에 나눠 키워 흐리게 함 */
+        soft = (w) => put(put(put(im, 40, 0.18), w, 0), 72, 0);
+      ((o.sharp = put(im, 128, 0)), (o.mid = put(im, 40, 0)), (o.soft = soft(11)), (o.ok = !0));
+    };
+    im.src = `assets/fx/${n}.webp`;
+    return o;
+  }
+  let ptGlow = {};
+  function getPtGlow(rgb) {
+    if (ptGlow[rgb]) return ptGlow[rgb];
+    let c = document.createElement("canvas");
+    c.width = c.height = 64;
+    let x = c.getContext("2d"), g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+    (g.addColorStop(0, `rgba(${rgb},1)`), g.addColorStop(0.25, `rgba(${rgb},.5)`), g.addColorStop(0.55, `rgba(${rgb},.14)`), g.addColorStop(1, `rgba(${rgb},0)`));
+    return ((x.fillStyle = g), x.fillRect(0, 0, 64, 64), (ptGlow[rgb] = c));
+  }
+  function PartCv({ kind, mini, k }) {
+    let ref = H.useRef(null);
+    H.useEffect(() => {
+      let c = ref.current, x = c.getContext("2d"), raf = 0, last = 0, W = 0, Hh = 0, dpr = Math.min(1.5, window.devicePixelRatio || 1), m = mini ? 0.62 + k * 0.4 : k,
+        sprites = PT_SRC[kind].map(ptSprite),
+        rn = (i, s) => { let q = Math.sin(i * 91.7 + s * 47.3) * 43758.5453; return q - Math.floor(q); },
+        wrap = (v, a) => ((v % a) + a) % a,
+        N = { petal: [76, 17], leaf: [40, 11], snow: [190, 34], firefly: [46, 13], bubble: [34, 9], lantern: [34, 11] }[kind][mini ? 1 : 0],
+        /* z 0 = 멀리, 1 = 코앞. 코앞 것은 조금만 */
+        P = Array.from({ length: N }, (_, i) => ({ i, a: rn(i, 1), b: rn(i, 2), c: rn(i, 3), d: rn(i, 4), z: i < N * 0.08 && !mini && kind !== "lantern" ? 0.9 + rn(i, 5) * 0.1 : Math.pow(rn(i, 5), kind === "lantern" ? 2.2 : 1.3) * 0.86 })).sort((p, q) => p.z - q.z),
+        size = () => {
+          let w = c.clientWidth, h = c.clientHeight;
+          if (w !== W || h !== Hh) ((W = w), (Hh = h), (c.width = Math.max(1, Math.round(w * dpr))), (c.height = Math.max(1, Math.round(h * dpr))));
+        },
+        put = (img, px, py, w, h, rot, al) => {
+          let co = Math.cos(rot), si = Math.sin(rot);
+          (x.setTransform(co * dpr, si * dpr, -si * dpr, co * dpr, px * dpr, py * dpr), (x.globalAlpha = Math.max(0, Math.min(1, al))), x.drawImage(img, -w / 2, -h / 2, w, h));
+        },
+        pick = (s, w) => (w * dpr < 30 ? s.mid : s.sharp),
+        draw = (now) => {
+          raf = requestAnimationFrame(draw);
+          if (now - last < 32) return;
+          last = now;
+          size();
+          if (!W || !sprites.every((s) => s.ok)) return;
+          let t = now / 1000 + 40,
+            /* 바람: 천천히 불다가 가끔 세게 */
+            gust = t * 11 + 26 * Math.sin(t * 0.33) + 9 * Math.sin(t * 0.9);
+          (x.setTransform(1, 0, 0, 1, 0, 0), x.clearRect(0, 0, c.width, c.height), (x.globalCompositeOperation = "source-over"));
+          let M = mini ? 10 : 46 * m, near;
+          if (kind === "petal" || kind === "leaf") {
+            let leaf = kind === "leaf", fl = mini ? 0 : leaf ? 9 : 18;
+            /* 물 위에 떠 있는 잎: 납작하게 */
+            for (let i = 0; i < fl; i++) {
+              let s = sprites[i % sprites.length], dy = rn(i, 9), w = (leaf ? 18 : 14) * (0.6 + dy * 0.8) * m, px = W * 0.46 + wrap(rn(i, 8) * W * 0.6 + t * (2 + dy * 3), W * 0.6), py = Hh * (0.6 + dy * 0.24) + Math.sin(t * 0.9 + i) * 1.6,
+                ed = Math.min(1, (px - W * 0.46) / 30);
+              (x.setTransform(dpr, 0, 0, dpr * 0.42, px * dpr, py * dpr), (x.globalAlpha = 0.85 * ed), x.rotate(rn(i, 7) * 6.28 + Math.sin(t * 0.3 + i) * 0.5), x.drawImage(s.mid, -w / 2, -w / 2, w, w));
+            }
+            for (let p of P) {
+              near = p.z > 0.88;
+              let s = sprites[p.i % sprites.length], w = (leaf ? 12 + p.z * 24 : 9 + p.z * 19) * m * (near ? 2.1 : 1), sp = (leaf ? 26 : 20) * (0.5 + p.z) * (0.8 + p.c * 0.5) * m,
+                ph = t * (0.7 + p.d * 0.7) + p.a * 6.28,
+                px = wrap(p.a * (W + 2 * M) + gust * (0.35 + p.z * 1.1) * m + Math.sin(ph) * (10 + 16 * p.z) * m, W + 2 * M) - M,
+                py = wrap(p.b * (Hh + 2 * M) + t * sp + Math.sin(ph * 2) * 4 * m, Hh + 2 * M) - M,
+                flip = Math.cos(t * (0.9 + p.c * 1.5) + p.b * 6.28), rot = ph * (leaf ? 0.45 : 0.6) + Math.sin(ph) * 0.7;
+              put(near ? s.soft : pick(s, w), px, py, w * (near ? 1.4 : 1), w * (near ? 1.4 : 1) * (0.28 + 0.72 * Math.abs(flip)), rot, near ? 0.7 : 0.72 + p.z * 0.4);
+            }
+          } else if (kind === "snow") {
+            let dot = getPtGlow("255,255,255"), s = sprites[0];
+            for (let p of P) {
+              near = p.z > 0.88;
+              let cry = !near && p.i % 8 === 0, w = (near ? 24 + p.c * 16 : cry ? 12 + p.z * 14 : 4 + p.z * 11) * m, sp = (14 + p.z * 34) * (0.8 + p.d * 0.4) * m, ph = t * (0.4 + p.d * 0.5) + p.a * 6.28,
+                px = wrap(p.a * (W + 2 * M) + gust * (0.2 + p.z * 0.7) * m + Math.sin(ph) * (6 + 14 * p.z) * m, W + 2 * M) - M, py = wrap(p.b * (Hh + 2 * M) + t * sp, Hh + 2 * M) - M;
+              cry ? put(pick(s, w), px, py, w, w, ph * 0.5, 0.95) : near ? put(dot, px, py, w * 1.3, w * 1.3, 0, 0.6) : (put(dot, px, py, w * 1.5, w * 1.5, 0, 0.55 + p.z * 0.45), put(dot, px, py, w * 0.8, w * 0.8, 0, 1));
+            }
+          } else if (kind === "firefly") {
+            let s = sprites[0], halo = getPtGlow("190,255,80");
+            x.globalCompositeOperation = "lighter";
+            for (let p of P) {
+              near = p.z > 0.88;
+              let q = t * (0.25 + p.c * 0.25), top = mini ? 0.12 : 0.24,
+                px = W * (p.a + 0.09 * Math.sin(q + p.d * 9) + 0.05 * Math.sin(q * 2.3 + p.b * 9)), py = Hh * (top + p.b * (0.95 - top) + 0.045 * Math.sin(q * 1.4 + p.a * 9) + 0.02 * Math.sin(q * 3.1)),
+                pu = Math.pow(0.5 + 0.5 * Math.sin(t * (0.9 + p.d * 1.1) + p.c * 6.28), 2), w = (20 + p.z * 42) * m * (near ? 1.5 : 1);
+              (put(halo, px, py, w * 2.4, w * 2.4, 0, 0.5 * pu), put(near ? s.soft : s.sharp, px, py, w, w, 0, near ? 0.7 * pu : 0.12 + 0.95 * pu));
+            }
+          } else if (kind === "bubble") {
+            let s = sprites[0];
+            for (let p of P) {
+              near = p.z > 0.88;
+              let w = (9 + p.z * 44) * m * (near ? 1.35 : 1), sp = (12 + p.z * 22) * (0.8 + p.c * 0.5) * m, ph = t * (0.5 + p.d * 0.5) + p.a * 6.28,
+                px = wrap(p.a * (W + 2 * M) + gust * 0.4 * m + Math.sin(ph) * (8 + 14 * p.z) * m, W + 2 * M) - M, py = Hh + M - wrap(p.b * (Hh + 2 * M) + t * sp, Hh + 2 * M), wb = 1 + 0.045 * Math.sin(t * 3.1 + p.c * 9);
+              put(near ? s.soft : pick(s, w), px, py, w * wb * (near ? 1.4 : 1), (w / wb) * (near ? 1.4 : 1), Math.sin(ph) * 0.25, near ? 0.6 : 1);
+              /* 막의 빛을 한 번 더 더해 또렷하게 */
+              near || ((x.globalCompositeOperation = "lighter"), put(pick(s, w), px, py, w * wb, w / wb, Math.sin(ph) * 0.25, 0.75), (x.globalCompositeOperation = "source-over"));
+            }
+          } else {
+            let halo = getPtGlow("255,150,50"), hot = getPtGlow("255,225,140");
+            for (let p of P) {
+              near = p.z > 0.88;
+              let s = sprites[p.i % 2], w = (7 + p.z * 46) * m, sp = (5 + p.z * 17) * m, ph = t * (0.35 + p.d * 0.3) + p.a * 6.28,
+                px = wrap(p.a * (W + 2 * M) + t * 2.2 * (0.4 + p.z) * m + Math.sin(ph) * (4 + 12 * p.z) * m, W + 2 * M) - M, py = Hh * (mini ? 1 : 0.8) + M - wrap(p.b * (Hh + 2 * M) + t * sp, Hh * (mini ? 1 : 0.8) + 2 * M),
+                fk = 0.82 + 0.12 * Math.sin(t * 7 + p.c * 9) + 0.06 * Math.sin(t * 13 + p.d * 9), fade = mini ? 1 : Math.min(1, Math.max(0, (Hh * 0.8 + M - py) / 60));
+              x.globalCompositeOperation = "lighter";
+              put(halo, px, py, w * 3.1, w * 3.1, 0, 0.62 * fk * fade);
+              /* 물에 길게 비친 불빛 */
+              !mini && py < Hh * 0.5 && px > W * 0.3 && put(hot, px, Hh * (0.58 + (0.5 - py / Hh) * 0.5) + Math.sin(t * 2 + p.a * 9) * 1.5, w * 0.8 * (1 + 0.15 * Math.sin(t * 3 + p.b * 9)), w * 2.6, 0, 0.3 * fk);
+              x.globalCompositeOperation = "source-over";
+              put(near ? s.soft : pick(s, w), px, py, w * (near ? 1.4 : 1), w * (near ? 1.4 : 1), Math.sin(ph) * 0.09, (near ? 0.85 : 1) * fade);
+              x.globalCompositeOperation = "lighter";
+              put(hot, px, py + w * 0.24, w * 0.75, w * 0.62, 0, 0.6 * fk * fade);
+            }
+          }
+        };
+      raf = requestAnimationFrame(draw);
+      return () => cancelAnimationFrame(raf);
+    }, [kind]);
+    return Lt.jsx("canvas", { ref, style: { position: "absolute", inset: 0, width: "100%", height: "100%", mixBlendMode: kind === "firefly" ? "screen" : void 0 } });
+  }
+  /* 하늘이 이미 어두운 마을 (달빛·심해·우주·유령·보석·지옥). 나머지는 낮 하늘이라 별똥별·오로라가 안 보여서 하늘 위쪽을 해질녘처럼 어둡게 함 */
+  const DARK_SKY = [3, 4, 5, 6, 9, 10];
+  function AmbScene({ item: t, night: e, dark = !1, k = 1 }) {
     let mini = k < 0.5,
+      /* 배경과 직접 합성(닷지·스크린)하므로 이 두 장면을 감싸는 칸에는 z-index 를 주지 않는다. 주면 합성이 끊겨 그냥 그림을 얹은 것처럼 보임 */
+      dusk = (a, b) => Lt.jsx("div", { style: { position: "absolute", inset: 0, mixBlendMode: "multiply", background: mini ? "linear-gradient(180deg, rgba(20,32,84,.9), rgba(48,84,150,.62))" : `linear-gradient(180deg, rgba(14,24,72,${dark ? b : a}) 0%, rgba(20,34,92,${(dark ? b : a) * 0.86}) 26%, rgba(30,50,110,0) 56%)` } }, "dusk"),
+      /* 별똥별·오로라용: 하늘 전체를 밤으로 (마을은 은은하게만) */
+      night = (a, b) => (mini ? dusk(0, 0) : Lt.jsx("div", { style: { position: "absolute", inset: 0, mixBlendMode: "multiply", background: `linear-gradient(180deg, rgba(16,20,74,${dark ? b : a}) 0%, rgba(18,28,88,${(dark ? b : a) * 0.95}) 28%, rgba(40,56,128,${(dark ? b : a) * 0.62}) 46%, rgba(70,90,160,${(dark ? b : a) * 0.4}) 100%)` } }, "dusk")),
       onSky = mini && !e /* 상점의 하늘색 칸 */,
       css = `
         @keyframes asMeteor { 0%{transform:rotate(-27deg) translateX(0) scaleX(.35);opacity:0} 1.5%{opacity:1} 7%{opacity:1} 11%,100%{transform:rotate(-27deg) translateX(var(--go)) scaleX(1);opacity:0} }
         @keyframes asMeteorMini { 0%{transform:rotate(-27deg) translateX(30%) scaleX(.5);opacity:0} 12%,40%{opacity:1} 58%,100%{transform:rotate(-27deg) translateX(var(--go)) scaleX(1);opacity:0} }
+        @keyframes asFlash { 0%{opacity:0} 3%{opacity:1} 6%{opacity:.75} 12%,100%{opacity:0} }
+        @keyframes asCast { from{opacity:.55} to{opacity:1} }
         @keyframes asTwinkle { 0%,100%{opacity:.15;transform:scale(.6)} 50%{opacity:.95;transform:scale(1)} }
-        @keyframes asLantern { 0%{transform:translateY(104%);opacity:0} 8%{opacity:var(--op)} 86%{opacity:var(--op)} 100%{transform:translateY(-16%);opacity:0} }
-        @keyframes asSway { from{transform:translateX(calc(var(--sw) * -1)) rotate(-4deg)} to{transform:translateX(var(--sw)) rotate(4deg)} }
-        @keyframes asFlicker { 0%,100%{filter:brightness(1) drop-shadow(0 0 var(--gl) rgba(255,170,70,.85))} 45%{filter:brightness(1.14) drop-shadow(0 0 calc(var(--gl) * 1.5) rgba(255,190,90,.95))} }
         @keyframes asRain { from{transform:translate(9px,-14%)} to{transform:translate(-9px,104%)} }
-        @keyframes asRipple { 0%{transform:scale(.15);opacity:.85} 70%{opacity:.35} 100%{transform:scale(1);opacity:0} }
-        @keyframes asAuroraA { from{transform:translateX(-5%) scaleY(.92);opacity:.62} to{transform:translateX(5%) scaleY(1.08);opacity:1} }
-        @keyframes asAuroraB { from{transform:scaleX(-1) translateX(-6%) scaleY(1.06);opacity:.75} to{transform:scaleX(-1) translateX(6%) scaleY(.9);opacity:.3} }`,
+        @keyframes asRipple { 0%{transform:scale(.15);opacity:.85} 70%{opacity:.35} 100%{transform:scale(1);opacity:0} }`,
       img = (src, style, key) => Lt.jsx("img", { src, alt: "", draggable: !1, className: "select-none", style: { position: "absolute", maxWidth: "none", ...style }, }, key),
       kids = [];
     if (t.scene === "meteor") {
       /* 하늘 위쪽에서 왼쪽 아래로 스치듯. 별 3개가 서로 다른 박자로 → '가끔' 지나감 */
       kids = [
-        ...[[14, 9, 0], [34, 5, 1.1], [58, 13, 0.4], [80, 7, 1.9], [91, 19, 0.8], [23, 21, 1.5]].map(([x, y, d], i) =>
-          Lt.jsx("span", { style: { position: "absolute", left: `${x}%`, top: `${y}%`, width: 5 * Math.max(k, 0.5), height: 5 * Math.max(k, 0.5), borderRadius: "50%", background: (onSky ? "radial-gradient(circle, #ffb92e 0%, rgba(255,190,60,.85) 40%, rgba(255,200,80,0) 72%)" : "radial-gradient(circle, #ffffff 0%, rgba(255,246,205,.9) 35%, rgba(255,240,190,0) 72%)"), opacity: 0, animation: `asTwinkle ${2.6 + (i % 3) * 0.7}s ease-in-out ${-d}s infinite` } }, `s${i}`)),
-        ...[[66, 9, 210, 9, 0], [88, 20, 160, 13, 4.2], [48, 5, 130, 17, 9]].map(([x, y, w, du, d], i) =>
-          img(t.particle, { left: `${x}%`, top: `${y}%`, width: w * k, transformOrigin: "0 50%", opacity: 0, ["--go"]: `${-w * k * 1.9}px`, filter: `drop-shadow(0 0 ${6 * k}px rgba(255,236,170,.9))`, animation: mini ? `asMeteorMini ${2.4 + i * 0.5}s linear ${-i * 0.9}s infinite` : `asMeteor ${du}s linear ${d}s infinite` }, `m${i}`)),
+        night(0.86, 0.35),
+        ...[[14, 9, 0], [34, 5, 1.1], [58, 13, 0.4], [80, 7, 1.9], [91, 19, 0.8], [23, 21, 1.5], [46, 26, 0.9], [70, 24, 2.2]].map(([x, y, d], i) =>
+          Lt.jsx("span", { style: { position: "absolute", left: `${x}%`, top: `${y}%`, width: 5 * Math.max(k, 0.5), height: 5 * Math.max(k, 0.5), borderRadius: "50%", background: "radial-gradient(circle, #ffffff 0%, rgba(225,240,255,.9) 35%, rgba(210,232,255,0) 72%)", opacity: 0, animation: `asTwinkle ${2.6 + (i % 3) * 0.7}s ease-in-out ${-d}s infinite` } }, `s${i}`)),
+        /* 하얗게 빛나는 별똥별 (2026-12-24): [가로%, 세로%, 길이, 주기, 시작]
+           빛 번짐(컬러 닷지) + 몸통(스크린) + 지나갈 때 하늘·물이 같이 밝아지는 빛 */
+        ...[[70, mini ? 12 : 15, 250, 6, 0.4], [94, mini ? 20 : 20, 220, 8, 2.6], [54, mini ? 7 : 12, 180, 7, 4.3], [100, mini ? 9 : 14, 190, 11, 5.6]].flatMap(([x, y, w, du, d], i) => {
+          let anim = mini ? `asMeteorMini ${2.4 + i * 0.5}s linear ${-i * 0.9}s infinite` : `asMeteor ${du}s linear ${d}s infinite`,
+            base = { left: `${x}%`, top: `${y}%`, width: w * k, transformOrigin: "0 50%", opacity: 0, ["--go"]: `${-w * k * 1.9}px`, animation: anim };
+          return [
+            !mini && Lt.jsx("div", { style: { position: "absolute", left: `${x - 95}%`, top: `${y - 12}%`, width: "120%", height: "44%", mixBlendMode: "color-dodge", opacity: 0, background: "radial-gradient(ellipse 50% 50% at 50% 50%, rgba(190,215,255,.5) 0%, rgba(150,190,255,.22) 42%, rgba(120,170,255,0) 72%)", animation: `asFlash ${du}s linear ${d}s infinite` } }, `f${i}`),
+            !mini && Lt.jsx("div", { style: { position: "absolute", left: `${x - 60}%`, top: "56%", width: "70%", height: "26%", mixBlendMode: "color-dodge", opacity: 0, background: "radial-gradient(ellipse 50% 50% at 50% 50%, rgba(190,215,255,.4) 0%, rgba(150,190,255,0) 70%)", animation: `asFlash ${du}s linear ${d}s infinite` } }, `r${i}`),
+            img(t.particle, { ...base, mixBlendMode: "color-dodge", filter: `blur(${6 * k}px) drop-shadow(0 0 ${12 * k}px rgba(200,225,255,1))` }, `g${i}`),
+            img(t.particle, { ...base, mixBlendMode: "screen", filter: `drop-shadow(0 0 ${4 * k}px rgba(255,255,255,.95))` }, `m${i}`),
+          ];
+        }),
       ];
-    } else if (t.scene === "lantern") {
-      /* 멀리 있는 것은 작고 흐리게, 가까운 것은 크고 또렷하게 */
-      kids = [[8, 40, 25, 3], [24, 20, 34, 17], [38, 27, 30, 8], [52, 17, 38, 26], [66, 34, 27, 14], [80, 22, 33, 5], [91, 44, 24, 19], [15, 16, 40, 31], [74, 15, 42, 36], [46, 24, 31, 21]].slice(0, mini ? 6 : 10).map(([x, w, du, d], i) =>
-        Lt.jsx("div", { style: { position: "absolute", left: `${x}%`, top: 0, height: "100%", marginLeft: (-w * k) / 2, ["--op"]: w > 24 ? 1 : 0.72, opacity: 0, animation: `asLantern ${mini ? du / 4 : du}s linear ${-(mini ? d / 4 : d)}s infinite` },
-          children: Lt.jsx("div", { style: { ["--sw"]: `${(5 + (i % 3) * 4) * k}px`, animation: `asSway ${3.4 + (i % 4) * 0.6}s ease-in-out ${-i * 0.7}s infinite alternate` },
-            children: Lt.jsx("img", { src: i % 2 ? "assets/fx/lantern_peach.webp" : t.particle, alt: "", draggable: !1, className: "select-none", style: { display: "block", width: Math.max(w * k, mini ? 9 : 0), maxWidth: "none", ["--gl"]: `${(e ? 10 : 6) * Math.max(k, 0.5)}px`, animation: `asFlicker ${1.7 + (i % 3) * 0.5}s ease-in-out infinite` } }) }) }, i));
+    } else if (PT_SRC[t.scene]) {
+      /* 입자(캔버스) + 장면마다 어울리는 빛 */
+      let light = (key, blend, bg, anim) => Lt.jsx("div", { style: { position: "absolute", inset: 0, mixBlendMode: blend, background: bg, animation: anim ? "asCast 5s ease-in-out infinite alternate" : void 0 } }, key);
+      kids = [
+        ...(mini
+          ? ["firefly", "lantern", "snow"].includes(t.scene) ? [dusk(0, 0)] : []
+          : {
+              petal: () => [light("l1", "soft-light", "radial-gradient(ellipse 95% 60% at 85% 4%, rgba(255,240,225,1), rgba(255,170,205,.8) 45%, rgba(255,150,195,.5) 100%)", !0)],
+              leaf: () => [light("l1", "soft-light", "radial-gradient(ellipse 100% 62% at 85% 6%, rgba(255,226,140,1), rgba(255,160,70,.6) 48%, rgba(200,90,40,.35) 100%)", !0)],
+              snow: () => [light("l1", "multiply", `linear-gradient(180deg, rgba(92,118,178,${dark ? 0.3 : 0.88}), rgba(140,168,214,${dark ? 0.2 : 0.7}))`), light("l2", "soft-light", "linear-gradient(180deg, rgba(225,240,255,.6), rgba(190,220,255,.35))")],
+              firefly: () => [night(0.9, 0.35), light("l1", "soft-light", "radial-gradient(ellipse 90% 45% at 50% 72%, rgba(200,255,110,.6), rgba(120,220,90,0) 100%)", !0)],
+              bubble: () => [light("l1", "soft-light", "linear-gradient(125deg, rgba(255,190,230,.5), rgba(190,235,255,.55) 45%, rgba(215,255,220,.45) 75%, rgba(255,240,190,.45))", !0)],
+              lantern: () => [night(0.92, 0.4), light("l1", "soft-light", "linear-gradient(180deg, rgba(255,150,60,.35), rgba(255,170,80,.8) 45%, rgba(255,160,70,.45) 100%)", !0)],
+            }[t.scene]()),
+        Lt.jsx(PartCv, { kind: t.scene, mini, k }, "pt"),
+      ];
     } else if (t.scene === "rain") {
       /* 보슬비: 짧고 가는 빗방울이 천천히(장대비처럼 보여서 줄임, 2026-12-24). 멀고 가까운 세 겹, 물 위(오른쪽 아래)에는 떨어진 자리마다 잔물결 */
       kids = [
@@ -18677,17 +18903,20 @@ Error generating stack: ` +
       ];
     } else if (t.scene === "aurora") {
       /* 두 겹이 엇갈려 흐르고, 물 위에 옅게 비침 */
-      let blend = e ? "screen" : "normal", dim = e ? 1 : 0.8;
+      /* 낮 하늘에서는 아예 안 보여서 하늘을 어둡게 깔고 빛을 키움 (2026-12-24) */
       kids = [
-        Lt.jsx("div", { style: { position: "absolute", left: "-22%", top: mini ? "0%" : "6%", width: "144%", height: mini ? "58%" : "32%", opacity: dim, mixBlendMode: blend }, children: img(t.particle, { inset: 0, width: "100%", height: "100%", animation: "asAuroraA 9s ease-in-out infinite alternate" }) }, "a"),
-        Lt.jsx("div", { style: { position: "absolute", left: "-30%", top: mini ? "8%" : "14%", width: "160%", height: mini ? "50%" : "29%", opacity: 0.75 * dim, mixBlendMode: blend }, children: img(t.particle, { inset: 0, width: "100%", height: "100%", animation: "asAuroraB 13s ease-in-out infinite alternate" }) }, "b"),
-        Lt.jsx("div", { style: { position: "absolute", left: "-22%", top: "60%", width: "144%", height: "24%", opacity: 0.3 * dim, mixBlendMode: blend, transform: "scaleY(-1)", filter: "blur(3px)" }, children: img(t.particle, { inset: 0, width: "100%", height: "100%", animation: "asAuroraA 9s ease-in-out infinite alternate" }) }, "c"),
+        night(0.94, 0.45),
+        ...[[10, 7, 0], [30, 12, 1.1], [52, 5, 0.4], [73, 10, 1.9], [90, 16, 0.8], [40, 20, 1.5], [64, 22, 0.9]].map(([x, y, d], i) =>
+          Lt.jsx("span", { style: { position: "absolute", left: `${x}%`, top: `${y}%`, width: 4 * Math.max(k, 0.5), height: 4 * Math.max(k, 0.5), borderRadius: "50%", background: "radial-gradient(circle, #ffffff 0%, rgba(225,240,255,.9) 35%, rgba(210,232,255,0) 72%)", opacity: 0, animation: `asTwinkle ${2.6 + (i % 3) * 0.7}s ease-in-out ${-d}s infinite` } }, `s${i}`)),
+        /* 마을과 물에 번지는 빛 (소프트 라이트) */
+        Lt.jsx("div", { style: { position: "absolute", inset: 0, mixBlendMode: "soft-light", background: "linear-gradient(180deg, rgba(190,110,255,.55) 6%, rgba(70,255,180,.8) 34%, rgba(70,255,190,.42) 62%, rgba(120,120,255,.4) 100%)", animation: "asCast 5s ease-in-out infinite alternate" } }, "cast"),
+        Lt.jsx(AuroraCv, { mini, k }, "cv"),
       ];
     }
     return Lt.jsxs("div", { "aria-hidden": !0, className: "pointer-events-none", style: { position: "absolute", inset: 0, overflow: "hidden" }, children: [Lt.jsx("style", { children: css }, "css"), ...kids] });
   }
-  function _g({ item: t, night: e }) {
-    if (t.scene) return Lt.jsx("div", { "aria-hidden": !0, className: "pointer-events-none absolute inset-0 z-[1] overflow-hidden", children: Lt.jsx(AmbScene, { item: t, night: e }) });
+  function _g({ item: t, night: e, zone: z }) {
+    if (t.scene) return Lt.jsx("div", { "aria-hidden": !0, className: `pointer-events-none absolute inset-0 overflow-hidden${t.scene === "rain" ? " z-[1]" : ""}`, children: Lt.jsx(AmbScene, { item: t, night: e, dark: DARK_SKY.includes(z) }) });
     let a = t.id === "fx_amb_bubble" || t.id === "fx_amb_firefly";
     return Lt.jsx("div", {
       "aria-hidden": !0,
@@ -23981,7 +24210,7 @@ Error generating stack: ` +
                         : "radial-gradient(ellipse 110% 85% at 50% 48%, rgba(0,0,0,0) 60%, rgba(45,10,55,0.26) 100%)",
                 },
               }),
-            zd && r.jsx(_g, { item: zd, night: e.zone >= 3 && !isEvZ(e.zone) }),
+            zd && r.jsx(_g, { item: zd, zone: e.zone, night: e.zone >= 3 && !isEvZ(e.zone) }),
             isEvZ(e.zone) && r.jsx(SantaSnow, {}),
             r.jsxs("div", {
               className: "hud-top absolute inset-x-0 top-0 z-[8]",
@@ -27106,6 +27335,8 @@ Error generating stack: ` +
           border: "2px solid #e8c88a",
           borderBottom: "none",
           boxShadow: "0 -4px 20px rgba(10,15,45,.35)",
+          /* 상점은 위에 고정되는 칸이 커서 창을 더 높게 (2026-12-24) */
+          ...(t === "상점" ? { ["--win-max-h"]: "min(calc(var(--vh) * 88), 720px)" } : {}),
         },
         onClick: (n) => n.stopPropagation(),
         children: [
@@ -31236,6 +31467,10 @@ Error generating stack: ` +
               }),
           ],
         }),
+        /* 탭 · 토글 · 미리보기를 한 덩어리로 위에 고정 (2026-12-24) */
+        r.jsxs("div", {
+          style: { position: "sticky", top: 0, zIndex: 6, background: "#f8f0e0", boxShadow: "0 -5px 0 #f8f0e0", margin: "0 -4px 6px", padding: "2px 4px 5px" },
+          children: [
         r.jsx("div", {
           className: "mb-2 flex gap-1",
           children: l.map(([y, z]) =>
@@ -31256,15 +31491,15 @@ Error generating stack: ` +
         (n === "fx_fish" || n === "fx_bg" || n === "piece") &&
           r.jsx("div", {
             /* 선택한 쪽이 눈에 띄게: 진한 바탕 + 남색 선택 칸 (2026-12-24, 예전 크림 바탕 + 흰 칸) */
-            style: { display: "flex", gap: 4, marginTop: 12, marginBottom: 8, background: "#e6d0a3", border: "1.5px solid #d3b57c", borderRadius: 999, padding: 3 },
+            style: { display: "flex", gap: 4, marginTop: 8, marginBottom: 8, background: "#e6d0a3", border: "1.5px solid #d3b57c", borderRadius: 999, padding: 3 },
             children: (n === "piece"
               ? [
                   ["wing", "날개", wsKind === "wing", () => setWsKind("wing")],
                   ["suit", "슈트", wsKind === "suit", () => setWsKind("suit")],
                 ]
               : [
-                  ["fx_fish", "낚시", n === "fx_fish", () => i("fx_fish")],
-                  ["fx_bg", "배경", n === "fx_bg", () => i("fx_bg")],
+                  ["fx_fish", "낚시효과", n === "fx_fish", () => i("fx_fish")],
+                  ["fx_bg", "배경효과", n === "fx_bg", () => i("fx_bg")],
                 ]
             ).map(([k, label, on, fn]) =>
               r.jsx(
@@ -31292,8 +31527,6 @@ Error generating stack: ` +
         /* 내 캐릭터·착용 아이템 미리보기: 미끼 탭에선 안 보임 */
         n !== "bait" &&
         (({ b, p, d, C, A, s, f }) => r.jsx("div", {
-          /* 목록을 내려도 미리보기는 위에 붙어 있음 */
-          style: { position: "sticky", top: 0, zIndex: 6, background: "#f8f0e0", boxShadow: "0 -5px 0 #f8f0e0", margin: "0 -4px 6px", padding: "2px 4px 5px" },
           children: r.jsxs("div", {
           className: "flex items-stretch gap-2.5 rounded-2xl bg-white ds-card",
           style: { padding: 8 },
@@ -31372,7 +31605,7 @@ Error generating stack: ` +
                       wornImg = p ?? (d && C ? C : void 0),
                       fx = (y) => {
                         let z = on(f[y]);
-                        return z && { name: z.name, img: z.bobberImg ?? z.particle };
+                        return z && { name: z.name, img: z.bobberImg ?? z.particle, sky: ["meteor", "aurora", "firefly", "snow", "lantern"].includes(z.scene) };
                       };
                     return [
                       ["코디", worn && { name: worn.name, thumb: wornImg, img: old && (He[old.id] ?? old.body) }, pv.coordi || pv.suit],
@@ -31389,7 +31622,7 @@ Error generating stack: ` +
                           z &&
                             (z.thumb
                               ? r.jsx("div", { style: { width: 34, height: 27, overflow: "hidden", borderRadius: 8 }, children: r.jsx(ShopThumb, { src: z.thumb, w: 34, h: 55, label: z.name }) })
-                              : z.img && r.jsx("img", { src: z.img, alt: "", draggable: !1, style: { width: 34, height: 27, objectFit: "contain" } })),
+                              : z.img && r.jsx("img", { src: z.img, alt: "", draggable: !1, style: { width: 34, height: 27, objectFit: "contain", ...(z.sky ? { background: "linear-gradient(180deg, #22325c, #4468a8)", borderRadius: 6 } : {}) } })),
                           r.jsx("div", {
                             style: { maxWidth: "100%", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", fontSize: 10, lineHeight: 1.2, fontWeight: 900, color: z ? "#1e3a5f" : "#b3a78f" },
                             children: z ? z.name.replace(/ (날개|슈트|찌|궤적|줄)$/, "") : label,
@@ -31403,6 +31636,8 @@ Error generating stack: ` +
             }),
           ],
         }) }))(view),
+          ],
+        }),
         n === "bait" &&
           r.jsxs("div", {
             className: "flex flex-col gap-2",
@@ -34423,6 +34658,9 @@ Error generating stack: ` +
                   backgroundSize: "100% 100%",
                 },
               }),
+              /* 보슬비 말고는 배경 그림과 빛 합성을 해야 해서 캐릭터 뒤, 배경 바로 위에 */
+              ambFx?.scene && ambFx.scene !== "rain" &&
+                r.jsx("div", { "aria-hidden": !0, style: { position: "absolute", inset: 0, overflow: "hidden", pointerEvents: "none" }, children: r.jsx(AmbScene, { item: ambFx, dark: lk.zone ? DARK_SKY.includes(lk.zone) : ambNight, night: ambNight, k: 0.6 }) }),
               r.jsx("div", {
                 "aria-hidden": !0,
                 style: {
@@ -34443,8 +34681,8 @@ Error generating stack: ` +
                 children: r.jsx(sn, { char: ch, equip: eq, alt: `${p.nickname} 코디`, coordi }),
               }),
               /* 배경효과: 무대 안에서 게임처럼 떠오르거나(반딧불이·물방울) 내려옴(눈·꽃잎) */
-              ambFx?.scene &&
-                r.jsx("div", { "aria-hidden": !0, style: { position: "absolute", inset: 0, overflow: "hidden", pointerEvents: "none", zIndex: 1 }, children: r.jsx(AmbScene, { item: ambFx, night: ambNight, k: 0.6 }) }),
+              ambFx?.scene === "rain" &&
+                r.jsx("div", { "aria-hidden": !0, style: { position: "absolute", inset: 0, overflow: "hidden", pointerEvents: "none", zIndex: 1 }, children: r.jsx(AmbScene, { item: ambFx, dark: lk.zone ? DARK_SKY.includes(lk.zone) : ambNight, night: ambNight, k: 0.6 }) }),
               ambFx && !ambFx.scene &&
                 r.jsx("div", {
                   "aria-hidden": !0,
