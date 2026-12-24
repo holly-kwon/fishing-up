@@ -18121,7 +18121,7 @@ Error generating stack: ` +
                   : "100%",
                 maxWidth: "none",
                 maxHeight: "none",
-                height: i.hat ? "118%" : "100%",
+                height: coTall(i.img, i.hat) ? "118%" : "100%",
                 filter: "drop-shadow(0 5px 5px rgba(0,40,80,0.35))",
               }
             : {
@@ -20633,6 +20633,14 @@ Error generating stack: ` +
         yeri: { hat: G5 },
       },
     };
+  /* 코디 그림 높이: 표의 hat = 위가 긴 그림(118%), plain = 기본 높이 그림(100%).
+     실제 모자 유무(hatName)와 다를 수 있어서(휴양지·비 오는 날·스포츠는 모자 없이 긴 그림, 프로·스트릿은 모자 있는 기본 그림)
+     모자 이름이 아니라 그림으로 정함. 안 그러면 그림이 위아래로 눌리거나 늘어남 (2026-12-24) */
+  let CO_TALL;
+  function coTall(src, hat) {
+    if (!CO_TALL) { CO_TALL = new Map(); for (let o of Object.values(X5)) for (let v of Object.values(o)) for (let k of ["plain", "hat"]) v[k] && CO_TALL.set(v[k], k === "hat"); }
+    return CO_TALL.get(src) ?? !!hat;
+  }
   function Ta(t, e, a) {
     let n = X5[t]?.[e];
     if (!n) return;
@@ -20678,7 +20686,8 @@ Error generating stack: ` +
     },
   };
   function Yn(t, e, a) {
-    return a ? Z5[t]?.[e] : void 0;
+    /* 옆 여백도 모자 유무와 상관없이 그림대로 (안 그러면 넓은 그림이 옆으로 눌림) */
+    return Z5[t]?.[e];
   }
   var hs = P(ee());
   var x = P(_t()),
@@ -21592,7 +21601,7 @@ Error generating stack: ` +
             width: n ? `${(1 + n.left + n.right) * 100}%` : "100%",
             maxWidth: "none",
             maxHeight: "none",
-            height: a ? `${100 + h3}%` : "100%",
+            height: coTall(e, a) ? `${100 + h3}%` : "100%",
             filter: "drop-shadow(0 4px 4px rgba(0,40,80,0.25))",
           },
         }),
