@@ -15618,7 +15618,7 @@ Error generating stack: ` +
     /* 만렙 55 · 천국마을 정식 오픈 스위치 (2026-12-24). false = 마스터 미리보기만, 다른 사람은 그대로.
        true 로 바꾸면 한꺼번에 열림: 만렙 55, 천국마을 기록, 천국 스토리 11장, 칭호·프레임, 지옥 도감 속도.
        열 때 같이 할 일: supabase 랭킹 SQL(만렙 55 · 470종), 같은 저장을 쓰는 앱도 같은 날 */
-    HEAVEN_OPEN = !1,
+    HEAVEN_OPEN = !0,
     MAX_LV = HEAVEN_OPEN ? 55 : 50,
     SOON_ZONE = {
       id: 11,
