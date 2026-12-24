@@ -27129,7 +27129,7 @@ Error generating stack: ` +
                   t === "랭킹" &&
                     r.jsx("span", { style: { paddingLeft: 7, minWidth: 0 }, children: r.jsx(RankSub, {}) }),
                   t === "상점" &&
-                    r.jsx("span", { style: { paddingLeft: 7, minWidth: 0 }, children: r.jsx(ShopSub, {}) }),
+                    r.jsx("span", { style: { paddingLeft: 4, minWidth: 0, display: "flex", alignItems: "center" }, children: r.jsx(ShopSub, {}) }),
                 ],
               }),
               r.jsx("button", {
@@ -33638,7 +33638,7 @@ Error generating stack: ` +
       return () => window.removeEventListener("shop-tab", f);
     }, []);
     if (k !== "piece") return null;
-    return r.jsx("span", { style: { display: "inline-block", position: "relative", top: -3, background: "rgba(13,34,74,.72)", border: "1px solid rgba(186,230,253,.28)", borderRadius: 10, padding: "2px 8px", fontSize: 10.5, fontWeight: 700, lineHeight: 1.25, color: "#e0f2fe", whiteSpace: "nowrap" }, children: "교환한 날개·슈트는 모든 캐릭터가 함께 써요" });
+    return r.jsx("span", { style: { display: "inline-flex", alignItems: "center", height: 24, background: "rgba(13,34,74,.72)", border: "1px solid rgba(186,230,253,.45)", borderRadius: 999, padding: "0 10px", fontSize: 10.5, fontWeight: 700, lineHeight: 1, color: "#e0f2fe", whiteSpace: "nowrap" }, children: "교환한 날개·슈트는 모든 캐릭터가 함께 써요" });
   }
   /* 랭킹 창 제목 옆 보상 안내: 고른 탭에 맞춰 바뀜 (Z3 이 rank-tab 이벤트로 알려 줌) */
   var rankTabNow = "boss_score";
