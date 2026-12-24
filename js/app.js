@@ -18571,21 +18571,27 @@ Error generating stack: ` +
         id: "fx_bobber_ghost",
         cat: "bobber",
         name: "유령 찌",
-        desc: "",
+        desc: "물 위를 동동 떠다니는 꼬마 유령",
         cost: 120000,
         color: "#c9b8ff",
         particle: "assets/fx/sparkle_gold.webp",
-        ready: !1 /* 그림 준비 중 */,
+        bobberImg: "assets/fx/bobber_ghost.webp",
+        bobberAspect: 0.815,
+        bobberTipX: 0.499,
+        ready: !0,
       },
       {
         id: "fx_bobber_ufo",
         cat: "bobber",
         name: "UFO 찌",
-        desc: "",
+        desc: "꼬마 외계인이 타고 온 비행접시",
         cost: 150000,
         color: "#a9e6c0",
         particle: "assets/fx/sparkle_gold.webp",
-        ready: !1 /* 그림 준비 중 */,
+        bobberImg: "assets/fx/bobber_ufo.webp",
+        bobberAspect: 0.96,
+        bobberTipX: 0.499,
+        ready: !0,
       },
     ],
     /* 마스터 전용(mst) 효과는 다른 사람 화면(프로필 포함)에 안 나오게 여기서 막음 */
@@ -20092,17 +20098,42 @@ Error generating stack: ` +
       },
       /* 2026-12-24 추가 예정 코디: 캐릭터별 그림이 오면 이미지 주소를 넣고 ready: !0, 모자가 있으면 hatName 도 */
       { id: "pajama", name: "달빛 잠옷", title: "달빛 잠옷", desc: "달·별 무늬 잠옷 + 구름 슬리퍼", hatName: "방울 잠옷 모자", items: [], price: 60000, ready: !0 },
-      { id: "hanbok", name: "한복", desc: "", items: [], price: 90000, ready: !1 },
-      { id: "chef", name: "꼬마 셰프", desc: "", items: [], price: 90000, ready: !1 },
-      { id: "astronaut", name: "우주비행사", desc: "", items: [], price: 120000, ready: !1 },
-      { id: "dokkaebi", name: "도깨비", desc: "", items: [], price: 120000, ready: !1 },
-      { id: "yeomra", name: "염라 도포", desc: "", items: [], price: 180000, ready: !1 },
+      { id: "hanbok", name: "한복", title: "한복", desc: "색동 소매 설빔 + 꽃신", hatName: "갓·아얌", items: [], price: 90000, ready: !0 },
+      { id: "chef", name: "꼬마 셰프", title: "꼬마 셰프", desc: "조리복 + 물고기 앞치마", hatName: "셰프 모자", items: [], price: 90000, ready: !0 },
+      { id: "astronaut", name: "우주비행사", title: "우주비행사", desc: "하얀 우주복 + 산소 배낭", hatName: "유리 헬멧", items: [], price: 120000, ready: !0 },
+      { id: "dokkaebi", name: "도깨비", title: "도깨비", desc: "호피 옷 + 방망이 낚싯대", hatName: "도깨비 뿔", items: [], price: 120000, ready: !0 },
+      { id: "yeomra", name: "염라 도포", title: "염라 도포", desc: "불꽃 금수 도포 + 불꽃 릴", hatName: "염라 관", items: [], price: 180000, ready: !0 },
     ],
     Mg = (t) => ds.find((e) => e.id === t),
     /* 따로 정한 값(price)이 있으면 그대로 — 입문 2,500~3,500 · 중간 7,000~10,000 · 캡틴 15,000 → 낚시왕·마법사 17,000 → 산타 20,000 → 천사·악마 30,000 순으로 맨 뒤 특별 코디.
        나머지는 아이템 값 합(최대 10,000) */
     nd = (t) => t.price ?? Math.min(10000, t.items.reduce((e, a) => e + (mr(a)?.cost ?? 0), 0)),
     X5 = {
+      hanbok: {
+        jaeyong: { hat: "assets/coordi/hanbokhat_jaeyong.webp?v=1" },
+        hayoung: { hat: "assets/coordi/hanbokhat_hayoung.webp?v=1" },
+        yeri: { hat: "assets/coordi/hanbokhat_yeri.webp?v=1" },
+      },
+      chef: {
+        jaeyong: { hat: "assets/coordi/chefhat_jaeyong.webp?v=1" },
+        hayoung: { hat: "assets/coordi/chefhat_hayoung.webp?v=1" },
+        yeri: { hat: "assets/coordi/chefhat_yeri.webp?v=1" },
+      },
+      astronaut: {
+        jaeyong: { hat: "assets/coordi/astrohat_jaeyong.webp?v=1" },
+        hayoung: { hat: "assets/coordi/astrohat_hayoung.webp?v=1" },
+        yeri: { hat: "assets/coordi/astrohat_yeri.webp?v=1" },
+      },
+      dokkaebi: {
+        jaeyong: { hat: "assets/coordi/dokkaebihat_jaeyong.webp?v=1" },
+        hayoung: { hat: "assets/coordi/dokkaebihat_hayoung.webp?v=1" },
+        yeri: { hat: "assets/coordi/dokkaebihat_yeri.webp?v=1" },
+      },
+      yeomra: {
+        jaeyong: { hat: "assets/coordi/yeomrahat_jaeyong.webp?v=1" },
+        hayoung: { hat: "assets/coordi/yeomrahat_hayoung.webp?v=1" },
+        yeri: { hat: "assets/coordi/yeomrahat_yeri.webp?v=1" },
+      },
       pajama: {
         jaeyong: { hat: "assets/coordi/pajamahat_jaeyong.webp?v=1" },
         hayoung: { hat: "assets/coordi/pajamahat_hayoung.webp?v=1" },
@@ -20196,6 +20227,31 @@ Error generating stack: ` +
     return n.hat ?? n.plain;
   }
   var Z5 = {
+    hanbok: {
+      jaeyong: { left: 120 / 745, right: 120 / 745 },
+      hayoung: { left: 120 / 624, right: 120 / 624 },
+      yeri: { left: 120 / 734, right: 120 / 734 },
+    },
+    chef: {
+      jaeyong: { left: 120 / 745, right: 120 / 745 },
+      hayoung: { left: 120 / 624, right: 120 / 624 },
+      yeri: { left: 120 / 734, right: 120 / 734 },
+    },
+    astronaut: {
+      jaeyong: { left: 120 / 745, right: 120 / 745 },
+      hayoung: { left: 120 / 624, right: 120 / 624 },
+      yeri: { left: 120 / 734, right: 120 / 734 },
+    },
+    dokkaebi: {
+      jaeyong: { left: 120 / 745, right: 120 / 745 },
+      hayoung: { left: 120 / 624, right: 120 / 624 },
+      yeri: { left: 120 / 734, right: 120 / 734 },
+    },
+    yeomra: {
+      jaeyong: { left: 120 / 745, right: 120 / 745 },
+      hayoung: { left: 120 / 624, right: 120 / 624 },
+      yeri: { left: 120 / 734, right: 120 / 734 },
+    },
     /* 방울 모자가 왼쪽으로 나와서 캔버스를 양옆 120px 넓힘 */
     pajama: {
       jaeyong: { left: 120 / 745, right: 120 / 745 },
@@ -21515,8 +21571,23 @@ Error generating stack: ` +
   /* 상점 썸네일용 측정값 — [얼굴 가운데 x, 발끝 y, 그림 너비, 그림 높이], 모두 "눈~발끝 거리"를 1로 잡은 값.
    * 그림이 바뀌면 다시 재서 넣어야 함 (눈 두 개 가운데·발끝을 기준으로 맞춤) */
   var SHOP_THUMB = {
+    "assets/coordi/hanbokhat_jaeyong.webp": [0.566, 1.748, 1.651, 1.780],
+    "assets/coordi/hanbokhat_hayoung.webp": [0.667, 1.939, 1.607, 1.975],
+    "assets/coordi/hanbokhat_yeri.webp": [0.751, 1.919, 1.792, 1.954],
+    "assets/coordi/chefhat_jaeyong.webp": [0.568, 1.756, 1.659, 1.788],
+    "assets/coordi/chefhat_hayoung.webp": [0.669, 1.946, 1.612, 1.981],
+    "assets/coordi/chefhat_yeri.webp": [0.754, 1.929, 1.801, 1.964],
+    "assets/coordi/astrohat_jaeyong.webp": [0.561, 1.735, 1.638, 1.766],
+    "assets/coordi/astrohat_hayoung.webp": [0.662, 1.926, 1.596, 1.961],
+    "assets/coordi/astrohat_yeri.webp": [0.746, 1.906, 1.780, 1.941],
+    "assets/coordi/dokkaebihat_jaeyong.webp": [0.562, 1.737, 1.641, 1.769],
+    "assets/coordi/dokkaebihat_hayoung.webp": [0.661, 1.923, 1.593, 1.958],
+    "assets/coordi/dokkaebihat_yeri.webp": [0.743, 1.900, 1.774, 1.935],
+    "assets/coordi/yeomrahat_jaeyong.webp": [0.570, 1.762, 1.664, 1.794],
+    "assets/coordi/yeomrahat_hayoung.webp": [0.672, 1.953, 1.618, 1.988],
+    "assets/coordi/yeomrahat_yeri.webp": [0.757, 1.935, 1.807, 1.970],
     "assets/coordi/pajamahat_jaeyong.webp": [0.590, 1.823, 1.721, 1.856],
-    "assets/coordi/pajamahat_hayoung.webp": [0.668, 1.943, 1.609, 1.978],
+    "assets/coordi/pajamahat_hayoung.webp": [0.666, 1.936, 1.604, 1.971],
     "assets/coordi/pajamahat_yeri.webp": [0.752, 1.922, 1.795, 1.957],
     "assets/coordi/angelhat_hayoung.webp": [0.444, 1.949, 1.167, 1.987],
     "assets/coordi/angelhat_jaeyong.webp": [0.373, 1.784, 1.275, 1.818],
