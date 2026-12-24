@@ -21874,6 +21874,7 @@ Error generating stack: ` +
       ownedBy: { jaeyong: [], hayoung: [], yeri: [] },
       coordiEquip: { jaeyong: null, hayoung: null, yeri: null },
       suitEquip: { jaeyong: null, hayoung: null, yeri: null },
+      mstAll: null /* 마스터 '상점템 전부' 켜기 전 착용 (꺼짐이면 null) */,
       fxEquip: { jaeyong: {}, hayoung: {}, yeri: {} },
       pets: [],
       activePet: null,
@@ -26976,6 +26977,7 @@ Error generating stack: ` +
               l === "rank" && r.jsx(Z3, { s: e, openMyAquarium: () => { if (featLock(e, "aquarium")) return Se(featLock(e, "aquarium")); Dt((v) => ((v.aquariumSeen = !0), (v.aquariumCommentSeenAt = Date.now()), v)); setAquaNewCmt(!1); s("aquarium"); } }),
               l === "settings" &&
                 r.jsx(K3, {
+                  s: e,
                   update: Dt,
                   char: e.char,
                   say: Se,
@@ -31038,8 +31040,8 @@ Error generating stack: ` +
       ],
       s = t.equip[t.char],
       o = zt.find((y) => y.key === t.char)?.name,
-      /* 마스터 계정도 실제로 산 것만 보유 (c 는 관리자 표시용으로만 남김) */
-      c = !1,
+      /* 마스터 계정도 실제로 산 것만 보유. 설정의 '상점템 전부'를 켠 동안만 전부 가진 것처럼 (2026-12-24) */
+      c = isAdmin() && !!t.mstAll,
       mineIds = t.ownedBy?.[t.char] ?? [],
       /* 날개·슈트는 계정 공용(owned), 코디·효과는 지금 캐릭터 것(ownedBy) */
       u = (y) => c || (isPieceItem(y) ? t.owned.includes(y) : mineIds.includes(y)),
@@ -34876,6 +34878,63 @@ Error generating stack: ` +
   /* ============================================================
    * 설정 화면 — 디자인 시트·착용 테스트·초기화 진입
    * ============================================================ */
+  /* 마스터 전용 '상점템 전부' (2026-12-24): 켜면 상점의 코디·효과·날개·슈트를 가진 것처럼 바로 착용.
+     산 목록(owned·ownedBy)과 코인·조각은 안 건드리고, 켜기 전 착용만 v.mstAll 에 적어 둠.
+     끄면 안 가진 것만 벗기고 켜기 전 착용으로 되돌림 */
+  function mstAllSet(v, on) {
+    let cp = (o) => JSON.parse(JSON.stringify(o ?? {}));
+    if (on) {
+      if (!v.mstAll) v.mstAll = { equip: cp(v.equip), coordi: cp(v.coordiEquip), suit: cp(v.suitEquip), fx: cp(v.fxEquip) };
+      return v;
+    }
+    let old = v.mstAll;
+    v.mstAll = null;
+    if (!old) return v;
+    for (let k of ["jaeyong", "hayoung", "yeri"]) {
+      let mine = v.ownedBy?.[k] ?? [],
+        co = v.coordiEquip?.[k]?.id,
+        su = v.suitEquip?.[k],
+        suLeg = us.find((x) => x.id === su)?.legacyId,
+        badCo = co && co !== old.coordi?.[k]?.id && !mine.includes(co),
+        badSu = su && su !== old.suit?.[k] && !v.owned.includes(su) && !(suLeg && v.owned.includes(suLeg)),
+        wing = v.equip?.[k]?.wing;
+      if (wing && wing !== old.equip?.[k]?.wing && !v.owned.includes(wing)) wing = old.equip?.[k]?.wing;
+      if (badCo || badSu) {
+        v.equip[k] = { ...(old.equip?.[k] ?? {}) };
+        v.coordiEquip[k] = old.coordi?.[k] ?? null;
+        v.suitEquip[k] = old.suit?.[k] ?? null;
+      }
+      if (v.equip?.[k]) {
+        if (wing) v.equip[k].wing = wing;
+        else delete v.equip[k].wing;
+      }
+      let fx = v.fxEquip?.[k];
+      for (let cat of Object.keys(fx ?? {})) {
+        let was = old.fx?.[k]?.[cat];
+        if (!fx[cat] || fx[cat] === was || mine.includes(fx[cat])) continue;
+        if (was) fx[cat] = was;
+        else delete fx[cat];
+      }
+    }
+    return v;
+  }
+  function MasterShopRow({ s: t, update, say }) {
+    if (!isAdmin() || !t) return null;
+    let on = !!t.mstAll;
+    return r.jsxs("button", {
+      "aria-label": `상점템 전부 ${on ? "끄기" : "켜기"}`,
+      onClick: () => {
+        update((v) => mstAllSet(v, !on));
+        say(on ? "원래 가진 상점템으로 돌아왔어요" : "상점템을 전부 입어 볼 수 있어요");
+      },
+      className: "flex min-w-0 items-center justify-between gap-1 rounded-2xl bg-white py-3 font-black whitespace-nowrap text-slate-700 ds-card",
+      style: { paddingLeft: 10, paddingRight: 8, fontSize: 14 },
+      children: [
+        "상점템 전부 (마스터)",
+        r.jsx("span", { className: `rounded-full px-2.5 py-1 text-[12px] text-white ${on ? "bg-[#2f8fd0]" : "bg-slate-400"}`, children: on ? "켜짐" : "꺼짐" }),
+      ],
+    });
+  }
   /* 설정: 효과음·배경음악 켜기/끄기 (js/sound.js 설정에 저장) */
   function SoundToggles() {
     let readVibe = () => {
@@ -35107,6 +35166,7 @@ Error generating stack: ` +
     openDesign: n,
     openCoordi: i,
     char: ch,
+    s: sv,
   }) {
     /* "처음부터 다시 시작"(저장 초기화)은 실수로 누르면 되돌릴 수 없어서 뺌 */
     return r.jsxs("div", {
@@ -35114,6 +35174,7 @@ Error generating stack: ` +
       children: [
         r.jsx(AccountBox, { char: ch, update: t, say: e }),
         r.jsx(SoundToggles, {}),
+        r.jsx(MasterShopRow, { s: sv, update: t, say: e }),
         r.jsx(ChatReportList, { say: e }),
         r.jsx(ChatBlockList, { say: e }),
         /* 버전 표시: index.html 의 app.js?v=N 을 100으로 나눠 v1.88 처럼 보여 줌 */
