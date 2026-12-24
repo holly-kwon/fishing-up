@@ -27128,6 +27128,8 @@ Error generating stack: ` +
                   }),
                   t === "랭킹" &&
                     r.jsx("span", { style: { paddingLeft: 7, minWidth: 0 }, children: r.jsx(RankSub, {}) }),
+                  t === "상점" &&
+                    r.jsx("span", { style: { paddingLeft: 7, minWidth: 0 }, children: r.jsx(ShopSub, {}) }),
                 ],
               }),
               r.jsx("button", {
@@ -31020,6 +31022,11 @@ Error generating stack: ` +
     H.useEffect(() => {
       if (n === "coordi" && storyOpenNeed(t, "coordi")) e((v) => stInc(v, "op_coordi"));
     }, [n]);
+    H.useEffect(() => {
+      shopTabNow = n;
+      window.dispatchEvent(new Event("shop-tab"));
+      return () => { shopTabNow = ""; };
+    }, [n]);
     /* 상점 탭 (2026-12-22): 미끼 / 코디 / 효과(낚시·배경 토글) / 날개/슈트(날개·슈트 토글).
        효과 탭은 안쪽 값으로 예전 그대로 fx_fish · fx_bg 를 쓴다 */
     let [wsKind, setWsKind] = H.useState("wing") /* 날개/슈트 탭 안 토글 */;
@@ -31635,7 +31642,7 @@ Error generating stack: ` +
             children: [
               r.jsxs("p", {
                 className: "text-[12px] font-bold text-slate-500",
-                children: ["보유 교환조각 ", t.pieces, "개 · 일일 미션 완료·보스 처치로 획득", r.jsx("br", {}), "교환한 날개·슈트는 모든 캐릭터가 함께 써요"],
+                children: ["보유 교환조각 ", t.pieces, "개 · 일일 미션 완료·보스 처치로 획득"],
               }),
               wsKind === "wing" && fs.map((y) => {
                 let soon = !1,
@@ -33620,6 +33627,19 @@ Error generating stack: ` +
     ["combo", "주간 콤보"],
     ["big", "주간 대어"],
   ];
+  /* 상점 창 제목 옆 안내: 교환 탭에서만 보임 (상점 화면이 shop-tab 이벤트로 알려 줌, 2026-12-24) */
+  var shopTabNow = "";
+  function ShopSub() {
+    let [k, setK] = H.useState(shopTabNow);
+    H.useEffect(() => {
+      let f = () => setK(shopTabNow);
+      f();
+      window.addEventListener("shop-tab", f);
+      return () => window.removeEventListener("shop-tab", f);
+    }, []);
+    if (k !== "piece") return null;
+    return r.jsx("span", { style: { display: "inline-block", position: "relative", top: -3, background: "rgba(13,34,74,.72)", border: "1px solid rgba(186,230,253,.28)", borderRadius: 10, padding: "2px 8px", fontSize: 10.5, fontWeight: 700, lineHeight: 1.25, color: "#e0f2fe", whiteSpace: "nowrap" }, children: "교환한 날개·슈트는 모든 캐릭터가 함께 써요" });
+  }
   /* 랭킹 창 제목 옆 보상 안내: 고른 탭에 맞춰 바뀜 (Z3 이 rank-tab 이벤트로 알려 줌) */
   var rankTabNow = "boss_score";
   function RankSub() {
