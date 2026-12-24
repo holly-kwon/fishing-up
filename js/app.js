@@ -18633,16 +18633,16 @@ Error generating stack: ` +
           children: Lt.jsx("div", { style: { ["--sw"]: `${(5 + (i % 3) * 4) * k}px`, animation: `asSway ${3.4 + (i % 4) * 0.6}s ease-in-out ${-i * 0.7}s infinite alternate` },
             children: Lt.jsx("img", { src: i % 2 ? "assets/fx/lantern_peach.webp" : t.particle, alt: "", draggable: !1, className: "select-none", style: { display: "block", width: Math.max(w * k, mini ? 9 : 0), maxWidth: "none", ["--gl"]: `${(e ? 10 : 6) * Math.max(k, 0.5)}px`, animation: `asFlicker ${1.7 + (i % 3) * 0.5}s ease-in-out infinite` } }) }) }, i));
     } else if (t.scene === "rain") {
-      /* 빗줄기는 멀고 가까운 세 겹, 물 위(오른쪽 아래)에는 떨어진 자리마다 잔물결 */
+      /* 보슬비: 짧고 가는 빗방울이 천천히(장대비처럼 보여서 줄임, 2026-12-24). 멀고 가까운 세 겹, 물 위(오른쪽 아래)에는 떨어진 자리마다 잔물결 */
       kids = [
-        !onSky && Lt.jsx("div", { style: { position: "absolute", inset: 0, background: e ? "linear-gradient(180deg, rgba(20,40,80,.2), rgba(20,40,80,.05))" : "linear-gradient(180deg, rgba(52,80,118,.4), rgba(52,80,118,.16))" } }, "tint"),
-        ...Array.from({ length: mini ? 11 : 34 }, (_, i) => {
+        !onSky && Lt.jsx("div", { style: { position: "absolute", inset: 0, background: e ? "linear-gradient(180deg, rgba(20,40,80,.12), rgba(20,40,80,.03))" : "linear-gradient(180deg, rgba(70,100,138,.22), rgba(70,100,138,.08))" } }, "tint"),
+        ...Array.from({ length: mini ? 14 : 80 }, (_, i) => {
           let z = i % 3;
-          return Lt.jsx("div", { style: { position: "absolute", left: `${(i * 37 + 5) % 101}%`, top: 0, height: "100%", animation: `asRain ${(mini ? 0.8 : 1) * (0.78 + z * 0.24 + (i % 5) * 0.03)}s linear ${-(i * 0.173).toFixed(2)}s infinite` },
-            children: Lt.jsx("span", { style: { display: "block", width: [2.2, 1.6, 1.1][z], height: [46, 32, 20][z] * Math.max(k, 0.45), borderRadius: 2, transform: "rotate(5deg)", background: onSky ? "linear-gradient(180deg, rgba(60,140,200,0), rgba(45,125,190,1))" : "linear-gradient(180deg, rgba(226,242,255,0), rgba(255,255,255,1))", opacity: [0.9, 0.7, 0.5][z] } }) }, i);
+          return Lt.jsx("div", { style: { position: "absolute", left: `${(i * 37 + 5) % 101}%`, top: 0, height: "100%", animation: `asRain ${(mini ? 0.8 : 1) * (2.7 + z * 0.6 + (i % 5) * 0.17)}s linear ${-(i * 0.47).toFixed(2)}s infinite` },
+            children: Lt.jsx("span", { style: { display: "block", width: [2, 1.6, 1.2][z], height: [15, 11, 8][z] * Math.max(k, 0.7), borderRadius: 2, transform: "rotate(5deg)", background: onSky ? "linear-gradient(180deg, rgba(60,140,200,0), rgba(45,125,190,1))" : "linear-gradient(180deg, rgba(226,242,255,0), rgba(255,255,255,1))", opacity: [0.95, 0.8, 0.6][z] } }) }, i);
         }),
         ...[[52, 66, 0], [68, 73, 0.5], [84, 68, 1.1], [61, 82, 0.8], [92, 79, 0.25], [76, 86, 1.4], [46, 76, 1.7], [88, 60, 1.9], [56, 75, 1.25], [72, 62, 0.65], [95, 70, 1.55], [64, 90, 0.35]].slice(0, mini ? 5 : 12).map(([x, y, d], i) =>
-          Lt.jsx("span", { style: { position: "absolute", left: `${mini ? x - 20 : x}%`, top: `${y}%`, width: 54 * Math.max(k, 0.4), height: 17 * Math.max(k, 0.4), margin: `${-8 * k}px 0 0 ${-27 * k}px`, borderRadius: "50%", border: `${mini ? 1.2 : 2}px solid ${onSky ? "rgba(45,125,190,.85)" : "rgba(255,255,255,.95)"}`, opacity: 0, animation: `asRipple ${1.7 + (i % 3) * 0.3}s ease-out ${-d}s infinite` } }, `r${i}`)),
+          Lt.jsx("span", { style: { position: "absolute", left: `${mini ? x - 20 : x}%`, top: `${y}%`, width: 26 * Math.max(k, 0.5), height: 8 * Math.max(k, 0.5), margin: `${-4 * k}px 0 0 ${-13 * k}px`, borderRadius: "50%", border: `${mini ? 1 : 1.4}px solid ${onSky ? "rgba(45,125,190,.85)" : "rgba(255,255,255,.95)"}`, opacity: 0, animation: `asRipple ${1.7 + (i % 3) * 0.3}s ease-out ${-d}s infinite` } }, `r${i}`)),
       ];
     } else if (t.scene === "aurora") {
       /* 두 겹이 엇갈려 흐르고, 물 위에 옅게 비침 */
