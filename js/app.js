@@ -16818,7 +16818,7 @@ Error generating stack: ` +
       settings: "assets/design/icon_settings_v3.webp",
       trap: "assets/design/icon_trap_v3.webp?v=2",
       coin: "assets/design/icon_coin.webp?v=2",
-      piece: "assets/design/icon_piece.webp?v=2" /* 의상 조각 (2026-12-22) */,
+      piece: "assets/design/icon_piece.webp?v=2" /* 교환조각 (2026-12-22) */,
       cog: "assets/design/icon_cog.webp",
       fish: "assets/design/icon_fish.webp",
     },
@@ -16996,53 +16996,53 @@ Error generating stack: ` +
         id: "suit_shark",
         name: "상어 슈트",
         desc: "파란 후드에 상어 이빨, 지느러미와 꼬리, 상어 슬리퍼",
-        pieces: 15,
+        pieces: 20,
         legacyId: "body_shark",
       },
       {
         id: "suit_pig",
         name: "돼지 슈트",
         desc: "분홍 돼지코와 귀, 돌돌 말린 꼬리",
-        pieces: 15,
+        pieces: 20,
         legacyId: "body_pig",
       },
       {
         id: "suit_dino",
         name: "공룡 슈트",
         desc: "초록 몸에 등에 뾰족한 돌기, 긴 꼬리",
-        pieces: 15,
+        pieces: 20,
       },
       {
         id: "suit_penguin",
         name: "펭귄 슈트",
         desc: "검정·흰색 몸, 노란 부리 장식, 짧은 날개 팔",
-        pieces: 15,
+        pieces: 20,
         legacyId: "body_penguin",
       },
       {
         id: "suit_bear",
         name: "곰 슈트",
         desc: "갈색 몸, 둥근 귀, 배에 밝은 원형 무늬",
-        pieces: 15,
+        pieces: 20,
       },
       {
         id: "suit_cat",
         name: "고양이 슈트",
         desc: "크림 몸에 주황·회색 얼룩, 고양이 귀와 꼬리",
-        pieces: 15,
+        pieces: 20,
         legacyId: "body_cat",
       },
       {
         id: "suit_frog",
         name: "개구리 슈트",
         desc: "초록 몸에 동그란 눈 후드, 노란 배, 물갈퀴 발",
-        pieces: 15,
+        pieces: 20,
       },
       {
         id: "suit_rabbit",
         name: "토끼 슈트",
         desc: "하얀 몸에 긴 귀, 분홍 배, 솜꼬리와 토끼 슬리퍼",
-        pieces: 15,
+        pieces: 20,
       },
     ],
     Jf = (t) => us.find((e) => e.id === t),
@@ -18602,6 +18602,19 @@ Error generating stack: ` +
         bobberImg: "assets/fx/bobber_ufo.webp",
         bobberAspect: 0.96,
         bobberTipX: 0.499,
+        ready: !0,
+      },
+      {
+        id: "fx_bobber_leaf",
+        cat: "bobber",
+        name: "잎사귀 찌",
+        desc: "물 위에 살포시 뜬 초록 잎사귀",
+        cost: 100000,
+        color: "#8bc34a",
+        particle: "assets/fx/droplet.webp",
+        bobberImg: "assets/fx/bobber_leaf.webp",
+        bobberAspect: 0.82,
+        bobberTipX: 0.531,
         ready: !0,
       },
     ],
@@ -21466,7 +21479,7 @@ Error generating stack: ` +
         dmgMult: 1.25,
         pts: 1,
         coins: (lv) => 300 + lv * 25,
-        /* 보스 보상 확률 (2026-12-20 확정 → 확률, 각 1개): 특수 미끼 · 의상 조각 · 도감 미끼 */
+        /* 보스 보상 확률 (2026-12-20 확정 → 확률, 각 1개): 특수 미끼 · 교환조각 · 도감 미끼 */
         bait: 0.1,
         pieces: 0.07,
         dexBait: 0.05,
@@ -21490,7 +21503,7 @@ Error generating stack: ` +
         dmgMult: 0.95,
         pts: 2,
         coins: (lv) => 600 + lv * 40,
-        /* 보스 보상 확률 (2026-12-20 확정 → 확률, 각 1개): 특수 미끼 · 의상 조각 · 도감 미끼 */
+        /* 보스 보상 확률 (2026-12-20 확정 → 확률, 각 1개): 특수 미끼 · 교환조각 · 도감 미끼 */
         bait: 0.2,
         pieces: 0.13,
         dexBait: 0.1,
@@ -21514,7 +21527,7 @@ Error generating stack: ` +
         dmgMult: 0.85,
         pts: 3,
         coins: (lv) => 600 + lv * 40 /* 중급과 같게 (2026-12-23) */,
-        /* 보스 보상 확률 (2026-12-20 확정 → 확률, 각 1개): 특수 미끼 · 의상 조각 · 도감 미끼 */
+        /* 보스 보상 확률 (2026-12-20 확정 → 확률, 각 1개): 특수 미끼 · 교환조각 · 도감 미끼 */
         bait: 0.3,
         pieces: 0.2,
         dexBait: 0.15,
@@ -22999,7 +23012,7 @@ Error generating stack: ` +
       let n = e.fishBoxN ?? 0;
       if (boxSeen.current != null && n > boxSeen.current) {
         Snd("reward");
-        Se(`🎁 피싱상자 ${n - boxSeen.current > 1 ? `${n - boxSeen.current}개 ` : ""}획득! 특수 미끼 3 · 도감 미끼 3 · 의상 조각 3`);
+        Se(`🎁 피싱상자 ${n - boxSeen.current > 1 ? `${n - boxSeen.current}개 ` : ""}획득! 특수 미끼 3 · 도감 미끼 3 · 교환조각 3`);
       }
       boxSeen.current = n;
     }, [e?.fishBoxN]);
@@ -23176,7 +23189,7 @@ Error generating stack: ` +
       /* 스토리 도입(2026-12-23): 낚시 경험치 20% 줄임 (Lv.50 은 그대로, 레벨별 값은 FISH_EXP_LV). 줄인 만큼은 스토리 보상 경험치로 */
       v.exp += expGain(v, M);
       /* 만렙 Lv.50 (2026-12-21): 그 뒤 경험치는 1레벨 분량(Lv.49→50 필요량)마다 피싱상자 1개
-         = 특수 미끼 3 + 도감 미끼 3 + 의상 조각 3. maxLaps = 만렙 뒤 채운 바퀴 수(랭킹용 누적) */
+         = 특수 미끼 3 + 도감 미끼 3 + 교환조각 3. maxLaps = 만렙 뒤 채운 바퀴 수(랭킹용 누적) */
       storyLvHold(v);
       while (v.lv < MAX_LV && v.exp >= gr(v.lv)) ((v.exp -= gr(v.lv)), (v.lv += 1));
       if (v.lv >= MAX_LV) {
@@ -23571,7 +23584,7 @@ Error generating stack: ` +
       let x = Math.random(),
         g =
           x < 0.04
-            ? { kind: "pieces", n: 1, label: "의상 조각 +1" }
+            ? { kind: "pieces", n: 1, label: "교환조각 +1" }
             : x < 0.1
               ? { kind: "specialBait", n: 1, label: "특수 미끼 +1" }
               : x < 0.4
@@ -23594,7 +23607,7 @@ Error generating stack: ` +
     /* 보물상자 미니게임: 상자를 건지면 결과 카드 대신 상자 3개가 뜨고 하나를 골라 보상을 받음 */
     function chestPrize() {
       let x = Math.random();
-      if (x < 0.06) return { kind: "pieces", n: 1, icon: "🧩", label: "의상 조각 +1", good: 3 };
+      if (x < 0.06) return { kind: "pieces", n: 1, icon: "🧩", label: "교환조각 +1", good: 3 };
       if (x < 0.16) return { kind: "specialBait", n: 1, icon: "✨", label: "특수 미끼 +1", good: 2 };
       if (x < 0.4) { let n = isEvZ(e.zone) ? 10 : 20; /* 미끼값이 내려 5 → 20 (2026-12-23) */ return { kind: "bait", n, icon: "🪱", label: `${BAIT[e.zone].name} +${n}`, good: 1 }; }
       if (x < 0.78) {
@@ -23849,7 +23862,7 @@ Error generating stack: ` +
           lines: [
             `${K ? `코인 +${Rt(K)}` : "오늘 보스 코인은 다 받았어요"} · 보스 점수 +${bt.pts}점`,
             `코인 횟수 ${Math.min(BOSS_COIN_MAX, coinN + 1)}/${BOSS_COIN_MAX}`,
-            [gotBait && "특수 미끼 +1", gotPiece && "의상 조각 +1", gotDex && "도감 미끼 +1"].filter(Boolean).join(" · "),
+            [gotBait && "특수 미끼 +1", gotPiece && "교환조각 +1", gotDex && "도감 미끼 +1"].filter(Boolean).join(" · "),
             [!storyLvOnly(e) && `경험치 +${expGain(e, bt.exp)}`, gotEmperor && "👑 대마왕 프레임 획득!"].filter(Boolean).join(" · "),
           ].filter(Boolean),
         }),
@@ -26213,7 +26226,7 @@ Error generating stack: ` +
                                     children: [
                                       `${bossCoinN(e) < BOSS_COIN_MAX ? `+${Rt(bt.coins(e.lv))}코인` : "코인 없음"} · 점수 +${bt.pts}`,
                                       r.jsx("br", {}),
-                                      `특수 미끼 ${Math.round(bt.bait * 100)}% · 조각 ${Math.round(bt.pieces * 100)}% · 도감 미끼 ${Math.round(bt.dexBait * 100)}%`,
+                                      `특수 미끼 ${Math.round(bt.bait * 100)}% · 교환조각 ${Math.round(bt.pieces * 100)}% · 도감 미끼 ${Math.round(bt.dexBait * 100)}%`,
                                     ],
                                   }),
                                 ],
@@ -26932,7 +26945,7 @@ Error generating stack: ` +
                             dexRewards: [...(v.dexRewards ?? []), zoneId],
                           },
                     );
-                    Se("도감 100% 완성 보상! +500코인 · 의상 조각 +2");
+                    Se("도감 100% 완성 보상! +500코인 · 교환조각 +2");
                   },
                 }),
               l === "gear" && r.jsx(U3, { s: e, update: Dt, say: Se }),
@@ -27264,7 +27277,7 @@ Error generating stack: ` +
                                     className:
                                       "rounded-full bg-amber-400 px-2.5 py-0.5 text-[11px] font-black text-amber-950 shadow-sm",
                                     style: { marginLeft: "auto" },
-                                    children: "보상 받기 (+500코인 · 조각+2)",
+                                    children: "보상 받기 (+500코인 · 교환조각 +2)",
                                   })),
                             r.jsx("span", {
                               "aria-hidden": !0,
@@ -31090,7 +31103,7 @@ Error generating stack: ` +
       let z = u(y.id),
         G = s.wing === y.id;
       if (!z && t.pieces < y.pieces) {
-        a(`의상 조각이 ${y.pieces - t.pieces}개 더 필요해요`);
+        a(`교환조각이 ${y.pieces - t.pieces}개 더 필요해요`);
         return;
       }
       (e((q) => {
@@ -31112,7 +31125,7 @@ Error generating stack: ` +
       let z = g(y),
         G = b === y.id;
       if (!z && t.pieces < y.pieces) {
-        a(`의상 조각이 ${y.pieces - t.pieces}개 더 필요해요`);
+        a(`교환조각이 ${y.pieces - t.pieces}개 더 필요해요`);
         return;
       }
       (e((q) => {
@@ -31178,7 +31191,7 @@ Error generating stack: ` +
                 Rt(t.coins),
                 " · ",
                 r.jsx("img", { src: Ot.piece, alt: "", className: "h-5 w-5" }),
-                " 의상 조각 ",
+                " 교환조각 ",
                 t.pieces,
                 "개",
               ],
@@ -31598,7 +31611,7 @@ Error generating stack: ` +
             children: [
               r.jsxs("p", {
                 className: "text-[12px] font-bold text-slate-500",
-                children: ["보유 의상 조각 ", t.pieces, "개 · 일일 미션 완료·보스 처치로 획득"],
+                children: ["보유 교환조각 ", t.pieces, "개 · 일일 미션 완료·보스 처치로 획득"],
               }),
               wsKind === "wing" && fs.map((y) => {
                 let soon = !1,
@@ -31668,7 +31681,7 @@ Error generating stack: ` +
                             r.jsxs("div", {
                               className: "mt-1 text-[14px] font-black",
                               style: { color: "#8a5a10" },
-                              children: [r.jsx("img", { src: Ot.piece, alt: "", style: { width: 18, height: 18, display: "inline-block", verticalAlign: "-3px", marginRight: 3 } }), "조각 ", y.pieces, "개"],
+                              children: [r.jsx("img", { src: Ot.piece, alt: "", style: { width: 18, height: 18, display: "inline-block", verticalAlign: "-3px", marginRight: 3 } }), y.pieces, "개"],
                             }),
                         ],
                       }),
@@ -31699,7 +31712,7 @@ Error generating stack: ` +
                     icon: Ot.piece,
                     buy: "교환",
                     disabled: !z && t.pieces < y.pieces,
-                    label: `${y.name} ${z ? (G ? "벗기" : "착용") : `조각 ${y.pieces}개로 교환`}`,
+                    label: `${y.name} ${z ? (G ? "벗기" : "착용") : `교환조각 ${y.pieces}개로 교환`}`,
                     onClick: () => (tryOff("coordi", "suit"), N(y)),
                     trying: pv.suit === y.id,
                     onTry: () => tryOn("suit", y.id),
@@ -32085,9 +32098,9 @@ Error generating stack: ` +
       { name: "일일 미션 보상 받기", goal: 1, get: (v) => ((v.quest?.claimed?.length ?? 0) > 0 ? 1 : 0), label: () => "코인 +1,000", give: (v) => (v.coins += 1000) },
       { name: "보스 1번 처치하기", goal: 1, get: (v) => Math.min(v.bossKills ?? 0, 1), label: () => "특수 미끼 +2", give: (v) => (v.specialBait = (v.specialBait ?? 0) + 2) },
       { name: "레벨 5 달성하기", goal: 5, get: (v) => Math.min(v.lv ?? 1, 5), label: () => "코인 +2,000", give: (v) => (v.coins += 2000) },
-      { name: "칭호 장착하기 (업적 칭호)", goal: 1, get: (v) => (v.titleOverride && !isCostumeTitle(v.titleOverride) ? 1 : 0), label: () => "의상 조각 +1", give: (v) => (v.pieces = (v.pieces ?? 0) + 1) },
+      { name: "칭호 장착하기 (업적 칭호)", goal: 1, get: (v) => (v.titleOverride && !isCostumeTitle(v.titleOverride) ? 1 : 0), label: () => "교환조각 +1", give: (v) => (v.pieces = (v.pieces ?? 0) + 1) },
       { name: "물고기 50마리 낚기", goal: 50, get: (v) => growCatch(v), label: () => "특수 미끼 +3", give: (v) => (v.specialBait = (v.specialBait ?? 0) + 3) },
-      { name: "레벨 10 달성하기", goal: 10, get: (v) => Math.min(v.lv ?? 1, 10), label: () => "의상 조각 +2", give: (v) => (v.pieces = (v.pieces ?? 0) + 2) },
+      { name: "레벨 10 달성하기", goal: 10, get: (v) => Math.min(v.lv ?? 1, 10), label: () => "교환조각 +2", give: (v) => (v.pieces = (v.pieces ?? 0) + 2) },
     ];
   const growN = (t) => Math.min(t?.grow?.n ?? GROW.length, GROW.length),
     growDone = (t) => !0 /* 스토리(2026-12-23)로 바뀌어 성장 미션 탭은 안 보임 */,
@@ -32851,8 +32864,8 @@ Error generating stack: ` +
     storyItem = (s) => {
       if (!storyLast(s)) return null;
       if (s.lv <= 3) return { label: `${BAIT[1].name} +10`, give: (v) => (v.baits = { ...v.baits, 1: baitOf(v, 1) + 10 }) };
-      if (s.lv === 4) return { label: `의상 조각 +2 · ${BAIT[2].name} +25`, give: (v) => ((v.pieces = (v.pieces ?? 0) + 2), (v.baits = { ...v.baits, 1: baitOf(v, 1) + 25 })) };
-      if (s.lv % 5 === 4 || s.lv === MAX_LV) return { label: `의상 조각 +${s.lv >= 30 ? 3 : 2}`, give: (v) => (v.pieces = (v.pieces ?? 0) + (s.lv >= 30 ? 3 : 2)) };
+      if (s.lv === 4) return { label: `교환조각 +2 · ${BAIT[2].name} +25`, give: (v) => ((v.pieces = (v.pieces ?? 0) + 2), (v.baits = { ...v.baits, 1: baitOf(v, 1) + 25 })) };
+      if (s.lv % 5 === 4 || s.lv === MAX_LV) return { label: `교환조각 +${s.lv >= 30 ? 3 : 2}`, give: (v) => (v.pieces = (v.pieces ?? 0) + (s.lv >= 30 ? 3 : 2)) };
       if (s.lv < 10) return { label: `${BAIT[topZone(s.lv)]?.name ?? "미끼"} +25`, give: (v) => (v.baits = { ...v.baits, 1: baitOf(v, 1) + 25 }) }; /* 미끼값이 내려 10 → 25 (2026-12-23) */
       let n = s.lv >= 30 ? 3 : 2;
       return { label: `특수 미끼 +${n}`, give: (v) => (v.specialBait = (v.specialBait ?? 0) + n) };
@@ -33353,10 +33366,10 @@ Error generating stack: ` +
     WQ_BOX = [
       { at: 40, label: (v) => `${BAIT[topZone(v.lv)]?.name ?? "미끼"} 100개`, give: (v) => (v.baits = { ...v.baits, 1: baitOf(v, 1) + 100 }) },
       { at: 80, label: () => "특수 미끼 5개", give: (v) => (v.specialBait += 5) },
-      { at: 120, label: () => "의상 조각 2개", give: (v) => (v.pieces = (v.pieces ?? 0) + 2) },
+      { at: 120, label: () => "교환조각 2개", give: (v) => (v.pieces = (v.pieces ?? 0) + 2) },
       { at: 170, label: () => "도감 미끼 3 + 특수 미끼 5", give: (v) => ((v.dexBait = (v.dexBait ?? 0) + 3), (v.specialBait += 5)) },
-      { at: 220, label: () => "의상 조각 3개", give: (v) => (v.pieces = (v.pieces ?? 0) + 3) },
-      { at: 285, label: () => "의상 조각 3개 (만점)", give: (v) => (v.pieces = (v.pieces ?? 0) + 3) },
+      { at: 220, label: () => "교환조각 3개", give: (v) => (v.pieces = (v.pieces ?? 0) + 3) },
+      { at: 285, label: () => "교환조각 3개 (만점)", give: (v) => (v.pieces = (v.pieces ?? 0) + 3) },
     ];
   const wqDay = () => new Date(Date.now() + 32400000).toISOString().slice(0, 10);
   /* 이번 주 기록 (주가 바뀌면 새로) — 저장값을 고치는 곳(update 안)에서만 부름 */
@@ -33491,7 +33504,7 @@ Error generating stack: ` +
       }),
         a(
           i + 1 >= ps.length
-            ? "오늘의 미션 전부 완료 · 의상 조각 1개 획득!"
+            ? "오늘의 미션 전부 완료 · 교환조각 1개 획득!"
             : "보상 수령!",
         ));
     }
@@ -33519,7 +33532,7 @@ Error generating stack: ` +
         r.jsxs("p", {
           className: "text-[12px] font-bold text-slate-500",
           children: [
-            "매일 00:00 초기화 · 5개 완료하면 의상 조각 +1 (",
+            "매일 00:00 초기화 · 5개 완료하면 교환조각 +1 (",
             i,
             "/5)",
           ],
