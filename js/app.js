@@ -16321,7 +16321,7 @@ Error generating stack: ` +
         "태엽 장인": "🧸",
         "진수성찬 미식가": "🍳",
         "염라대왕의 손님": "😈",
-        "만렙 낚시왕": "🏅",
+        "용왕의 라이벌": "🐲",
         "천상어의 벗": "☁️",
         "왕관 감정사": "💎",
         "장비 장인": "⚒️",
@@ -16365,7 +16365,7 @@ Error generating stack: ` +
       return [
         /* 쉬운 순 → 어려운 순 정렬, 효과도 난이도에 비례해 점진 상승 (프레임과 조건 분리)
            2026-12-22 개편: 장착한 칭호 하나만 효과(합산·상한 없음). 종류별 최대 경험치 5% · 판매가 5% · 대어 5% · 초록 칸 1.5.
-           끝 마을 칭호는 종류를 나눔(미식가 경험치 · 보석 대어 · 지옥 초록 칸), 어신·만렙만 효과 두 가지 */
+           끝 마을 칭호는 종류를 나눔(미식가 경험치 · 보석 대어 · 지옥 초록 칸), 레벨 30·40·50 칭호만 효과 두 가지 */
         { id: "초보 낚시꾼", cond: "레벨 5 달성", ok: adm || t.lv >= 5, prog: [Math.min(t.lv, 5), 5], exp: 0.03, label: "경험치 +3%" },
         { id: "타점의 달인", cond: "25콤보 이상 달성", ok: adm || t.bestCombo >= 25, prog: [Math.min(t.bestCombo ?? 0, 25), 25], gauge: 0.5, label: "초록 칸 +0.5" },
         { id: "숙련 낚시꾼", cond: "레벨 12 달성", ok: adm || t.lv >= 12, prog: [Math.min(t.lv, 12), 12], exp: 0.03, label: "경험치 +3%" },
@@ -16392,7 +16392,8 @@ Error generating stack: ` +
         { id: "신화의 어신", cond: "레벨 30 달성", ok: adm || t.lv >= 30, prog: [Math.min(t.lv, 30), 30], exp: 0.05, rare: 0.02, label: "경험치 +5% · 대어 +2%" },
         /* 레벨 40 칭호 (2026-12-22) */
         { id: "바다의 지배자", cond: "레벨 40 달성", ok: adm || t.lv >= 40, prog: [Math.min(t.lv, 40), 40], rare: 0.04, gauge: 1, label: "대어 확률 +4% · 초록 칸 +1" },
-        { id: "만렙 낚시왕", cond: `레벨 ${MAX_LV} 달성 (만렙)`, ok: adm || t.lv >= MAX_LV, prog: [Math.min(t.lv, MAX_LV), MAX_LV], sell: 0.05, rare: 0.03, label: "판매가 +5% · 대어 +3%" },
+        /* 레벨 50 칭호 (2026-12-24): 예전 '만렙 낚시왕'. 만렙이 또 올라가도 그대로 두려고 이름과 조건을 레벨 50으로 고정 */
+        { id: "용왕의 라이벌", cond: "레벨 50 달성", ok: adm || t.lv >= 50, prog: [Math.min(t.lv, 50), 50], sell: 0.05, rare: 0.03, label: "판매가 +5% · 대어 +3%" },
         /* 스토리 칭호 (2026-12-23): 마을 이야기를 끝내면 받음. 효과 없는 기념 칭호 */
         ...STORY_TITLES.map((nm, k) => {
           let ok = storyChDone(t, k + 1);
@@ -29011,7 +29012,7 @@ Error generating stack: ` +
                   children: (cmtExpanded ? social.comments : social.comments.slice(0, 2)).length
                     ? [...(cmtExpanded ? social.comments : social.comments.slice(0, 2))].reverse().map((c2) => {
                         let isMine = c2.author_id && c2.author_id === myId,
-                          tId = c2.author_title ?? rankTitles[c2.author_id] ?? (isMine ? myTitle : null),
+                          tId = TITLE_RENAME[c2.author_title] ?? c2.author_title ?? rankTitles[c2.author_id] ?? (isMine ? myTitle : null),
                           tIcon = tId ? titleIcon(tId) : "",
                           /* 날짜 알약 (카톡처럼): 그날 첫 댓글 위에만. 바로 앞(더 오래된) 댓글과 한국 날짜가 다를 때 */
                           kDay = (c) => {
@@ -32576,7 +32577,7 @@ Error generating stack: ` +
     STORY.splice(0, STORY.length, ...rest, ...end, ...HV_STORY);
     STORY_CH.push(HV_CH);
   }
-  var TITLE_RENAME = {"우주 정복자": "우주 탐험대장", "유령 퇴치사": "도깨비 친구", "토이 마스터": "태엽 장인", "미식가": "진수성찬 미식가", "보석 감정사": "왕관 감정사", "지옥 탈출러": "염라대왕의 손님"},
+  var TITLE_RENAME = {"우주 정복자": "우주 탐험대장", "유령 퇴치사": "도깨비 친구", "토이 마스터": "태엽 장인", "미식가": "진수성찬 미식가", "보석 감정사": "왕관 감정사", "지옥 탈출러": "염라대왕의 손님", "만렙 낚시왕": "용왕의 라이벌"},
     /* 마을 이야기(장)를 끝내면 받는 칭호, 1장~10장 */
     STORY_TITLES = ["등대 불 지킴이", "냇가 보물사냥꾼", "꿈 편지 배달부", "크라켄의 친구", "꿀떡이 구조대", "등불 지킴이", "태엽 축제 영웅", "진수성찬 챔피언", "왕관 수호자", "끓는 바다 해결사", ...(HEAVEN_OPEN ? ["하늘문 지킴이"] : [])];
   function storyChDone(v, ch) {
@@ -33649,6 +33650,7 @@ Error generating stack: ` +
       "천 마리 낚시꾼": ct >= 1000,
       "신화의 어신": lv >= 30,
       "바다의 지배자": lv >= 40,
+      "용왕의 라이벌": lv >= 50,
     };
     if (t in rules && !rules[t]) return null;
     return t;
@@ -34128,7 +34130,7 @@ Error generating stack: ` +
               ? shown.map((c2) => {
                   let isSys = typeof c2.body === "string" && c2.body.startsWith("🎉 "),
                     isMine = c2.author_id && c2.author_id === myId,
-                    tId = c2.author_title ?? (isMine ? myTitle : null),
+                    tId = TITLE_RENAME[c2.author_title] ?? c2.author_title ?? (isMine ? myTitle : null),
                     tIcon = tId ? titleIcon(tId) : "";
                   if (isSys) {
                     let isMyth = c2.body.includes("님이 신화 ["),
