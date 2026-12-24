@@ -22917,6 +22917,11 @@ Error generating stack: ` +
             if (settledWin) {
               /* 왕관 프레임은 우편으로 지급: 우편함에서 받으면 이번 주 동안 사용 */
               Z.rankMail = { week: wk, pos: e.rankLastLvPos, score: e.rankLastScore ?? null };
+              /* 왕관은 1위만: 2·3위는 지난주 왕관이 있었으면 잠금 */
+              if (wk >= BOSS_PRIZE_WK && e.rankLastLvPos > 1) {
+                Z.rankCrown = !1;
+                if (Z.frame === "frame_crown") Z.frame = "frame_basic";
+              }
             } else if (settledLose) {
               Z.rankCrown = !1;
               if (Z.frame === "frame_crown") Z.frame = "frame_basic";
@@ -22926,8 +22931,8 @@ Error generating stack: ` +
             if (curLvScore != null) Z.rankLastScore = curLvScore;
             return Z;
           });
-          if (settledWin) Se(`🏆 주간 보스 랭킹 ${e.rankLastLvPos}위${e.rankLastScore != null ? ` (${e.rankLastScore}점)` : ""}! 우편함에서 랭킹 왕관 프레임을 받아요`);
-          if (settledLose && e.rankCrown) Se("👑 보스 랭킹 4위 이하로 밀려 랭킹 왕관 프레임이 잠겼어요");
+          if (settledWin) Se(`🏆 주간 보스 랭킹 ${e.rankLastLvPos}위${e.rankLastScore != null ? ` (${e.rankLastScore}점)` : ""}! 우편함에서 ${wk < BOSS_PRIZE_WK ? "랭킹 왕관 프레임을" : e.rankLastLvPos === 1 ? "왕관 프레임과 교환조각을" : "교환조각을"} 받아요`);
+          if (settledLose && e.rankCrown) Se("👑 보스 랭킹 1위에서 내려와 랭킹 왕관 프레임이 잠겼어요");
         }
       }
     }, [curLvRank, curLvScore, l, e?.weeklyBossScore]);
@@ -29397,6 +29402,9 @@ Error generating stack: ` +
      초보~예리마을(1~4)의 일반·고급 중 희귀종이 아닌 물고기만. 점수 = 이번 주에 낚시로 잡은 그 물고기 최대 cm (통발 제외)
      정산은 주간 랭킹과 같은 월요일 9시, 1~3위에게 우편으로 특수 미끼 10/6/3 */
   const BIG_PRIZE = [10, 6, 3],
+    /* 주간 보스 (2026-12-24): 1위만 왕관 프레임, 1~3위 교환조각. BOSS_PRIZE_WK 주 정산부터 (그 전 우편은 예전대로 1~3위 왕관) */
+    BOSS_PRIZE = [5, 3, 2],
+    BOSS_PRIZE_WK = 2974,
     /* 주간 콤보 1~3위: 도감 미끼 (2026-12-23) */
     COMBO_PRIZE = [20, 12, 6];
   let BIG_POOL = null;
@@ -29565,10 +29573,11 @@ Error generating stack: ` +
     return {
       id: "rank_crown_" + rm.week,
       title: `🏆 주간 보스 랭킹 ${rm.pos}위 달성!`,
-      desc: `지난주(${md(wkStart - 7 * 86400000)}~${md(wkStart - 86400000).replace(/^\d+월 /, "")}) 주간 보스 랭킹 ${rm.score != null ? `${rm.score}점으로 ` : ""}${rm.pos}위를 달성했어요.\n축하 선물로 랭킹 왕관 프레임을 보내드려요.`,
+      desc: `지난주(${md(wkStart - 7 * 86400000)}~${md(wkStart - 86400000).replace(/^\d+월 /, "")}) 주간 보스 랭킹 ${rm.score != null ? `${rm.score}점으로 ` : ""}${rm.pos}위를 달성했어요.\n축하 선물로 ${rm.week < BOSS_PRIZE_WK ? "랭킹 왕관 프레임을" : `${rm.pos === 1 ? "랭킹 왕관 프레임과 " : ""}교환조각 ${BOSS_PRIZE[rm.pos - 1] ?? 0}개를`} 보내드려요.`,
       untilLabel: `${md(wkStart + 6 * 86400000)}(일)까지`,
       untilMs: kstDayEnd(wkStart + 6 * 86400000),
-      crownWeek: rm.week,
+      crownWeek: rm.week < BOSS_PRIZE_WK || rm.pos === 1 ? rm.week : void 0,
+      pieces: rm.week < BOSS_PRIZE_WK ? 0 : BOSS_PRIZE[rm.pos - 1] ?? 0,
     };
   }
   /* 주간 대어 대회 1~3위 우편 */
@@ -29786,6 +29795,11 @@ Error generating stack: ` +
                         className: "inline-flex items-center gap-1 rounded-full bg-violet-100 px-3 py-1 text-violet-700",
                         children: "👑 랭킹 왕관 프레임 (이번 주 일요일까지 사용)",
                       }),
+                    picked.pieces > 0 &&
+                      r.jsxs("span", {
+                        className: "inline-flex items-center gap-1 rounded-full bg-amber-100 px-3 py-1 text-amber-800",
+                        children: [r.jsx("img", { src: Ot.piece, alt: "", className: "h-4 w-4 object-contain" }), ` 교환조각 ${picked.pieces}개`],
+                      }),
                     picked.santaBait > 0 &&
                       r.jsxs("span", {
                         className: "inline-flex items-center gap-1 rounded-full bg-red-100 px-3 py-1 text-red-700",
@@ -29810,6 +29824,7 @@ Error generating stack: ` +
                       v.mailClaimed = [...(v.mailClaimed ?? []), picked.id];
                       if (picked.coins) v.coins = (v.coins ?? 0) + picked.coins;
                       if (picked.crownWeek) ((v.rankCrown = !0), (v.rankCrownWeek = picked.crownWeek));
+                      if (picked.pieces) v.pieces = (v.pieces ?? 0) + picked.pieces;
                       if (picked.specialBait) v.specialBait = (v.specialBait ?? 0) + picked.specialBait;
                       if (picked.dexBait) v.dexBait = (v.dexBait ?? 0) + picked.dexBait;
                       if (picked.santaBait) {
@@ -29821,8 +29836,8 @@ Error generating stack: ` +
                     });
                     say(
                       picked.crownWeek
-                        ? "👑 랭킹 왕관 프레임을 받았어요! 프로필 프레임에서 착용해요"
-                        : `🎁 우편 선물을 받았어요! (${[picked.coins && `+${picked.coins.toLocaleString()}코인`, picked.santaBait && `${BAIT[picked.evZ ?? 91].name} ${picked.santaBait}개`, picked.specialBait && `특수 미끼 ${picked.specialBait}개`, picked.dexBait && `도감 미끼 ${picked.dexBait}개`].filter(Boolean).join(" · ")})`,
+                        ? `👑 랭킹 왕관 프레임${picked.pieces ? `과 교환조각 ${picked.pieces}개를` : "을"} 받았어요! 프로필 프레임에서 착용해요`
+                        : `🎁 우편 선물을 받았어요! (${[picked.coins && `+${picked.coins.toLocaleString()}코인`, picked.santaBait && `${BAIT[picked.evZ ?? 91].name} ${picked.santaBait}개`, picked.pieces && `교환조각 ${picked.pieces}개`, picked.specialBait && `특수 미끼 ${picked.specialBait}개`, picked.dexBait && `도감 미끼 ${picked.dexBait}개`].filter(Boolean).join(" · ")})`,
                     );
                     setPicked(null);
                   },
@@ -30524,7 +30539,7 @@ Error generating stack: ` +
       { id: "frame_hell", name: "불꽃 링", cond: "지옥마을 신화 지옥돔 낚기", ok: adm || (t?.dex ?? []).includes("d50"), prog: [(t?.dex ?? []).includes("d50") ? 1 : 0, 1] },
       /* 천국마을 프레임: 마을을 열기 전에는 마스터 목록에만 잠긴 채로 보임 */
       ...(isAdmin() || HEAVEN_OPEN ? [{ id: "frame_heaven", name: "천국의 문", cond: "천국마을 신화 천상어 낚기", ok: adm || (t?.dex ?? []).includes("x50"), prog: [(t?.dex ?? []).includes("x50") ? 1 : 0, 1] }] : []),
-      { id: "frame_crown", name: "랭킹 왕관", cond: "주간 보스 1~3위 · 매주 월 9시 우편 지급", ok: adm || (!!t?.rankCrown && t?.rankCrownWeek === currentRankWeek()) },
+      { id: "frame_crown", name: "랭킹 왕관", cond: "주간 보스 1위 · 매주 월 9시 우편 지급", ok: adm || (!!t?.rankCrown && t?.rankCrownWeek === currentRankWeek()) },
       (() => {
         let x = santaInfo("xmas"),
           n = santaBoxes(t, "xmas");
@@ -31012,7 +31027,7 @@ Error generating stack: ` +
         ["bait", "미끼"],
         ["coordi", "코디"],
         ["fx", "효과"],
-        ["piece", "교환조각"],
+        ["piece", "교환"],
       ],
       s = t.equip[t.char],
       o = zt.find((y) => y.key === t.char)?.name,
@@ -31620,7 +31635,7 @@ Error generating stack: ` +
             children: [
               r.jsxs("p", {
                 className: "text-[12px] font-bold text-slate-500",
-                children: ["보유 교환조각 ", t.pieces, "개 · 일일 미션 완료·보스 처치로 획득"],
+                children: ["보유 교환조각 ", t.pieces, "개 · 일일 미션 완료·보스 처치로 획득", r.jsx("br", {}), "교환한 날개·슈트는 모든 캐릭터가 함께 써요"],
               }),
               wsKind === "wing" && fs.map((y) => {
                 let soon = !1,
@@ -33621,7 +33636,7 @@ Error generating stack: ` +
     return r.jsxs("span", { style: { display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 2, minWidth: 0, fontSize: 10.5, fontWeight: 700, lineHeight: 1.25, color: "#e0f2fe", wordBreak: "keep-all" }, children: [
       r.jsx("span", { children: "매주 월 09:00 초기화" }),
       /* 박스 테두리가 아니라 글자끼리 왼쪽 줄이 맞게, 박스를 안쪽 여백(8)+테두리(1)만큼 왼쪽으로 뺌 */
-      r.jsx("span", { style: { marginLeft: -9, background: "rgba(13,34,74,.72)", border: "1px solid rgba(186,230,253,.28)", borderRadius: 10, padding: "2px 8px" }, children: k === "combo" ? ["1~3위 : 도감 미끼 ", ...nums(COMBO_PRIZE), "개"] : k === "big" ? ["1~3위 : 특수 미끼 ", ...nums(BIG_PRIZE), "개"] : "1~3위 : 👑프레임" }),
+      r.jsx("span", { style: { marginLeft: -9, background: "rgba(13,34,74,.72)", border: "1px solid rgba(186,230,253,.28)", borderRadius: 10, padding: "2px 8px" }, children: k === "combo" ? ["1~3위 : 도감 미끼 ", ...nums(COMBO_PRIZE), "개"] : k === "big" ? ["1~3위 : 특수 미끼 ", ...nums(BIG_PRIZE), "개"] : ["1위 👑 · 1~3위 교환조각 ", ...nums(BOSS_PRIZE), "개"] }),
     ] });
   }
   /* 랭킹에서 다른 플레이어를 누르면 뜨는 정보 팝업: 지금 코디한 모습 + 기본 기록 */
