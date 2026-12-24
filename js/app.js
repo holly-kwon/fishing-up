@@ -31302,7 +31302,8 @@ Error generating stack: ` +
                   !!Object.keys(pv).length && r.jsx("button", { type: "button", onClick: () => setPv({}), style: { fontSize: 11, fontWeight: 900, color: "#b4552a", background: "#fdeadb", borderRadius: 999, minHeight: 0, height: 20, lineHeight: 1, padding: "0 9px" }, children: "되돌리기" }),
                 ] }) }),
                 r.jsx("div", {
-                  style: { flex: 1, display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gridTemplateRows: "repeat(2, minmax(0, 1fr))", gap: 5 },
+                  /* 높이 고정: 입어보기로 칸이 채워져도 창이 안 늘어남 (전체 122 = 제목 18 + 6 + 98) */
+                  style: { height: 98, flexShrink: 0, display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gridTemplateRows: "repeat(2, minmax(0, 1fr))", gap: 5 },
                   children: (() => {
                     let old = b || A ? void 0 : (mr(s.body) ?? mr(s.hat)),
                       wing = s.wing ? (mr(s.wing) ?? fs.find((w) => w.id === s.wing)) : void 0,
@@ -31322,7 +31323,7 @@ Error generating stack: ` +
                     ].map(([label, z, trying]) =>
                       r.jsxs("div", {
                         "aria-label": z ? `${label}: ${z.name}` : `${label}: 없음`,
-                        style: { minWidth: 0, borderRadius: 10, background: z ? "#e3f2fb" : "#f5f1e8", border: trying ? "1.5px solid #f08a4b" : z ? "1px solid #b5d9ef" : "1px dashed #ddd3c0", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 2, padding: "3px 2px" },
+                        style: { minWidth: 0, borderRadius: 10, background: z ? "#e3f2fb" : "#f5f1e8", border: trying ? "1.5px solid #f08a4b" : z ? "1px solid #b5d9ef" : "1px dashed #ddd3c0", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 1, padding: "1px 2px", minHeight: 0, boxSizing: "border-box", overflow: "hidden" },
                         children: [
                           z &&
                             (z.thumb
