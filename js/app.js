@@ -16453,8 +16453,8 @@ Error generating stack: ` +
       strokeLinejoin: "round",
     };
   function PetGiftBox({ size: e = 40 }) {
-    /* 펫 선물: 파란 선물상자 그림 (2026-12-24 교체, 예전 빨간 복주머니) */
-    return pt.jsx("img", { src: "assets/design/pet_gift.webp?v=2", alt: "", draggable: !1, style: { width: e, height: e, display: "block", objectFit: "contain" } });
+    /* 펫 선물: 금색 상자·빨간 리본 그림 (2026-12-25 교체, 밤·물 배경에서 더 잘 보이게) */
+    return pt.jsx("img", { src: "assets/design/pet_gift.webp?v=3", alt: "", draggable: !1, style: { width: e, height: e, display: "block", objectFit: "contain" } });
   }
   function BossHeart({ on: t, size: e = 18, lose: a }) {
     /* 보스전 남은 기회: 파란 구슬(하트는 체력처럼 보여서 바꿈). 진한 외곽선 + 위가 밝은 그라데이션 + 반짝 하이라이트. 쓴 기회는 회색 */
