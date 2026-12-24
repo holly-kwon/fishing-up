@@ -22701,8 +22701,8 @@ Error generating stack: ` +
       return !1;
     }
     function ab(v, M, dexB) {
-      /* 스토리 물고기 미션: 그 물고기가 따로 더 걸림 (AI 계정 제외) */
-      if (!isEvZ(v.zone) && !autoAssist()) {
+      /* 스토리 물고기 미션: 그 물고기가 따로 더 걸림 (AI 계정도 똑같이, 2026-12-24) */
+      if (!isEvZ(v.zone)) {
         let sb = storyBoostPick(v);
         if (sb) return sb;
       }
@@ -32432,12 +32432,12 @@ Error generating stack: ` +
   /* 초보마을(Lv.1~4)은 3번 안에 걸리게(최대 80%, 4번째부터 보장): 찾는 물고기가 안 걸리는 사이 레벨이 먼저 오르던 것 (2026-12-23) */
   const storyAimCasts = (L) => L <= 4 ? 3 : Math.min(60, Math.max(20, (gr(L) / (0.85 * (0.9 * (storyFishP().e[topZone(L)] || 1) + 0.1 * 8))) * 0.3));
   /* 스토리 보장 (2026-12-23): 그 스토리 차례에 그 마을에서 던진 횟수를 story.tc[스토리]에 세고, 정한 횟수째부터는
-     다 채울 때까지 반드시 그 물고기·물건이 걸림. 전설·신화는 평균의 4/3 (Lv.24부터 80번), 나머지는 최대 50번. AI 계정 제외 */
+     다 채울 때까지 반드시 그 물고기·물건이 걸림. 전설·신화는 평균의 4/3 (Lv.24부터 80번), 나머지는 최대 50번. AI 계정도 똑같이 (2026-12-24) */
   const storyLeg = (s) => !!s.d.f?.every((nm) => ["전설", "신화"].includes(storyFish(nm)?.grade)),
     storyPityCap = (s) => { if (s.d.cap) return s.d.cap; /* 그 스토리만 따로 정한 확정 횟수 (Lv.5~10 전설 빼고 10번) */ let n = Math.round((storyAimCasts(s.lv) * 4) / 3); return storyLeg(s) ? n : Math.min(50, n); };
   function storyPityList(v) {
     let out = [];
-    if (autoAssist() || !v?.story) return out;
+    if (!v?.story) return out;
     for (let L = 1; L <= Math.min(50, v.lv ?? 1); L++) {
       let s = storyCur(v, L);
       if (s && s.ch === v.zone && (["fcnt", "fany", "fcm", "fall", "fsum", "jid"].includes(s.d.t) || ((L <= 4 || s.d.cap) && s.d.t === "junk")) && !storyOk(v, s)) out.push(s);
