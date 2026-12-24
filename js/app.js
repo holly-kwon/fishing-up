@@ -15617,7 +15617,7 @@ Error generating stack: ` +
        경험치·기본값은 지옥마을 같은 칸 × 1.2. 판매 배율 0.15 · 희귀종 0.0135 는 시뮬레이션으로 정함 (2026-12-24) */
     /* 만렙 55 · 천국마을 정식 오픈 스위치 (2026-12-24). false = 마스터 미리보기만, 다른 사람은 그대로.
        true 로 바꾸면 한꺼번에 열림: 만렙 55, 천국마을 기록, 천국 스토리 11장, 칭호·프레임, 지옥 도감 속도.
-       열 때 같이 할 일: supabase 랭킹 SQL(만렙 55 · 470종), 몽실이 그림 assets/story/mongsil.webp, 같은 저장을 쓰는 앱도 같은 날 */
+       열 때 같이 할 일: supabase 랭킹 SQL(만렙 55 · 470종), 같은 저장을 쓰는 앱도 같은 날 */
     HEAVEN_OPEN = !1,
     MAX_LV = HEAVEN_OPEN ? 55 : 50,
     SOON_ZONE = {
@@ -33012,6 +33012,10 @@ Error generating stack: ` +
         /* 마스터 미리보기: 아직 안 연 천국마을 이야기 (읽기만, 저장·보상 없음) */
         !HEAVEN_OPEN && isAdmin() && r.jsxs("details", { className: "rounded-2xl bg-white", style: { padding: "10px 12px", border: "1px solid #eadfc8" }, children: [
           r.jsx("summary", { style: { fontWeight: 900, fontSize: 13, color: "#6b5a3c", cursor: "pointer" }, children: `👀 ${HV_CH.n}장 ${HV_CH.zone} 「${HV_CH.title}」 미리보기` }),
+          r.jsxs("div", { className: "flex items-center gap-2", style: { marginTop: 10, fontSize: 13, fontWeight: 900, color: "#2a3c5e" }, children: [
+            r.jsx("img", { src: "assets/story/mongsil.webp", alt: "", style: { width: 56, height: 56, borderRadius: 999, border: "1.5px solid #e8c88a", background: "#fffaf0" } }),
+            `구름지기 ${HV_CH.who}`,
+          ] }),
           HV_STORY.map((x) => r.jsxs("div", { style: { marginTop: 8 }, children: [
             x.i === 1 && r.jsx("div", { style: { fontSize: 13, fontWeight: 900, color: "#2a3c5e", margin: "12px 0 4px" }, children: `Lv.${x.lv}` }),
             r.jsx("div", { style: { fontSize: 12.5, fontWeight: 800, color: "#2a3c5e", wordBreak: "keep-all" }, children: `${x.i}. ${x.c}` }),
