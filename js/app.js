@@ -21482,7 +21482,7 @@ Error generating stack: ` +
         coins: (lv) => 300 + lv * 25,
         /* 보스 보상 확률 (2026-12-20 확정 → 확률, 각 1개): 특수 미끼 · 교환조각 · 도감 미끼 */
         bait: 0.1,
-        pieces: 0.07,
+        pieces: 0.05,
         dexBait: 0.05,
         exp: 350,
         chestRate: 0.2,
@@ -21506,7 +21506,7 @@ Error generating stack: ` +
         coins: (lv) => 600 + lv * 40,
         /* 보스 보상 확률 (2026-12-20 확정 → 확률, 각 1개): 특수 미끼 · 교환조각 · 도감 미끼 */
         bait: 0.2,
-        pieces: 0.13,
+        pieces: 0.1,
         dexBait: 0.1,
         exp: 700,
         chestRate: 0.35,
@@ -21530,7 +21530,7 @@ Error generating stack: ` +
         coins: (lv) => 600 + lv * 40 /* 중급과 같게 (2026-12-23) */,
         /* 보스 보상 확률 (2026-12-20 확정 → 확률, 각 1개): 특수 미끼 · 교환조각 · 도감 미끼 */
         bait: 0.3,
-        pieces: 0.2,
+        pieces: 0.15,
         dexBait: 0.15,
         exp: 1200,
         chestRate: 0.5,
@@ -23589,11 +23589,11 @@ Error generating stack: ` +
       if (Math.random() >= chance) return;
       let x = Math.random(),
         g =
-          x < 0.04
+          x < 0.03 /* 교환조각 4% → 3%, 줄인 만큼 코인 (2026-12-24) */
             ? { kind: "pieces", n: 1, label: "교환조각 +1" }
-            : x < 0.1
+            : x < 0.09
               ? { kind: "specialBait", n: 1, label: "특수 미끼 +1" }
-              : x < 0.4
+              : x < 0.39
                 ? { kind: "bait", n: isEvZ(e.zone) ? 5 : 10 } /* 미끼값이 내려 3~5 → 10 (2026-12-23) */
                 : { kind: "coins", n: Math.round((40 + effZone(e) * 40) * (1 + Math.random() * 1.5)) };
       if (g.kind === "bait") g.label = `${BAIT[e.zone].name} +${g.n}`;
