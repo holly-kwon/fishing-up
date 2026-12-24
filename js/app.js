@@ -16571,14 +16571,12 @@ Error generating stack: ` +
     /* 지금 마을에서 던질 수 있는 미끼 수 (초보마을 Lv.4 이하는 새싹 미끼 포함) */
     baitHere = (s) => baitOf(s, s?.zone) + (starterOk(s) ? (s?.starterBait ?? 0) : 0),
     /* 미끼가 떨어졌을 때 바로 살 묶음: Lv.4 이하 초보마을은 스타터팩, 그 밖에는 그 마을 미끼 */
-    /* 꿀떡(체리) 계정은 마을 미끼값 10% (2026-12-20) */
-    baitCost = (p) => (ZONE_UNLOCK_IDS.includes(window.FOnline?.user?.id) ? Math.max(1, Math.round(p * 0.1)) : p),
     baitPack = (s) =>
       starterOk(s)
         ? { key: 0, ...BAIT[0] }
         : isEvZ(s.zone)
-          ? { key: s.zone, ...BAIT[s.zone], price: baitCost(santaBaitPrice(s)) }
-          : { key: 1, ...BAIT[1], price: storyFree(s, "buy1") ? 0 : baitCost(BAIT[1].price) },
+          ? { key: s.zone, ...BAIT[s.zone], price: santaBaitPrice(s) }
+          : { key: 1, ...BAIT[1], price: storyFree(s, "buy1") ? 0 : BAIT[1].price },
     /* 한 묶음 개수: 이벤트 미끼 10개, 낚시미끼 20개 */
     packN = (k) => (isEvZ(k) ? 10 : 20),
     buyPack = (y, k) => ((y.baits[baitKey(k)] = baitOf(y, k) + packN(k)), baitKey(k) === 1 && stInc(y, "buy1"));
@@ -30835,7 +30833,7 @@ Error generating stack: ` +
       n = santaBoxes(t),
       owned = !!t[ec.flag],
       shownN = owned ? XMAS_GOAL : n,
-      price = baitCost(santaBaitPrice(t)),
+      price = santaBaitPrice(t),
       ez = EV_Z[si.kind] /* 이 창의 이벤트 마을 번호 */,
       here = t.zone === ez,
       line = (txt) => r.jsx("div", { className: "font-sans text-[12px] font-bold", style: { color: "#1d3252", lineHeight: 1.45 }, children: txt });
@@ -31941,7 +31939,7 @@ Error generating stack: ` +
                 let
                   renderBaitCard = (z) => {
                     let isSanta = isEvZ(z),
-                      b = isSanta ? { ...BAIT[z], price: baitCost(santaBaitPrice(t)) } : { ...BAIT[z], price: z === 1 && storyFree(t, "buy1") ? 0 : baitCost(BAIT[z].price) },
+                      b = isSanta ? { ...BAIT[z], price: santaBaitPrice(t) } : { ...BAIT[z], price: z === 1 && storyFree(t, "buy1") ? 0 : BAIT[z].price },
                       zn = isSanta ? zoneInfo(z) : os.find((o) => o.id === z),
                       locked = !isSanta && !zoneOpen(t, z),
                       here = baitKey(t.zone) === z;
@@ -31972,7 +31970,7 @@ Error generating stack: ` +
                             className: "py-2 text-[13px]",
                             onClick: () => {
                               if (locked || t.coins < b.price) return;
-                              (e((y) => ((y.coins -= z === 1 && b.price === 0 && !storyFree(y, "buy1") ? baitCost(BAIT[z].price) : b.price), buyPack(y, z), y)),
+                              (e((y) => ((y.coins -= z === 1 && b.price === 0 && !storyFree(y, "buy1") ? BAIT[z].price : b.price), buyPack(y, z), y)),
                                 a(`${b.name} ${packN(z)}개 구매! (보유 ${baitOf(t, z) + packN(z)}개)`));
                             },
                             children: locked ? "잠김" : b.price === 0 ? "20개 무료" : `${packN(z)}개 ${b.price.toLocaleString()}`,
