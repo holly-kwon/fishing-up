@@ -17870,7 +17870,23 @@ Error generating stack: ` +
   /* ============================================================
    * 캐릭터·코디 표시 — 코디/슈트/모자/날개를 입은 캐릭터 한 장으로 그리기
    * ============================================================ */
-  function sn({ char: t, equip: e, alt: a, shoes: n, coordi: i }) {
+  /* 표정 (2026-12-25): 캐릭터 그림은 얼굴(눈·눈썹·입)을 지운 assets/nf 를 쓰고, 그 위에 assets/face2 표정 한 장을 얹음.
+     FACE_POS: 그림마다 [입 x%, 입 y%, 눈썹 y%, 크기, 모자 챙이 눈썹을 가리면 1, 표정 칸 왼쪽%, 위%].
+     여기 없는 그림(새 옷 등)은 얼굴이 그려진 원래 그림 그대로 나옴 */
+  var FACE_POS = {"assets/jaeyong.webp":[28.86,41.44,26.79,0.1342,0,10.03,21.83],"assets/coordi/angelhat_jaeyong.webp":[29.33,48.95,37.31,0.1259,0,11.67,33.37],"assets/coordi/astrohat_jaeyong.webp":[34.24,47.91,35.44,0.1019,0,19.94,31.22],"assets/suit/bear_jaeyong.webp":[29.49,48.81,37.21,0.1253,0,11.91,33.29],"assets/coordi/camping_jaeyong.webp":[28.92,39.48,25.74,0.1259,0,11.27,21.09],"assets/coordi/campushat_jaeyong.webp":[29.06,48.95,37.12,0.128,0,11.11,33.11],"assets/coordi/captainhat_jaeyong.webp":[29.23,49.02,37.23,0.1274,0,11.35,33.25],"assets/suit/cat_jaeyong.webp":[29.83,48.93,37.33,0.1253,0,12.25,33.41],"assets/coordi/chefhat_jaeyong.webp":[34.24,48.54,36.08,0.1019,0,19.94,31.86],"assets/coordi/devilhat_jaeyong.webp":[29.29,49.02,37.33,0.1264,0,11.57,33.37],"assets/suit/dino_jaeyong.webp":[29.7,48.86,37.26,0.1253,0,12.12,33.34],"assets/coordi/dokkaebihat_jaeyong.webp":[34.24,47.86,35.39,0.1019,0,19.94,31.17],"assets/suit/frog_jaeyong.webp":[29.83,48.83,37.24,0.1253,0,12.25,33.31],"assets/coordi/hanbokhat_jaeyong.webp":[34.24,48.24,35.77,0.1019,0,19.94,31.55],"assets/coordi/kinghat_jaeyong.webp":[29.16,48.88,37.19,0.1264,0,11.43,33.23],"assets/coordi/marinehat_jaeyong.webp":[29.06,48.95,37.12,0.128,0,11.11,33.11],"assets/suit/mermaid_jaeyong.webp":[28.79,43.19,32.55,0.1342,0,9.97,28.95],"assets/coordi/pajamahat_jaeyong.webp":[34.26,50.37,38.34,0.0984,0,20.47,34.27],"assets/coordi/pearlhat_jaeyong.webp":[29.16,50.43,38.84,0.1253,0,11.58,34.91],"assets/suit/penguin_jaeyong.webp":[30.0,48.88,37.24,0.1259,0,12.34,33.3],"assets/suit/pig_jaeyong.webp":[29.63,48.9,37.31,0.1253,0,12.05,33.38],"assets/coordi/pro_jaeyong.webp":[28.99,39.68,25.83,0.1269,0,11.19,21.14],"assets/suit/rabbit_jaeyong.webp":[29.56,49.27,36.9,0.1337,0,10.81,32.71],"assets/coordi/rainhat_jaeyong.webp":[28.72,49.0,37.26,0.1269,0,10.92,33.29],"assets/coordi/resorthat_jaeyong.webp":[34.14,49.19,37.49,0.0956,0,20.73,33.54],"assets/coordi/santahat_jaeyong.webp":[29.16,48.88,37.28,0.1253,0,11.58,33.36],"assets/suit/shark_jaeyong.webp":[29.36,48.9,37.31,0.1253,0,11.78,33.38],"assets/coordi/sportshat_jaeyong.webp":[28.86,48.74,37.0,0.1269,0,11.06,33.03],"assets/coordi/springhat_jaeyong.webp":[29.19,48.86,37.21,0.1259,0,11.54,33.27],"assets/coordi/street_jaeyong.webp":[28.96,39.82,25.91,0.1274,0,11.08,21.2],"assets/coordi/vacation_jaeyong.webp":[28.96,39.71,26.02,0.1253,0,11.38,21.39],"assets/coordi/wizardhat_jaeyong.webp":[29.26,49.0,37.26,0.1269,0,11.46,33.29],"assets/coordi/yeomrahat_jaeyong.webp":[34.24,48.71,36.24,0.1019,0,19.94,32.02],"assets/hayoung.webp":[37.66,46.56,32.67,0.1603,0,15.22,27.14],"assets/coordi/angelhat_hayoung.webp":[38.02,53.52,42.27,0.1532,0,16.57,37.79],"assets/coordi/astrohat_hayoung.webp":[41.38,53.13,41.55,0.1139,0,25.43,36.94],"assets/suit/bear_hayoung.webp":[38.1,54.04,42.51,0.1571,0,16.11,37.92],"assets/coordi/camping_hayoung.webp":[38.14,45.89,32.11,0.159,0,15.88,26.63],"assets/coordi/campushat_hayoung.webp":[38.3,54.16,42.49,0.159,0,16.04,37.84],"assets/coordi/captainhat_hayoung.webp":[38.18,54.09,42.56,0.1571,0,16.19,37.97],"assets/suit/cat_hayoung.webp":[38.18,54.19,42.65,0.1571,0,16.19,38.06],"assets/coordi/chefhat_hayoung.webp":[41.44,53.76,42.09,0.1148,0,25.36,37.44],"assets/coordi/devilhat_hayoung.webp":[38.22,53.88,42.3,0.1577,0,16.14,37.69],"assets/suit/dino_hayoung.webp":[38.38,53.97,42.39,0.1577,0,16.3,37.78],"assets/coordi/dokkaebihat_hayoung.webp":[41.44,53.04,41.36,0.1148,0,25.36,36.71],"assets/suit/frog_hayoung.webp":[38.26,53.95,42.42,0.1571,0,16.27,37.82],"assets/coordi/hanbokhat_hayoung.webp":[41.41,53.5,41.88,0.1144,0,25.4,37.25],"assets/coordi/kinghat_hayoung.webp":[38.1,54.14,42.51,0.1583,0,15.93,37.88],"assets/coordi/marinehat_hayoung.webp":[38.34,54.1,42.37,0.1596,0,16.0,37.71],"assets/suit/mermaid_hayoung.webp":[37.74,46.94,36.7,0.1628,0,14.95,32.62],"assets/coordi/pajamahat_hayoung.webp":[41.38,53.44,41.76,0.1148,0,25.3,37.11],"assets/coordi/pearlhat_hayoung.webp":[38.67,53.86,42.32,0.1526,0,17.3,37.73],"assets/suit/penguin_hayoung.webp":[38.3,54.09,42.51,0.1577,0,16.22,37.9],"assets/suit/pig_hayoung.webp":[38.06,54.11,42.63,0.1564,0,16.16,38.05],"assets/coordi/pro_hayoung.webp":[38.26,45.8,32.08,0.1583,0,16.09,26.62],"assets/suit/rabbit_hayoung.webp":[38.1,54.11,42.67,0.1558,0,16.29,38.12],"assets/coordi/rainhat_hayoung.webp":[37.82,53.92,42.62,0.1538,0,16.28,38.13],"assets/coordi/resorthat_hayoung.webp":[41.55,54.19,42.33,0.1167,0,25.22,37.61],"assets/coordi/santahat_hayoung.webp":[38.26,54.09,42.46,0.1583,0,16.09,37.84],"assets/suit/shark_hayoung.webp":[38.34,54.02,42.49,0.1571,0,16.35,37.9],"assets/coordi/sportshat_hayoung.webp":[37.54,53.75,42.69,0.1506,0,16.45,38.29],"assets/coordi/springhat_hayoung.webp":[38.34,53.76,42.23,0.1571,0,16.35,37.64],"assets/coordi/street_hayoung.webp":[38.34,45.89,32.05,0.1596,0,16.0,26.55],"assets/coordi/vacation_hayoung.webp":[38.18,45.78,31.94,0.1596,0,15.83,26.44],"assets/coordi/wizardhat_hayoung.webp":[38.22,54.07,42.49,0.1577,0,16.14,37.88],"assets/coordi/yeomrahat_hayoung.webp":[41.41,53.86,42.23,0.1144,0,25.4,37.6],"assets/yeri.webp":[39.37,45.33,30.47,0.1362,0,20.1,25.89],"assets/coordi/angelhat_yeri.webp":[39.29,52.58,40.78,0.1276,0,21.24,37.14],"assets/coordi/astrohat_yeri.webp":[41.99,52.63,40.39,0.0998,0,27.87,36.61],"assets/suit/bear_yeri.webp":[40.35,52.67,40.92,0.1271,0,22.36,37.3],"assets/coordi/camping_yeri.webp":[39.56,44.01,30.1,0.1276,0,21.51,25.8],"assets/coordi/campushat_yeri.webp":[39.67,52.69,40.76,0.129,0,21.41,37.08],"assets/coordi/captainhat_yeri.webp":[39.74,52.72,40.88,0.1281,0,21.61,37.23],"assets/suit/cat_yeri.webp":[36.53,52.53,40.78,0.1271,0,18.54,37.16],"assets/coordi/chefhat_yeri.webp":[42.04,53.12,40.88,0.0998,0,27.92,37.11],"assets/coordi/devilhat_yeri.webp":[39.97,52.6,40.81,0.1276,0,21.92,37.17],"assets/suit/dino_yeri.webp":[40.28,52.65,40.81,0.1281,0,22.16,37.15],"assets/coordi/dokkaebihat_yeri.webp":[42.06,52.39,40.11,0.1001,0,27.9,36.32],"assets/suit/frog_yeri.webp":[40.21,52.56,40.81,0.1271,0,22.22,37.18],"assets/coordi/hanbokhat_yeri.webp":[42.04,52.93,40.7,0.0998,0,27.92,36.92],"assets/coordi/kinghat_yeri.webp":[39.77,52.65,40.95,0.1266,0,21.85,37.33],"assets/coordi/marinehat_yeri.webp":[39.67,52.69,40.76,0.129,0,21.41,37.08],"assets/suit/mermaid_yeri.webp":[39.27,45.9,35.3,0.1338,0,20.33,32.03],"assets/coordi/pajamahat_yeri.webp":[42.06,53.05,40.77,0.1001,0,27.9,36.98],"assets/coordi/pearlhat_yeri.webp":[38.58,53.36,41.61,0.1271,0,20.59,37.98],"assets/suit/penguin_yeri.webp":[40.79,52.55,40.76,0.1276,0,22.73,37.12],"assets/suit/pig_yeri.webp":[39.8,52.56,40.81,0.1271,0,21.81,37.18],"assets/coordi/pro_yeri.webp":[39.6,44.09,30.01,0.129,1,21.34,25.67],"assets/suit/rabbit_yeri.webp":[39.8,52.58,40.83,0.1271,0,21.81,37.2],"assets/coordi/rainhat_yeri.webp":[39.5,52.84,41.13,0.1266,0,21.57,37.52],"assets/coordi/resorthat_yeri.webp":[41.93,52.72,40.92,0.0962,0,28.32,37.29],"assets/coordi/santahat_yeri.webp":[39.44,52.86,40.62,0.1324,0,20.7,36.85],"assets/suit/shark_yeri.webp":[39.97,52.61,40.9,0.1266,0,22.05,37.29],"assets/coordi/sportshat_yeri.webp":[39.67,52.58,40.83,0.1271,0,21.68,37.2],"assets/coordi/springhat_yeri.webp":[39.73,52.58,40.83,0.1271,0,21.75,37.2],"assets/coordi/street_yeri.webp":[39.63,44.12,30.1,0.1286,0,21.44,25.77],"assets/coordi/vacation_yeri.webp":[39.67,44.07,30.21,0.1271,0,21.68,25.93],"assets/coordi/wizardhat_yeri.webp":[39.67,52.67,40.92,0.1271,0,21.68,37.3],"assets/coordi/yeomrahat_yeri.webp":[42.04,53.31,41.07,0.0998,0,27.92,37.3]},
+    /* [id, 이름, 값]. 산 것은 ownedBy 에 face_id, 낀 것은 fxEquip[캐릭터].face 에 (랭킹·구경으로 넘어가는 자리라 SQL 그대로). 없으면 활짝 웃음 */
+    FACES = [["smile","활짝 웃음",0],["soft","눈웃음",20000],["neutral","무표정",20000],["cat","고양이",30000],["tongue","윙크 메롱",30000],["surprise","깜짝",30000],["grin","씨익",30000],["kiss","뽀뽀",30000],["rabbit","토끼",30000],["puppy","강아지",40000],["sad","시무룩",40000],["angry","화남",40000]],
+    faceOk = (id) => (FACES.some((x) => "face_" + x[0] === id) ? id.slice(5) : "smile"),
+    faceKey = (src) => (src ?? "").split("?")[0],
+    nfSrc = (src) => (FACE_POS[faceKey(src)] ? faceKey(src).replace("assets/", "assets/nf/") + "?v=1" : src);
+  function FaceOn({ src, face }) {
+    let k = faceKey(src),
+      p = FACE_POS[k];
+    if (!p) return null;
+    let c = /(jaeyong|hayoung|yeri)\.webp$/.exec(k)[1];
+    return Y.jsx("img", { "data-face": 1, src: `assets/face2/${faceOk(face)}_${c}.svg?v=1`, alt: "", draggable: !1, style: { position: "absolute", left: `${p[5]}%`, top: `${p[6]}%`, width: `${p[3] * 280}%`, height: "auto", maxWidth: "none", pointerEvents: "none", ...(p[4] ? { clipPath: "inset(26% 0 0 0)" } : {}) } });
+  }
+  function sn({ char: t, equip: e, alt: a, shoes: n, coordi: i, face }) {
     let l = we[t],
       s = Vv[t],
       o = l.bodyCx,
@@ -18108,7 +18124,7 @@ Error generating stack: ` +
           style: { left: `${o}%`, width: c ? "64%" : "52%" },
         }),
         Y.jsx("img", {
-          src: i ? i.img : c ? dg[t] : pg[t],
+          src: nfSrc(i ? i.img : c ? dg[t] : pg[t]),
           alt: a,
           draggable: !1,
           className: `${Ea} z-[10] max-w-none`,
@@ -18131,6 +18147,14 @@ Error generating stack: ` +
                 height: "100%",
                 filter: "drop-shadow(0 5px 5px rgba(0,40,80,0.35))",
               },
+        }),
+        /* 표정: 캐릭터 그림과 똑같은 칸을 겹쳐 놓고 그 안에 비율로 얹음 */
+        Y.jsx("div", {
+          className: `${Ea} max-w-none`,
+          style: i
+            ? { zIndex: 11, left: i.pad ? `${-i.pad.left * 100}%` : 0, bottom: suitTall(i.img) ? `${-suitTall(i.img)}%` : 0, width: i.pad ? `${(1 + i.pad.left + i.pad.right) * 100}%` : "100%", height: coTall(i.img, i.hat) ? `${118 + suitTall(i.img)}%` : "100%" }
+            : { zIndex: 11, left: 0, top: 0, width: "100%", height: "100%" },
+          children: Y.jsx(FaceOn, { src: i ? i.img : c ? dg[t] : pg[t], face }),
         }),
         R[0] && R.length > 1 ? R[0] : null,
         E,
@@ -22112,7 +22136,7 @@ Error generating stack: ` +
       children,
     });
   }
-  function ShopCard({ thumb, name, chip, own, on: worn, price, icon, soon, buy = "구매", disabled, label, onClick, onTry, trying, tryText = "입어보기" }) {
+  function ShopCard({ thumb, name, chip, own, on: worn, price, icon, soon, buy = "구매", disabled, label, onClick, onTry, trying, tryText = "입어보기", wornText = "벗기" }) {
     let tag = (txt, bg, col) => r.jsx("span", { style: { fontSize: 10, fontWeight: 900, padding: "2px 6px", borderRadius: 8, background: bg, color: col, lineHeight: 1.15, wordBreak: "keep-all", display: "inline-block" }, children: txt });
     return r.jsxs("div", {
       className: "bg-white ds-card",
@@ -22139,7 +22163,7 @@ Error generating stack: ` +
           style: { display: "flex", gap: 5 },
           children: [
             !soon && !own && r.jsx(MiniBtn, { label: `${name} ${tryText}`, on: trying, onClick: onTry, children: trying ? "되돌리기" : tryText }),
-            r.jsx(MiniBtn, { label, disabled: soon || disabled, tone: worn ? "dark" : "blue", onClick, children: soon ? "준비 중" : worn ? "벗기" : own ? "착용" : buy }),
+            r.jsx(MiniBtn, { label, disabled: soon || disabled, tone: worn ? "dark" : "blue", onClick, children: soon ? "준비 중" : worn ? wornText : own ? "착용" : buy }),
           ],
         }),
       ],
@@ -22147,15 +22171,24 @@ Error generating stack: ` +
   }
   const SHOP_GRID = { display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 8 };
   /* body: 얼굴은 빼고 목 아래 옷만 크게 (입은 모습은 위 미리보기에서 봄) · bg: 배경색 바꾸기 */
-  function ShopThumb({ src: t, w: e, h: a, label: l, body, bg }) {
+  /* 표정 카드: 기본 그림의 얼굴만 크게 */
+  function FaceThumb({ char: c, face, size: z, h: vh, zoom = 1 }) {
+    let src = pg[c],
+      p = FACE_POS[src],
+      h = ((z * 900) / 300) * zoom,
+      w = (h * { jaeyong: 745, hayoung: 624, yeri: 734 }[c]) / 900,
+      box = { position: "absolute", left: z / 2 - (w * p[0]) / 100, top: vh ? vh * 0.47 - (h * (p[1] + p[2])) / 200 : z * 0.74 - (h * p[1]) / 100, width: w, height: h, maxWidth: "none" };
+    return r.jsxs(r.Fragment, { children: [r.jsx("img", { src: nfSrc(src), alt: "", draggable: !1, style: box }), r.jsx("div", { style: box, children: r.jsx(FaceOn, { src, face }) })] });
+  }
+  function ShopThumb({ src: t, w: e, h: a, label: l, body, bg, face }) {
     let n = SHOP_THUMB[(t ?? "").split("?")[0]],
       k = body ? (a * 0.96) / 0.84 : (a * 0.965) / 1.64;
-    return r.jsx("div", {
+    return r.jsxs("div", {
       className: "relative shrink-0 overflow-hidden rounded-xl bg-[#bfe3f5]",
       style: { width: e, height: a, ...(bg ? { background: bg } : {}) },
       "aria-label": l,
-      children: r.jsx("img", {
-        src: t,
+      children: [r.jsx("img", {
+        src: n ? nfSrc(t) : t,
         alt: "",
         draggable: !1,
         className: "pointer-events-none absolute max-w-none select-none",
@@ -22171,6 +22204,8 @@ Error generating stack: ` +
             }
           : { inset: 0, width: "100%", height: "100%", objectFit: "contain" },
       }),
+        n && r.jsx("div", { style: { position: "absolute", left: e / 2 - n[0] * k, top: a * 0.975 - n[1] * k, width: n[2] * k, height: n[3] * k }, children: r.jsx(FaceOn, { src: t, face }) }),
+      ],
     });
   }
   function id({
@@ -22848,7 +22883,7 @@ Error generating stack: ` +
           let best = null;
           for (let im of mk.parentElement.querySelectorAll("img")) {
             /* 날개·이펙트 그림은 낚싯대가 없으니 건너뛴다 */
-            if (/\/(wing|fx|design)\//.test(im.getAttribute("src") || "")) continue;
+            if (/\/(wing|fx|design|face2)\//.test(im.getAttribute("src") || "")) continue;
             let t = findTip(im);
             if (!t || !im.offsetWidth) continue;
             let px = im.offsetLeft + t[0] * im.offsetWidth,
@@ -24421,7 +24456,7 @@ Error generating stack: ` +
                           size: 52,
                           /* 링 바깥 66px > 상단 바 높이 62px → 바의 남색 둥근 끝이 링 밖으로 안 비침 */
                           grow: 1.06,
-                          children: r.jsx(FaceImg, { char: e.char }),
+                          children: r.jsx(FaceImg, { char: e.char, face: e.fxEquip?.[e.char]?.face }),
                         }),
                         r.jsx("span", {
                           className: "font-sans",
@@ -25087,7 +25122,7 @@ Error generating stack: ` +
                               dex: 0,
                               is_admin: isMe ? isAdmin() : !1,
                               look: isMe
-                                ? { frame: e.frame ?? "frame_basic", title: myTitle, zone: e.zone ?? 1, house: e.house ?? 1, aquarium: e.aquarium ?? [], coordiEquip: e.coordiEquip, rod: e.rod ?? 1 }
+                                ? { frame: e.frame ?? "frame_basic", title: myTitle, zone: e.zone ?? 1, house: e.house ?? 1, aquarium: e.aquarium ?? [], fx: e.fxEquip?.[e.char], coordiEquip: e.coordiEquip, rod: e.rod ?? 1 }
                                 : { frame: "frame_basic", title: c2.author_title ?? null, zone: 1, house: 1, aquarium: [] },
                             };
                           }
@@ -25528,6 +25563,7 @@ Error generating stack: ` +
                   className: "relative z-[2] h-full",
                   children: r.jsx(sn, {
                     char: e.char,
+                    face: e.fxEquip?.[e.char]?.face,
                     equip: eb,
                     alt: `${Ss.role} ${Ss.name}`,
                     coordi: Cd
@@ -26886,7 +26922,7 @@ Error generating stack: ` +
                     titlePop.kind === "frame"
                       ? r.jsx("div", {
                           className: "flex justify-center",
-                          children: r.jsx(FrameAvatar, { frame: titlePop.id, size: 76, children: r.jsx(FaceImg, { char: e.char }) }),
+                          children: r.jsx(FrameAvatar, { frame: titlePop.id, size: 76, children: r.jsx(FaceImg, { char: e.char, face: e.fxEquip?.[e.char]?.face }) }),
                         })
                       : r.jsx("div", { style: { fontSize: 46, lineHeight: 1.1 }, children: titleIcon(titlePop.id) }),
                     r.jsx("div", { className: "mt-1 font-black", style: { fontSize: 20, color: "#1d3252" }, children: titlePop.name ?? titlePop.id }),
@@ -28332,7 +28368,7 @@ Error generating stack: ` +
                       onClick: () => (Snd("tap"), setDm(p)),
                       style: { display: "flex", alignItems: "center", gap: 9, width: "100%", minHeight: 0, padding: "8px 12px", borderRadius: 16, background: "#fff", border: "1px solid #eadfc8", flexShrink: 0, textAlign: "left" },
                       children: [
-                        r.jsx(FrameAvatar, { frame: rankFrameOk(p), size: 42, children: r.jsx(FaceImg, { char: p.char }) }),
+                        r.jsx(FrameAvatar, { frame: rankFrameOk(p), size: 42, children: r.jsx(FaceImg, { char: p.char, face: p.look?.fx?.face }) }),
                         r.jsxs("div", {
                           style: { flex: 1, minWidth: 0 },
                           children: [
@@ -28403,7 +28439,7 @@ Error generating stack: ` +
         return r.jsxs("div", {
           style: { display: "flex", alignItems: "center", gap: 9, padding: "8px 10px", borderRadius: 16, background: "#fff", border: "1px solid #eadfc8", flexShrink: 0 },
           children: [
-            r.jsx(FrameAvatar, { frame: rankFrameOk(p), size: 42, children: r.jsx(FaceImg, { char: p.char }) }) /* 랭킹과 같은 착용 프레임 */,
+            r.jsx(FrameAvatar, { frame: rankFrameOk(p), size: 42, children: r.jsx(FaceImg, { char: p.char, face: p.look?.fx?.face }) }) /* 랭킹과 같은 착용 프레임 */,
             r.jsxs("div", {
               style: { flex: 1, minWidth: 0 },
               children: [
@@ -28732,6 +28768,7 @@ Error generating stack: ` +
                 zone: t?.zone ?? 1,
                 house: t?.house ?? 1,
                 aquarium: Array.isArray(t?.aquarium) ? t.aquarium : [],
+                fx: t?.fxEquip?.[t?.char],
                 coordiEquip: t?.coordiEquip,
                 rod: t?.rod ?? 1,
               }
@@ -31100,14 +31137,17 @@ Error generating stack: ` +
       }),
     });
   }
-  /* 프로필 원 얼굴: 세 캐릭터 얼굴 크기를 눈 위치 기준으로 맞춰 정사각형으로 잘라 둔 그림 (assets/face) */
-  const FACE_CROP = { jaeyong: "assets/face/jaeyong.webp?v=104", hayoung: "assets/face/hayoung.webp?v=104", yeri: "assets/face/yeri.webp?v=104" };
-  function FaceImg({ char }) {
-    return r.jsx("img", {
-      src: FACE_CROP[char] ?? FACE_CROP.hayoung,
-      alt: "",
-      draggable: !1,
-      style: { position: "absolute", inset: 0, width: "100%", height: "100%", maxWidth: "none", objectFit: "cover" },
+  /* 프로필 원 얼굴 (상단·프레임·랭킹·수족관·명예의 전당): 얼굴 지운 그림 + 낀 표정 */
+  const FACE_CROP = {"jaeyong": [10.2, 20.64, 79.22], "hayoung": [10.55, 20.94, 78.7], "yeri": [13.51, 23.26, 72.78]} /* 표정 칸 [왼쪽%, 위%, 너비%] */;
+  function FaceImg({ char, face }) {
+    let c = FACE_CROP[char] ? char : "hayoung",
+      p = FACE_CROP[c];
+    return r.jsxs("div", {
+      style: { position: "absolute", inset: 0, overflow: "hidden" },
+      children: [
+        r.jsx("img", { src: `assets/nf/face/${c}.webp?v=1`, alt: "", draggable: !1, style: { position: "absolute", inset: 0, width: "100%", height: "100%", maxWidth: "none", objectFit: "cover" } }),
+        r.jsx("img", { src: `assets/face2/${faceOk(face)}_${c}.svg?v=1`, alt: "", draggable: !1, style: { position: "absolute", left: `${p[0]}%`, top: `${p[1]}%`, width: `${p[2]}%`, height: "auto", maxWidth: "none" } }),
+      ],
     });
   }
   function FrameModal({ s: t, update: e, say: a }) {
@@ -31160,7 +31200,7 @@ Error generating stack: ` +
                         style: { position: "relative", filter: can ? "none" : "grayscale(1)", opacity: can ? 1 : 0.55, padding: "12px 10px", margin: "-12px -10px" },
                         children: [
                           /* 잠긴 프레임은 얼굴 없이 회색 테두리 + 자물쇠만 */
-                          r.jsx(FrameAvatar, { frame: f.id, size: 60, children: can ? r.jsx(FaceImg, { char: t.char }) : r.jsx("div", { style: { position: "absolute", inset: 0, background: "#eef2f6" } }) }),
+                          r.jsx(FrameAvatar, { frame: f.id, size: 60, children: can ? r.jsx(FaceImg, { char: t.char, face: t.fxEquip?.[t.char]?.face }) : r.jsx("div", { style: { position: "absolute", inset: 0, background: "#eef2f6" } }) }),
                           !can &&
                             r.jsx("span", {
                               style: { position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 20 },
@@ -31430,6 +31470,7 @@ Error generating stack: ` +
     }, [n]);
     /* 상점 탭 (2026-12-22): 미끼 / 코디 / 효과(낚시·배경 토글) / 날개/슈트(날개·슈트 토글).
        효과 탭은 안쪽 값으로 예전 그대로 fx_fish · fx_bg 를 쓴다 */
+    let [coKind, setCoKind] = H.useState("wear") /* 코디 탭 안 토글: 옷 / 표정 */;
     let [wsKind, setWsKind] = H.useState("wing") /* 날개/슈트 탭 안 토글 */;
     let l = [
         ["bait", "미끼"],
@@ -31574,8 +31615,31 @@ Error generating stack: ` +
     }
     let C = d ? Ta(d.id, t.char, d.hat) : void 0,
       A = d ? Mg(d.id) : void 0;
+    /* 표정 사기·끼기: 캐릭터별. 활짝 웃음은 처음부터 있음 */
+    function faceDo([id2, nm2, cost2], own2, on2) {
+      if (!own2 && t.coins < cost2) {
+        a(`코인이 ${Rt(cost2 - t.coins)}개 더 필요해요`);
+        return;
+      }
+      e((q) => {
+        if (!own2) {
+          q.coins -= cost2;
+          if (!q.ownedBy) q.ownedBy = { jaeyong: [], hayoung: [], yeri: [] };
+          if (!q.ownedBy[q.char]) q.ownedBy[q.char] = [];
+          if (!q.ownedBy[q.char].includes("face_" + id2)) q.ownedBy[q.char].push("face_" + id2);
+        }
+        if (!q.fxEquip) q.fxEquip = { jaeyong: {}, hayoung: {}, yeri: {} };
+        if (!q.fxEquip[q.char]) q.fxEquip[q.char] = {};
+        if (on2 || id2 === "smile") delete q.fxEquip[q.char].face;
+        else q.fxEquip[q.char].face = "face_" + id2;
+        return q;
+      });
+      let nm3 = nm2.endsWith("표정") ? nm2 : nm2 + " 표정";
+      a(own2 ? `${nm3} ${on2 ? "벗기 완료" : "착용 완료!"}` : `${nm3} 구매 & 착용 완료!`);
+    }
     /* 미리보기 (2026-12-24): 입어보기를 누르면 사기 전에 위 캐릭터에 입혀 봄. pv 에 있는 자리만 지금 착용을 덮어씀. 저장은 안 함 */
     let [pv, setPv] = H.useState({}),
+      faceNow = pv.face ?? f.face,
       tryOn = (slot, id2) =>
         setPv((v) => {
           let q = { ...v };
@@ -31656,11 +31720,16 @@ Error generating stack: ` +
           ),
         }),
         /* 탭 안 토글: 효과 = 낚시 / 배경, 날개/슈트 = 날개 / 슈트 */
-        (n === "fx_fish" || n === "fx_bg" || n === "piece") &&
+        (n === "fx_fish" || n === "fx_bg" || n === "piece" || n === "coordi") &&
           r.jsx("div", {
             /* 선택한 쪽이 눈에 띄게: 진한 바탕 + 남색 선택 칸 (2026-12-24, 예전 크림 바탕 + 흰 칸) */
             style: { display: "flex", gap: 4, marginTop: 8, marginBottom: 8, background: "#e6d0a3", border: "1.5px solid #d3b57c", borderRadius: 999, padding: 3 },
-            children: (n === "piece"
+            children: (n === "coordi"
+              ? [
+                  ["wear", "옷", coKind === "wear", () => setCoKind("wear")],
+                  ["face", "표정", coKind === "face", () => setCoKind("face")],
+                ]
+              : n === "piece"
               ? [
                   ["wing", "날개", wsKind === "wing", () => setWsKind("wing")],
                   ["suit", "슈트", wsKind === "suit", () => setWsKind("suit")],
@@ -31713,6 +31782,7 @@ Error generating stack: ` +
                       h: 122,
                       bg: "transparent",
                       label: `${o} 착용 미리보기`,
+                      face: faceNow,
                     })
                   : r.jsx("div", {
                       className:
@@ -31729,6 +31799,7 @@ Error generating stack: ` +
                         },
                         children: r.jsx(sn, {
                           char: t.char,
+                          face: faceNow,
                           equip: s,
                           alt: `${o} 착용 미리보기`,
                           coordi: p
@@ -31777,10 +31848,13 @@ Error generating stack: ` +
                       };
                     return [
                       ["코디", worn && { name: worn.name, thumb: wornImg, img: old && (He[old.id] ?? old.body) }, pv.coordi || pv.suit],
+                      ["표정", { name: FACES.find((x) => x[0] === faceOk(faceNow))[1], face: faceNow ?? "smile" }, pv.face],
                       ["날개", wing && { name: wing.name, img: He[wing.id] ?? wing.body }, pv.wing],
                       ["찌", fx("bobber"), pv.bobber],
-                      ["궤적", fx("trail"), pv.trail],
-                      ["줄", fx("line"), pv.line],
+                      ["줄/궤적", (() => {
+                        let l2 = fx("line"), t2 = fx("trail"), sh = (x) => x.name.replace(/ (궤적|줄)$/, "");
+                        return l2 && t2 ? { name: `${sh(l2)}·${sh(t2)}`, imgs: [l2.img, t2.img] } : (l2 ?? t2);
+                      })(), pv.trail || pv.line],
                       ["배경", fx("ambiance"), pv.ambiance],
                     ].map(([label, z, trying]) =>
                       r.jsxs("div", {
@@ -31788,8 +31862,12 @@ Error generating stack: ` +
                         style: { minWidth: 0, borderRadius: 10, background: z ? "#e3f2fb" : "#f5f1e8", border: trying ? "1.5px solid #f08a4b" : z ? "1px solid #b5d9ef" : "1px dashed #ddd3c0", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 1, padding: "1px 2px", minHeight: 0, boxSizing: "border-box", overflow: "hidden" },
                         children: [
                           z &&
-                            (z.thumb
-                              ? r.jsx("div", { style: { width: 34, height: 27, overflow: "hidden", borderRadius: 8 }, children: r.jsx(ShopThumb, { src: z.thumb, w: 34, h: 55, label: z.name }) })
+                            (z.face
+                              ? r.jsx("div", { style: { position: "relative", width: 46, height: 31, overflow: "hidden", borderRadius: 8, background: "#bfe3f5" }, children: r.jsx(FaceThumb, { char: t.char, face: z.face, size: 46, h: 31, zoom: 1.04 }) })
+                              : z.thumb
+                              ? r.jsx("div", { style: { width: 46, height: 31, overflow: "hidden", borderRadius: 8 }, children: r.jsx(ShopThumb, { src: z.thumb, w: 46, h: 52, body: !0, label: z.name }) /* 얼굴 빼고 몸만 */ })
+                              : z.imgs
+                              ? r.jsx("div", { style: { display: "flex", gap: 3 }, children: z.imgs.map((u, i2) => r.jsx("img", { src: u, alt: "", draggable: !1, style: { width: 27, height: 27, objectFit: "contain" } }, i2)) })
                               : z.img && r.jsx("img", { src: z.img, alt: "", draggable: !1, style: { width: 34, height: 27, objectFit: "contain", ...(z.sky ? { background: "linear-gradient(180deg, #22325c, #4468a8)", borderRadius: 6 } : {}) } })),
                           r.jsx("div", {
                             style: { maxWidth: "100%", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", fontSize: 10, lineHeight: 1.2, fontWeight: 900, color: z ? "#1e3a5f" : "#b3a78f" },
@@ -31953,7 +32031,30 @@ Error generating stack: ` +
               }),
             ],
           }),
-        n === "coordi" &&
+        n === "coordi" && coKind === "face" &&
+          r.jsx("div", {
+            style: SHOP_GRID,
+            children: FACES.map((x2) => {
+              let [id2, nm2, cost2] = x2,
+                own2 = c || id2 === "smile" || mineIds.includes("face_" + id2),
+                on2 = faceOk(f.face) === id2;
+              return r.jsx(ShopCard, {
+                thumb: r.jsx("div", { style: { position: "relative", width: 66, height: 66, borderRadius: 12, overflow: "hidden", background: "#bfe3f5" }, children: r.jsx(FaceThumb, { char: t.char, face: "face_" + id2, size: 66 }) }),
+                name: nm2,
+                own: own2,
+                on: on2,
+                price: Rt(cost2),
+                wornText: id2 === "smile" ? "착용 중" : void 0,
+                disabled: (id2 === "smile" && on2) || (!own2 && t.coins < cost2),
+                label: `${nm2.endsWith("표정") ? nm2 : nm2 + " 표정"} ${on2 ? (id2 === "smile" ? "착용 중" : "벗기") : own2 ? "착용" : `구매 ${Rt(cost2)}코인`}`,
+                onClick: () => (tryOff("face"), faceDo(x2, own2, on2)),
+                trying: pv.face === "face_" + id2,
+                onTry: () => tryOn("face", "face_" + id2),
+                tryText: "미리보기",
+              }, id2);
+            }),
+          }),
+        n === "coordi" && coKind === "wear" &&
           r.jsxs("div", {
             style: SHOP_GRID,
             children: [
@@ -34718,7 +34819,7 @@ Error generating stack: ` +
             zf = st.offsetWidth > 0 ? S.width / st.offsetWidth || 1 : 1,
             best = null;
           for (let im of box.querySelectorAll("img")) {
-            if (/\/(wing|fx|design)\//.test(im.getAttribute("src") || "")) continue;
+            if (/\/(wing|fx|design|face2)\//.test(im.getAttribute("src") || "")) continue;
             let t = popFindTip(im);
             if (!t || !im.offsetWidth) continue;
             let R = im.getBoundingClientRect(),
@@ -34864,7 +34965,7 @@ Error generating stack: ` +
                 ref: charRef,
                 /* 캐릭터 몸 중심(bodyCx)이 상자 가운데 오게 옆으로 옮김 (낚싯대 때문에 그림이 오른쪽으로 넓음) */
                 style: { position: "relative", height: 166, aspectRatio: `${we[ch].aspect}`, transform: `translateX(${50 - we[ch].bodyCx}%)` },
-                children: r.jsx(sn, { char: ch, equip: eq, alt: `${p.nickname} 코디`, coordi }),
+                children: r.jsx(sn, { char: ch, face: fxx.face, equip: eq, alt: `${p.nickname} 코디`, coordi }),
               }),
               /* 배경효과: 무대 안에서 게임처럼 떠오르거나(반딧불이·물방울) 내려옴(눈·꽃잎) */
               ambFx?.scene === "rain" &&
@@ -34963,7 +35064,7 @@ Error generating stack: ` +
               r.jsxs("div", {
                 className: "flex items-center justify-center gap-2",
                 children: [
-                  r.jsx(FrameAvatar, { frame: rankFrameOk(p), size: 34, children: r.jsx(FaceImg, { char: p.char }) }),
+                  r.jsx(FrameAvatar, { frame: rankFrameOk(p), size: 34, children: r.jsx(FaceImg, { char: p.char, face: p.look?.fx?.face }) }),
                   r.jsxs("div", {
                     className: "text-[17px] font-black text-slate-800",
                     children: [
@@ -35054,15 +35155,15 @@ Error generating stack: ` +
       localMock = H.useMemo(() => {
         if (!isGuest || !isLocalTest) return [];
         let rows = [
-          { id: "m1", nickname: "퐁당", char: "hayoung", title: "보스 사냥꾼", lv: 19, catches: 512, dex: 174, boss_score: 48, best_combo: 32, big_cm: Math.round((bigFish().minCm + (bigFish().maxCm - bigFish().minCm) * 0.92) * 10) / 10, is_me: !1, look: { frame: "frame_emperor" } },
-          { id: "m2", nickname: "미피", char: "yeri", title: "피버 마스터", lv: 16, catches: 340, dex: 142, boss_score: 36, best_combo: 25, big_cm: Math.round((bigFish().minCm + (bigFish().maxCm - bigFish().minCm) * 0.8) * 10) / 10, is_me: !1, look: { frame: "frame_crown" } },
-          { id: "m3", nickname: "꼬봉", char: "jaeyong", title: "부자 낚시꾼", lv: 14, catches: 265, dex: 118, boss_score: 21, best_combo: 19, big_cm: 0, is_me: !1, look: { frame: "frame_gold" } },
+          { id: "m1", nickname: "퐁당", char: "hayoung", title: "보스 사냥꾼", lv: 19, catches: 512, dex: 174, boss_score: 48, best_combo: 32, big_cm: Math.round((bigFish().minCm + (bigFish().maxCm - bigFish().minCm) * 0.92) * 10) / 10, is_me: !1, look: { fx: { face: "face_cat" }, frame: "frame_emperor" } },
+          { id: "m2", nickname: "미피", char: "yeri", title: "피버 마스터", lv: 16, catches: 340, dex: 142, boss_score: 36, best_combo: 25, big_cm: Math.round((bigFish().minCm + (bigFish().maxCm - bigFish().minCm) * 0.8) * 10) / 10, is_me: !1, look: { fx: { face: "face_puppy" }, frame: "frame_crown" } },
+          { id: "m3", nickname: "꼬봉", char: "jaeyong", title: "부자 낚시꾼", lv: 14, catches: 265, dex: 118, boss_score: 21, best_combo: 19, big_cm: 0, is_me: !1, look: { fx: { face: "face_angry" }, frame: "frame_gold" } },
           { id: "m4", nickname: "예돌", char: "yeri", title: "초보 낚시꾼", lv: 11, catches: 158, dex: 89, boss_score: 12, best_combo: 14, big_cm: Math.round((bigFish().minCm + (bigFish().maxCm - bigFish().minCm) * 0.5) * 10) / 10, is_me: !1, look: { frame: "frame_wave" } },
-          { id: "me", nickname: window.FOnline?.profile?.nickname || "체험 낚시꾼", char: t?.char ?? "hayoung", title: t?.titleOverride ?? t?.title ?? null, lv: t?.lv ?? 1, catches: Object.values(t?.perChar ?? {}).reduce((a2, c2) => a2 + (c2?.catches ?? 0), 0), dex: (t?.dex ?? []).length, is_admin: isAdmin(), boss_score: t?.weeklyBossScore ?? 0, best_combo: t?.weeklyCombo ?? 0, big_cm: bigOf(t), is_me: !0, look: { frame: t?.frame ?? "frame_basic" } },
+          { id: "me", nickname: window.FOnline?.profile?.nickname || "체험 낚시꾼", char: t?.char ?? "hayoung", title: t?.titleOverride ?? t?.title ?? null, lv: t?.lv ?? 1, catches: Object.values(t?.perChar ?? {}).reduce((a2, c2) => a2 + (c2?.catches ?? 0), 0), dex: (t?.dex ?? []).length, is_admin: isAdmin(), boss_score: t?.weeklyBossScore ?? 0, best_combo: t?.weeklyCombo ?? 0, big_cm: bigOf(t), is_me: !0, look: { frame: t?.frame ?? "frame_basic", fx: t?.fxEquip?.[t?.char] } },
         ];
         rows.sort((a2, b2) => (sort === "combo" ? b2.best_combo - a2.best_combo : sort === "big" ? b2.big_cm - a2.big_cm : b2.boss_score - a2.boss_score) || b2.lv - a2.lv);
         return rows.map((x2, idx2) => ({ ...x2, rank: idx2 + 1 }));
-      }, [isGuest, sort, t?.lv, t?.weeklyBossScore, t?.weeklyCombo, t?.weeklyBig?.cm, t?.char, t?.frame, t?.titleOverride, t?.title]),
+      }, [isGuest, sort, t?.lv, t?.weeklyBossScore, t?.weeklyCombo, t?.weeklyBig?.cm, t?.char, t?.frame, t?.fxEquip, t?.titleOverride, t?.title]),
       list = isGuest && isLocalTest ? localMock : (q.data?.players ?? []),
       hofRaw = isGuest && isLocalTest ? { id: "m1", nickname: "퐁당", char: "hayoung", title: "보스 사냥꾼", lv: 19, catches: 512, dex: 174, value: sort === "combo" ? 41 : sort === "big" ? Math.round(bigFish(currentRankWeek() - 1).maxCm * 0.97 * 10) / 10 : 52, wk: currentRankWeek() - 1, at: new Date(Date.now() - 6 * 86400000).toISOString(), is_me: !1, look: { frame: "frame_emperor" } } : hofQ.data,
       hof = hofRaw && Number(hofRaw.value) > 0 ? { ...hofRaw, boss_score: Number(hofRaw.value), best_combo: Number(hofRaw.value), big_cm: Number(hofRaw.value) } : null,
@@ -35118,7 +35219,7 @@ Error generating stack: ` +
               r.jsx(FrameAvatar, {
                 frame: rankFrameOk(p),
                 size: 42,
-                children: r.jsx(FaceImg, { char: p.char }),
+                children: r.jsx(FaceImg, { char: p.char, face: p.look?.fx?.face }),
               }),
               r.jsxs("div", {
                 className: "min-w-0 flex-1",
@@ -35225,7 +35326,7 @@ Error generating stack: ` +
               style: { background: "linear-gradient(180deg,#fff8dc,#ffefb5)", border: "2.5px solid #e6b422" },
               children: [
                 r.jsx("span", { "aria-hidden": !0, style: { width: 32, flexShrink: 0, textAlign: "center", fontSize: 24, lineHeight: 1 }, children: "👑" }),
-                r.jsx(FrameAvatar, { frame: rankFrameOk(hof), size: 42, children: r.jsx(FaceImg, { char: hof.char }) }),
+                r.jsx(FrameAvatar, { frame: rankFrameOk(hof), size: 42, children: r.jsx(FaceImg, { char: hof.char, face: hof.look?.fx?.face }) }),
                 r.jsxs("div", {
                   className: "min-w-0 flex-1",
                   children: [
