@@ -15614,14 +15614,19 @@ Error generating stack: ` +
     RARE_FISH = {k11: 0.031, k12: 0.031, k13: 0.031, k14: 0.031, k15: 0.031, k16: 0.031, k17: 0.031, k18: 0.031, k19: 0.031, k20: 0.031, k21: 0.031, k22: 0.031, k23: 0.031, k24: 0.031, k25: 0.031, k26: 0.031, k27: 0.031, k28: 0.031, k29: 0.031, k30: 0.031, k31: 0.031, k32: 0.031, k33: 0.031, k34: 0.031, k35: 0.031, k36: 0.031, k37: 0.031, k38: 0.031, k39: 0.031, k40: 0.031, k41: 0.031, k42: 0.031, k43: 0.031, k44: 0.031, k45: 0.031, k46: 0.031, k47: 0.031, k48: 0.031, k49: 0.031, j19: 0.25, j20: 0.25, j21: 0.25, j24: 0.25, j25: 0.25, j27: 0.25, j28: 0.25, j29: 0.25, j30: 0.25, h19: 0.147, h20: 0.147, h21: 0.147, h24: 0.147, h25: 0.147, h27: 0.147, h28: 0.147, h29: 0.147, h30: 0.147, y18: 0.101, y19: 0.101, y20: 0.101, y21: 0.101, y23: 0.101, y24: 0.101, y25: 0.101, y27: 0.101, y28: 0.101, y29: 0.101, y30: 0.101, s32: 0.174, s33: 0.174, s34: 0.174, s35: 0.174, s36: 0.174, s38: 0.174, s39: 0.174, s40: 0.174, s41: 0.174, s43: 0.174, s44: 0.174, s45: 0.174, s47: 0.174, s48: 0.174, s50: 0.174, g31: 0.126, g32: 0.126, g33: 0.126, g34: 0.126, g35: 0.126, g36: 0.126, g37: 0.126, g38: 0.126, g39: 0.126, g40: 0.126, g41: 0.126, g42: 0.126, g43: 0.126, g44: 0.126, g45: 0.126, g47: 0.126, g48: 0.126, g49: 0.126, g50: 0.126, t31: 0.089, t32: 0.089, t33: 0.089, t34: 0.089, t35: 0.089, t36: 0.089, t37: 0.089, t38: 0.089, t39: 0.089, t40: 0.089, t41: 0.089, t42: 0.089, t43: 0.089, t44: 0.089, t45: 0.089, t47: 0.089, t48: 0.089, t49: 0.089, t50: 0.089, w11: 0.021, w12: 0.021, w13: 0.021, w14: 0.021, w15: 0.021, w16: 0.021, w17: 0.021, w18: 0.021, w19: 0.021, w20: 0.021, w21: 0.021, w22: 0.021, w23: 0.021, w24: 0.021, w25: 0.021, w26: 0.021, w27: 0.021, w28: 0.021, w29: 0.021, w30: 0.021, w31: 0.021, w32: 0.021, w33: 0.021, w34: 0.021, w35: 0.021, w36: 0.021, w37: 0.021, w38: 0.021, w39: 0.021, w40: 0.021, w41: 0.021, w42: 0.021, w43: 0.021, w44: 0.021, w45: 0.021, w46: 0.021, w47: 0.021, w48: 0.021, w49: 0.021, d11: 0.015, d12: 0.015, d13: 0.015, d14: 0.015, d15: 0.015, d16: 0.015, d17: 0.015, d18: 0.015, d19: 0.015, d20: 0.015, d21: 0.015, d22: 0.015, d23: 0.015, d24: 0.015, d25: 0.015, d26: 0.015, d27: 0.015, d28: 0.015, d29: 0.015, d30: 0.015, d31: 0.015, d32: 0.015, d33: 0.015, d34: 0.015, d35: 0.015, d36: 0.015, d37: 0.015, d38: 0.015, d39: 0.015, d40: 0.015, d41: 0.015, d42: 0.015, d43: 0.015, d44: 0.015, d45: 0.015, d46: 0.015, d47: 0.015, d48: 0.015, d49: 0.015},
     /* 천국마을 (zone 11, 2026-12-24): 만렙이 풀릴 때 열 마을을 미리 만들어 둔 것. 마스터 계정에서만 보임.
        아래 목록은 게임 시작 때 마스터일 때만 os·rs 에 끼워 넣음(openSoonZones) → 다른 사람 화면·도감 수·핫타임에는 없음.
-       값은 지옥마을 같은 칸 × 1.2 임시값. 열기 직전에 시뮬레이션으로 다시 정할 것 (판매가·경험치·희귀종·크기) */
+       경험치·기본값은 지옥마을 같은 칸 × 1.2. 판매 배율 0.15 · 희귀종 0.0135 는 시뮬레이션으로 정함 (2026-12-24) */
+    /* 만렙 55 · 천국마을 정식 오픈 스위치 (2026-12-24). false = 마스터 미리보기만, 다른 사람은 그대로.
+       true 로 바꾸면 한꺼번에 열림: 만렙 55, 천국마을 기록, 천국 스토리 11장, 칭호·프레임, 지옥 도감 속도.
+       열 때 같이 할 일: supabase 랭킹 SQL(만렙 55 · 470종), 몽실이 그림 assets/story/mongsil.webp, 같은 저장을 쓰는 앱도 같은 날 */
+    HEAVEN_OPEN = !1,
+    MAX_LV = HEAVEN_OPEN ? 55 : 50,
     SOON_ZONE = {
       id: 11,
       name: "천국마을",
       desc: "구름 위에 뜬 하늘 부두",
       minLv: 50,
       emoji: "\u2601\uFE0F",
-      soon: !0,
+      soon: !HEAVEN_OPEN,
     },
     SOON_FISH = [
       ["x01", 11, "뭉게 송사리", "일반", 4, 8, 905, 149, 21],
@@ -15675,6 +15680,15 @@ Error generating stack: ` +
       ["x49", 11, "승천 용어", "전설", 220, 450, 33035, 2563, 2],
       ["x50", 11, "천상어", "신화", 200, 400, 76030, 5927, 1, "특수 미끼 + 15콤보면 잘 나와요"],
     ],
+    /* 천국 희귀종(x11~x49) 0.0135 = 마지막 마을 속도(5레벨의 약 1.7배). 천국이 열리면 지옥은 0.015 → 0.02 (약 1.3배) */
+    rareHv = (() => {
+      for (let k = 11; k <= 49; k++) {
+        RARE_FISH["x" + k] = 0.0135;
+        if (HEAVEN_OPEN) RARE_FISH["d" + k] = 0.02;
+      }
+      if (HEAVEN_OPEN) os.push(SOON_ZONE);
+      return !0;
+    })(),
     fishRow = ([t, e, a, n, i, l, s, o, c, u]) => ({
       id: t,
       zone: e,
@@ -15689,7 +15703,7 @@ Error generating stack: ` +
       rareSp: t in RARE_FISH,
       hint: u,
     }),
-    rs = Qv.map(fishRow);
+    rs = (HEAVEN_OPEN ? [...Qv, ...SOON_FISH] : Qv).map(fishRow);
   var Dn = [
       {
         id: "junk_boot",
@@ -16289,7 +16303,7 @@ Error generating stack: ` +
     /* 낚시 경험치 배율 (2026-12-23): 기본 0.8. 스토리를 다 하기 전에 레벨이 먼저 오르던 레벨만 더 낮춤.
        보통 실력(Perfect 절반)으로 스토리를 끝냈을 때 그 레벨이 80% 안팎 차도록 시뮬레이션으로 맞춘 값 */
     FISH_EXP_LV = { 9: 0.7, 11: 0.7, 13: 0.65, 14: 0.55, 15: 0.7, 17: 0.6, 18: 0.65, 20: 0.7, 21: 0.7, 22: 0.75, 24: 0.75, 26: 0.7, 28: 0.75, 30: 0.65, 35: 0.6, 37: 0.75, 40: 0.75, 45: 0.75, 47: 0.7, 49: 0.7 },
-    fishExpK = (lv) => (lv >= 50 ? 1 : FISH_EXP_LV[lv] ?? 0.8),
+    fishExpK = (lv) => (lv >= MAX_LV ? 1 : lv >= 50 ? 0.75 : FISH_EXP_LV[lv] ?? 0.8),
     titleIcon = (t) =>
       ({
         "초보 낚시꾼": "🎣",
@@ -16308,6 +16322,7 @@ Error generating stack: ` +
         "진수성찬 미식가": "🍳",
         "염라대왕의 손님": "😈",
         "만렙 낚시왕": "🏅",
+        "천상어의 벗": "☁️",
         "왕관 감정사": "💎",
         "장비 장인": "⚒️",
         "신화의 목격자": "🐉",
@@ -16373,10 +16388,11 @@ Error generating stack: ` +
         { id: "진수성찬 미식가", cond: "요리마을 도감 100% 완성", ok: adm || (t.dexRewards ?? []).includes(8), prog: [(t.dexRewards ?? []).includes(8) ? 1 : 0, 1], exp: 0.05, label: "경험치 +5%" },
         { id: "왕관 감정사", cond: "보석마을 도감 100% 완성", ok: adm || (t.dexRewards ?? []).includes(9), prog: [(t.dexRewards ?? []).includes(9) ? 1 : 0, 1], rare: 0.05, label: "대어 확률 +5%" },
         { id: "염라대왕의 손님", cond: "지옥마을 도감 100% 완성", ok: adm || (t.dexRewards ?? []).includes(10), prog: [(t.dexRewards ?? []).includes(10) ? 1 : 0, 1], gauge: 1.5, label: "초록 칸 +1.5" },
+        ...(HEAVEN_OPEN ? [{ id: "천상어의 벗", cond: "천국마을 도감 100% 완성", ok: adm || (t.dexRewards ?? []).includes(11), prog: [(t.dexRewards ?? []).includes(11) ? 1 : 0, 1], sell: 0.05, label: "판매가 +5%" }] : []),
         { id: "신화의 어신", cond: "레벨 30 달성", ok: adm || t.lv >= 30, prog: [Math.min(t.lv, 30), 30], exp: 0.05, rare: 0.02, label: "경험치 +5% · 대어 +2%" },
         /* 레벨 40 칭호 (2026-12-22) */
         { id: "바다의 지배자", cond: "레벨 40 달성", ok: adm || t.lv >= 40, prog: [Math.min(t.lv, 40), 40], rare: 0.04, gauge: 1, label: "대어 확률 +4% · 초록 칸 +1" },
-        { id: "만렙 낚시왕", cond: "레벨 50 달성 (만렙)", ok: adm || t.lv >= 50, prog: [Math.min(t.lv, 50), 50], sell: 0.05, rare: 0.03, label: "판매가 +5% · 대어 +3%" },
+        { id: "만렙 낚시왕", cond: `레벨 ${MAX_LV} 달성 (만렙)`, ok: adm || t.lv >= MAX_LV, prog: [Math.min(t.lv, MAX_LV), MAX_LV], sell: 0.05, rare: 0.03, label: "판매가 +5% · 대어 +3%" },
         /* 스토리 칭호 (2026-12-23): 마을 이야기를 끝내면 받음. 효과 없는 기념 칭호 */
         ...STORY_TITLES.map((nm, k) => {
           let ok = storyChDone(t, k + 1);
@@ -16415,7 +16431,7 @@ Error generating stack: ` +
        (이전 값 5: 0.92, 6: 0.9, 7: 0.88, 8: 0.78, 9: 0.7) */
     /* 2026-12-23 전면 조정: 놓치는 물고기까지 넣어 다시 계산. 하루 470번 던지는 보통 사람 순수익(판매+보스-미끼) = 냇가 2만, 달빛 3만 … 지옥 10만.
        미끼는 냇가부터 모두 1,000. 하루 300마리까지 제값(supplyMul), 보스 코인은 하루 9번(BOSS_COIN_MAX) */
-    ZONE_SELL = { 2: 0.4, 3: 0.4, 4: 0.33, 5: 0.28, 6: 0.28, 7: 0.25, 8: 0.23, 9: 0.19, 10: 0.17, 11: 0.17 /* 천국 임시값 */ },
+    ZONE_SELL = { 2: 0.4, 3: 0.4, 4: 0.33, 5: 0.28, 6: 0.28, 7: 0.25, 8: 0.23, 9: 0.19, 10: 0.17, 11: 0.15 /* 천국: 하루 순수익 지옥의 약 1.09배 */ },
     comboCoin = (t, c) => (earlyCoin(t) ? Math.min(300, c * 10) : Math.min(100, c * 5));
 
   /* ============================================================
@@ -22245,7 +22261,7 @@ Error generating stack: ` +
       [storyOkPop, setStoryOkPop] = H.useState(null) /* 스토리 조건을 채운 순간 뜨는 완료 알림 */,
       /* 수락 팝업에 띄울 스토리: 지금 레벨 차례, 다 했으면 아래 레벨에 남은 것 중 가장 낮은 것 */
       introStory = e && !e.storyIntro && e.story ? (() => {
-        let top = Math.min(50, e.lv ?? 1), c = storyCur(e, storyMainLv(e));
+        let top = Math.min(MAX_LV, e.lv ?? 1), c = storyCur(e, storyMainLv(e));
         if (c) return c;
         for (let L = 1; L < top; L++) { let x = storyCur(e, L); if (x) return x; }
         return null;
@@ -22737,7 +22753,7 @@ Error generating stack: ` +
       /* 예전에 의상으로 받은 칭호(천사·악마·마법사 등)는 표시하지 않음 */
       Pg = e.titleOverride && !isCostumeTitle(e.titleOverride) ? e.titleOverride : null,
       /* 만렙(Lv.50)은 피싱상자까지 남은 양 (1바퀴 = Lv.49→50 필요량) */
-      tb = Math.min(100, (e.exp / gr(e.lv >= 50 ? 49 : e.lv)) * 100),
+      tb = Math.min(100, (e.exp / gr(e.lv >= MAX_LV ? MAX_LV - 1 : e.lv)) * 100),
       eb = e.equip[e.char],
       fn = e.coordiEquip[e.char],
       Ed = fn ? Ta(fn.id, e.char, fn.hat) : void 0,
@@ -22773,11 +22789,11 @@ Error generating stack: ` +
       /* 만렙 Lv.50 (2026-12-21): 그 뒤 경험치는 1레벨 분량(Lv.49→50 필요량)마다 피싱상자 1개
          = 특수 미끼 3 + 도감 미끼 3 + 의상 조각 3. maxLaps = 만렙 뒤 채운 바퀴 수(랭킹용 누적) */
       storyLvHold(v);
-      while (v.lv < 50 && v.exp >= gr(v.lv)) ((v.exp -= gr(v.lv)), (v.lv += 1));
-      if (v.lv >= 50) {
-        v.lv = 50;
-        while (v.exp >= gr(49)) {
-          v.exp -= gr(49);
+      while (v.lv < MAX_LV && v.exp >= gr(v.lv)) ((v.exp -= gr(v.lv)), (v.lv += 1));
+      if (v.lv >= MAX_LV) {
+        v.lv = MAX_LV;
+        while (v.exp >= gr(MAX_LV - 1)) {
+          v.exp -= gr(MAX_LV - 1);
           v.maxLaps = (v.maxLaps ?? 0) + 1;
           v.fishBoxN = (v.fishBoxN ?? 0) + 1;
           v.specialBait = (v.specialBait ?? 0) + 3;
@@ -27033,7 +27049,7 @@ Error generating stack: ` +
     return 2 + Math.max(1, Math.min(UPG_MAX.house, lv ?? 1));
   }
   /* 미끼값을 1,000으로 통일하기 전 마을 미끼값. 스토리 코인·코인 묶음처럼 미끼값에 맞춰 주던 금액을 그대로 지키는 데 씀 */
-  var OLD_BAIT_COIN = { 1: 1000, 2: 2500, 3: 5000, 4: 7000, 5: 11000, 6: 13000, 7: 15000, 8: 16000, 9: 18000, 10: 20000 };
+  var OLD_BAIT_COIN = { 1: 1000, 2: 2500, 3: 5000, 4: 7000, 5: 11000, 6: 13000, 7: 15000, 8: 16000, 9: 18000, 10: 20000, 11: 22000 };
   /* 물고기 공급 (2026-12-23): 하루(밤 12시 기준) 300마리까지 제값, 그 뒤 10마리마다 10%씩 내려가 최대 -80%.
      모든 판매(어망·통발·수족관)에 같이 적용. 저장: sellDay { d, n } */
   const SUPPLY_FULL = 300,
@@ -30092,7 +30108,7 @@ Error generating stack: ` +
       { id: "frame_jewel", name: "다이아 링", cond: "보석마을 신화 다이아귀 낚기", ok: adm || (t?.dex ?? []).includes("w50"), prog: [(t?.dex ?? []).includes("w50") ? 1 : 0, 1] },
       { id: "frame_hell", name: "불꽃 링", cond: "지옥마을 신화 지옥돔 낚기", ok: adm || (t?.dex ?? []).includes("d50"), prog: [(t?.dex ?? []).includes("d50") ? 1 : 0, 1] },
       /* 천국마을 프레임: 마을을 열기 전에는 마스터 목록에만 잠긴 채로 보임 */
-      ...(isAdmin() ? [{ id: "frame_heaven", name: "천국의 문", cond: "천국마을 신화 천상어 낚기", ok: adm || (t?.dex ?? []).includes("x50"), prog: [(t?.dex ?? []).includes("x50") ? 1 : 0, 1] }] : []),
+      ...(isAdmin() || HEAVEN_OPEN ? [{ id: "frame_heaven", name: "천국의 문", cond: "천국마을 신화 천상어 낚기", ok: adm || (t?.dex ?? []).includes("x50"), prog: [(t?.dex ?? []).includes("x50") ? 1 : 0, 1] }] : []),
       { id: "frame_crown", name: "랭킹 왕관", cond: "주간 보스 1~3위 · 매주 월 9시 우편 지급", ok: adm || (!!t?.rankCrown && t?.rankCrownWeek === currentRankWeek()) },
       (() => {
         let x = santaInfo("xmas"),
@@ -32240,16 +32256,81 @@ Error generating stack: ` +
 {"lv": 50, "i": 3, "ch": 10, "c": "피싱상자 1개 받기", "d": {"t": "box", "n": 1}, "l": "\"만렙 너머의 바다도 보고 오너라.\""},
 {"lv": 50, "i": 4, "ch": 10, "c": "칭호 '바다의 지배자' 장착", "d": {"t": "titleIs", "v": "바다의 지배자", "n": 1}, "l": "\"끓는 바다는 멈췄다. 왕관은 네 것이다, 바다의 지배자여. 등대 할아버지가 등대에 불이 켜졌다고 전하라더구나.\""}];
   /* 예전 칭호 이름 → 스토리에 맞춘 새 이름 (2026-12-23). 서버 SQL은 저장 값 글자를 그대로 읽어서 따로 고칠 것 없음 */
+  /* 천국마을 스토리 11장 (2026-12-24). HEAVEN_OPEN 이 켜져야 진행됨. 그 전엔 마스터 스토리 창에 읽기만 */
+  const HV_CH = { n: 11, zone: "천국마을", who: "몽실이", title: "열려 버린 하늘문" },
+    HV_STORY = [
+      {"lv": 50, "i": 1, "id": "s1", "ch": 11, "c": "💬 몽실이 깨우기", "d": {"t": "say", "n": 1}, "l": "\"음냐… 다섯 시간만 더… 어? 문이 왜 열려 있지?!\""},
+      {"lv": 50, "i": 2, "id": "s2", "ch": 11, "c": "뭉게 송사리 5마리", "d": {"t": "fcnt", "f": ["뭉게 송사리"], "n": 5}, "l": "\"큰일 났다! 물고기들이 구름 밑으로 다 새고 있어!\""},
+      {"lv": 50, "i": 3, "id": "s3", "ch": 11, "c": "물고기 40마리", "d": {"t": "catch", "n": 40, "s": 1}, "l": "\"나는 문을 붙잡고 있을게. 너는 물고기를 붙잡아 줘!\""},
+      {"lv": 50, "i": 4, "id": "s4", "ch": 11, "c": "깃털 멸치 + 음표 붕어 각 1마리", "d": {"t": "fall", "f": ["깃털 멸치", "음표 붕어"], "n": 1}, "l": "\"작은 애들은 바람만 불어도 날아가. 얼른!\""},
+      {"lv": 50, "i": 5, "id": "s5", "ch": 11, "c": "콤보 20번 쌓기", "d": {"t": "combo", "n": 20}, "l": "\"끊기지 않게! 끊기면 나 또 잠들어…\""},
+      {"lv": 50, "i": 6, "id": "s6", "ch": 11, "c": "물고기 4번 놓치기", "d": {"t": "miss", "n": 4}, "l": "\"괜찮아. 나는 문도 놓쳤는걸.\""},
+      {"lv": 50, "i": 7, "id": "s7", "ch": 11, "c": "천국마을 구멍 난 양동이 건지기", "d": {"t": "jid", "j": "junk_bucket", "n": 1}, "l": "\"구름을 담아 두던 양동이야. 구멍은… 원래 있었어. 아마도.\""},
+      {"lv": 50, "i": 8, "id": "s8", "ch": 11, "c": "레어 이상 3마리", "d": {"t": "grade", "n": 3}, "l": "\"반짝이는 애들은 멀리 못 갔을 거야.\""},
+      {"lv": 50, "i": 9, "id": "s9", "ch": 11, "c": "낮잠 황어 1마리", "d": {"t": "fcnt", "f": ["낮잠 황어"], "n": 1}, "l": "\"얘는 나랑 제일 친해. 같이 자거든.\""},
+      {"lv": 50, "i": 10, "id": "s10", "ch": 11, "c": "끊기지 않고 Perfect 4번", "d": {"t": "streak", "n": 4}, "l": "\"네 번 연속! 나는 하품을 네 번 연속 했어.\""},
+      {"lv": 51, "i": 1, "id": "s1", "ch": 11, "c": "양떼 망둥어 3마리", "d": {"t": "fcnt", "f": ["양떼 망둥어"], "n": 3, "cap": 15}, "l": "\"한 마리, 두 마리, 세 마리… 쿨… 앗, 세다가 잤다.\""},
+      {"lv": 51, "i": 2, "id": "s2", "ch": 11, "c": "💬 구름이 얇아진 까닭 듣기", "d": {"t": "say", "n": 1}, "l": "\"물고기가 없으면 구름도 폭신하지 않아. 내 침대도 납작해졌어.\""},
+      {"lv": 51, "i": 3, "id": "s3", "ch": 11, "c": "솜이불 가자미 3마리", "d": {"t": "fcnt", "f": ["솜이불 가자미"], "n": 3, "cap": 15}, "l": "\"내 이불이 헤엄쳐 갔어! 저거 진짜 내 이불이야!\""},
+      {"lv": 51, "i": 4, "id": "s4", "ch": 11, "c": "통발 수확 3번", "d": {"t": "tr", "n": 3, "s": 1}, "l": "\"통발은 네가 자는 동안에도 일한다며? 존경스러워.\""},
+      {"lv": 51, "i": 5, "id": "s5", "ch": 11, "c": "하프 새치 270cm 이상", "d": {"t": "fcm", "f": ["하프 새치"], "n": 270}, "l": "\"큰 하프일수록 자장가가 깊게 울려.\""},
+      {"lv": 51, "i": 6, "id": "s6", "ch": 11, "c": "천국마을 잡동사니 3개 낚기", "d": {"t": "junk", "n": 3, "cap": 15}, "l": "\"구름 밑에 숨겨 둔 거… 아니, 떨어진 거야.\""},
+      {"lv": 51, "i": 7, "id": "s7", "ch": 11, "c": "물고기 4번 놓치기", "d": {"t": "miss", "n": 4}, "l": "\"구름은 원래 손에 안 잡혀. 물고기도 그래.\""},
+      {"lv": 51, "i": 8, "id": "s8", "ch": 11, "c": "핫타임 마을에서 5마리", "d": {"t": "hot", "n": 5}, "l": "\"이상해. 어디선가 따뜻한 김이 올라와.\""},
+      {"lv": 51, "i": 9, "id": "s9", "ch": 11, "c": "햇무리 송어 1마리", "d": {"t": "fcnt", "f": ["햇무리 송어"], "n": 1}, "l": "\"햇무리가 뜨면 비가 온대. 우산 챙겼어?\""},
+      {"lv": 51, "i": 10, "id": "s10", "ch": 11, "c": "물고기 30마리", "d": {"t": "catch", "n": 30}, "l": "\"구름이 조금 폭신해졌다! 딱 한 번만 누워 볼까…\""},
+      {"lv": 52, "i": 1, "id": "s1", "ch": 11, "c": "편지 가오리 1마리", "d": {"t": "fcnt", "f": ["편지 가오리"], "n": 1}, "l": "\"가오리가 편지를 물고 왔어. 탄 냄새가 나는데?\""},
+      {"lv": 52, "i": 2, "id": "s2", "ch": 11, "c": "💬 염라대왕의 편지 읽기", "d": {"t": "say", "n": 1}, "l": "\"'요즘 내 찻물 김이 위로 잘 빠지더군. 고맙다.' …고맙다고?\""},
+      {"lv": 52, "i": 3, "id": "s3", "ch": 11, "c": "황금열쇠 청새치 (에픽)", "d": {"t": "fcnt", "f": ["황금열쇠 청새치"], "n": 1}, "l": "\"문 열쇠를 삼킨 게 얘였어! 배고팠나 봐.\""},
+      {"lv": 52, "i": 4, "id": "s4", "ch": 11, "c": "보스 상급 1번 또는 중급 2번 처치", "d": {"t": "boss", "n": 2, "s": 1, "w": 1}, "l": "\"대마왕 아저씨가 구름을 밟고 뛰어놀아. 내려오라고 해 줘!\""},
+      {"lv": 52, "i": 5, "id": "s5", "ch": 11, "c": "끊기지 않고 Perfect 5번", "d": {"t": "streak", "n": 5}, "l": "\"열쇠를 돌리려면 손이 떨리면 안 돼. 다섯 번!\""},
+      {"lv": 52, "i": 6, "id": "s6", "ch": 11, "c": "물고기 5번 놓치기", "d": {"t": "miss", "n": 5}, "l": "\"다섯 번이면 나보다 적어. 나는 아침마다 알람을 놓쳐.\""},
+      {"lv": 52, "i": 7, "id": "s7", "ch": 11, "c": "천국마을 병 편지 건지기", "d": {"t": "jid", "j": "junk_bottle", "n": 1}, "l": "\"답장을 넣을 병이 필요했는데 딱 왔네.\""},
+      {"lv": 52, "i": 8, "id": "s8", "ch": 11, "c": "레어 이상 4마리", "d": {"t": "grade", "n": 4}, "l": "\"염라대왕님께 보낼 선물은 예쁜 걸로.\""},
+      {"lv": 52, "i": 9, "id": "s9", "ch": 11, "c": "우산 해파리 1마리", "d": {"t": "fcnt", "f": ["우산 해파리"], "n": 1}, "l": "\"김 때문에 자꾸 비가 와. 우산 좀 빌리자.\""},
+      {"lv": 52, "i": 10, "id": "s10", "ch": 11, "c": "Perfect 25회", "d": {"t": "pf", "n": 25, "s": 1}, "l": "\"답장 다 썼어! '찻물은 뚜껑 덮고 끓여 주세요.'\""},
+      {"lv": 53, "i": 1, "id": "s1", "ch": 11, "c": "천국문 가오리 (에픽)", "d": {"t": "fcnt", "f": ["천국문 가오리"], "n": 1}, "l": "\"문을 등에 진 가오리야. 이 애가 오면 문을 고칠 수 있어.\""},
+      {"lv": 53, "i": 2, "id": "s2", "ch": 11, "c": "💬 몽실이의 고백 듣기", "d": {"t": "say", "n": 1}, "l": "\"사실 문이 덜컹거리는 소리 들었어. 졸려서 못 들은 척했어. 미안해.\""},
+      {"lv": 53, "i": 3, "id": "s3", "ch": 11, "c": "천국마을 도감 45종", "d": {"t": "zdex", "z": 11, "n": 45}, "l": "\"다들 돌아왔는지 이름을 불러 볼게. 대답해 줘!\""},
+      {"lv": 53, "i": 4, "id": "s4", "ch": 11, "c": "끊기지 않고 Perfect 5번", "d": {"t": "streak", "n": 5}, "l": "\"이번엔 나도 안 잘게. 다섯 번 똑똑히 볼 거야.\""},
+      {"lv": 53, "i": 5, "id": "s5", "ch": 11, "c": "구름열차 장어 (에픽)", "d": {"t": "fcnt", "f": ["구름열차 장어"], "n": 1}, "l": "\"막차가 왔다! 멀리 간 애들을 태워 올 거야.\""},
+      {"lv": 53, "i": 6, "id": "s6", "ch": 11, "c": "물고기 5번 놓치기", "d": {"t": "miss", "n": 5}, "l": "\"실수해도 다시 하면 된다고, 너한테 배웠어.\""},
+      {"lv": 53, "i": 7, "id": "s7", "ch": 11, "c": "핫타임 마을에서 5마리", "d": {"t": "hot", "n": 5}, "l": "\"남은 김을 다 모으면 구름빵을 찔 수 있어.\""},
+      {"lv": 53, "i": 8, "id": "s8", "ch": 11, "c": "천국마을 황금 보물상자 건지기", "d": {"t": "jid", "j": "junk_gold", "n": 1}, "l": "\"구름빵을 담을 상자야. 염라대왕님 몫도 남겼어.\""},
+      {"lv": 53, "i": 9, "id": "s9", "ch": 11, "c": "레어 이상 4마리", "d": {"t": "grade", "n": 4}, "l": "\"잔치에는 손님이 많아야지.\""},
+      {"lv": 53, "i": 10, "id": "s10", "ch": 11, "c": "봉황 아로와나 (에픽)", "d": {"t": "fcnt", "f": ["봉황 아로와나"], "n": 1}, "l": "\"봉황이 오면 좋은 일이 생긴대. 벌써 생긴 것 같아.\""},
+      {"lv": 54, "i": 1, "id": "s1", "ch": 11, "c": "💬 구름 위에서 차 마시기", "d": {"t": "say", "n": 1}, "l": "\"염라대왕님이 차를 보내셨어. 이번엔 안 뜨거워.\""},
+      {"lv": 54, "i": 2, "id": "s2", "ch": 11, "c": "하늘섬 고래 (전설)", "d": {"t": "fcnt", "f": ["하늘섬 고래"], "n": 1}, "l": "\"고래 등에 올라타면 문 꼭대기까지 갈 수 있어!\""},
+      {"lv": 54, "i": 3, "id": "s3", "ch": 11, "c": "물고기 5번 놓치기", "d": {"t": "miss", "n": 5}, "l": "\"떨려? 나도. 그래서 하나도 안 졸려.\""},
+      {"lv": 54, "i": 4, "id": "s4", "ch": 11, "c": "보스 상급 1번 또는 중급 2번 처치", "d": {"t": "boss", "n": 2, "s": 1, "w": 1}, "l": "\"대마왕 아저씨, 문 닫게 꼬리 좀 치워 주세요!\""},
+      {"lv": 54, "i": 5, "id": "s5", "ch": 11, "c": "태양마차 참치 (전설)", "d": {"t": "fcnt", "f": ["태양마차 참치"], "n": 1}, "l": "\"해를 끄는 참치야. 문을 비춰 줄 거야.\""},
+      {"lv": 54, "i": 6, "id": "s6", "ch": 11, "c": "끊기지 않고 Perfect 5번", "d": {"t": "streak", "n": 5}, "l": "\"문에 못 다섯 개. 하나도 삐뚤면 안 돼!\""},
+      {"lv": 54, "i": 7, "id": "s7", "ch": 11, "c": "물고기 30마리", "d": {"t": "catch", "n": 30}, "l": "\"마지막 줄이야. 서른 마리, 전부 집으로!\""},
+      {"lv": 54, "i": 8, "id": "s8", "ch": 11, "c": "천국마을 녹슨 닻 건지기", "d": {"t": "jid", "j": "junk_anchor", "n": 1}, "l": "\"문이 또 날아가지 않게 닻을 달자.\""},
+      {"lv": 54, "i": 9, "id": "s9", "ch": 11, "c": "승천 용어 (전설)", "d": {"t": "fcnt", "f": ["승천 용어"], "n": 1}, "l": "\"용이 하늘로 올라가면 문이 닫히기 시작해.\""},
+      {"lv": 54, "i": 10, "id": "s10", "ch": 11, "c": "천상어 (신화)", "d": {"t": "fcnt", "f": ["천상어"], "n": 1}, "l": "\"천상어다! 문이 닫혔어. 저기 봐, 아래에 등대 불빛이 보여. 네가 처음 켠 불이지?\""},
+      {"lv": 55, "i": 1, "id": "s1", "ch": 11, "c": "마을 10곳 도감 100%", "d": {"t": "zfull", "n": 10}, "l": "\"모든 바다의 물고기를 아는 사람은 처음 봐.\""},
+      {"lv": 55, "i": 2, "id": "s2", "ch": 11, "c": "마을 11곳 도감 100%", "d": {"t": "zfull", "n": 11}, "l": "\"하늘까지 다 채웠네. 이제 문지기는 우리 둘이야.\""},
+      {"lv": 55, "i": 3, "id": "s3", "ch": 11, "c": "피싱상자 1개 받기", "d": {"t": "box", "n": 1}, "l": "\"나는 낮잠 잘게. 이번엔 문 꼭 닫고!\""},
+    ];
+  if (HEAVEN_OPEN) {
+    /* 지옥 이야기는 Lv.49 지옥돔 → 칭호 '바다의 지배자' 장착으로 끝나고, Lv.50 에 있던 도감·피싱상자는 Lv.55 천국 이야기로 옮김 */
+    let rest = STORY.filter((x) => x.lv < 50),
+      n49 = rest.filter((x) => x.lv === 49).length,
+      end = STORY.filter((x) => x.lv === 50 && (x.i === 1 || x.i === 4)).map((x, k) => ({ ...x, lv: 49, i: n49 + k + 1, id: `h${k + 1}` }));
+    STORY.splice(0, STORY.length, ...rest, ...end, ...HV_STORY);
+    STORY_CH.push(HV_CH);
+  }
   var TITLE_RENAME = {"우주 정복자": "우주 탐험대장", "유령 퇴치사": "도깨비 친구", "토이 마스터": "태엽 장인", "미식가": "진수성찬 미식가", "보석 감정사": "왕관 감정사", "지옥 탈출러": "염라대왕의 손님"},
     /* 마을 이야기(장)를 끝내면 받는 칭호, 1장~10장 */
-    STORY_TITLES = ["등대 불 지킴이", "냇가 보물사냥꾼", "꿈 편지 배달부", "크라켄의 친구", "꿀떡이 구조대", "등불 지킴이", "태엽 축제 영웅", "진수성찬 챔피언", "왕관 수호자", "끓는 바다 해결사"];
+    STORY_TITLES = ["등대 불 지킴이", "냇가 보물사냥꾼", "꿈 편지 배달부", "크라켄의 친구", "꿀떡이 구조대", "등불 지킴이", "태엽 축제 영웅", "진수성찬 챔피언", "왕관 수호자", "끓는 바다 해결사", ...(HEAVEN_OPEN ? ["하늘문 지킴이"] : [])];
   function storyChDone(v, ch) {
     let last = STORY.filter((x) => x.ch === ch).pop();
     return !!last && (v?.story?.done ?? []).includes(storyKey(last));
   }
-  const zoneBg = (z) => `assets/bg-${["chobo", "jaeyong", "hayoung", "yeri", "space", "ghost", "toy", "food", "jewel", "hell"][z - 1] ?? "chobo"}.webp`,
-    STORY_NPC = ["lighthouse", "yeoul", "starpost", "captain", "luna", "kkambak", "toto", "chef", "banjjak", "yeomra"],
-    STORY_WHO = ["등대지기 할아버지", "여울", "별배달부", "고래수염 선장", "루나", "깜빡이", "토토 아저씨", "냄비 셰프", "반짝 할머니", "염라대왕"],
+  const zoneBg = (z) => `assets/bg-${["chobo", "jaeyong", "hayoung", "yeri", "space", "ghost", "toy", "food", "jewel", "hell", "heaven"][z - 1] ?? "chobo"}.webp`,
+    STORY_NPC = ["lighthouse", "yeoul", "starpost", "captain", "luna", "kkambak", "toto", "chef", "banjjak", "yeomra", "mongsil"],
+    STORY_WHO = ["등대지기 할아버지", "여울", "별배달부", "고래수염 선장", "루나", "깜빡이", "토토 아저씨", "냄비 셰프", "반짝 할머니", "염라대왕", "몽실이"],
     STORY_SHARE = { 2: [0.4, 0.6], 3: [0.25, 0.3, 0.45], 4: [0.15, 0.2, 0.25, 0.4] },
     /* 순서보다 난이도로 나눠야 하는 레벨 (미끼 써 보기는 적게, 도감 20종·에픽·전설은 많이) */
     STORY_SHARE_LV = { 5: [0.16, 0.06, 0.16, 0.06, 0.2, 0.2, 0.16], 6: [0.1, 0.2, 0.24, 0.22, 0.24], 7: [0.14, 0.18, 0.24, 0.22, 0.22], 8: [0.2, 0.16, 0.08, 0.2, 0.36], 9: [0.07, 0.14, 0.2, 0.13, 0.07, 0.14, 0.25] },
@@ -32282,7 +32363,7 @@ Error generating stack: ` +
   /* 끊기지 않고 Perfect N번: 그 스토리 차례에 그 마을에서 이어진 수. Perfect 가 아니면 0부터, 다 채우면 그대로 둠 */
   function storyStreakTick(v, perf) {
     if (!v?.story) return;
-    for (let L = 1; L <= Math.min(50, v.lv ?? 1); L++) {
+    for (let L = 1; L <= Math.min(MAX_LV, v.lv ?? 1); L++) {
       let s = storyCur(v, L);
       if (!s || s.d.t !== "streak" || s.ch !== (v.zone ?? 1) || storyOk(v, s)) continue;
       v.story.sk = { ...(v.story.sk ?? {}), [storyKey(s)]: perf ? storyVal(v, s) + 1 : 0 };
@@ -32331,7 +32412,7 @@ Error generating stack: ` +
      차례가 되면 남은 횟수만큼 통발에 바로 들어와 있고, 그 수확은 기본 통발·다른 마을 미끼여도 셈 */
   function storyTrFirst(v) {
     if (!v?.story?.s1) return null;
-    for (let L = TRAP_LV; L <= Math.min(50, v.lv ?? 1); L++) {
+    for (let L = TRAP_LV; L <= Math.min(MAX_LV, v.lv ?? 1); L++) {
       let c = storyCur(v, L);
       if (c && c.d.t === "tr" && v.story.s1[storyKey(c)] && !storyOk(v, c)) return c;
     }
@@ -32348,7 +32429,7 @@ Error generating stack: ` +
     if (!v?.story) return !1;
     if (trapFirstDue(v)) v.trap = { ...v.trap, at: trapNow(v.trap) - trapFirstDue(v) * TRAP_STEP };
     let first = !v.story.s1, ch = !1, s1 = { ...(v.story.s1 ?? {}) };
-    for (let L = 1; L <= Math.min(50, v.lv ?? 1); L++) {
+    for (let L = 1; L <= Math.min(MAX_LV, v.lv ?? 1); L++) {
       let c = storyCur(v, L), k;
       if (!c) continue;
       k = storyKey(c);
@@ -32371,7 +32452,7 @@ Error generating stack: ` +
   /* 이번에 미리 받을 미끼 안내 글 (없으면 "") */
   const storyGiftMsg = (v) => {
     if (trapFirstDue(v)) return `통발에 ${trapFirstDue(v)}개 들어왔어요! 수확해 보세요`;
-    for (let L = 1; L <= Math.min(50, v?.lv ?? 1); L++) {
+    for (let L = 1; L <= Math.min(MAX_LV, v?.lv ?? 1); L++) {
       let c = storyCur(v, L), g = c?.d.g;
       if (c && g && storyGiftDue(v, c)) return g.bg ? "👑 보스 게이지를 가득 채웠어요!" : `🎁 스토리 선물! ${[g.sp && `특수 미끼 ${g.sp}개`, g.dx && `도감 미끼 ${g.dx}개`].filter(Boolean).join(" · ")}를 받았어요`;
     }
@@ -32380,7 +32461,7 @@ Error generating stack: ` +
   const storyStartNeed = (v) => {
     if (!v?.story) return !1;
     if (!v.story.s1 || trapFirstDue(v)) return !0;
-    for (let L = 1; L <= Math.min(50, v.lv ?? 1); L++) { let c = storyCur(v, L); if (c && ((STORY_CNT.includes(c.d.t) && !v.story.s1[storyKey(c)]) || storyGiftDue(v, c))) return !0; }
+    for (let L = 1; L <= Math.min(MAX_LV, v.lv ?? 1); L++) { let c = storyCur(v, L); if (c && ((STORY_CNT.includes(c.d.t) && !v.story.s1[storyKey(c)]) || storyGiftDue(v, c))) return !0; }
     return !1;
   };
   function storyVal(v, s) {
@@ -32414,7 +32495,7 @@ Error generating stack: ` +
       case "zdex": return (v.dex ?? []).filter((id) => rs.find((f) => f.id === id)?.zone === d.z).length;
       case "zfull": {
         let n = 0;
-        for (let z = 1; z <= 10; z++) {
+        for (let z = 1; z <= zoneMax(); z++) {
           let all = rs.filter((f) => f.zone === z);
           if (all.length && all.every((f) => (v.dex ?? []).includes(f.id))) n++;
         }
@@ -32470,7 +32551,7 @@ Error generating stack: ` +
   /* 보여 줄 레벨 (2026-12-23): 지금 레벨과 같은 마을(장) 안에서 안 끝낸 가장 낮은 레벨부터.
      마을이 바뀌면 새 마을 스토리가 먼저 — 앞 마을에 남은 것은 스토리 창 위쪽 '밀린 스토리' */
   const storyMainLv = (v) => {
-    let T = storyTut(v), lv = Math.min(50, v?.lv ?? 1);
+    let T = storyTut(v), lv = Math.min(MAX_LV, v?.lv ?? 1);
     if (T || !v?.story) return T || lv;
     let ch = storyOfLv(lv)[0]?.ch;
     for (let L = 1; L < lv; L++) if (storyOfLv(L)[0]?.ch === ch && storyCur(v, L)) return L;
@@ -32530,12 +32611,12 @@ Error generating stack: ` +
       if (!storyLast(s)) return null;
       if (s.lv <= 3) return { label: `${BAIT[1].name} +10`, give: (v) => (v.baits = { ...v.baits, 1: baitOf(v, 1) + 10 }) };
       if (s.lv === 4) return { label: `의상 조각 +2 · ${BAIT[2].name} +25`, give: (v) => ((v.pieces = (v.pieces ?? 0) + 2), (v.baits = { ...v.baits, 1: baitOf(v, 1) + 25 })) };
-      if (s.lv % 5 === 4 || s.lv === 50) return { label: `의상 조각 +${s.lv >= 30 ? 3 : 2}`, give: (v) => (v.pieces = (v.pieces ?? 0) + (s.lv >= 30 ? 3 : 2)) };
+      if (s.lv % 5 === 4 || s.lv === MAX_LV) return { label: `의상 조각 +${s.lv >= 30 ? 3 : 2}`, give: (v) => (v.pieces = (v.pieces ?? 0) + (s.lv >= 30 ? 3 : 2)) };
       if (s.lv < 10) return { label: `${BAIT[topZone(s.lv)]?.name ?? "미끼"} +25`, give: (v) => (v.baits = { ...v.baits, 1: baitOf(v, 1) + 25 }) }; /* 미끼값이 내려 10 → 25 (2026-12-23) */
       let n = s.lv >= 30 ? 3 : 2;
       return { label: `특수 미끼 +${n}`, give: (v) => (v.specialBait = (v.specialBait ?? 0) + n) };
     },
-    storyClaimList = (v) => { let out = []; for (let L = 1; L <= Math.min(50, v?.lv ?? 1); L++) { let c = storyCur(v, L); if (c && storyOk(v, c)) out.push(c); } return out; },
+    storyClaimList = (v) => { let out = []; for (let L = 1; L <= Math.min(MAX_LV, v?.lv ?? 1); L++) { let c = storyCur(v, L); if (c && storyOk(v, c)) out.push(c); } return out; },
     storyClaimN = (v) => (v?.story ? storyClaimList(v).length : 0),
     storyLine = (v, s) => {
       let t = s.l ?? (v.char === s.o ? s.a : s.b);
@@ -32547,7 +32628,7 @@ Error generating stack: ` +
   function storyFishP() {
     if (_stP) return _stP;
     _stP = { p: {}, e: {} };
-    for (let z = 1; z <= 10; z++) {
+    for (let z = 1; z <= zoneMax(); z++) {
       let L = rs.filter((f) => f.zone === z),
         gs = Xf.map((g, i) => ({ w: [45, 22, 13, 6, 3, 0.2][i] /* = GRADE_ODDS.base */, l: L.filter((f) => f.grade === g) })).filter((x) => x.l.length),
         tw = gs.reduce((a, x) => a + x.w, 0);
@@ -32570,7 +32651,7 @@ Error generating stack: ` +
   function storyPityList(v) {
     let out = [];
     if (!v?.story) return out;
-    for (let L = 1; L <= Math.min(50, v.lv ?? 1); L++) {
+    for (let L = 1; L <= Math.min(MAX_LV, v.lv ?? 1); L++) {
       let s = storyCur(v, L);
       if (s && s.ch === v.zone && (["fcnt", "fany", "fcm", "fall", "fsum", "jid"].includes(s.d.t) || ((L <= 4 || s.d.cap) && s.d.t === "junk")) && !storyOk(v, s)) out.push(s);
     }
@@ -32601,7 +32682,7 @@ Error generating stack: ` +
   }
   function storyBoostList(v) {
     let out = [], P = storyFishP();
-    for (let L = 1; L <= Math.min(50, v?.lv ?? 1); L++) {
+    for (let L = 1; L <= Math.min(MAX_LV, v?.lv ?? 1); L++) {
       let s = storyCur(v, L);
       if (!s || storyOk(v, s) || !["fcnt", "fcm", "fall", "fany", "fsum"].includes(s.d.t)) continue;
       let T = (s.d.cap ? s.d.cap * 0.75 : storyAimCasts(L)) * ST_FISH_PER_CAST,
@@ -32634,7 +32715,7 @@ Error generating stack: ` +
   const ST_FISHING = ["catch", "fcnt", "fcm", "fall", "fany", "fsum", "pf", "junk", "combo", "big", "zdex", "zfull", "miss", "streak", "grade", "hot", "jid", "useb"];
   function storyHintLines(v, fishOnly) {
     if (!v?.story) return [];
-    let out = [], top = Math.min(50, v.lv ?? 1),
+    let out = [], top = Math.min(MAX_LV, v.lv ?? 1),
       txt = (s, pre) => {
         let t = `${pre} ${s.c.replace(/ \((열린 뒤|져도 돼요)\)$/, "")}`, val = storyVal(v, s), g = storyGoal(s);
         if (s.d.t === "fcm") t += ` (${val >= g ? 1 : 0}/1)`; /* 크기(cm)를 19/20 으로 쓰면 마릿수로 보여서 0/1 (2026-12-23) */
@@ -32674,11 +32755,11 @@ Error generating stack: ` +
   function storyGiveExp(v, M) {
     v.exp += M;
     storyLvHold(v);
-      while (v.lv < 50 && v.exp >= gr(v.lv)) ((v.exp -= gr(v.lv)), (v.lv += 1));
-    if (v.lv >= 50) {
-      v.lv = 50;
-      while (v.exp >= gr(49)) {
-        v.exp -= gr(49);
+      while (v.lv < MAX_LV && v.exp >= gr(v.lv)) ((v.exp -= gr(v.lv)), (v.lv += 1));
+    if (v.lv >= MAX_LV) {
+      v.lv = MAX_LV;
+      while (v.exp >= gr(MAX_LV - 1)) {
+        v.exp -= gr(MAX_LV - 1);
         v.maxLaps = (v.maxLaps ?? 0) + 1;
         v.fishBoxN = (v.fishBoxN ?? 0) + 1;
         v.specialBait = (v.specialBait ?? 0) + 3;
@@ -32690,9 +32771,13 @@ Error generating stack: ` +
   /* 스토리 162 → 272개 (2026-12-23), 저장마다 한 번: 예전 스토리를 다 끝낸 레벨은 새 스토리도 끝난 것으로(보상 두 번 방지).
      하던 보스 스토리는 이미 잡은 수를 새 횟수에 그대로 쳐줌 */
   function storyMig2(v) {
+    /* 천국마을이 열리며 자리를 옮긴 Lv.50 스토리: 이미 한 것은 옮긴 자리에서도 끝난 것으로 */
+    if (HEAVEN_OPEN && v.story.done)
+      for (let [a, b] of [["50-1", "49-h1"], ["50-2", "55-s1"], ["50-3", "55-s3"], ["50-4", "49-h2"]])
+        if (v.story.done.includes(a) && !v.story.done.includes(b)) v.story.done = [...v.story.done, b];
     if (v.story.v2) return;
     let done = new Set(v.story.done ?? []);
-    for (let L = 1; L <= 50; L++) {
+    for (let L = 1; L <= MAX_LV; L++) {
       let all = storyOfLv(L), isNew = (s) => String(s.id ?? "").startsWith("n");
       if (all.some(isNew) && all.every((s) => isNew(s) || done.has(storyKey(s)))) all.forEach((s) => done.add(storyKey(s)));
       for (let s of all) {
@@ -32769,7 +32854,7 @@ Error generating stack: ` +
     if (!v.story) v.story = { done: [], b: {} };
     if (!v.story.b) v.story.b = {};
     let snap = null;
-    for (let L = 1; L <= Math.min(50, v.lv ?? 1); L++) if (!v.story.b[L]) v.story.b[L] = snap ??= storySnap(v);
+    for (let L = 1; L <= Math.min(MAX_LV, v.lv ?? 1); L++) if (!v.story.b[L]) v.story.b[L] = snap ??= storySnap(v);
     storyMig2(v);
     storyMig3(v);
     storyMig4(v);
@@ -32779,7 +32864,7 @@ Error generating stack: ` +
     storyMig8(v);
     return v;
   }
-  const storyBaseMissing = (v) => { for (let L = 1; L <= Math.min(50, v?.lv ?? 1); L++) if (!v?.story?.b?.[L]) return !0; return !1; };
+  const storyBaseMissing = (v) => { for (let L = 1; L <= Math.min(MAX_LV, v?.lv ?? 1); L++) if (!v?.story?.b?.[L]) return !0; return !1; };
   /* 완료 글자: 스토리 창과 같은 번호 + "물고기 30마리 완료!" (알림·보상 팝업 공용) */
   function StoryDoneTxt({ s, size, sub }) {
     let lh = Math.round(size * 1.35);
@@ -32839,7 +32924,7 @@ Error generating stack: ` +
       lineS = cur ?? storyOfLv(lv)[storyOfLv(lv).length - 1],
       old = [] /* 앞 마을에 남은 것 */,
       upper = [] /* 보여 주는 레벨보다 위, 지금 레벨까지 (막혀도 먼저 할 수 있게) */;
-    for (let L = 1; L <= Math.min(50, t.lv ?? 1); L++) { let c = L === lv ? null : storyCur(t, L); if (c) (L < lv ? old : upper).push(c); }
+    for (let L = 1; L <= Math.min(MAX_LV, t.lv ?? 1); L++) { let c = L === lv ? null : storyCur(t, L); if (c) (L < lv ? old : upper).push(c); }
     let foldList = (rows, open, setOpen, name) => rows.length > 0 && r.jsxs("div", { className: "flex flex-col gap-2", children: [
       r.jsxs("button", { type: "button", onClick: () => setOpen((o) => !o), className: "flex items-center justify-between rounded-2xl", style: { minHeight: 0, padding: "9px 12px", background: "#fff1d6", border: "1px solid #f0d29a", color: "#9a5b10", fontWeight: 900, fontSize: 13 }, children: [
         `${open ? "▲" : "▼"} ${name} ${rows.length}개`,
@@ -32869,7 +32954,7 @@ Error generating stack: ` +
     };
     let list = storyOfLv(lv),
       firstOpen = list.findIndex((x) => !storyDone(t, x)),
-      nextLv = lv < 50 ? lv + 1 : null,
+      nextLv = lv < MAX_LV ? lv + 1 : null,
       pastCh = STORY_CH.filter((c) => c.n < ch);
     return r.jsxs("div", {
       className: "flex flex-col gap-2.5",
@@ -32879,7 +32964,7 @@ Error generating stack: ` +
           className: "relative overflow-hidden rounded-2xl",
           style: { height: 92, border: "2px solid #e8c88a", background: "#2a3c5e" },
           children: [
-            r.jsx("img", { src: zoneBg(Math.min(10, ch)), alt: "", style: { position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", objectPosition: "50% 62%" } }) /* 물 부분 */,
+            r.jsx("img", { src: zoneBg(ch), alt: "", style: { position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", objectPosition: "50% 62%" } }) /* 물 부분 */,
             r.jsx("div", { style: { position: "absolute", inset: 0, background: "linear-gradient(180deg,rgba(20,30,55,0) 30%,rgba(20,30,55,.78) 100%)" } }),
             r.jsxs("div", {
               style: { position: "absolute", left: 12, bottom: 9, color: "#fff" },
@@ -32923,6 +33008,15 @@ Error generating stack: ` +
         foldList(upper, openUp, setOpenUp, "다음 레벨 스토리"),
         nextLv && !upper.length && r.jsxs("div", { className: "flex items-center gap-2.5 rounded-2xl", style: { padding: "10px 12px", background: "rgba(42,60,94,.06)", border: "1px dashed #c9bda4", color: "#8a7a5c", fontSize: 13, fontWeight: 800 }, children: [
           r.jsx("span", { children: "🔒" }), `${nextLv <= (t.lv ?? 1) ? "이 스토리를 끝내면 열려요" : `Lv.${nextLv}에 열려요`} · 스토리 ${storyOfLv(nextLv).length}개`,
+        ] }),
+        /* 마스터 미리보기: 아직 안 연 천국마을 이야기 (읽기만, 저장·보상 없음) */
+        !HEAVEN_OPEN && isAdmin() && r.jsxs("details", { className: "rounded-2xl bg-white", style: { padding: "10px 12px", border: "1px solid #eadfc8" }, children: [
+          r.jsx("summary", { style: { fontWeight: 900, fontSize: 13, color: "#6b5a3c", cursor: "pointer" }, children: `👀 ${HV_CH.n}장 ${HV_CH.zone} 「${HV_CH.title}」 미리보기` }),
+          HV_STORY.map((x) => r.jsxs("div", { style: { marginTop: 8 }, children: [
+            x.i === 1 && r.jsx("div", { style: { fontSize: 13, fontWeight: 900, color: "#2a3c5e", margin: "12px 0 4px" }, children: `Lv.${x.lv}` }),
+            r.jsx("div", { style: { fontSize: 12.5, fontWeight: 800, color: "#2a3c5e", wordBreak: "keep-all" }, children: `${x.i}. ${x.c}` }),
+            r.jsx("div", { style: { fontSize: 12, color: "#6b5a3c", lineHeight: 1.5, wordBreak: "keep-all" }, children: x.l }),
+          ] }, storyKey(x))),
         ] }),
         pastCh.length > 0 && r.jsxs("div", { className: "flex flex-col gap-2", children: [
           r.jsx("button", { type: "button", onClick: () => setOpenPast((o) => !o), className: "rounded-2xl text-left", style: { minHeight: 0, padding: "9px 12px", background: "#f4efe4", border: "1px solid #e3d8c2", color: "#6b5a3c", fontWeight: 900, fontSize: 13 }, children: `${openPast ? "▲" : "▼"} 지나온 이야기 (${pastCh.length}장)` }),
@@ -34724,6 +34818,7 @@ Error generating stack: ` +
   /* 아직 안 연 마을(천국마을)을 마스터 계정에만 끼워 넣음. 서 있는 마을이 이 마을이어도 저장에는 원래 마을로 남김
      → 다른 사람이 보는 마스터 프로필·스토브 앱(같은 저장)에 천국마을이 새지 않음 */
   function openSoonZones() {
+    if (HEAVEN_OPEN) od[SOON_ZONE.id] = bgHeaven;
     if (!isAdmin() || os.includes(SOON_ZONE)) return;
     os.push(SOON_ZONE);
     rs.push(...SOON_FISH.map(fishRow));
