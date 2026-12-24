@@ -23527,11 +23527,11 @@ Error generating stack: ` +
         }
         return (Yr(Z, v.exp), Z);
       }),
-        /* 전설·신화 잡으면 전체채팅 공지 (전설 노랑 · 신화 빨강, 색은 채팅 화면에서 '신화 [' 로 구분) */
-        !visit && (v.grade === "전설" || v.grade === "신화") &&
+        /* 전체채팅 공지: 신화는 매번, 전설은 그 종류를 처음 잡았을 때만 (채팅 도배 방지, 2026-12-24). 전설 노랑 · 신화 빨강, 색은 채팅 화면에서 '신화 [' 로 구분 */
+        !visit && (v.grade === "신화" || (v.grade === "전설" && !(e.dex ?? []).includes(v.id))) &&
           (() => {
             let nick = window.FOnline?.profile?.nickname || "낚시꾼",
-              msg = `🎉 ${nick}님이 ${v.grade} [${v.name}] (${yt}cm)${jo(v.name, "을", "를").slice(v.name.length)} 낚았습니다!`;
+              msg = `🎉 ${nick}님이 ${v.grade} [${v.name}] (${yt}cm)${jo(v.name, "을", "를").slice(v.name.length)} ${(e.dex ?? []).includes(v.id) ? "" : "처음 "}낚았습니다!`;
             if (window.FOnline?.sendGlobalChat && !window.FOnline?.isGuest) {
               window.FOnline.sendGlobalChat(msg).then(() => window.dispatchEvent(new Event("fup-chat-refresh"))).catch(() => {});
             } else {
