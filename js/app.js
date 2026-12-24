@@ -18446,7 +18446,7 @@ Error generating stack: ` +
         particle: "assets/wing/particle_bubble.webp",
         ready: !0,
       },
-      /* 2026-12-24 새 효과: mst = 마스터 계정에만 보임. 모두에게 열 때는 mst 줄만 지우면 됨 */
+      /* 2026-12-24 새 효과. mst: !0 을 넣으면 마스터 계정에만 보임. ready: !1 은 상점에 "준비 중"으로만 보임 */
       {
         id: "fx_trail_note",
         cat: "trail",
@@ -18459,7 +18459,6 @@ Error generating stack: ` +
         hop: !0,
         splash: "assets/fx/splash_note.webp",
         ready: !0,
-        mst: !0,
       },
       {
         id: "fx_trail_bolt",
@@ -18473,7 +18472,6 @@ Error generating stack: ` +
         flash: !0,
         splash: "assets/fx/splash_bolt.webp",
         ready: !0,
-        mst: !0,
       },
       {
         id: "fx_bobber_bungeo",
@@ -18487,7 +18485,6 @@ Error generating stack: ` +
         bobberAspect: 0.363,
         bobberTipX: 0.49,
         ready: !0,
-        mst: !0,
       },
       {
         id: "fx_line_candy",
@@ -18501,7 +18498,6 @@ Error generating stack: ` +
         lineColor: "#f9a8d4",
         lineGrad: ["#ff8fc7", "#7cc8ff"],
         ready: !0,
-        mst: !0,
       },
       {
         id: "fx_line_lava",
@@ -18514,7 +18510,6 @@ Error generating stack: ` +
         lineColor: "#ff5a1f",
         lineFlow: "#ffe27a",
         ready: !0,
-        mst: !0,
       },
       {
         id: "fx_amb_leaf",
@@ -18527,7 +18522,6 @@ Error generating stack: ` +
         particles: ["assets/fx/leaf_red.webp", "assets/fx/leaf_orange.webp", "assets/fx/leaf_gold.webp"],
         big: 1.6,
         ready: !0,
-        mst: !0,
       },
       {
         id: "fx_amb_meteor",
@@ -18539,7 +18533,6 @@ Error generating stack: ` +
         particle: "assets/fx/meteor.webp",
         scene: "meteor",
         ready: !0,
-        mst: !0,
       },
       {
         id: "fx_amb_lantern",
@@ -18551,7 +18544,6 @@ Error generating stack: ` +
         particle: "assets/fx/lantern_gold.webp",
         scene: "lantern",
         ready: !0,
-        mst: !0,
       },
       {
         id: "fx_amb_rain",
@@ -18563,7 +18555,6 @@ Error generating stack: ` +
         particle: "assets/fx/droplet.webp",
         scene: "rain",
         ready: !0,
-        mst: !0,
       },
       {
         id: "fx_amb_aurora",
@@ -18575,7 +18566,26 @@ Error generating stack: ` +
         particle: "assets/fx/aurora.webp",
         scene: "aurora",
         ready: !0,
-        mst: !0,
+      },
+      {
+        id: "fx_bobber_ghost",
+        cat: "bobber",
+        name: "유령 찌",
+        desc: "",
+        cost: 120000,
+        color: "#c9b8ff",
+        particle: "assets/fx/sparkle_gold.webp",
+        ready: !1 /* 그림 준비 중 */,
+      },
+      {
+        id: "fx_bobber_ufo",
+        cat: "bobber",
+        name: "UFO 찌",
+        desc: "",
+        cost: 150000,
+        color: "#a9e6c0",
+        particle: "assets/fx/sparkle_gold.webp",
+        ready: !1 /* 그림 준비 중 */,
       },
     ],
     /* 마스터 전용(mst) 효과는 다른 사람 화면(프로필 포함)에 안 나오게 여기서 막음 */
@@ -18594,8 +18604,10 @@ Error generating stack: ` +
      위치는 전부 상자 비율(%)이라 어느 크기에서도 같은 구도. 움직임은 transform·opacity 만 써서 가벼움 */
   function AmbScene({ item: t, night: e, k = 1 }) {
     let mini = k < 0.5,
+      onSky = mini && !e /* 상점의 하늘색 칸 */,
       css = `
         @keyframes asMeteor { 0%{transform:rotate(-27deg) translateX(0) scaleX(.35);opacity:0} 1.5%{opacity:1} 7%{opacity:1} 11%,100%{transform:rotate(-27deg) translateX(var(--go)) scaleX(1);opacity:0} }
+        @keyframes asMeteorMini { 0%{transform:rotate(-27deg) translateX(30%) scaleX(.5);opacity:0} 12%,40%{opacity:1} 58%,100%{transform:rotate(-27deg) translateX(var(--go)) scaleX(1);opacity:0} }
         @keyframes asTwinkle { 0%,100%{opacity:.15;transform:scale(.6)} 50%{opacity:.95;transform:scale(1)} }
         @keyframes asLantern { 0%{transform:translateY(104%);opacity:0} 8%{opacity:var(--op)} 86%{opacity:var(--op)} 100%{transform:translateY(-16%);opacity:0} }
         @keyframes asSway { from{transform:translateX(calc(var(--sw) * -1)) rotate(-4deg)} to{transform:translateX(var(--sw)) rotate(4deg)} }
@@ -18610,9 +18622,9 @@ Error generating stack: ` +
       /* 하늘 위쪽에서 왼쪽 아래로 스치듯. 별 3개가 서로 다른 박자로 → '가끔' 지나감 */
       kids = [
         ...[[14, 9, 0], [34, 5, 1.1], [58, 13, 0.4], [80, 7, 1.9], [91, 19, 0.8], [23, 21, 1.5]].map(([x, y, d], i) =>
-          Lt.jsx("span", { style: { position: "absolute", left: `${x}%`, top: `${y}%`, width: 5 * Math.max(k, 0.5), height: 5 * Math.max(k, 0.5), borderRadius: "50%", background: "radial-gradient(circle, #ffffff 0%, rgba(255,246,205,.9) 35%, rgba(255,240,190,0) 72%)", opacity: 0, animation: `asTwinkle ${2.6 + (i % 3) * 0.7}s ease-in-out ${-d}s infinite` } }, `s${i}`)),
+          Lt.jsx("span", { style: { position: "absolute", left: `${x}%`, top: `${y}%`, width: 5 * Math.max(k, 0.5), height: 5 * Math.max(k, 0.5), borderRadius: "50%", background: (onSky ? "radial-gradient(circle, #ffb92e 0%, rgba(255,190,60,.85) 40%, rgba(255,200,80,0) 72%)" : "radial-gradient(circle, #ffffff 0%, rgba(255,246,205,.9) 35%, rgba(255,240,190,0) 72%)"), opacity: 0, animation: `asTwinkle ${2.6 + (i % 3) * 0.7}s ease-in-out ${-d}s infinite` } }, `s${i}`)),
         ...[[66, 9, 210, 9, 0], [88, 20, 160, 13, 4.2], [48, 5, 130, 17, 9]].map(([x, y, w, du, d], i) =>
-          img(t.particle, { left: `${x}%`, top: `${y}%`, width: w * k, transformOrigin: "0 50%", opacity: 0, ["--go"]: `${-w * k * 1.9}px`, filter: `drop-shadow(0 0 ${6 * k}px rgba(255,236,170,.9))`, animation: `asMeteor ${mini ? 5 + i * 2 : du}s linear ${mini ? i * 1.3 : d}s infinite` }, `m${i}`)),
+          img(t.particle, { left: `${x}%`, top: `${y}%`, width: w * k, transformOrigin: "0 50%", opacity: 0, ["--go"]: `${-w * k * 1.9}px`, filter: `drop-shadow(0 0 ${6 * k}px rgba(255,236,170,.9))`, animation: mini ? `asMeteorMini ${2.4 + i * 0.5}s linear ${-i * 0.9}s infinite` : `asMeteor ${du}s linear ${d}s infinite` }, `m${i}`)),
       ];
     } else if (t.scene === "lantern") {
       /* 멀리 있는 것은 작고 흐리게, 가까운 것은 크고 또렷하게 */
@@ -18623,14 +18635,14 @@ Error generating stack: ` +
     } else if (t.scene === "rain") {
       /* 빗줄기는 멀고 가까운 세 겹, 물 위(오른쪽 아래)에는 떨어진 자리마다 잔물결 */
       kids = [
-        Lt.jsx("div", { style: { position: "absolute", inset: 0, background: e ? "linear-gradient(180deg, rgba(20,40,80,.2), rgba(20,40,80,.05))" : "linear-gradient(180deg, rgba(52,80,118,.4), rgba(52,80,118,.16))" } }, "tint"),
+        !onSky && Lt.jsx("div", { style: { position: "absolute", inset: 0, background: e ? "linear-gradient(180deg, rgba(20,40,80,.2), rgba(20,40,80,.05))" : "linear-gradient(180deg, rgba(52,80,118,.4), rgba(52,80,118,.16))" } }, "tint"),
         ...Array.from({ length: mini ? 11 : 34 }, (_, i) => {
           let z = i % 3;
           return Lt.jsx("div", { style: { position: "absolute", left: `${(i * 37 + 5) % 101}%`, top: 0, height: "100%", animation: `asRain ${(mini ? 0.8 : 1) * (0.78 + z * 0.24 + (i % 5) * 0.03)}s linear ${-(i * 0.173).toFixed(2)}s infinite` },
-            children: Lt.jsx("span", { style: { display: "block", width: [2.2, 1.6, 1.1][z], height: [46, 32, 20][z] * Math.max(k, 0.45), borderRadius: 2, transform: "rotate(5deg)", background: "linear-gradient(180deg, rgba(226,242,255,0), rgba(255,255,255,1))", opacity: [0.9, 0.7, 0.5][z] } }) }, i);
+            children: Lt.jsx("span", { style: { display: "block", width: [2.2, 1.6, 1.1][z], height: [46, 32, 20][z] * Math.max(k, 0.45), borderRadius: 2, transform: "rotate(5deg)", background: onSky ? "linear-gradient(180deg, rgba(60,140,200,0), rgba(45,125,190,1))" : "linear-gradient(180deg, rgba(226,242,255,0), rgba(255,255,255,1))", opacity: [0.9, 0.7, 0.5][z] } }) }, i);
         }),
         ...[[52, 66, 0], [68, 73, 0.5], [84, 68, 1.1], [61, 82, 0.8], [92, 79, 0.25], [76, 86, 1.4], [46, 76, 1.7], [88, 60, 1.9], [56, 75, 1.25], [72, 62, 0.65], [95, 70, 1.55], [64, 90, 0.35]].slice(0, mini ? 5 : 12).map(([x, y, d], i) =>
-          Lt.jsx("span", { style: { position: "absolute", left: `${mini ? x - 20 : x}%`, top: `${y}%`, width: 54 * Math.max(k, 0.4), height: 17 * Math.max(k, 0.4), margin: `${-8 * k}px 0 0 ${-27 * k}px`, borderRadius: "50%", border: `${mini ? 1.2 : 2}px solid rgba(255,255,255,.95)`, opacity: 0, animation: `asRipple ${1.7 + (i % 3) * 0.3}s ease-out ${-d}s infinite` } }, `r${i}`)),
+          Lt.jsx("span", { style: { position: "absolute", left: `${mini ? x - 20 : x}%`, top: `${y}%`, width: 54 * Math.max(k, 0.4), height: 17 * Math.max(k, 0.4), margin: `${-8 * k}px 0 0 ${-27 * k}px`, borderRadius: "50%", border: `${mini ? 1.2 : 2}px solid ${onSky ? "rgba(45,125,190,.85)" : "rgba(255,255,255,.95)"}`, opacity: 0, animation: `asRipple ${1.7 + (i % 3) * 0.3}s ease-out ${-d}s infinite` } }, `r${i}`)),
       ];
     } else if (t.scene === "aurora") {
       /* 두 겹이 엇갈려 흐르고, 물 위에 옅게 비침 */
@@ -18675,21 +18687,21 @@ Error generating stack: ` +
       ),
     });
   }
+  /* 상점 효과 그림: 배경은 전부 코디 그림과 같은 하늘색(#bfe3f5) 한 가지 (2026-12-24) */
   function Sg({ item: t }) {
     if (!t.ready)
       return Lt.jsx("div", {
         className:
-          "relative h-[72px] w-[76px] shrink-0 overflow-hidden rounded-2xl bg-[#bfe3f5] flex items-center justify-center text-[12px] font-black text-slate-400",
-        children: "준비 중",
+          "relative h-[72px] w-[76px] shrink-0 overflow-hidden rounded-2xl bg-[#bfe3f5] flex items-center justify-center ",
+        style: { fontSize: 26, fontWeight: 900, color: "#8dbdd8" },
+        children: "?",
       });
     if (t.cat === "bobber" && t.bobberImg)
       return Lt.jsxs("div", {
         className:
           "relative h-[72px] w-[76px] shrink-0 overflow-hidden rounded-2xl",
         style: {
-          background: "linear-gradient(180deg, #b8e4fa 0%, #8cd3f5 58%, #4daee0 59%, #2f89c5 100%)",
-          border: "1.5px solid #7ec0e6",
-          boxShadow: "inset 0 2px 4px rgba(255,255,255,.45)",
+          background: "#bfe3f5",
         },
         "aria-label": `${t.name} 미리보기`,
         children: [
@@ -18721,9 +18733,7 @@ Error generating stack: ` +
         className:
           "relative h-[72px] w-[76px] shrink-0 overflow-hidden rounded-2xl",
         style: {
-          background: "linear-gradient(180deg, #b8e4fa 0%, #8cd3f5 58%, #4daee0 59%, #2f89c5 100%)",
-          border: "1.5px solid #7ec0e6",
-          boxShadow: "inset 0 2px 4px rgba(255,255,255,.45)",
+          background: "#bfe3f5",
         },
         "aria-label": `${t.name} 미리보기`,
         children: [
@@ -18782,9 +18792,7 @@ Error generating stack: ` +
         className:
           "relative h-[72px] w-[76px] shrink-0 overflow-hidden rounded-2xl",
         style: {
-          background: "linear-gradient(180deg, #b8e4fa 0%, #8cd3f5 58%, #4daee0 59%, #2f89c5 100%)",
-          border: "1.5px solid #7ec0e6",
-          boxShadow: "inset 0 2px 4px rgba(255,255,255,.45)",
+          background: "#bfe3f5",
         },
         "aria-label": `${t.name} 미리보기`,
         children: [
@@ -18821,23 +18829,17 @@ Error generating stack: ` +
       return Lt.jsx("div", {
         className: "relative h-[72px] w-[76px] shrink-0 overflow-hidden rounded-2xl",
         style: {
-          background: t.scene === "rain" ? "linear-gradient(180deg, #9fbfd6 0%, #7fa9c6 58%, #4d8db5 59%, #356f97 100%)" : "linear-gradient(180deg, #10254a 0%, #24457f 58%, #0f2748 59%, #08162b 100%)",
-          border: t.scene === "rain" ? "1.5px solid #7ea6c4" : "1.5px solid #35588c",
+          background: "#bfe3f5",
         },
         "aria-label": `${t.name} 미리보기`,
-        children: Lt.jsx(AmbScene, { item: t, night: t.scene !== "rain", k: 0.32 }),
+        children: Lt.jsx(AmbScene, { item: t, k: 0.32 }),
       });
-    let a = t.id === "fx_amb_bubble" || t.id === "fx_amb_firefly",
-      nightBg = t.id === "fx_amb_firefly";
+    let a = t.id === "fx_amb_bubble" || t.id === "fx_amb_firefly";
     return Lt.jsx("div", {
       className:
         "relative h-[72px] w-[76px] shrink-0 overflow-hidden rounded-2xl",
       style: {
-        background: nightBg
-          ? "linear-gradient(180deg, #10254a 0%, #19386b 58%, #0d2140 59%, #08162b 100%)"
-          : "linear-gradient(180deg, #b8e4fa 0%, #8cd3f5 58%, #4daee0 59%, #2f89c5 100%)",
-        border: nightBg ? "1.5px solid #35588c" : "1.5px solid #7ec0e6",
-        boxShadow: "inset 0 2px 4px rgba(255,255,255,.3)",
+        background: "#bfe3f5",
       },
       "aria-label": `${t.name} 미리보기`,
       children: [8, 30, 52, 66, 20].map((n, i) =>
@@ -18854,7 +18856,7 @@ Error generating stack: ` +
               opacity: 0,
               animationDuration: `${2.6 + i * 0.5}s`,
               animationDelay: `${-i * 0.7}s`,
-              filter: `drop-shadow(0 0 5px ${t.color})`,
+              filter: `drop-shadow(0 0 1px rgba(35,100,150,.75)) drop-shadow(0 0 5px ${t.color})`,
             },
           },
           i,
@@ -20088,6 +20090,13 @@ Error generating stack: ` +
         price: 90000,
         ready: !0,
       },
+      /* 2026-12-24 추가 예정 코디: 캐릭터별 그림이 오면 이미지 주소를 넣고 ready: !0, 모자가 있으면 hatName 도 */
+      { id: "pajama", name: "달빛 잠옷", desc: "", items: [], price: 60000, ready: !1 },
+      { id: "hanbok", name: "한복", desc: "", items: [], price: 90000, ready: !1 },
+      { id: "chef", name: "꼬마 셰프", desc: "", items: [], price: 90000, ready: !1 },
+      { id: "astronaut", name: "우주비행사", desc: "", items: [], price: 120000, ready: !1 },
+      { id: "dokkaebi", name: "도깨비", desc: "", items: [], price: 120000, ready: !1 },
+      { id: "yeomra", name: "염라 도포", desc: "", items: [], price: 180000, ready: !1 },
     ],
     Mg = (t) => ds.find((e) => e.id === t),
     /* 따로 정한 값(price)이 있으면 그대로 — 입문 2,500~3,500 · 중간 7,000~10,000 · 캡틴 15,000 → 낚시왕·마법사 17,000 → 산타 20,000 → 천사·악마 30,000 순으로 맨 뒤 특별 코디.
@@ -21567,13 +21576,9 @@ Error generating stack: ` +
   };
   /* 상점 썸네일 — 캐릭터 얼굴을 가운데에 두고, 모든 코디·슈트를 같은 크기로 꽉 차게 보여 줌 (낚싯대 끝은 잘림) */
   /* 상점 2칸 카드 (2026-12-24): 왼쪽에 원래 폭(76px) 그림, 오른쪽에 이름 · 가격 · 버튼. 코디·효과·슈트 공용 (날개는 크게 봐야 해서 한 줄 카드 그대로) */
-  /* 밤에 어울리는 배경 효과는 미리보기 칸도 밤하늘로 */
-  function pvBg(f) {
-    return ["fx_amb_meteor", "fx_amb_lantern", "fx_amb_aurora", "fx_amb_firefly"].includes(on(f.ambiance)?.id) ? "linear-gradient(180deg, #14294f 0%, #2d5290 100%)" : void 0;
-  }
   /* 미리보기 칸의 배경 분위기: 장면형은 AmbScene, 나머지는 입자 몇 개 */
   function PvAmb({ item }) {
-    if (item.scene) return r.jsx(AmbScene, { item, night: item.scene !== "rain", k: 0.42 });
+    if (item.scene) return r.jsx(AmbScene, { item, k: 0.42 });
     let up = item.id === "fx_amb_bubble" || item.id === "fx_amb_firefly";
     return r.jsxs("div", {
       "aria-hidden": !0,
@@ -21581,7 +21586,7 @@ Error generating stack: ` +
       children: [
         r.jsx("style", { children: "@keyframes pvFall { 0%{transform:translateY(-14px) rotate(0);opacity:0} 15%,80%{opacity:1} 100%{transform:translateY(140px) rotate(200deg);opacity:0} } @keyframes pvRise { 0%{transform:translateY(140px);opacity:0} 20%,75%{opacity:1} 100%{transform:translateY(-14px);opacity:0} }" }),
         ...[6, 24, 42, 60, 76, 88, 15].map((x, i) =>
-          r.jsx("img", { src: item.particles ? item.particles[i % item.particles.length] : item.particle, alt: "", style: { position: "absolute", top: 0, left: `${x}%`, width: 9 + (i % 3) * 3, maxWidth: "none", opacity: 0, animation: `${up ? "pvRise" : "pvFall"} ${3.2 + (i % 4) * 0.5}s linear ${-i * 0.63}s infinite` } }, i),
+          r.jsx("img", { src: item.particles ? item.particles[i % item.particles.length] : item.particle, alt: "", style: { position: "absolute", top: 0, left: `${x}%`, width: 9 + (i % 3) * 3, maxWidth: "none", opacity: 0, filter: `drop-shadow(0 0 1px rgba(35,100,150,.75)) drop-shadow(0 0 4px ${item.color})`, animation: `${up ? "pvRise" : "pvFall"} ${3.2 + (i % 4) * 0.5}s linear ${-i * 0.63}s infinite` } }, i),
         ),
       ],
     });
@@ -31152,19 +31157,19 @@ Error generating stack: ` +
               className: "relative shrink-0",
               style: { width: 92, height: 122 },
               children: [
+                r.jsx("div", { style: { position: "absolute", inset: 0, borderRadius: 12, overflow: "hidden", background: "#bfe3f5", pointerEvents: "none" }, children: on(f.ambiance) && r.jsx(PvAmb, { item: on(f.ambiance) }) }),
                 /* 코디·슈트만 입었으면(날개·오라 없음) 상점 썸네일과 같은 방식으로 얼굴 가운데 맞춤 */
                 (p || (d && C)) && !s?.wing && !s?.aura
                   ? r.jsx(ShopThumb, {
                       src: p ?? C,
                       w: 92,
                       h: 122,
-                      bg: pvBg(f),
+                      bg: "transparent",
                       label: `${o} 착용 미리보기`,
                     })
                   : r.jsx("div", {
                       className:
-                        "relative h-full w-full overflow-hidden rounded-xl bg-[#bfe3f5]",
-                      style: pvBg(f) ? { background: pvBg(f) } : void 0,
+                        "relative h-full w-full overflow-hidden rounded-xl",
                       /* 그림 가운데가 아니라 캐릭터 몸 가운데(bodyCx)를 칸 가운데에 맞춤 */
                       children: r.jsx("div", {
                         className: "absolute",
@@ -31187,7 +31192,6 @@ Error generating stack: ` +
                         }),
                       }),
                     }),
-                on(f.ambiance) && r.jsx("div", { style: { position: "absolute", inset: 0, borderRadius: 12, overflow: "hidden", pointerEvents: "none" }, children: r.jsx(PvAmb, { item: on(f.ambiance) }) }),
                 r.jsx("img", {
                   src: on(f.bobber)?.bobberImg ?? _r,
                   alt: "미리보기 찌",
@@ -31416,7 +31420,7 @@ Error generating stack: ` +
                   {
                     thumb: at
                       ? r.jsx(ShopThumb, { src: at, w: 66, h: 74, body: !0, label: `${y.name} 코디 착용 미리보기` })
-                      : r.jsx("div", { style: { width: 66, height: 74, borderRadius: 12, background: "#bfe3f5" } }),
+                      : r.jsx("div", { style: { width: 66, height: 74, borderRadius: 12, background: "#bfe3f5", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 26, fontWeight: 900, color: "#8dbdd8" }, children: "?" }),
                     name: y.name,
                     own: z,
                     on: G,
