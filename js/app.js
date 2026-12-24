@@ -18366,7 +18366,7 @@ Error generating stack: ` +
         desc: "주황빛 줄 · 작은 노을 해가 흘러요",
         cost: 110000,
         color: "#fb923c",
-        particle: "assets/fx/sunset.webp",
+        particle: "assets/fx/sunset.webp?v=2",
         lineColor: "#fb923c",
         ready: !0,
       },
