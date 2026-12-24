@@ -21567,40 +21567,80 @@ Error generating stack: ` +
   };
   /* 상점 썸네일 — 캐릭터 얼굴을 가운데에 두고, 모든 코디·슈트를 같은 크기로 꽉 차게 보여 줌 (낚싯대 끝은 잘림) */
   /* 상점 2칸 카드 (2026-12-24): 왼쪽에 원래 폭(76px) 그림, 오른쪽에 이름 · 가격 · 버튼. 코디·효과·슈트 공용 (날개는 크게 봐야 해서 한 줄 카드 그대로) */
-  function ShopCard({ thumb, name, chip, own, on: worn, price, icon, soon, buy = "구매", disabled, label, onClick }) {
+  /* 밤에 어울리는 배경 효과는 미리보기 칸도 밤하늘로 */
+  function pvBg(f) {
+    return ["fx_amb_meteor", "fx_amb_lantern", "fx_amb_aurora", "fx_amb_firefly"].includes(on(f.ambiance)?.id) ? "linear-gradient(180deg, #14294f 0%, #2d5290 100%)" : void 0;
+  }
+  /* 미리보기 칸의 배경 분위기: 장면형은 AmbScene, 나머지는 입자 몇 개 */
+  function PvAmb({ item }) {
+    if (item.scene) return r.jsx(AmbScene, { item, night: item.scene !== "rain", k: 0.42 });
+    let up = item.id === "fx_amb_bubble" || item.id === "fx_amb_firefly";
+    return r.jsxs("div", {
+      "aria-hidden": !0,
+      style: { position: "absolute", inset: 0, overflow: "hidden", pointerEvents: "none" },
+      children: [
+        r.jsx("style", { children: "@keyframes pvFall { 0%{transform:translateY(-14px) rotate(0);opacity:0} 15%,80%{opacity:1} 100%{transform:translateY(140px) rotate(200deg);opacity:0} } @keyframes pvRise { 0%{transform:translateY(140px);opacity:0} 20%,75%{opacity:1} 100%{transform:translateY(-14px);opacity:0} }" }),
+        ...[6, 24, 42, 60, 76, 88, 15].map((x, i) =>
+          r.jsx("img", { src: item.particles ? item.particles[i % item.particles.length] : item.particle, alt: "", style: { position: "absolute", top: 0, left: `${x}%`, width: 9 + (i % 3) * 3, maxWidth: "none", opacity: 0, animation: `${up ? "pvRise" : "pvFall"} ${3.2 + (i % 4) * 0.5}s linear ${-i * 0.63}s infinite` } }, i),
+        ),
+      ],
+    });
+  }
+  /* 상점의 작고 납작한 버튼 (광택·두께 없음): plain = 테두리만, blue = 채움, dark = 벗기 */
+  function MiniBtn({ label, tone = "plain", on: act, disabled, onClick, children, w }) {
+    let c = disabled
+      ? ["#e8eaed", "#9aa1ab", "#e8eaed"]
+      : { plain: act ? ["#fdeadb", "#b4552a", "#f08a4b"] : ["#ffffff", "#5b6b80", "#cfd8e3"], blue: ["#2f8fd0", "#ffffff", "#2f8fd0"], dark: ["#44546f", "#ffffff", "#44546f"] }[tone];
+    return r.jsx("button", {
+      type: "button",
+      "aria-label": label,
+      disabled,
+      onClick,
+      style: { flex: w ? "none" : 1, minWidth: 0, width: w, height: 26, minHeight: 0, borderRadius: 8, background: c[0], color: c[1], border: `1px solid ${c[2]}`, fontSize: 11.5, fontWeight: 900, lineHeight: 1, whiteSpace: "nowrap", padding: 0 },
+      children,
+    });
+  }
+  function ShopCard({ thumb, name, chip, own, on: worn, price, icon, soon, buy = "구매", disabled, label, onClick, onTry, trying, tryText = "입어보기" }) {
     let tag = (txt, bg, col) => r.jsx("span", { style: { fontSize: 10, fontWeight: 900, padding: "2px 6px", borderRadius: 8, background: bg, color: col, lineHeight: 1.15, wordBreak: "keep-all", display: "inline-block" }, children: txt });
     return r.jsxs("div", {
       className: "bg-white ds-card",
-      style: { borderRadius: 16, padding: 6, display: "flex", gap: 6, minWidth: 0, outline: worn ? "2px solid #1f7fc4" : "none", outlineOffset: -2 },
+      style: { borderRadius: 16, padding: 7, display: "flex", flexDirection: "column", justifyContent: "space-between", gap: 7, minWidth: 0, outline: trying ? "2px solid #f08a4b" : worn ? "2px solid #1f7fc4" : "none", outlineOffset: -2 },
       children: [
-        r.jsx("div", { style: { flexShrink: 0, alignSelf: "center" }, children: thumb }),
         r.jsxs("div", {
-          style: { flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 3 },
+          style: { display: "flex", gap: 8, alignItems: "center", minWidth: 0 },
           children: [
-            r.jsx("div", { style: { fontSize: 13, fontWeight: 900, color: "#1e293b", lineHeight: 1.2, wordBreak: "keep-all" }, children: name }),
-            chip && r.jsx("div", { style: { lineHeight: 1 }, children: tag(chip, "#ede9fe", "#6d28d9") }),
+            r.jsx("div", { style: { flexShrink: 0 }, children: thumb }),
             r.jsxs("div", {
-              style: { marginTop: "auto", display: "flex", flexDirection: "column", gap: 4 },
+              style: { flex: 1, minWidth: 0, display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 5 },
               children: [
+                r.jsx("div", { style: { fontSize: 13, fontWeight: 900, color: "#1e293b", lineHeight: 1.2, wordBreak: "keep-all" }, children: name }),
+                chip && tag(chip, "#ede9fe", "#6d28d9"),
                 !soon &&
                   (own
-                    ? r.jsx("div", { style: { lineHeight: 1 }, children: tag("보유", "#d1fae5", "#047857") })
-                    : r.jsxs("span", { style: { display: "inline-flex", alignItems: "center", gap: 2, fontSize: 11.5, fontWeight: 900, color: "#8a5a10", whiteSpace: "nowrap" }, children: [r.jsx("img", { src: icon ?? Ot.coin, alt: "", style: { width: 13, height: 13 } }), price] })),
-                r.jsx(Qt, { ariaLabel: label, disabled: soon || disabled, tone: soon ? "light" : worn ? "dark" : "blue", onClick, style: { padding: "5px 0", fontSize: 12.5, width: "100%" }, children: soon ? "준비 중" : worn ? "벗기" : own ? "착용" : buy }),
+                    ? tag("보유", "#d1fae5", "#047857")
+                    : r.jsxs("span", { style: { display: "inline-flex", alignItems: "center", gap: 2, fontSize: 12, fontWeight: 900, color: "#8a5a10", whiteSpace: "nowrap" }, children: [r.jsx("img", { src: icon ?? Ot.coin, alt: "", style: { width: 14, height: 14 } }), price] })),
               ],
             }),
+          ],
+        }),
+        r.jsxs("div", {
+          style: { display: "flex", gap: 5 },
+          children: [
+            !soon && !own && r.jsx(MiniBtn, { label: `${name} ${tryText}`, on: trying, onClick: onTry, children: trying ? "되돌리기" : tryText }),
+            r.jsx(MiniBtn, { label, disabled: soon || disabled, tone: worn ? "dark" : "blue", onClick, children: soon ? "준비 중" : worn ? "벗기" : own ? "착용" : buy }),
           ],
         }),
       ],
     });
   }
   const SHOP_GRID = { display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 8 };
-  function ShopThumb({ src: t, w: e, h: a, label: l }) {
+  /* body: 얼굴은 빼고 목 아래 옷만 크게 (입은 모습은 위 미리보기에서 봄) · bg: 배경색 바꾸기 */
+  function ShopThumb({ src: t, w: e, h: a, label: l, body, bg }) {
     let n = SHOP_THUMB[(t ?? "").split("?")[0]],
-      k = (a * 0.965) / 1.64;
+      k = body ? (a * 0.96) / 0.84 : (a * 0.965) / 1.64;
     return r.jsx("div", {
       className: "relative shrink-0 overflow-hidden rounded-xl bg-[#bfe3f5]",
-      style: { width: e, height: a },
+      style: { width: e, height: a, ...(bg ? { background: bg } : {}) },
       "aria-label": l,
       children: r.jsx("img", {
         src: t,
@@ -30985,6 +31025,40 @@ Error generating stack: ` +
     }
     let C = d ? Ta(d.id, t.char, d.hat) : void 0,
       A = d ? Mg(d.id) : void 0;
+    /* 미리보기 (2026-12-24): 입어보기를 누르면 사기 전에 위 캐릭터에 입혀 봄. pv 에 있는 자리만 지금 착용을 덮어씀. 저장은 안 함 */
+    let [pv, setPv] = H.useState({}),
+      tryOn = (slot, id2) =>
+        setPv((v) => {
+          let q = { ...v };
+          if (q[slot] === id2) delete q[slot];
+          else {
+            q[slot] = id2;
+            if (slot === "coordi") delete q.suit;
+            if (slot === "suit") delete q.coordi;
+          }
+          return q;
+        }),
+      tryOff = (...slots) =>
+        setPv((v) => {
+          let q = { ...v };
+          for (let k2 of slots) delete q[k2];
+          return q;
+        }),
+      view = (() => {
+        let vb = pv.suit ?? (pv.coordi ? null : b),
+          vd = pv.coordi ? { id: pv.coordi, hat: !!ds.find((y) => y.id === pv.coordi)?.hatName } : d,
+          vf = { ...f };
+        for (let { key } of If) if (pv[key]) vf[key] = pv[key];
+        return {
+          b: vb,
+          p: vb ? Hn[vb]?.[t.char] : void 0,
+          d: vd,
+          C: vd ? Ta(vd.id, t.char, vd.hat) : void 0,
+          A: vd ? Mg(vd.id) : void 0,
+          s: pv.wing ? { ...s, wing: pv.wing, aura: void 0 } : s,
+          f: vf,
+        };
+      })();
     return r.jsxs("div", {
       style: { minHeight: "calc(var(--win-max-h) - 86px)" },
       children: [
@@ -31066,31 +31140,36 @@ Error generating stack: ` +
           }),
         /* 내 캐릭터·착용 아이템 미리보기: 미끼 탭에선 안 보임 */
         n !== "bait" &&
-        r.jsxs("div", {
-          className:
-            "mb-2 flex items-stretch gap-2.5 rounded-2xl bg-white p-2.5 ds-card",
+        (({ b, p, d, C, A, s, f }) => r.jsx("div", {
+          /* 목록을 내려도 미리보기는 위에 붙어 있음 */
+          style: { position: "sticky", top: 0, zIndex: 6, background: "#f8f0e0", boxShadow: "0 -5px 0 #f8f0e0", margin: "0 -4px 6px", padding: "2px 4px 5px" },
+          children: r.jsxs("div", {
+          className: "flex items-stretch gap-2.5 rounded-2xl bg-white ds-card",
+          style: { padding: 8 },
           children: [
             /* 착용 미리보기: 캐릭터를 칸 가운데에 두고, 오른쪽 아래에 지금 쓰는 찌를 함께 보여 줌 */
             r.jsxs("div", {
               className: "relative shrink-0",
-              style: { width: 104, height: 142 },
+              style: { width: 92, height: 122 },
               children: [
                 /* 코디·슈트만 입었으면(날개·오라 없음) 상점 썸네일과 같은 방식으로 얼굴 가운데 맞춤 */
                 (p || (d && C)) && !s?.wing && !s?.aura
                   ? r.jsx(ShopThumb, {
                       src: p ?? C,
-                      w: 104,
-                      h: 142,
+                      w: 92,
+                      h: 122,
+                      bg: pvBg(f),
                       label: `${o} 착용 미리보기`,
                     })
                   : r.jsx("div", {
                       className:
                         "relative h-full w-full overflow-hidden rounded-xl bg-[#bfe3f5]",
+                      style: pvBg(f) ? { background: pvBg(f) } : void 0,
                       /* 그림 가운데가 아니라 캐릭터 몸 가운데(bodyCx)를 칸 가운데에 맞춤 */
                       children: r.jsx("div", {
                         className: "absolute",
                         style: {
-                          height: 124,
+                          height: 106,
                           aspectRatio: `${we[t.char].aspect}`,
                           left: "50%",
                           bottom: 4,
@@ -31108,9 +31187,10 @@ Error generating stack: ` +
                         }),
                       }),
                     }),
+                on(f.ambiance) && r.jsx("div", { style: { position: "absolute", inset: 0, borderRadius: 12, overflow: "hidden", pointerEvents: "none" }, children: r.jsx(PvAmb, { item: on(f.ambiance) }) }),
                 r.jsx("img", {
                   src: on(f.bobber)?.bobberImg ?? _r,
-                  alt: "착용 중인 찌",
+                  alt: "미리보기 찌",
                   draggable: !1,
                   className: "pointer-events-none absolute select-none object-contain",
                   style: {
@@ -31123,94 +31203,55 @@ Error generating stack: ` +
                 }),
               ],
             }),
+            /* 착용 슬롯 6칸 (2026-12-24): 빈 자리 없이, 안 낀 칸은 흐린 이름만 */
             r.jsxs("div", {
               className: "min-w-0 flex-1",
+              style: { display: "flex", flexDirection: "column", gap: 6 },
               children: [
-                r.jsxs("div", {
-                  className: "text-[12px] font-black text-slate-700",
-                  children: [
-                    o,
-                    " 현재 착용",
-                  ],
-                }),
-                r.jsxs("div", {
-                  className: "flex flex-wrap gap-1",
-                  children: [
-                    b &&
-                      Jf(b) &&
-                      r.jsx("span", {
-                        className:
-                          "rounded-full bg-amber-100 px-2 py-1 text-[11px] font-black text-amber-800",
-                        children: Jf(b).name,
-                      }),
-                    !b &&
-                      A &&
-                      r.jsxs("span", {
-                        className:
-                          "rounded-full bg-amber-100 px-2 py-1 text-[11px] font-black text-amber-800",
+                r.jsxs("div", { className: "font-black text-slate-700", style: { fontSize: 13, lineHeight: 1.1 }, children: r.jsxs("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", height: 18 }, children: [
+                  r.jsxs("span", { children: ["미리보기", !Object.keys(pv).length && r.jsx("span", { style: { marginLeft: 5, fontSize: 10.5, fontWeight: 700, color: "#94a3b8" }, children: "사기 전에 입어 보세요" })] }),
+                  !!Object.keys(pv).length && r.jsx("button", { type: "button", onClick: () => setPv({}), style: { fontSize: 11, fontWeight: 900, color: "#b4552a", background: "#fdeadb", borderRadius: 999, minHeight: 0, height: 20, lineHeight: 1, padding: "0 9px" }, children: "되돌리기" }),
+                ] }) }),
+                r.jsx("div", {
+                  style: { flex: 1, display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gridTemplateRows: "repeat(2, minmax(0, 1fr))", gap: 5 },
+                  children: (() => {
+                    let old = b || A ? void 0 : (mr(s.body) ?? mr(s.hat)),
+                      wing = s.wing ? (mr(s.wing) ?? fs.find((w) => w.id === s.wing)) : void 0,
+                      worn = b ? Jf(b) : (A ?? old),
+                      wornImg = p ?? (d && C ? C : void 0),
+                      fx = (y) => {
+                        let z = on(f[y]);
+                        return z && { name: z.name, img: z.bobberImg ?? z.particle };
+                      };
+                    return [
+                      ["코디", worn && { name: worn.name, thumb: wornImg, img: old && (He[old.id] ?? old.body) }, pv.coordi || pv.suit],
+                      ["날개", wing && { name: wing.name, img: He[wing.id] ?? wing.body }, pv.wing],
+                      ["찌", fx("bobber"), pv.bobber],
+                      ["궤적", fx("trail"), pv.trail],
+                      ["줄", fx("line"), pv.line],
+                      ["배경", fx("ambiance"), pv.ambiance],
+                    ].map(([label, z, trying]) =>
+                      r.jsxs("div", {
+                        "aria-label": z ? `${label}: ${z.name}` : `${label}: 없음`,
+                        style: { minWidth: 0, borderRadius: 10, background: z ? "#e3f2fb" : "#f5f1e8", border: trying ? "1.5px solid #f08a4b" : z ? "1px solid #b5d9ef" : "1px dashed #ddd3c0", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 2, padding: "3px 2px" },
                         children: [
-                          A.name,
-                          " 코디" /* 모자는 코디에 포함이라 '+ 모자' 이름은 안 붙임 */,
+                          z &&
+                            (z.thumb
+                              ? r.jsx("div", { style: { width: 34, height: 27, overflow: "hidden", borderRadius: 8 }, children: r.jsx(ShopThumb, { src: z.thumb, w: 34, h: 55, label: z.name }) })
+                              : z.img && r.jsx("img", { src: z.img, alt: "", draggable: !1, style: { width: 34, height: 27, objectFit: "contain" } })),
+                          r.jsx("div", {
+                            style: { maxWidth: "100%", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", fontSize: 10, lineHeight: 1.2, fontWeight: 900, color: z ? "#1e3a5f" : "#b3a78f" },
+                            children: z ? z.name.replace(/ (날개|슈트|찌|궤적|줄)$/, "") : label,
+                          }),
                         ],
-                      }),
-                    ["hat", "wing", "body"].map((y) => {
-                      if (b && (y === "hat" || y === "body")) return null;
-                      /* 날개는 날개 목록(fs)에 있음: 예전엔 mr 만 찾아 날개를 껴도 칩이 안 나왔음 (2026-12-24) */
-                      let z = s[y] ? (mr(s[y]) ?? (y === "wing" ? fs.find((w) => w.id === s[y]) : void 0)) : void 0;
-                      return z
-                        ? r.jsxs(
-                            "span",
-                            {
-                              className:
-                                "flex items-center gap-1 rounded-full bg-sky-100 py-0.5 pr-2 pl-0.5 text-[11px] font-black text-slate-700",
-                              children: [
-                                r.jsx("img", {
-                                  src: He[z.id] ?? z.body,
-                                  alt: "",
-                                  className: "h-6 w-6 object-contain",
-                                }),
-                                z.name,
-                              ],
-                            },
-                            y,
-                          )
-                        : null;
-                    }),
-                    If.map(({ key: y }) => {
-                      let z = on(f[y]);
-                      return z
-                        ? r.jsxs(
-                            "span",
-                            {
-                              className:
-                                "flex items-center gap-1 rounded-full bg-violet-100 py-0.5 pr-2 pl-0.5 text-[11px] font-black text-slate-700",
-                              children: [
-                                r.jsx("img", {
-                                  src: z.bobberImg ?? z.particle,
-                                  alt: "",
-                                  className: "h-6 w-6 object-contain",
-                                }),
-                                z.name,
-                              ],
-                            },
-                            y,
-                          )
-                        : null;
-                    }),
-                    !b &&
-                      !A &&
-                      !Object.keys(s).length &&
-                      !Object.keys(f).length &&
-                      r.jsx("span", {
-                        className: "text-[11px] font-bold text-slate-400",
-                        children: "아직 착용한 아이템이 없어요",
-                      }),
-                  ],
+                      }, label),
+                    );
+                  })(),
                 }),
               ],
             }),
           ],
-        }),
+        }) }))(view),
         n === "bait" &&
           r.jsxs("div", {
             className: "flex flex-col gap-2",
@@ -31374,8 +31415,8 @@ Error generating stack: ` +
                   ShopCard,
                   {
                     thumb: at
-                      ? r.jsx(ShopThumb, { src: at, w: 76, h: 104, label: `${y.name} 코디 착용 미리보기` })
-                      : r.jsx("div", { style: { width: 76, height: 104, borderRadius: 12, background: "#bfe3f5" } }),
+                      ? r.jsx(ShopThumb, { src: at, w: 66, h: 74, body: !0, label: `${y.name} 코디 착용 미리보기` })
+                      : r.jsx("div", { style: { width: 66, height: 74, borderRadius: 12, background: "#bfe3f5" } }),
                     name: y.name,
                     own: z,
                     on: G,
@@ -31383,7 +31424,9 @@ Error generating stack: ` +
                     price: Rt(jt),
                     disabled: !G && !z && t.coins < jt,
                     label: `${y.name} 코디 ${G ? "벗기" : z ? "착용" : `구매 ${Rt(jt)}코인`}`,
-                    onClick: () => (G ? E(y) : w(y, q)),
+                    onClick: () => (tryOff("coordi", "suit"), G ? E(y) : w(y, q)),
+                    trying: pv.coordi === y.id,
+                    onTry: () => tryOn("coordi", y.id),
                   },
                   y.id,
                 );
@@ -31420,7 +31463,7 @@ Error generating stack: ` +
                         return r.jsx(
                           ShopCard,
                           {
-                            thumb: r.jsx(Sg, { item: q }),
+                            thumb: r.jsx("div", { style: { width: 64, height: 61, overflow: "hidden" }, children: r.jsx("div", { style: { width: 76, transform: "scale(.842)", transformOrigin: "0 0" }, children: r.jsx(Sg, { item: q }) }) }),
                             name: q.name,
                             chip: q.mst ? "마스터만" : q.pair ? `${jo(q.pair, "과", "와")} 세트` : void 0,
                             own: at,
@@ -31429,7 +31472,10 @@ Error generating stack: ` +
                             price: Rt(q.cost),
                             disabled: !at && t.coins < q.cost,
                             label: `${q.name} ${at ? (jt ? "벗기" : "착용하기") : `구매 ${Rt(q.cost)}코인`}`,
-                            onClick: () => m(q),
+                            onClick: () => (tryOff(q.cat), m(q)),
+                            trying: pv[q.cat] === q.id,
+                            onTry: () => tryOn(q.cat, q.id),
+                            tryText: "미리보기",
                           },
                           q.id,
                         );
@@ -31458,7 +31504,7 @@ Error generating stack: ` +
                   {
                     className:
                       "flex items-center gap-3 rounded-2xl bg-white p-3 ds-card",
-                    style: soon ? { opacity: 0.65 } : void 0,
+                    style: { outline: pv.wing === y.id ? "2px solid #f08a4b" : "none", outlineOffset: -2 },
                     children: [
                       soon
                         ? r.jsxs("div", {
@@ -31521,22 +31567,12 @@ Error generating stack: ` +
                             }),
                         ],
                       }),
-                      r.jsx(Qt, {
-                        ariaLabel: soon
-                          ? `${y.name} 준비중`
-                          : z
-                            ? `${y.name} ${G ? "벗기" : "착용"}`
-                            : `${y.name} 교환`,
-                        disabled: soon || (!z && t.pieces < y.pieces),
-                        tone: G ? "dark" : "blue",
-                        onClick: () => !soon && T(y),
-                        children: soon
-                          ? "준비중"
-                          : G
-                            ? "착용 중 · 벗기"
-                            : z
-                              ? "착용"
-                              : "교환",
+                      r.jsxs("div", {
+                        style: { width: 74, flexShrink: 0, display: "flex", flexDirection: "column", gap: 6 },
+                        children: [
+                          !z && r.jsx(MiniBtn, { w: "100%", label: `${y.name} 입어보기`, on: pv.wing === y.id, onClick: () => tryOn("wing", y.id), children: pv.wing === y.id ? "되돌리기" : "입어보기" }),
+                          r.jsx(MiniBtn, { w: "100%", label: `${y.name} ${z ? (G ? "벗기" : "착용") : "교환"}`, disabled: !z && t.pieces < y.pieces, tone: G ? "dark" : "blue", onClick: () => (tryOff("wing"), T(y)), children: G ? "벗기" : z ? "착용" : "교환" }),
+                        ],
                       }),
                     ],
                   },
@@ -31550,7 +31586,7 @@ Error generating stack: ` +
                 return r.jsx(
                   ShopCard,
                   {
-                    thumb: q && r.jsx(ShopThumb, { src: q, w: 76, h: 104, label: `${y.name} 착용 미리보기` }),
+                    thumb: q && r.jsx(ShopThumb, { src: q, w: 58, h: 104, label: `${y.name} 착용 미리보기` }),
                     name: y.name,
                     own: z,
                     on: G,
@@ -31559,7 +31595,9 @@ Error generating stack: ` +
                     buy: "교환",
                     disabled: !z && t.pieces < y.pieces,
                     label: `${y.name} ${z ? (G ? "벗기" : "착용") : `조각 ${y.pieces}개로 교환`}`,
-                    onClick: () => N(y),
+                    onClick: () => (tryOff("coordi", "suit"), N(y)),
+                    trying: pv.suit === y.id,
+                    onTry: () => tryOn("suit", y.id),
                   },
                   y.id,
                 );
