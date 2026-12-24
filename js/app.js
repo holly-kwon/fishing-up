@@ -18967,7 +18967,7 @@ Error generating stack: ` +
         /* 옆지느러미: 양쪽으로 똑같이, 뒤로 누운 작은 잎 */
         for (let sd of [1, -1]) oval(13, 2 * size, sd * (wide(13 / N) + 0.9 * size), 3.9 * size, 1.25 * size, sd * (0.5 + pad));
         let fade = Math.min(1, t / 0.45) * (0.62 + 0.38 * Math.min(1, u));
-        (x.setTransform(1, 0, 0, 1, 0, 0), (x.globalAlpha = (dark ? 0.42 : 0.58) * fade), x.drawImage(sh, 0, 0));
+        (x.setTransform(1, 0, 0, 1, 0, 0), (x.globalAlpha = (dark ? 0.31 : 0.58) * fade), x.drawImage(sh, 0, 0));
         x.globalAlpha = 1;
       };
       raf = requestAnimationFrame(draw);
