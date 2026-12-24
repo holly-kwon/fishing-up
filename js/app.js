@@ -17038,6 +17038,12 @@ Error generating stack: ` +
         desc: "초록 몸에 동그란 눈 후드, 노란 배, 물갈퀴 발",
         pieces: 15,
       },
+      {
+        id: "suit_rabbit",
+        name: "토끼 슈트",
+        desc: "하얀 몸에 긴 귀, 분홍 배, 솜꼬리와 토끼 슬리퍼",
+        pieces: 15,
+      },
     ],
     Jf = (t) => us.find((e) => e.id === t),
     Hn = {
@@ -17075,6 +17081,11 @@ Error generating stack: ` +
         jaeyong: "assets/suit/frog_jaeyong.webp?v=153",
         hayoung: "assets/suit/frog_hayoung.webp?v=154",
         yeri: "assets/suit/frog_yeri.webp?v=154",
+      },
+      suit_rabbit: {
+        jaeyong: "assets/suit/rabbit_jaeyong.webp?v=1",
+        hayoung: "assets/suit/rabbit_hayoung.webp?v=1",
+        yeri: "assets/suit/rabbit_yeri.webp?v=1",
       },
     },
     fs = [
@@ -21655,6 +21666,9 @@ Error generating stack: ` +
     "assets/suit/pig_hayoung.webp": [0.449, 1.964, 1.175, 2.000],
     "assets/suit/pig_jaeyong.webp": [0.377, 1.783, 1.275, 1.817],
     "assets/suit/pig_yeri.webp": [0.535, 1.913, 1.346, 1.947],
+    "assets/suit/rabbit_jaeyong.webp": [0.377, 1.783, 1.275, 1.818],
+    "assets/suit/rabbit_hayoung.webp": [0.449, 1.964, 1.175, 2.000],
+    "assets/suit/rabbit_yeri.webp": [0.535, 1.913, 1.346, 1.947],
     "assets/suit/shark_hayoung.webp": [0.451, 1.962, 1.175, 2.000],
     "assets/suit/shark_jaeyong.webp": [0.373, 1.781, 1.272, 1.814],
     "assets/suit/shark_yeri.webp": [0.537, 1.916, 1.347, 1.949]
