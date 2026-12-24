@@ -23650,6 +23650,8 @@ Error generating stack: ` +
       if (!isEvZ(v.zone)) {
         let sb = storyBoostPick(v);
         if (sb) return sb;
+        let qf = questFishPick(v);
+        if (qf) return qf;
       }
       /* 산타마을: 해금된 모든 마을의 물고기가 섞여 나옴 (신화 조건 보너스는 없음) */
       let O = isEvZ(v.zone) ? rs.filter((K) => K.zone <= topZone(v.lv)) : rs.filter((K) => K.zone === v.zone),
@@ -23716,6 +23718,7 @@ Error generating stack: ` +
         /* 구경 낚시(마스터 미해금 마을)는 미끼를 안 씀 */
         if (visitOnly(M)) return M;
         storyTickCast(M);
+        questFishTick(M);
         /* 도감 미끼도 특수 미끼처럼 일반 미끼 대신 1개 씀 (둘 다 켜면 둘 다 1개씩) */
         if (rbOn) M.dexBait = (M.dexBait ?? 0) - 1;
         /* 미끼 사용 스토리: 켜고 던지면 1번 (놓쳐도 셈). 둘 다 켜면 셋 다 1번씩 */
@@ -23765,9 +23768,10 @@ Error generating stack: ` +
               /* 스토리 전설·신화 미션: 정한 횟수를 채우면 반드시 그 물고기 (잡동사니도 안 걸림) */
               let sp = visitOnly(e) ? null : storyPityPick(e),
                 sj = visitOnly(e) || sp ? null : storyJunkPick(e, v),
-                M = !sp && (!!sj || (!v && Math.random() < 0.1));
+                qs = visitOnly(e) || sp || sj ? null : questFishSure(e),
+                M = !sp && !qs && (!!sj || (!v && Math.random() < 0.1));
               ((Mr.current = {
-                fish: M ? null : (sp ?? ab(e, v, rbOn)),
+                fish: M ? null : (sp ?? qs ?? ab(e, v, rbOn)),
                 junkId: M ? (sj && sj !== "any" ? sj : ib()) : null,
                 special: v,
                 dexBait: rbOn,
@@ -33380,6 +33384,15 @@ Error generating stack: ` +
     }
     return out;
   }
+  /* 일일 미션 목표 물고기 (2026-12-25): 그 물고기 마을에서 던지면 10번에 1번꼴로 따로 더 걸리고, 그날 15번째부터는 잡을 때까지 반드시 걸림.
+     던진 횟수는 quest.tn (날이 바뀌면 quest 와 함께 새로 시작) */
+  const QUEST_FISH_P = 0.1,
+    QUEST_FISH_CAP = 15,
+    questFishNow = (v) => { let q = v?.quest; if (!q?.target || q.targetCaught) return null; let f = rs.find((x) => x.id === q.target); return f && f.zone === v.zone ? f : null; },
+    questFishTick = (v) => { if (questFishNow(v)) v.quest = { ...v.quest, tn: (v.quest.tn ?? 0) + 1 }; },
+    /* v = 이번에 던지기 전 저장 값이라 +1 */
+    questFishSure = (v) => { let f = questFishNow(v); return f && (v.quest.tn ?? 0) + 1 >= QUEST_FISH_CAP ? f : null; },
+    questFishPick = (v) => { let f = questFishNow(v); return f && Math.random() < QUEST_FISH_P ? f : null; };
   function storyBoostPick(v) {
     for (let b of storyBoostList(v)) {
       if (b.f.zone !== v.zone || b.q <= 0) continue;
