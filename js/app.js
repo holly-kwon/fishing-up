@@ -20392,12 +20392,24 @@ Error generating stack: ` +
         [],
       ),
       j = $t.useCallback((E, R) => {
-        let T = Array.from({ length: R }, (N, C) => ({
-          id: ++Pv,
-          kind: E,
-          x: 18 + Math.random() * 64,
-          delay: C * 90,
-        }));
+        /* 물방울은 한 번에 8개: 큰 것 4 + 잔방울 4, 얼굴을 안 가리게 몸 양옆 아래에서 바깥으로 (2026-12-25) */
+        let T = Array.from({ length: E === "drop" ? 8 : R }, (N, C) => {
+          if (E !== "drop") return { id: ++Pv, kind: E, x: 18 + Math.random() * 64, delay: C * 90 };
+          /* [자리 %, 옆으로 px, 위로 px]: 방울끼리 안 뭉치게 자리를 정해 두고 조금씩만 흔듦 */
+          let big = C < 4,
+            jit = (n) => (Math.random() - 0.5) * n,
+            [x, dx, up] = [[36, -7, 7], [60, 7, 6], [18, -16, 13], [82, 17, 12], [8, -10, 21], [94, 10, 19], [24, -31, 6], [74, 32, 6]][C];
+          return {
+            id: ++Pv,
+            kind: E,
+            x: x + jit(5),
+            delay: Math.random() * 60,
+            sz: big ? 7.5 + Math.random() * 2.5 : 3.5 + Math.random() * 1.5,
+            dx: dx + jit(4),
+            up: up + jit(4),
+            dur: 620 + Math.random() * 160,
+          };
+        });
         (b((N) => [...N, ...T]),
           window.setTimeout(
             () => b((N) => N.filter((C) => !T.includes(C))),
@@ -20565,9 +20577,22 @@ Error generating stack: ` +
                 style: { left: `${E.x}%`, animationDelay: `${E.delay}ms` },
                 children: [
                   E.kind === "drop" &&
+                    /* 옆으로는 일정하게, 위아래로는 솟았다 떨어지게 두 겹으로 움직임. 그림은 그라데이션 물방울 + 빛 */
                     _e.jsx("span", {
-                      className:
-                        "block h-2 w-1.5 animate-[droplet_.55s_ease-out_forwards] rounded-full bg-sky-200 shadow ring-1 ring-sky-400/60",
+                      style: { display: "block", animation: `petDropX ${E.dur}ms linear ${E.delay}ms both`, "--dx": `${E.dx}px` },
+                      children: _e.jsx("span", {
+                        style: {
+                          display: "block",
+                          width: E.sz,
+                          height: E.sz * 1.22,
+                          borderRadius: "50% 50% 50% 50% / 60% 60% 40% 40%",
+                          background:
+                            "radial-gradient(circle at 34% 34%, #fff 0 12%, rgba(255,255,255,0) 24%), radial-gradient(circle at 64% 82%, rgba(255,255,255,.8) 0 8%, rgba(255,255,255,0) 30%), radial-gradient(circle at 42% 38%, #d4f3ff 0, #7fd0f5 48%, #3a97d6 100%)",
+                          boxShadow: E.sz > 6 ? "0 0 0 1px rgba(28,104,168,.7), 0 1px 2px rgba(0,50,100,.25)" : "0 0 0 .75px rgba(28,104,168,.6)",
+                          animation: `petDropY ${E.dur}ms ${E.delay}ms both`,
+                          "--up": `${-E.up}px`,
+                        },
+                      }),
                     }),
                   E.kind === "heart" &&
                     _e.jsx("span", {
@@ -28271,7 +28296,8 @@ Error generating stack: ` +
         @keyframes bossShake { 0%,100%{transform:translate(0,0)} 20%{transform:translate(-5px,3px)} 45%{transform:translate(5px,-3px)} 70%{transform:translate(-3px,-2px)} }
         @keyframes petFloat { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-4px)} }
         @keyframes petTilt { 0%,100%{transform:rotate(-4deg)} 50%{transform:rotate(4deg)} }
-        @keyframes droplet { 0%{transform:translateY(0) scale(1);opacity:1} 60%{transform:translateY(-16px) scale(1);opacity:1} 100%{transform:translateY(-4px) scale(.6);opacity:0} }
+        @keyframes petDropX { from{transform:translateX(0)} to{transform:translateX(var(--dx))} }
+        @keyframes petDropY { 0%{transform:translateY(0) scale(.5,.7);opacity:0;animation-timing-function:cubic-bezier(.2,.7,.5,1)} 10%{opacity:1} 42%{transform:translateY(var(--up)) scale(1,1);opacity:1;animation-timing-function:cubic-bezier(.5,0,.85,.45)} 82%{opacity:1} 100%{transform:translateY(14px) scale(.86,1.16);opacity:0} }
         @keyframes heartUp { 0%{transform:translateY(0) scale(.7);opacity:0} 25%{opacity:1} 100%{transform:translateY(-34px) scale(1.15);opacity:0} }
         @keyframes sparklePop { 0%{transform:translateY(0) scale(.4) rotate(0deg);opacity:0} 30%{opacity:1} 100%{transform:translateY(-30px) scale(1.1) rotate(70deg);opacity:0} }
         @keyframes fxFlap { 0%,100%{transform:scaleY(1) rotate(0deg)} 50%{transform:scaleY(.93) rotate(-1.2deg) translateY(1.5%)} }
@@ -33581,10 +33607,10 @@ Error generating stack: ` +
 {"lv": 10, "i": 5, "id": "n4", "ch": 3, "c": "핫타임 마을에서 1마리", "d": {"t": "hot", "n": 1}, "l": "\"20분마다 5분씩 핫타임이 와요! 왼쪽 위에 핫타임이 깜빡이면 눌러서 바로 가 봐요.\""},
 {"lv": 10, "i": 6, "id": "n3", "ch": 3, "c": "레어 이상 1마리", "d": {"t": "grade", "n": 1}, "l": "\"반짝이는 봉투는 귀한 물고기들이 숨겨 뒀대요.\""},
 {"lv": 11, "i": 1, "id": 1, "ch": 3, "c": "수족관 3칸 채우기", "d": {"t": "aq", "n": 3}, "l": "\"편지를 물고 온 물고기들, 잠깐 수족관에서 쉬게 해요.\""},
-{"lv": 11, "i": 2, "id": "n2", "ch": 3, "c": "구름 복어 2마리", "d": {"t": "fcnt", "f": ["구름 복어"], "n": 2, "cap": 10}, "l": "\"구름 복어는 높이 떠올라서 멀리 봐요. 편지 주인 집을 찾아 줄 거예요.\""},
+{"lv": 11, "i": 2, "id": "n2", "ch": 3, "c": "안개 해파리 35cm 이상", "d": {"t": "fcm", "f": ["안개 해파리"], "n": 35, "cap": 20}, "l": "\"안개 해파리는 뿌연 밤길을 밝혀 줘요. 큰 녀석이라야 편지 주인 집까지 비춰 줄 거예요.\""},
 {"lv": 11, "i": 3, "id": 2, "ch": 3, "c": "다른 사람 수족관 구경하기", "d": {"t": "av", "n": 1}, "l": "\"다른 집 어항에도 편지를 문 물고기가 있을지 몰라요.\""},
 {"lv": 11, "i": 4, "id": "n3", "ch": 3, "c": "Perfect 8번", "d": {"t": "pf", "n": 8}, "l": "\"잠든 집 앞에서는 조용히, 정확하게! 우체부의 기본이에요.\""},
-{"lv": 11, "i": 5, "id": "n4", "ch": 3, "c": "달빛마을 잡동사니 2개 낚기", "d": {"t": "junk", "n": 2, "cap": 10}, "l": "\"우체통이 바다에 빠졌대요. 조각이라도 건져 볼까요?\""},
+{"lv": 11, "i": 5, "id": "n4", "ch": 3, "c": "혜성 철갑상어 (에픽)", "d": {"t": "fcnt", "f": ["혜성 철갑상어"], "n": 1, "cap": 20}, "l": "\"우체통이 바다에 빠졌대요! 혜성 철갑상어가 꼬리에 걸고 달아나는 걸 봤어요.\""},
 {"lv": 11, "i": 6, "id": 3, "ch": 3, "c": "수족관에 좋아요 누르기", "d": {"t": "lk", "n": 1}, "l": "\"찾았다! 고마운 이웃에게 마음을 남겨요.\""},
 {"lv": 12, "i": 1, "id": 1, "ch": 3, "c": "달토끼 복어 1마리", "d": {"t": "fcnt", "f": ["달토끼 복어"], "n": 1, "cap": 10}, "a": "\"어릴 때 이 복어 보고 소원 빌었죠?\"", "b": "\"퐁당 씨가 어릴 때 이 복어한테 소원을 빌었대요.\"", "o": "hayoung"},
 {"lv": 12, "i": 2, "id": 2, "ch": 3, "c": "Perfect 10회", "d": {"t": "pf", "n": 10, "s": 1}, "l": "\"꿈 편지는 살살 다뤄야 찢어지지 않아요.\""},
@@ -33605,9 +33631,9 @@ Error generating stack: ` +
 {"lv": 14, "i": 5, "id": "n4", "ch": 3, "c": "레어 이상 1마리", "d": {"t": "grade", "n": 1}, "l": "\"대마왕이 도망가면서 별 조각을 흘렸어요. 귀한 물고기들이 주웠대요.\""},
 {"lv": 14, "i": 6, "id": 3, "ch": 3, "c": "별의 불사조어 (전설)", "d": {"t": "fcnt", "f": ["별의 불사조어"], "n": 1, "cap": 25}, "l": "\"별을 찾았어요! 소원은… '언젠가 셋이 같이 낚시하기'. 그런데 별이 그러네요. '방울이 깊은 바다에서 누굴 기다리고 있어'.\""},
 {"lv": 15, "i": 1, "id": 1, "ch": 4, "c": "고등어 5마리", "d": {"t": "fcnt", "f": ["고등어"], "n": 5, "cap": 10}, "a": "\"꼬마 방울이 이렇게 컸나! 크라켄이 나타났다는 소문에 선원들이 다 도망갔네. 저녁거리부터 부탁하지.\"", "b": "\"방울이 친구인가? 크라켄이 나타났다는 소문에 선원들이 다 도망갔네. 저녁거리부터 부탁하지.\"", "o": "yeri"},
-{"lv": 15, "i": 2, "id": "n1", "ch": 4, "c": "물고기 8마리 낚기", "d": {"t": "catch", "n": 8}, "l": "\"저녁거리가 모자라군. 선원들 몫까지 여덟 마리만 더 부탁하지!\""},
+{"lv": 15, "i": 2, "id": "n1", "ch": 4, "c": "돌돔 45cm 이상", "d": {"t": "fcm", "f": ["돌돔"], "n": 45, "cap": 12}, "l": "\"저녁거리가 모자라군. 선원들 몫까지 하려면 돌돔은 45cm는 넘어야 하네!\""},
 {"lv": 15, "i": 3, "id": 2, "ch": 4, "c": "콤보 10번 쌓기", "d": {"t": "combo", "n": 10}, "l": "\"파도가 거칠어. 리듬을 놓치면 배가 뒤집힌다고!\""},
-{"lv": 15, "i": 4, "id": "n2", "ch": 4, "c": "오징어 2마리", "d": {"t": "fcnt", "f": ["오징어"], "n": 2, "cap": 10}, "l": "\"오징어 먹물로 크라켄 소문을 적어 볼까. 두 마리면 충분하네.\""},
+{"lv": 15, "i": 4, "id": "n2", "ch": 4, "c": "다금바리 90cm 이상", "d": {"t": "fcm", "f": ["다금바리"], "n": 90, "cap": 14}, "l": "\"크라켄 소문에 다금바리도 바위틈에 숨었네. 90cm 넘는 녀석이면 뭔가 봤을 걸세.\""},
 {"lv": 15, "i": 5, "id": "n3", "ch": 4, "c": "Perfect 8번", "d": {"t": "pf", "n": 8}, "l": "\"캄캄한 바다에선 손끝 감각이 생명이야. 정확하게 여덟 번!\""},
 {"lv": 15, "i": 6, "id": "n4", "ch": 4, "c": "심해마을 잡동사니 2개 낚기", "d": {"t": "junk", "n": 2, "cap": 10}, "l": "\"도망간 선원들이 짐을 바다에 빠뜨렸다는군. 건져서 돌려주세.\""},
 {"lv": 15, "i": 7, "id": 3, "ch": 4, "c": "대왕 문어 1마리", "d": {"t": "fcnt", "f": ["대왕 문어"], "n": 1, "cap": 10}, "l": "\"이 문어 말이 크라켄은 사람을 해치지 않는다는군. 방울이가 늘 그렇게 말했지.\""},
@@ -33644,8 +33670,8 @@ Error generating stack: ` +
 {"lv": 20, "i": 3, "id": 2, "ch": 5, "c": "물고기 20마리", "d": {"t": "catch", "n": 20, "s": 1}, "l": "\"부품이 은하 바다에 다 흩어졌어요…\""},
 {"lv": 20, "i": 4, "id": 3, "ch": 5, "c": "로봇 게 3마리", "d": {"t": "fcnt", "f": ["로봇 게"], "n": 3, "cap": 15}, "l": "\"로봇 게들이 나사를 물고 갔어요! 돌려받아요.\""},
 {"lv": 20, "i": 5, "id": "n3", "ch": 5, "c": "레이저 꽁치 2마리", "d": {"t": "fcnt", "f": ["레이저 꽁치"], "n": 2, "cap": 15}, "l": "\"레이저 꽁치가 어두운 곳을 비춰 줘요. 떨어진 나사가 보일 거예요!\""},
-{"lv": 20, "i": 6, "id": "n2", "ch": 5, "c": "물고기 2번 놓치기", "d": {"t": "miss", "n": 2}, "l": "\"괜찮아요! 무중력에선 저도 맨날 놓쳐요. 놓치는 것도 기록해 두면 데이터가 돼요.\""},
-{"lv": 20, "i": 7, "id": "n4", "ch": 5, "c": "콤보 8번 쌓기", "d": {"t": "combo", "n": 8}, "l": "\"이번엔 이어서 해 봐요! 연료 펌프는 리듬이 생명이에요.\""},
+{"lv": 20, "i": 6, "id": "n2", "ch": 5, "c": "고양이별 메기 60cm 이상", "d": {"t": "fcm", "f": ["고양이별 메기"], "n": 60, "cap": 25}, "l": "\"고양이별 메기가 큰 부품을 꿀꺽했어요! 60cm는 넘어야 그 녀석이에요.\""},
+{"lv": 20, "i": 7, "id": "n4", "ch": 5, "c": "우주해적 상어 (에픽)", "d": {"t": "fcnt", "f": ["우주해적 상어"], "n": 1, "cap": 35}, "l": "\"마지막 연료통은 우주해적 상어가 훔쳐 갔어요! 되찾아야 출발할 수 있어요.\""},
 {"lv": 21, "i": 1, "id": 1, "ch": 5, "c": "코디 하나 사기", "d": {"t": "coordi", "n": 1}, "l": "\"우주복만 입고 다니면 다들 놀라요. 옷 좀 갈아입어요!\""},
 {"lv": 21, "i": 2, "id": 2, "ch": 5, "c": "사이버 문어 1마리", "d": {"t": "fcnt", "f": ["사이버 문어"], "n": 1}, "l": "\"사이버 문어가 회로판을 감고 있어요. 살살 풀어 줘요.\""},
 {"lv": 21, "i": 3, "id": "n3", "ch": 5, "c": "물고기 10마리 낚기", "d": {"t": "catch", "n": 10}, "l": "\"회로판 조각이 물고기들 사이로 숨었어요. 열 마리만 살펴봐요.\""},
@@ -33764,8 +33790,8 @@ Error generating stack: ` +
 {"lv": 35, "i": 2, "id": "n1", "ch": 8, "c": "💬 냄비 셰프와 인사하기", "d": {"t": "say", "n": 1}, "l": "\"난 냄비 셰프! 모자가 냄비인 게 아니라 냄비가 모자야. 중요한 차이지.\""},
 {"lv": 35, "i": 3, "id": 2, "ch": 8, "c": "콩나물 피라미 5마리", "d": {"t": "fcnt", "f": ["콩나물 피라미"], "n": 5}, "l": "\"국물엔 콩나물이지.\""},
 {"lv": 35, "i": 4, "id": 3, "ch": 8, "c": "콤보 20번 쌓기", "d": {"t": "combo", "n": 20}, "l": "\"요리는 불 조절! 리듬을 놓치면 탄다!\""},
-{"lv": 35, "i": 5, "id": "n2", "ch": 8, "c": "물고기 3번 놓치기", "d": {"t": "miss", "n": 3}, "l": "\"첫 팬케이크는 원래 망치는 거야. 셋까지는 연습!\""},
-{"lv": 35, "i": 6, "id": "n4", "ch": 8, "c": "팬케이크 가자미 3마리", "d": {"t": "fcnt", "f": ["팬케이크 가자미"], "n": 3, "cap": 15}, "l": "\"이번엔 잘 구워졌어! 팬케이크 가자미 세 마리면 탑처럼 쌓겠다.\""},
+{"lv": 35, "i": 5, "id": "n2", "ch": 8, "c": "프레첼 용고기 (에픽)", "d": {"t": "fcnt", "f": ["프레첼 용고기"], "n": 1, "cap": 35}, "l": "\"첫 팬케이크는 망쳤어. 괜찮아! 프레첼 용고기한테 반죽 꼬는 법부터 배우자.\""},
+{"lv": 35, "i": 6, "id": "n4", "ch": 8, "c": "치킨 메기 80cm 이상", "d": {"t": "fcm", "f": ["치킨 메기"], "n": 80, "cap": 25}, "l": "\"이번엔 튀김이다! 치킨 메기는 80cm는 넘어야 튀길 맛이 나지.\""},
 {"lv": 35, "i": 7, "id": 4, "ch": 8, "c": "물고기 40마리", "d": {"t": "catch", "n": 40, "s": 1}, "l": "\"재료가 왜 다 밍밍하지… 바닷물이 이상하게 뜨거워.\""},
 {"lv": 35, "i": 8, "id": "n5", "ch": 8, "c": "요리마을 잡동사니 3개 낚기", "d": {"t": "junk", "n": 3, "cap": 15}, "l": "\"물이 뜨거운 데 뭐가 가라앉아 있어. 건져서 살펴보자.\""},
 {"lv": 35, "i": 9, "id": "n6", "ch": 8, "c": "레어 이상 2마리", "d": {"t": "grade", "n": 2}, "l": "\"밍밍한 재료엔 맛이 진한 녀석을 섞어야지. 귀한 걸로 두 마리!\""},
