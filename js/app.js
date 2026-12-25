@@ -24935,8 +24935,8 @@ Error generating stack: ` +
           title: `${bt.name} 처치!`,
           lines: [
             `${K ? `코인 +${Rt(K)}` : "오늘 코인 획득 완료"} · 보스 점수 +${bt.pts}점`,
-            /* 횟수는 남아 있을 때만 (9/9 는 안 보임, 10번째부터는 위 줄에 "오늘 코인 획득 완료") */
-            coinN + 1 < BOSS_COIN_MAX && `코인 횟수 ${coinN + 1}/${BOSS_COIN_MAX}`,
+            /* 남은 횟수: 1회면 빨간 글씨 (0회는 안 보임, 10번째부터는 위 줄에 "오늘 코인 획득 완료") */
+            coinN + 1 < BOSS_COIN_MAX && `오늘 남은 코인횟수 ${BOSS_COIN_MAX - coinN - 1}회`,
             [gotBait && "특수 미끼 +1", gotPiece && "교환조각 +1", gotDex && "도감 미끼 +1"].filter(Boolean).join(" · "),
             [!storyLvOnly(e) && `경험치 +${expGain(e, bt.exp)}`, gotEmperor && "👑 대마왕 프레임 획득!"].filter(Boolean).join(" · "),
           ].filter(Boolean),
@@ -26733,11 +26733,11 @@ Error generating stack: ` +
                                   children: v,
                                 }),
                               }
-                            : /^오늘 코인 획득 완료/.test(v)
+                            : /^(오늘 코인 획득 완료|오늘 남은 코인횟수 1회)/.test(v)
                             ? {
-                                /* 보스 코인을 다 받은 날: 앞부분만 빨간 글씨 */
+                                /* 보스 코인을 다 받았거나 1번 남음: 앞부분만 빨간 글씨 */
                                 className: "font-sans text-[12px] font-bold text-slate-600",
-                                children: [r.jsx("span", { style: { color: "#d92d20" }, children: "오늘 코인 획득 완료" }, "x"), v.slice("오늘 코인 획득 완료".length)],
+                                children: [r.jsx("span", { style: { color: "#d92d20" }, children: v.split(" · ")[0] }, "x"), v.slice(v.split(" · ")[0].length)],
                               }
                             : /^콤보 /.test(v)
                             ? {
@@ -27232,7 +27232,7 @@ Error generating stack: ` +
                     /* 보스 코인은 하루 9번까지 (2026-12-23) */
                     r.jsxs("div", {
                       style: { display: "flex", justifyContent: "space-between", marginBottom: 8, padding: "6px 10px", borderRadius: 12, background: "#fff1d6", fontSize: 12, fontWeight: 800, color: "#9a4a12" },
-                      children: [r.jsx("span", { children: bossCoinN(e) < BOSS_COIN_MAX ? "오늘 코인 횟수" : "오늘 보스 코인은 다 받았어요" }), r.jsx("span", { children: `${bossCoinN(e)}/${BOSS_COIN_MAX}` })],
+                      children: [r.jsx("span", { children: bossCoinN(e) < BOSS_COIN_MAX ? "오늘 남은 코인횟수" : "오늘 보스 코인은 다 받았어요" }), r.jsx("span", { children: `${Math.max(0, BOSS_COIN_MAX - bossCoinN(e))}회` })],
                     }),
                     r.jsx("div", {
                       style: { display: "flex", flexDirection: "column", gap: 8 },
