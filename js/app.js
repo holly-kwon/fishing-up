@@ -22212,6 +22212,25 @@ Error generating stack: ` +
       ],
     });
   }
+  /* 날개 그림에서 투명 여백을 뺀 자리 [왼쪽, 위, 오른쪽, 아래] (그림 크기 = 1) */
+  const WING_BOX = {
+    "assets/wing/angel.webp": [0.076, 0.109, 0.938, 0.777],
+    "assets/wing/devil.webp": [0.089, 0.233, 0.937, 0.766],
+    "assets/wing/fairy2.webp": [0.136, 0.19, 0.875, 0.819],
+  };
+  /* 날개만 양쪽 한 쌍 (캐릭터 없이). 입은 모습은 상점 위 미리보기에서 봄 (2026-12-25) */
+  function WingPair({ wing: g, w, h, pad = 6 }) {
+    let b = WING_BOX[g.body] ?? [0.015, 0.015, 0.985, 0.985],
+      z = Math.min((w - pad * 2) / (2 * (b[2] - b[0]) * g.aspect), (h - pad * 2) / (b[3] - b[1])),
+      img = (flip) =>
+        r.jsx("img", {
+          src: g.body,
+          alt: "",
+          draggable: !1,
+          style: { position: "absolute", top: (h - (b[3] - b[1]) * z) / 2 - b[1] * z, left: w / 2 - b[0] * z * g.aspect, width: z * g.aspect, height: z, maxWidth: "none", ...(flip ? { transform: "scaleX(-1)", transformOrigin: `${b[0] * 100}% 50%` } : {}) },
+        });
+    return r.jsxs("div", { "aria-hidden": !0, style: { position: "relative", width: w, height: h, flexShrink: 0 }, children: [img(!0), img(!1)] });
+  }
   function ShopCard({ thumb, name, chip, own, on: worn, price, was, now, wasUnit, icon, soon, buy = "구매", disabled, label, onClick, onTry, trying, tryText = "입어보기", wornText = "벗기" }) {
     let tag = (txt, bg, col) => r.jsx("span", { style: { fontSize: 10, fontWeight: 900, padding: "2px 6px", borderRadius: 8, background: bg, color: col, lineHeight: 1.15, wordBreak: "keep-all", display: "inline-block" }, children: txt });
     return r.jsxs("div", {
@@ -31925,7 +31944,7 @@ Error generating stack: ` +
                   style: { height: 98, flexShrink: 0, display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gridTemplateRows: "repeat(2, minmax(0, 1fr))", gap: 5 },
                   children: (() => {
                     let old = b || A ? void 0 : (mr(s.body) ?? mr(s.hat)),
-                      wing = s.wing ? (mr(s.wing) ?? fs.find((w) => w.id === s.wing)) : void 0,
+                      wing = s.wing ? (fs.find((w) => w.id === s.wing) ?? mr(s.wing)) : void 0,
                       worn = b ? Jf(b) : (A ?? old),
                       wornImg = p ?? (d && C ? C : void 0),
                       fx = (y) => {
@@ -31935,7 +31954,7 @@ Error generating stack: ` +
                     return [
                       ["코디", worn && { name: worn.name, thumb: wornImg, img: old && (He[old.id] ?? old.body) }, pv.coordi || pv.suit],
                       ["표정", { name: FACES.find((x) => x[0] === faceOk(faceNow))[1], face: faceNow ?? "smile" }, pv.face],
-                      ["날개", wing && { name: wing.name, img: He[wing.id] ?? wing.body }, pv.wing],
+                      ["날개", wing && { name: wing.name, wing: wing.aspect ? wing : void 0, img: He[wing.id] ?? wing.body }, pv.wing],
                       ["찌", fx("bobber"), pv.bobber],
                       ["줄/궤적", (() => {
                         let l2 = fx("line"), t2 = fx("trail"), sh = (x) => x.name.replace(/ (궤적|줄)$/, "");
@@ -31950,6 +31969,8 @@ Error generating stack: ` +
                           z &&
                             (z.face
                               ? r.jsx("div", { style: { position: "relative", width: 46, height: 31, overflow: "hidden", borderRadius: 8, background: "#bfe3f5" }, children: r.jsx(FaceThumb, { char: t.char, face: z.face, size: 46, h: 31, zoom: 1.04 }) })
+                              : z.wing
+                              ? r.jsx(WingPair, { wing: z.wing, w: 44, h: 29, pad: 1 }) /* 실제 날개와 같은 그림 */
                               : z.thumb
                               ? r.jsx("div", { style: { width: 46, height: 31, overflow: "hidden", borderRadius: 8 }, children: r.jsx(ShopThumb, { src: z.thumb, w: 46, h: 52, body: !0, label: z.name }) /* 얼굴 빼고 몸만 */ })
                               : z.imgs
@@ -32285,26 +32306,7 @@ Error generating stack: ` +
                               }),
                             ],
                           })
-                        : r.jsx(id, {
-                            char: t.char,
-                            w: 118,
-                            h: 104,
-                            label: `${y.name} 착용 미리보기`,
-                            children: r.jsx(sn, {
-                              char: t.char,
-                              equip: { wing: y.id },
-                              alt: `${o} ${y.name} 미리보기`,
-                              coordi: p
-                                ? { img: p, hat: !0 }
-                                : d && C
-                                  ? {
-                                      img: C,
-                                      hat: d.hat,
-                                      pad: Yn(d.id, t.char, d.hat),
-                                    }
-                                  : void 0,
-                            }),
-                          }),
+                        : r.jsx("div", { className: "shrink-0 rounded-xl bg-[#bfe3f5]", "aria-label": `${y.name} 그림`, children: r.jsx(WingPair, { wing: y, w: 118, h: 104 }) }),
                       r.jsxs("div", {
                         className: "relative min-w-0 flex-1",
                         children: [
