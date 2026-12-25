@@ -19300,7 +19300,7 @@ Error generating stack: ` +
       at(x1, y1, 0, 1, 1);
       let fa = f.animate(ks, { duration: ms, easing: "linear", fill: "forwards" }),
         free = !1,
-        /* 찌는 물고기 입에 물려 같이 올라오다가, 카드 자리에 닿으면 낚싯대로 돌아감 */
+        /* 찌는 물고기 입에 물려 같이 올라오다가, 카드 자리에 닿으면 그 자리에서 흐려짐 */
         letGo = () => {
           if (free) return;
           free = !0;
@@ -23684,8 +23684,18 @@ Error generating stack: ` +
               kt = Z,
               Qn = 1,
               Ln = 5,
-              hk = leapHook.current?.();
-            if (hk) {
+              hk = leapHook.current?.(),
+              fr = leapFree.current,
+              seen = 1;
+            /* 다시 던지면 바로 원래대로 */
+            if (fr && (O === "casting" || hk)) fr = leapFree.current = null;
+            if (fr) {
+              /* 0.22초 동안 그 자리에서 흐려지고, 이어서 0.26초 동안 낚싯대 끝에 나타남 (날아가지 않음) */
+              let q = ce - fr.t;
+              if (q < 220) ((kt = { x: fr.x, y: fr.y }), (Qn = hn), (Ln = fr.l), (seen = 1 - q / 220));
+              else if (q < 480) seen = (q - 220) / 260;
+              else fr = leapFree.current = null;
+            } else if (hk) {
               /* 잡은 물고기에 물린 찌: 입 바로 앞, 줄은 팽팽 */
               ((kt = { x: hk.x + hk.nx * 9, y: hk.y + hk.ny * 9 }), (Qn = hn), (Ln = 1));
             } else if (B) {
@@ -23740,9 +23750,10 @@ Error generating stack: ` +
             }
             /* 단계가 바뀌는 순간(입질 → 당기기 → 회수) 찌·줄이 순간 이동하지 않게, 보이던 자리에서 이어서 움직임 */
             let bb = bobAt.current,
-              bk = hk ? "hook" : B ? "back" : O;
+              bk = fr ? "fade" : hk ? "hook" : B ? "back" : O;
             if (bb.k !== bk) {
-              if (bb.x != null) ((bb.ox = bb.x - kt.x), (bb.oy = bb.y - kt.y), (bb.ol = bb.l - Ln), (bb.t = ce));
+              if (bk === "fade" || bb.k === "fade") bb.t = 0;
+              else if (bb.x != null) ((bb.ox = bb.x - kt.x), (bb.oy = bb.y - kt.y), (bb.ol = bb.l - Ln), (bb.t = ce));
               bb.k = bk;
             }
             if (bb.t) {
@@ -23756,6 +23767,13 @@ Error generating stack: ` +
               Ad = (ue.y + kt.y) / 2 + Ln,
               Rd = `M ${ue.x} ${ue.y} Q ${qd} ${Ad} ${kt.x} ${kt.y - 10 * Qn}`;
             (Ji.setAttribute("d", Rd), md.current?.setAttribute("d", Rd));
+            if (bb.s !== seen) {
+              bb.s = seen;
+              /* 줄 스킨은 원래 투명도가 있어서 그 값에 곱함 */
+              yt.style.opacity = seen === 1 ? "" : seen;
+              Ji.style.opacity = jr.current.line ? 0.9 * seen : seen === 1 ? "" : seen;
+              if (md.current) md.current.style.opacity = seen === 1 ? "" : seen * (+md.current.getAttribute("opacity") || 1);
+            }
             let Gn = jr.current.trail,
               Dd = gd.current;
             if (Gn && Dd && O === "casting" && ce - yd.current > 26) {
@@ -23994,6 +24012,7 @@ Error generating stack: ` +
       [leap, setLeap] = H.useState(null),
       leapEnd = H.useRef(0),
       leapUsed = H.useRef(!1),
+      leapFree = H.useRef(null) /* 물고기가 카드에 닿은 순간의 찌 자리: 거기서 흐려진 뒤 낚싯대 끝에 다시 나타남 */,
       leapHook = H.useRef(null) /* 튀어 오르는 동안 물고기 입 자리를 알려 주는 함수 */,
       bobAt = H.useRef({}) /* 찌가 실제로 보이는 자리와, 단계가 바뀔 때 부드럽게 이어 주는 값 */,
       startLeap = (src, size, tier, color, box) => {
@@ -26601,7 +26620,7 @@ Error generating stack: ` +
                 },
                 jt.nonce,
               ),
-            n === "result" && R && leap && r.jsx(CatchLeap, { fx: leap, scene: N, hook: leapHook, onFree: () => { let b = bobAt.current, L = kd.current.line; b.x != null && L && vs({ from: { x: (b.x / L.w) * 100, y: (b.y / L.h) * 100 }, start: performance.now() }); }, onEnd: () => setLeap((q) => q && { ...q, out: 1 }) }, `leap-${leap.nonce}`),
+            n === "result" && R && leap && r.jsx(CatchLeap, { fx: leap, scene: N, hook: leapHook, onFree: () => { let b = bobAt.current; b.x != null && (leapFree.current = { x: b.x, y: b.y, l: b.l, t: performance.now() }); }, onEnd: () => setLeap((q) => q && { ...q, out: 1 }) }, `leap-${leap.nonce}`),
             n === "result" &&
               R &&
               r.jsx("div", {
