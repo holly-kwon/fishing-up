@@ -34087,7 +34087,8 @@ Error generating stack: ` +
       let s0 = v.story?.s1?.[storyKey(s)];
       if (!s0) return 0;
       let df = storyRawN(v, s).map((x, k) => Math.max(0, x - (s0[k] ?? x)));
-      if (d.t === "fall") return Math.min(...df);
+      /* '각 N마리'는 물고기마다 N마리까지만 세어 합침: 쌀알 송사리 2마리면 2/4 (2026-12-25, 예전엔 적은 쪽만 세어 0/2) */
+      if (d.t === "fall") return df.reduce((a2, x) => a2 + Math.min(x, d.n), 0);
       if (d.t === "fany") return df.some((x) => x > 0) ? 1 : 0;
       return df.reduce((a2, x) => a2 + x, 0);
     }
@@ -34134,7 +34135,7 @@ Error generating stack: ` +
       case "fcnt": return storyFs(v, d.f[0]).count ?? 0;
       case "fcm": return (storyFs(v, d.f[0]).maxCm ?? 0) >= d.n ? d.n : Math.floor(storyFs(v, d.f[0]).maxCm ?? 0);
       case "fany": return d.f.some((nm) => (storyFs(v, nm).count ?? 0) > 0) ? 1 : 0;
-      case "fall": return Math.min(...d.f.map((nm) => storyFs(v, nm).count ?? 0));
+      case "fall": return d.f.reduce((a, nm) => a + Math.min(storyFs(v, nm).count ?? 0, d.n), 0);
       case "fsum": return d.f.reduce((a, nm) => a + (storyFs(v, nm).count ?? 0), 0);
     }
     return 0;
@@ -34185,7 +34186,7 @@ Error generating stack: ` +
   function LockMark({ size = 13, style }) {
     return r.jsx("span", { "aria-hidden": !0, style: { position: "absolute", right: -5, bottom: -2, fontSize: size, lineHeight: 1, pointerEvents: "none", ...style }, children: "🔒" });
   }
-  const storyGoal = (s) => s.d.n,
+  const storyGoal = (s) => (s.d.t === "fall" ? s.d.n * s.d.f.length : s.d.n),
     storyDone = (v, s) => (v.story?.done ?? []).includes(storyKey(s)),
     storyOk = (v, s) => storyVal(v, s) >= storyGoal(s),
     /* 그 레벨에서 지금 할 차례인 스토리 (다 했으면 null) */
