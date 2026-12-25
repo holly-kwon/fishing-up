@@ -22236,7 +22236,7 @@ Error generating stack: ` +
     let a = Ff.hayoung,
       b = WING_BOX[g0.body] ?? [0.015, 0.015, 0.985, 0.985],
       g = { ...g0, rootX: Math.max(g0.rootX, b[0]) } /* 몸이 없으니 양쪽 날개가 가운데서 붙게 */,
-      z = Math.min((w - 18) / (2 * (b[2] - g.rootX) * g.aspect), (h - 18) / (b[3] - b[1])) /* 날개 그림 높이 */,
+      z = Math.min((w - 18) / (2 * (b[2] - g.rootX) * g.aspect), (h - 12) / (b[3] - b[1])) /* 날개 그림 높이 */,
       boxH = z / ((g.heightPct * a.scale) / 100),
       boxW = boxH * we.hayoung.aspect,
       rootTop = h / 2 + (g.rootY - (b[1] + b[3]) / 2) * z;
@@ -32321,7 +32321,7 @@ Error generating stack: ` +
                               }),
                             ],
                           })
-                        : r.jsx(WingLive, { wing: y, w: 118, h: 104, label: `${y.name} 그림` }),
+                        : r.jsx(WingLive, { wing: y, w: 118, h: 74, label: `${y.name} 그림` }),
                       r.jsxs("div", {
                         className: "relative min-w-0 flex-1",
                         children: [
