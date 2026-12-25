@@ -24934,8 +24934,9 @@ Error generating stack: ` +
           boss: !0,
           title: `${bt.name} 처치!`,
           lines: [
-            `${K ? `코인 +${Rt(K)}` : "오늘 보스 코인은 다 받았어요"} · 보스 점수 +${bt.pts}점`,
-            `코인 횟수 ${Math.min(BOSS_COIN_MAX, coinN + 1)}/${BOSS_COIN_MAX}`,
+            `${K ? `코인 +${Rt(K)}` : "오늘 코인 획득 완료"} · 보스 점수 +${bt.pts}점`,
+            /* 횟수는 남아 있을 때만 (9/9 는 안 보임, 10번째부터는 위 줄에 "오늘 코인 획득 완료") */
+            coinN + 1 < BOSS_COIN_MAX && `코인 횟수 ${coinN + 1}/${BOSS_COIN_MAX}`,
             [gotBait && "특수 미끼 +1", gotPiece && "교환조각 +1", gotDex && "도감 미끼 +1"].filter(Boolean).join(" · "),
             [!storyLvOnly(e) && `경험치 +${expGain(e, bt.exp)}`, gotEmperor && "👑 대마왕 프레임 획득!"].filter(Boolean).join(" · "),
           ].filter(Boolean),
@@ -26731,6 +26732,12 @@ Error generating stack: ` +
                                   },
                                   children: v,
                                 }),
+                              }
+                            : /^오늘 코인 획득 완료/.test(v)
+                            ? {
+                                /* 보스 코인을 다 받은 날: 앞부분만 빨간 글씨 */
+                                className: "font-sans text-[12px] font-bold text-slate-600",
+                                children: [r.jsx("span", { style: { color: "#d92d20" }, children: "오늘 코인 획득 완료" }, "x"), v.slice("오늘 코인 획득 완료".length)],
                               }
                             : /^콤보 /.test(v)
                             ? {
