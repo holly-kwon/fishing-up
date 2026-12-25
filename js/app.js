@@ -24165,8 +24165,8 @@ Error generating stack: ` +
         ) * (e?.zone >= 8 ? 0.5 : e?.zone === 7 ? 0.55 : e?.zone === 6 ? 0.62 : e?.zone === 5 ? 0.7 : 1) /* 우주 30%·유령 38%·토이 45% 좁게 */,
       greenK = (g) => (g === "boss" ? 0.28 : 0.28 / YELLOW_K),
       /* 우주~천국마을 물고기 게이지는 15% 빠르게(바늘·칸 같이). 누르는 순간 판정으로 바뀌며 쉬워진 만큼 되돌림 (2026-12-25).
-         보스전·초보~심해마을·이벤트 마을은 그대로 */
-      gaugeFast = (g) => (g !== "boss" && e?.zone >= 5 && e?.zone <= 11 ? 1.15 : 1),
+         보스는 중급·상급만 20% 빠르게. 초급 보스·초보~심해마을·이벤트 마을은 그대로 */
+      gaugeFast = (g) => (g === "boss" ? ((bossTier?.tier ?? 2) >= 2 ? 1.2 : 1) : e?.zone >= 5 && e?.zone <= 11 ? 1.15 : 1),
       gaugeCenter = (g) => {
         let A =
           g === "boss"
@@ -24234,7 +24234,7 @@ Error generating stack: ` +
       let M =
           (cn[v] ?? cn["일반"]).period *
           (n === "boss" ? [1, 0.85, 0.72][bossStage(cd)] * (bossTier?.speedMult ?? 1) : e.zone >= 8 ? 0.7 : e.zone === 7 ? 0.74 : e.zone === 6 ? 0.8 : e.zone === 5 ? 0.87 : 1) /* 우주 15%·유령 20%·토이 26% 빠르게 */,
-        O = (((performance.now() - kr.current) * (n === "boss" ? 1 : sinkSlow(e, v) * gaugeFast(v))) % M) / M;
+        O = (((performance.now() - kr.current) * (n === "boss" ? gaugeFast("boss") : sinkSlow(e, v) * gaugeFast(v))) % M) / M;
       return O < 0.5 ? O * 200 : 200 - O * 200;
     }
     if (!e)
