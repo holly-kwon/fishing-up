@@ -22288,12 +22288,9 @@ Error generating stack: ` +
   /* body: 얼굴은 빼고 목 아래 옷만 크게 (입은 모습은 위 미리보기에서 봄) · bg: 배경색 바꾸기 */
   /* 표정 카드: 기본 그림의 얼굴만 크게 */
   function FaceThumb({ char: c, face, size: z, h: vh, zoom = 1 }) {
-    let src = pg[c],
-      p = FACE_POS[src],
-      h = ((z * 900) / 300) * zoom,
-      w = (h * { jaeyong: 745, hayoung: 624, yeri: 734 }[c]) / 900,
-      box = { position: "absolute", left: z / 2 - (w * p[0]) / 100, top: vh ? vh * 0.47 - (h * (p[1] + p[2])) / 200 : z * 0.74 - (h * p[1]) / 100, width: w, height: h, maxWidth: "none" };
-    return r.jsxs(r.Fragment, { children: [r.jsx("img", { src: nfSrc(src), alt: "", draggable: !1, style: box }), r.jsx("div", { style: box, children: r.jsx(FaceOn, { src, face }) })] });
+    /* 프로필 원 얼굴과 같은 그림(낚싯대 없음). 눈썹~입 가운데(그림의 53%)를 칸 가운데에 (2026-12-25) */
+    let w = z * 1.14 * zoom;
+    return r.jsx("div", { style: { position: "absolute", left: (z - w) / 2, top: (vh ? vh * 0.47 : z * 0.52) - w * 0.53, width: w, height: w }, children: r.jsx(FaceImg, { char: c, face }) });
   }
   function ShopThumb({ src: t, w: e, h: a, label: l, body, bg, face }) {
     let n = SHOP_THUMB[(t ?? "").split("?")[0]],
