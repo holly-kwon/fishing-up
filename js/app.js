@@ -16839,12 +16839,36 @@ Error generating stack: ` +
     "멈추기!": "stop",
     "공격!": "atk",
   };
-  function $f({ label: t, onClick: e, disabled: a, tone: n = "orange" }) {
+  /* 누르는 순간 판정하는 버튼(멈추기·공격): 손을 뗄 때 오는 click 은 삼킨다.
+     안 삼키면 그 자리에 새로 뜬 낚시하기 버튼·재도전 창·연출 건너뛰기가 눌림 (2026-12-25) */
+  function pressNow(ev, fn) {
+    if (ev.button > 0) return;
+    let t = 0,
+      off = () => {
+        window.clearTimeout(t);
+        window.removeEventListener("click", eat, !0);
+        window.removeEventListener("pointerup", up, !0);
+        window.removeEventListener("pointercancel", up, !0);
+      },
+      eat = (c) => {
+        if (c.detail === 0) return; /* 키보드·코드로 누른 것은 그대로 */
+        c.stopPropagation();
+        c.preventDefault();
+        off();
+      },
+      up = () => { t = window.setTimeout(off, 300); };
+    window.addEventListener("click", eat, !0);
+    window.addEventListener("pointerup", up, !0);
+    window.addEventListener("pointercancel", up, !0);
+    fn();
+  }
+  function $f({ label: t, onClick: e, disabled: a, tone: n = "orange", press: pr }) {
     let key = BTN_TEXT[t] ?? "fish",
       img = `assets/btn/full_${key}.webp`;
     return aa.jsx("button", {
       "aria-label": t,
       onClick: e,
+      onPointerDown: pr && !a ? (ev) => pressNow(ev, e) : void 0,
       disabled: a,
       className: `relative block select-none ${a ? "cursor-not-allowed" : "cursor-pointer transition-transform duration-75 active:translate-y-[3px] active:brightness-95"}`,
       style: {
@@ -24349,6 +24373,11 @@ Error generating stack: ` +
         B = Math.random() * G.reduce((a, x) => a + x.w, 0),
         pick = G[G.length - 1];
       for (let x of G) if (((B -= x.w), B <= 0)) { pick = x; break; }
+      /* 전설 스토리 차례면 전설이 걸릴 때 그 스토리 전설로 (다른 전설만 계속 나오던 것, 2026-12-25). 전설이 나올 확률은 그대로 */
+      if (pick.list[0].grade === "전설") {
+        let sl = storyLegNow(v);
+        if (sl) return sl;
+      }
       let L = pick.list,
         /* 도감 미끼: 안 잡은 물고기 가중치 ×3 (신화는 조건 그대로) */
         wOf = (K) => K.w * (dexB && K.grade !== "신화" && !v.dex.includes(K.id) ? 3 : 1),
@@ -27029,9 +27058,9 @@ Error generating stack: ` +
                       n === "bite"
                         ? r.jsx($f, { label: "당기기!", onClick: lb, tone: "red" })
                         : n === "reel"
-                          ? r.jsx($f, { label: "멈추기!", onClick: Od, tone: "green" })
+                          ? r.jsx($f, { label: "멈추기!", onClick: Od, press: !0, tone: "green" })
                           : n === "boss"
-                            ? r.jsx($f, { label: "공격!", onClick: Od, tone: "red" })
+                            ? r.jsx($f, { label: "공격!", onClick: Od, press: !0, tone: "red" })
                             : r.jsx($f, {
                                 label:
                                   n === "waiting"
@@ -34127,6 +34156,11 @@ Error generating stack: ` +
       if (s && s.ch === v.zone && (["fcnt", "fany", "fcm", "fall", "fsum", "jid"].includes(s.d.t) || ((L <= 4 || s.d.cap) && s.d.t === "junk")) && !storyOk(v, s)) out.push(s);
     }
     return out;
+  }
+  /* 지금 마을에서 하는 전설 스토리의 물고기 (둘 중 하나면 아무거나). 없으면 null */
+  function storyLegNow(v) {
+    let fs = storyPityList(v).filter((s) => s.d.f && storyLeg(s)).flatMap((s) => s.d.f.map(storyFish)).filter((f) => f?.grade === "전설" && f.zone === v.zone);
+    return fs.length ? fs[Math.floor(Math.random() * fs.length)] : null;
   }
   function storyTickCast(v) {
     for (let s of storyPityList(v)) (v.story.tc ??= {})[storyKey(s)] = (v.story.tc[storyKey(s)] ?? 0) + 1;
