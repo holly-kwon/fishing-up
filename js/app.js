@@ -27003,7 +27003,7 @@ Error generating stack: ` +
                   r.jsx("div", {
                     style: { flex: 1, minWidth: 0, position: "relative" },
                     children: [
-                      /* 피버(5콤보 이상): 버튼처럼 안 보이게 배경 없이 글씨만, 버튼 바로 위. 결과 카드에는 콤보 줄이 따로 있어서 안 띄움 (2026-12-25) */
+                      /* 피버(5콤보 이상): 버튼처럼 안 보이게 양끝이 흐려지는 반투명 남색 띠 + 테두리 없는 글씨, 버튼 바로 위. 결과 카드에는 콤보 줄이 따로 있어서 안 띄움 (2026-12-25) */
                       e.combo >= 5 &&
                         n !== "result" &&
                         r.jsx("div", {
@@ -27014,9 +27014,10 @@ Error generating stack: ` +
                             bottom: "calc(100% + 7px)",
                             transform: "translateX(-50%)",
                             whiteSpace: "nowrap",
-                            fontSize: 16,
+                            fontSize: 14,
                             color: "#fff",
-                            textShadow: `${olShadow(2, "#c2360c")}, 0 2px 4px rgba(60,15,0,.45)`,
+                            padding: "6px 56px 5px",
+                            background: "linear-gradient(90deg, rgba(13,42,80,0) 0%, rgba(13,42,80,.82) 30%, rgba(13,42,80,.82) 70%, rgba(13,42,80,0) 100%)" /* 핫타임 칩과 같은 남색 */,
                           },
                           children: `🔥 ${e.combo}콤보 · 희귀↑`,
                         }, "fever"),
