@@ -28721,7 +28721,7 @@ Error generating stack: ` +
   }
   /* 미끼값을 1,000으로 통일하기 전 마을 미끼값. 스토리 코인·코인 묶음처럼 미끼값에 맞춰 주던 금액을 그대로 지키는 데 씀 */
   var OLD_BAIT_COIN = { 1: 1000, 2: 2500, 3: 5000, 4: 7000, 5: 11000, 6: 13000, 7: 15000, 8: 16000, 9: 18000, 10: 20000, 11: 22000 };
-  /* 물고기 공급 (2026-12-23): 하루(밤 12시 기준) 300마리까지 제값, 그 뒤 50마리마다 10%씩 내려가 최대 -80%.
+  /* 물고기 공급 (2026-12-23): 하루(밤 12시 기준) 300마리까지 제값, 그 뒤 30마리마다 10%씩 내려가 최대 -80%.
      모든 판매(어망·통발·수족관)에 같이 적용. 저장: sellDay { d, n } */
   const SUPPLY_FULL = 300,
     BOSS_COIN_MAX = 9;
@@ -28729,7 +28729,7 @@ Error generating stack: ` +
     return v?.sellDay?.d === ms() ? (v.sellDay.n ?? 0) : 0;
   }
   function supplyMul(n) {
-    return n < SUPPLY_FULL ? 1 : Math.max(20, 90 - 10 * Math.floor((n - SUPPLY_FULL) / 50)) / 100;
+    return n < SUPPLY_FULL ? 1 : Math.max(20, 90 - 10 * Math.floor((n - SUPPLY_FULL) / 30)) / 100;
   }
   const supplyOff = (n) => Math.round((1 - supplyMul(n)) * 100);
   function supplyAdd(v, k) {
