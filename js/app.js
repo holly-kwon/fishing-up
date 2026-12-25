@@ -17314,7 +17314,7 @@ Error generating stack: ` +
         name: "은하수 날개",
         desc: "날개 안에 담긴 우주, 별과 성운, 별빛 테두리",
         pieces: 30,
-        body: "assets/wing/galaxy.webp?v=2",
+        body: "assets/wing/galaxy.webp?v=3",
         glow: "assets/wing/galaxy_glow.webp",
         particle: "assets/wing/particle_star.webp",
         particleKind: "fall",
@@ -19029,24 +19029,31 @@ Error generating stack: ` +
             }
           } else {
             let halo = getPtGlow("255,150,50"), hot = getPtGlow("255,225,140");
-            for (let p of P) {
+            /* 빛 → 몸통 → 불꽃 순서로 몰아서 그림: 하나씩 섞는 방식을 바꾸면(한 장면에 100번) 아이폰에서 느림 */
+            let L = P.map((p) => {
               near = p.z > 0.88;
-              let s = sprites[p.i % 2], w = (7 + p.z * 46) * m, sp = (5 + p.z * 17) * m, ph = t * (0.35 + p.d * 0.3) + p.a * 6.28,
+              let w = (7 + p.z * 46) * m, sp = (5 + p.z * 17) * m, ph = t * (0.35 + p.d * 0.3) + p.a * 6.28,
                 px = wrap(p.a * (W + 2 * M) + t * 2.2 * (0.4 + p.z) * m + Math.sin(ph) * (4 + 12 * p.z) * m, W + 2 * M) - M, py = Hh * (mini ? 1 : 0.8) + M - wrap(p.b * (Hh + 2 * M) + t * sp, Hh * (mini ? 1 : 0.8) + 2 * M),
                 fk = 0.82 + 0.12 * Math.sin(t * 7 + p.c * 9) + 0.06 * Math.sin(t * 13 + p.d * 9), fade = mini ? 1 : Math.min(1, Math.max(0, (Hh * 0.8 + M - py) / 60));
-              x.globalCompositeOperation = "lighter";
+              return { p, near, w, ph, px, py, fk, fade };
+            });
+            x.globalCompositeOperation = "lighter";
+            for (let { p, w, px, py, fk, fade } of L) {
               put(halo, px, py, w * 3.1, w * 3.1, 0, 0.62 * fk * fade);
               /* 물에 길게 비친 불빛 */
               !mini && py < Hh * 0.5 && px > W * 0.3 && put(hot, px, Hh * (0.58 + (0.5 - py / Hh) * 0.5) + Math.sin(t * 2 + p.a * 9) * 1.5, w * 0.8 * (1 + 0.15 * Math.sin(t * 3 + p.b * 9)), w * 2.6, 0, 0.3 * fk);
-              x.globalCompositeOperation = "source-over";
-              put(near ? s.soft : pick(s, w), px, py, w * (near ? 1.4 : 1), w * (near ? 1.4 : 1), Math.sin(ph) * 0.09, (near ? 0.85 : 1) * fade);
-              x.globalCompositeOperation = "lighter";
-              put(hot, px, py + w * 0.24, w * 0.75, w * 0.62, 0, 0.6 * fk * fade);
             }
+            x.globalCompositeOperation = "source-over";
+            for (let { p, near, w, ph, px, py, fade } of L) {
+              let s = sprites[p.i % 2];
+              put(near ? s.soft : pick(s, w), px, py, w * (near ? 1.4 : 1), w * (near ? 1.4 : 1), Math.sin(ph) * 0.09, (near ? 0.85 : 1) * fade);
+            }
+            x.globalCompositeOperation = "lighter";
+            for (let { w, px, py, fk, fade } of L) put(hot, px, py + w * 0.24, w * 0.75, w * 0.62, 0, 0.6 * fk * fade);
           }
         };
       raf = requestAnimationFrame(draw);
-      return () => cancelAnimationFrame(raf);
+      return () => (cancelAnimationFrame(raf), (c.width = c.height = 0)) /* 캔버스 메모리 바로 비움 (아이폰) */;
     }, [kind]);
     return Lt.jsx("canvas", { ref, style: { position: "absolute", inset: 0, width: "100%", height: "100%", mixBlendMode: kind === "firefly" ? "screen" : void 0 } });
   }
@@ -19560,7 +19567,8 @@ Error generating stack: ` +
     }, []);
     return Lt.jsx("canvas", { ref, "aria-hidden": !0, style: { position: "absolute", left: -92, top: -62, width: 260, height: 190, maxWidth: "none", filter: "blur(.7px)" } });
   }
-  function AmbScene({ item: t, night: e, dark = !1, k = 1 }) {
+  function AmbScene({ item: t, night: e, dark = !1, k = 1, part }) {
+    /* part: "light" = 배경에 섞는 빛만(멈춰 있음), "pt" = 입자만. 게임 화면은 둘을 나눠 씀. 안 주면 예전처럼 둘 다 */
     let mini = k < 0.5,
       /* 배경과 직접 합성(닷지·스크린)하므로 이 두 장면을 감싸는 칸에는 z-index 를 주지 않는다. 주면 합성이 끊겨 그냥 그림을 얹은 것처럼 보임 */
       dusk = (a, b) => Lt.jsx("div", { style: { position: "absolute", inset: 0, mixBlendMode: "multiply", background: mini ? "linear-gradient(180deg, rgba(20,32,84,.9), rgba(48,84,150,.62))" : `linear-gradient(180deg, rgba(14,24,72,${dark ? b : a}) 0%, rgba(20,34,92,${(dark ? b : a) * 0.86}) 26%, rgba(30,50,110,0) 56%)` } }, "dusk"),
@@ -19598,9 +19606,9 @@ Error generating stack: ` +
       ];
     } else if (PT_SRC[t.scene]) {
       /* 입자(캔버스) + 장면마다 어울리는 빛 */
-      let light = (key, blend, bg, anim) => Lt.jsx("div", { style: { position: "absolute", inset: 0, mixBlendMode: blend, background: bg, animation: anim ? "asCast 5s ease-in-out infinite alternate" : void 0 } }, key);
+      let light = (key, blend, bg, anim) => Lt.jsx("div", { style: { position: "absolute", inset: 0, mixBlendMode: blend, background: bg, ...(anim ? (part ? { opacity: 0.8 } : { animation: "asCast 5s ease-in-out infinite alternate" }) : {}) } }, key);
       kids = [
-        ...(mini
+        ...(part === "pt" ? [] : mini
           ? ["firefly", "lantern", "snow"].includes(t.scene) ? [dusk(0, 0)] : []
           : {
               petal: () => [light("l1", "soft-light", "radial-gradient(ellipse 95% 60% at 85% 4%, rgba(255,240,225,1), rgba(255,170,205,.8) 45%, rgba(255,150,195,.5) 100%)", !0)],
@@ -19610,7 +19618,7 @@ Error generating stack: ` +
               bubble: () => [light("l1", "soft-light", "linear-gradient(125deg, rgba(255,190,230,.5), rgba(190,235,255,.55) 45%, rgba(215,255,220,.45) 75%, rgba(255,240,190,.45))", !0)],
               lantern: () => [night(0.92, 0.4), light("l1", "soft-light", "linear-gradient(180deg, rgba(255,150,60,.35), rgba(255,170,80,.8) 45%, rgba(255,160,70,.45) 100%)", !0)],
             }[t.scene]()),
-        Lt.jsx(PartCv, { kind: t.scene, mini, k }, "pt"),
+        part !== "light" && Lt.jsx(PartCv, { kind: t.scene, mini, k }, "pt"),
       ];
     } else if (t.scene === "rain") {
       /* 보슬비: 짧고 가는 빗방울이 천천히(장대비처럼 보여서 줄임, 2026-12-24). 멀고 가까운 세 겹, 물 위(오른쪽 아래)에는 떨어진 자리마다 잔물결 */
@@ -19639,7 +19647,7 @@ Error generating stack: ` +
     return Lt.jsxs("div", { "aria-hidden": !0, className: "pointer-events-none", style: { position: "absolute", inset: 0, overflow: "hidden" }, children: [Lt.jsx("style", { children: css }, "css"), ...kids] });
   }
   function _g({ item: t, night: e, zone: z }) {
-    if (t.scene) return Lt.jsx("div", { "aria-hidden": !0, className: `pointer-events-none absolute inset-0 overflow-hidden${t.scene === "rain" ? " z-[1]" : ""}`, children: Lt.jsx(AmbScene, { item: t, night: e, dark: DARK_SKY.includes(z) }) });
+    if (t.scene) return Lt.jsx("div", { "aria-hidden": !0, className: `pointer-events-none absolute inset-0 overflow-hidden${t.scene === "rain" ? " z-[1]" : ""}`, children: Lt.jsx(AmbScene, { item: t, night: e, dark: DARK_SKY.includes(z), part: PT_SRC[t.scene] ? "pt" : void 0 }) });
     let a = t.id === "fx_amb_bubble" || t.id === "fx_amb_firefly";
     return Lt.jsx("div", {
       "aria-hidden": !0,
@@ -24244,9 +24252,9 @@ Error generating stack: ` +
           (cn[g] ?? cn["일반"]).half + rodGauge(e?.rod) + (titleBonus?.gauge ?? 0) + ((e?.combo ?? 0) >= 5 ? 3 : 0),
         ) * (e?.zone >= 8 ? 0.5 : e?.zone === 7 ? 0.55 : e?.zone === 6 ? 0.62 : e?.zone === 5 ? 0.7 : 1) /* 우주 30%·유령 38%·토이 45% 좁게 */,
       greenK = (g) => (g === "boss" ? 0.28 : 0.28 / YELLOW_K),
-      /* 우주~천국마을 물고기 게이지는 40% 빠르게(바늘·칸 같이). 누르는 순간 판정으로 바뀌며 쉬워진 만큼 되돌림 (2026-12-25).
-         보스는 중급·상급만 40% 빠르게(바늘·칸 같이). 초급 보스·초보~심해마을·이벤트 마을은 그대로 */
-      gaugeFast = (g) => (g === "boss" ? ((bossTier?.tier ?? 2) >= 2 ? 1.4 : 1) : e?.zone >= 5 && e?.zone <= 11 ? 1.4 : 1),
+      /* 우주~천국마을 물고기 게이지는 35% 빠르게(바늘·칸 같이). 누르는 순간 판정으로 바뀌며 쉬워진 만큼 되돌림 (2026-12-25).
+         보스는 중급·상급만 35% 빠르게(바늘·칸 같이). 초급 보스·초보~심해마을·이벤트 마을은 그대로 */
+      gaugeFast = (g) => (g === "boss" ? ((bossTier?.tier ?? 2) >= 2 ? 1.35 : 1) : e?.zone >= 5 && e?.zone <= 11 ? 1.35 : 1),
       gaugeCenter = (g) => {
         let A =
           g === "boss"
@@ -25143,6 +25151,12 @@ Error generating stack: ` +
             ? { animation: "bossShake 0.22s ease-in-out" }
             : void 0,
           children: [
+            /* 배경 그림과 배경효과의 빛(곱하기·소프트라이트)을 한 장으로 묶음: 움직이는 것과 떼어 놓아야
+               매 프레임 화면 전체를 다시 섞지 않음 (2026-12-25, 풍등에서 버벅임). 이 안에는 움직이는 것을 넣지 않는다 */
+            r.jsxs("div", {
+              className: "absolute inset-0 overflow-hidden",
+              style: { isolation: "isolate", transform: "translateZ(0)" },
+              children: [
             r.jsx("img", {
               src: od[e.zone],
               alt: `${qr.name} 낚시터 배경`,
@@ -25157,6 +25171,9 @@ Error generating stack: ` +
                 background:
                   "radial-gradient(ellipse 62% 46% at 34% 78%, rgba(255,255,255,0.20), rgba(0,30,70,0) 55%), radial-gradient(ellipse 120% 90% at 50% 45%, rgba(0,0,0,0) 62%, rgba(0,25,60,0.20) 100%)",
               },
+            }),
+                zd && PT_SRC[zd.scene] && r.jsx(AmbScene, { item: zd, night: e.zone >= 3 && !isEvZ(e.zone), dark: DARK_SKY.includes(e.zone), part: "light" }),
+              ],
             }),
             n === "boss" &&
               r.jsx("div", {
@@ -26574,7 +26591,7 @@ Error generating stack: ` +
                               width: bobCfg ? bobW : 22,
                               height: bobCfg ? 13 : 11,
                               opacity: 0.24,
-                              filter: "blur(0.6px)",
+                              /* 흐림 필터는 뺌: 아이폰에서 상자 오른쪽 끝에 까만 세로선이 생김 (2026-12-25) */
                             },
                             children: r.jsx("img", {
                               src: Ar,
