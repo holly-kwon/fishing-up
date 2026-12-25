@@ -22256,7 +22256,8 @@ Error generating stack: ` +
       style: { borderRadius: 16, padding: 7, display: "flex", flexDirection: "column", justifyContent: "space-between", gap: 7, minWidth: 0, outline: trying ? "2px solid #f08a4b" : worn ? "2px solid #1f7fc4" : "none", outlineOffset: -2 },
       children: [
         r.jsxs("div", {
-          style: { display: "flex", gap: 8, alignItems: "center", minWidth: 0 },
+          /* 그림·할인 표시·이름은 카드 위쪽 기준: 옷과 표정은 그림 높이가 달라도 같은 자리 */
+          style: { display: "flex", gap: 8, alignItems: "flex-start", minWidth: 0 },
           children: [
             /* 카드가 좁아서 -90% 는 그림 왼쪽 위에, 줄 그은 원래 값은 값 위에 */
             r.jsxs("div", { style: { flexShrink: 0, position: "relative" }, children: [thumb, !soon && !own && r.jsx("div", { style: { position: "absolute", left: -2, top: -3, zIndex: 2, display: "flex" }, children: r.jsx(CutTag, { was, now, part: "badge" }) })] }),
