@@ -23857,7 +23857,7 @@ Error generating stack: ` +
     function nb() {
       if (n !== "idle" && n !== "result") return;
       if (e.bag.length >= ws) {
-        (Se("어망이 가득 찼어요! 전체 팔기를 눌러주세요."), s("bag"));
+        (Se(e.bag.every((B) => B.lk) ? "어망이 잠근 물고기로 가득 찼어요! 자물쇠를 풀거나 수족관으로 보내 주세요." : "어망이 가득 찼어요! 전체 팔기를 눌러주세요."), s("bag"));
         return;
       }
       /* 특수 미끼를 켜고 있으면 일반 미끼가 0개여도 던질 수 있음 */
@@ -24449,7 +24449,7 @@ Error generating stack: ` +
     /* 어망 한 마리 판매 (전체 팔기와 같은 버프 적용) */
     function sellOne(idx) {
       let B0 = e.bag[idx];
-      if (!B0) return;
+      if (!B0 || B0.lk) return;
       let v = sellMult(),
         n0 = supplyN(e),
         M = Math.round(B0.price * v(B0) * supplyMul(n0)),
@@ -24466,7 +24466,7 @@ Error generating stack: ` +
     }
     /* mx: 이 등급까지만 팔기 (0 일반 … 5 신화 = 전체) */
     function cb(quiet, mx = 5) {
-      let sellB = e.bag.filter((B) => gradeIdx(B) <= mx);
+      let sellB = e.bag.filter((B) => canSell(B, mx));
       if (!sellB.length) return;
       let v = sellMult(),
         n0 = supplyN(e),
@@ -24474,10 +24474,10 @@ Error generating stack: ` +
         O = sellB.length;
       (Dt((X) => {
         ((X.coins += M), (X.quest.sold += M));
-        let pays = supplyPays(X, X.bag.filter((B) => gradeIdx(B) <= mx), v);
+        let pays = supplyPays(X, X.bag.filter((B) => canSell(B, mx)), v);
         for (let [B, c] of pays) if (X.perChar[B.by]) X.perChar[B.by].coins += c;
         supplyAdd(X, O);
-        return ((X.bag = X.bag.filter((B) => gradeIdx(B) > mx)), X);
+        return ((X.bag = X.bag.filter((B) => !canSell(B, mx))), X);
       }),
         Snd("coins"),
         quiet || Se(`${O}마리 판매! +${Rt(M)}코인${supplyMsg(n0, O)}`));
@@ -27523,7 +27523,7 @@ Error generating stack: ` +
               l === "frame" && r.jsx(FrameModal, { s: e, update: Dt, say: Se }),
               l === "shop" &&
                 r.jsx(L3, { s: e, update: Dt, say: Se, tab: o, setTab: c }),
-              l === "bag" && r.jsx(G3, { s: e, update: Dt, say: Se, bagCap: ws, sellAll: (mx) => cb(!0, mx), sellOne: sellOne, quoteOf: (mx) => paySum(supplyPays(e, e.bag.filter((B) => gradeIdx(B) <= mx), sellMult())) }),
+              l === "bag" && r.jsx(G3, { s: e, update: Dt, say: Se, bagCap: ws, sellAll: (mx) => cb(!0, mx), sellOne: sellOne, quoteOf: (mx) => paySum(supplyPays(e, e.bag.filter((B) => canSell(B, mx)), sellMult())) }),
               l === "mail" && r.jsx(MailModal, { s: e, update: Dt, say: Se }),
               l === "quest" && r.jsx(X3, { s: e, update: Dt, say: Se }),
               l === "story" && r.jsx(StoryModal, { s: e, update: Dt, say: Se, onDone: (p) => setStoryPop(p), onGo: storyGo }),
@@ -29451,7 +29451,7 @@ Error generating stack: ` +
                                           if (curIdx >= 0) {
                                             let oldAq = nextAq[curIdx];
                                             nextAq[curIdx] = { ...moved, placedAt: Date.now() };
-                                            b.splice(realIdx, 0, { fishId: oldAq.fishId, cm: oldAq.cm, price: oldAq.price, by: oldAq.by });
+                                            b.splice(realIdx, 0, { fishId: oldAq.fishId, cm: oldAq.cm, price: oldAq.price, by: oldAq.by, ...(oldAq.lk ? { lk: 1 } : {}) });
                                           } else {
                                             nextAq.push({ ...moved, placedAt: Date.now() });
                                           }
@@ -32399,9 +32399,23 @@ Error generating stack: ` +
   function gradeIdx(b) {
     return Xf.indexOf(rs.find((f) => f.id === b.fishId)?.grade);
   }
+  /* 물고기 자물쇠 (2026-12-25): lk 가 있는 물고기는 전체 팔기·한 마리 판매에서 빠짐. 수족관에 다녀와도 유지 */
+  function canSell(b, mx) {
+    return !b.lk && gradeIdx(b) <= mx;
+  }
+  function LockIcon({ on }) {
+    return r.jsxs("svg", {
+      viewBox: "0 0 24 24", width: 17, height: 17, fill: "none", "aria-hidden": !0,
+      children: [
+        r.jsx("path", { d: on ? "M8 11V8a4 4 0 0 1 8 0v3" : "M8 11V7.5a4 4 0 0 1 7.6-1.7", stroke: "currentColor", strokeWidth: 2.4, strokeLinecap: "round" }),
+        r.jsx("rect", { x: 5, y: 11, width: 14, height: 9.5, rx: 2.6, fill: "currentColor" }),
+      ],
+    });
+  }
   function G3({ s: t, update: up, say, bagCap: e, sellAll: a, sellOne, quoteOf }) {
     let mx = t.sellMax ?? 5 /* 전체 팔기 등급 (2026-12-23): 고른 등급까지만 팔고 저장에 기억 */,
-      sellB = t.bag.filter((b) => gradeIdx(b) <= mx),
+      sellB = t.bag.filter((b) => canSell(b, mx)),
+      lockN = t.bag.filter((b) => b.lk).length,
       rareB = sellB.filter((b) => gradeIdx(b) >= 3),
       n = sellB.reduce((i, l) => i + l.price, 0),
       /* 실제로 받는 금액(버프 포함)과 그중 버프로 더 받는 금액 */
@@ -32440,6 +32454,12 @@ Error generating stack: ` +
                 "/",
                 e,
                 " ",
+                lockN > 0 &&
+                  r.jsxs("span", {
+                    "aria-label": `잠근 물고기 ${lockN}마리`,
+                    style: { display: "inline-flex", alignItems: "center", gap: 2, fontSize: 13, color: "#c2700a" },
+                    children: [r.jsx(LockIcon, { on: !0 }), lockN],
+                  }),
               ],
             }),
             r.jsxs(Qt, {
@@ -32571,7 +32591,8 @@ Error generating stack: ` +
                 style: selected ? { boxShadow: "0 0 0 2px #0ea5e9" } : void 0,
                 children: [
                   r.jsxs("div", {
-                    className: "flex items-center gap-3",
+                    className: "flex items-center",
+                    style: { gap: 7 },
                     children: [
                       r.jsx("button", {
                         type: "button",
@@ -32587,6 +32608,7 @@ Error generating stack: ` +
                       }),
                       r.jsxs("div", {
                         className: "flex-1 cursor-pointer text-left",
+                        style: { minWidth: 0, wordBreak: "keep-all" },
                         onClick: () => setPickedIdx(selected ? null : realIdx),
                         children: [
                           r.jsx("span", {
@@ -32606,20 +32628,49 @@ Error generating stack: ` +
                             }),
                           r.jsxs("div", {
                             className: "text-[12px] font-bold text-slate-500",
-                            children: [i.cm, "cm · 수족관 +", Rt(aquaDailyCoin(i.fishId, i.price)), "/일"],
+                            style: { letterSpacing: "-0.03em", lineHeight: 1.35 },
+                            /* 자리가 모자라면 cm / 수족관 두 덩어리로만 나뉨 */
+                            children: [
+                              r.jsxs("span", { style: { whiteSpace: "nowrap" }, children: [i.cm, "cm"] }),
+                              " · ",
+                              r.jsxs("span", { style: { whiteSpace: "nowrap" }, children: ["수족관 +", Rt(aquaDailyCoin(i.fishId, i.price)), "/일"] }),
+                            ],
                           }),
                         ],
                       }),
-                      r.jsxs("span", {
-                        className: "flex items-center gap-1 font-black text-amber-600",
+                      /* 오른쪽: 가격 아래 자물쇠 (이름 칸을 넓게) */
+                      r.jsxs("div", {
+                        style: { flexShrink: 0, display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 5 },
                         children: [
-                          r.jsx("img", {
-                            src: Ot.coin,
-                            alt: "",
-                            className: "h-[18px] w-[18px]",
+                          r.jsxs("span", {
+                            className: "flex items-center font-black text-amber-600",
+                            style: { gap: 3, flexShrink: 0, whiteSpace: "nowrap", fontSize: 15 },
+                            children: [
+                              r.jsx("img", {
+                                src: Ot.coin,
+                                alt: "",
+                                className: "h-[18px] w-[18px]",
+                              }),
+                              "+",
+                              Rt(i.price),
+                            ],
                           }),
-                          "+",
-                          Rt(i.price),
+                          /* 자물쇠: 누르면 잠금·풀기 */
+                          r.jsx("button", {
+                            type: "button",
+                            "aria-label": `${s.name} ${i.lk ? "잠금 풀기" : "잠그기"}`,
+                            "aria-pressed": !!i.lk,
+                            onClick: () => {
+                              Snd("tap");
+                              up((v) => {
+                                v.bag = v.bag.map((b, k) => (k === realIdx ? { ...b, lk: i.lk ? void 0 : 1 } : b));
+                                return v;
+                              });
+                              setSellMsg(i.lk ? "자물쇠를 풀었어요" : "잠갔어요! 풀기 전에는 안 팔려요");
+                            },
+                            style: { flexShrink: 0, minHeight: 0, width: 46, height: 26, padding: 0, borderRadius: 999, display: "flex", alignItems: "center", justifyContent: "center", background: i.lk ? "#ffe9c2" : "#f1f5f9", border: `1.5px solid ${i.lk ? "#e0a13a" : "#dbe3ec"}`, color: i.lk ? "#c2700a" : "#a3b1c2" },
+                            children: r.jsx(LockIcon, { on: !!i.lk }),
+                          }),
                         ],
                       }),
                     ],
@@ -32631,6 +32682,7 @@ Error generating stack: ` +
                       children: [
                     r.jsx(Qt, {
                       ariaLabel: `${s.name} 판매`,
+                      disabled: !!i.lk,
                       tone: "amber",
                       className: "py-1.5 text-[12px]",
                       style: { flex: "0 0 34%" },
@@ -32639,7 +32691,7 @@ Error generating stack: ` +
                         setPickedIdx(null);
                         m && setSellMsg(m);
                       },
-                      children: "💰 판매",
+                      children: i.lk ? "🔒 잠김" : "💰 판매",
                     }),
                     r.jsx(Qt, {
                       ariaLabel: betterThanAq ? `${s.name} 수족관 교체하기` : `${s.name} 수족관 보내기`,
@@ -32660,7 +32712,7 @@ Error generating stack: ` +
                           if (curIdx >= 0) {
                             let oldAq = nextAq[curIdx];
                             nextAq[curIdx] = { ...moved, placedAt: Date.now() };
-                            b.splice(realIdx, 0, { fishId: oldAq.fishId, cm: oldAq.cm, price: oldAq.price, by: oldAq.by });
+                            b.splice(realIdx, 0, { fishId: oldAq.fishId, cm: oldAq.cm, price: oldAq.price, by: oldAq.by, ...(oldAq.lk ? { lk: 1 } : {}) });
                           } else {
                             nextAq.push({ ...moved, placedAt: Date.now() });
                           }
