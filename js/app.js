@@ -23988,6 +23988,11 @@ Error generating stack: ` +
       let v = window.setTimeout(() => setLeap(null), 300);
       return () => window.clearTimeout(v);
     }, [leap?.out]);
+    /* 낀 착수 효과 그림을 미리 받아 둠 (첫 던지기부터 바로 보이게) */
+    let splashSrc = on(e?.fxEquip?.[e.char]?.trail)?.splash;
+    H.useEffect(() => {
+      splashSrc && (new Image().src = splashSrc);
+    }, [splashSrc]);
     /* 당기는 동안 레어부터 손에 툭툭 (진동 되는 기기만) */
     H.useEffect(() => {
       if (n !== "reel") return;
@@ -26317,17 +26322,12 @@ Error generating stack: ` +
                   style: { left: `${un.x}%`, top: `${un.y}%` },
                   children: [
                     $i?.splash &&
-                      r.jsx("img", {
-                        src: $i.splash,
-                        alt: "",
-                        draggable: !1,
-                        className:
-                          "absolute top-0 left-0 animate-[fxSplash_.95s_ease-out_forwards] select-none",
-                        /* 착수 고리 그림(투명 배경, 384x240). 고리가 가장자리에 있어서 가장자리 흐림 마스크는 뺌 */
-                        style: {
-                          width: 104,
-                          maxWidth: "none",
-                        },
+                      /* 착수 고리 그림(투명 배경, 모두 384x240). 움직이는 건 크기가 정해진 상자:
+                         그림에 바로 걸면 처음엔 높이 0으로 가운데가 잡혀서 첫 착수만 아래로 어긋났음 (2026-12-25) */
+                      r.jsx("div", {
+                        className: "absolute top-0 left-0 animate-[fxSplash_.95s_ease-out_forwards] select-none",
+                        style: { width: 104, height: 65 },
+                        children: r.jsx("img", { src: $i.splash, alt: "", draggable: !1, style: { display: "block", width: 104, height: 65, maxWidth: "none" } }),
                       }),
                     $i && r.jsx("span", {
                       className:
