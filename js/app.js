@@ -16876,6 +16876,8 @@ Error generating stack: ` +
   }
   /* 멈추기·공격을 누른 순간 (2026-12-25, 보여 주는 것만): 바늘이 콕 박혔다가 부르르 떨리고, 그 자리에서 빛 고리와 불꽃이 튐.
      낚시는 게이지가 바로 사라지므로 복제한 게이지를 0.42초 남겨 보여 줌. 보스전은 게이지가 그대로 멈추므로(holdBoss) 바늘만 떨리는 것으로 잠깐 바꿔 보여 줌 */
+  /* 보스 게이지가 움찔 멈추는 시간, 그 뒤 연달아 누른 것을 안 세는 시간(누른 때부터) */
+  const BOSS_HOLD = 120, BOSS_LOCK = 200;
   const HIT_MS = 420, HIT_TXT = 0.16 /* 판정 글씨가 뜨기까지(초) */;
   const calmMotion = () => !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
   function gaugeHit(needle, kind, boss, pos) {
@@ -16887,7 +16889,7 @@ Error generating stack: ` +
       nd = needle.cloneNode(!0);
       track.appendChild(nd);
       needle.style.visibility = "hidden";
-      window.setTimeout(() => (nd.remove(), (needle.style.visibility = "")), HIT_MS);
+      window.setTimeout(() => (nd.remove(), (needle.style.visibility = "")), BOSS_HOLD);
     } else {
       let ix = [...panel.children].indexOf(track), jx = [...track.children].indexOf(needle), box = panel.cloneNode(!0);
       box.className = "absolute z-[6]";
@@ -16933,7 +16935,7 @@ Error generating stack: ` +
         { transform: "rotate(-4deg)", opacity: 1, offset: 0.64 },
         { transform: "rotate(0)", opacity: 1 },
       ],
-      { duration: HIT_MS, easing: "ease-out", fill: "forwards" },
+      { duration: boss ? BOSS_HOLD : HIT_MS, easing: "ease-out", fill: "forwards" },
     );
     let dot = (css, frames, ms) => {
       let d = document.createElement("div");
@@ -24283,9 +24285,9 @@ Error generating stack: ` +
       gaugeShineRef = H.useRef(null),
       /* 최근에 그린 게이지 자리들. 판정은 누른 시각에 화면에 보이던 자리로 (2026-12-25, gaugeSeen) */
       gaugeDrawn = H.useRef([]),
-      /* 보스전: 공격을 누르면 게이지가 HIT_MS 동안 그 자리에 멈췄다가 이어서 움직임 (2026-12-25).
+      /* 보스전: 공격을 누르면 게이지가 BOSS_HOLD(0.12초) 동안 움찔 멈췄다가 이어서 움직임 (2026-12-25).
          계속 움직이면 빗나간 뒤에 바늘이 노란 칸으로 들어가 '노란 칸에서 눌렀는데 Miss' 로 보였음.
-         until 멈춤이 끝나는 시각, p 멈춘 자리, off·band 체력 단계가 바뀌어도 바늘·칸이 그 자리에서 이어지게 하는 값(ms) */
+         until 멈춤이 끝나는 시각, lock 다시 누를 수 있는 시각, p 멈춘 자리, off·band 체력 단계가 바뀌어도 바늘·칸이 그 자리에서 이어지게 하는 값(ms) */
       bossHold = H.useRef({ until: 0, p: null, off: 0, band: 0 }),
       BOSS_SWING = [0, 14, 22],
       /* 칸이 한 번 왔다 갔다 하는 시간(ms) */
@@ -24409,7 +24411,8 @@ Error generating stack: ` +
         k.band += (a / (2 * Math.PI)) * S - (b % S);
       }
       k.p = p;
-      k.until = now + HIT_MS;
+      k.until = now + BOSS_HOLD;
+      k.lock = now + BOSS_LOCK;
       kr.current += k.until - (p.t ?? now);
     }
     function Md(v) {
@@ -25073,8 +25076,8 @@ Error generating stack: ` +
         m(e.combo >= 5 ? `[${bt.label}] ${bt.name} 출현! (피버 공격력 +5 적용)` : `[${bt.label}] ${bt.name} 출현!`));
     }
     function rb(ev) {
-      /* 게이지가 멈춘 동안 또 누른 것은 세지 않음 */
-      if (performance.now() < bossHold.current.until) return;
+      /* 실수로 연달아 누른 것은 세지 않음 */
+      if (performance.now() < Math.max(bossHold.current.until, bossHold.current.lock ?? 0)) return;
       let seen = gaugeSeen(ev, "boss"),
         v = seen.h,
         hitAt = seen.at,
