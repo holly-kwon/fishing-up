@@ -16862,6 +16862,21 @@ Error generating stack: ` +
     window.addEventListener("pointercancel", up, !0);
     fn();
   }
+  /* 낚시 버튼을 누르면 쏙 눌렸다가 통 튀어 오름. 손을 계속 대고 있어도 튀어 올라옴 (2026-12-25) */
+  function btnPop(el) {
+    if (!el?.animate || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    el._pop?.cancel();
+    el._pop = el.animate(
+      [
+        { transform: "translateY(0) scale(1,1)", easing: "ease-out" },
+        { transform: "translateY(5px) scale(.95,.86)", offset: 0.16, easing: "cubic-bezier(.2,.7,.3,1)" },
+        { transform: "translateY(-5px) scale(1.035,1.07)", offset: 0.46, easing: "ease-in-out" },
+        { transform: "translateY(1.5px) scale(.99,.975)", offset: 0.72, easing: "ease-in-out" },
+        { transform: "translateY(0) scale(1,1)" },
+      ],
+      { duration: 380 },
+    );
+  }
   function $f({ label: t, onClick: e, disabled: a, tone: n = "orange", press: pr }) {
     let key = BTN_TEXT[t] ?? "fish",
       /* 흐린 모습(던지는 중·기다리는 중)은 그림에 미리 넣음. 같은 버튼에 filter·opacity 를 걸었다 풀면
@@ -16870,9 +16885,9 @@ Error generating stack: ` +
     return aa.jsx("button", {
       "aria-label": t,
       onClick: e,
-      onPointerDown: pr && !a ? (ev) => pressNow(ev, e) : void 0,
+      onPointerDown: a ? void 0 : (ev) => (ev.button > 0 || btnPop(ev.currentTarget), pr && pressNow(ev, e)),
       disabled: a,
-      className: `relative block select-none ${a ? "cursor-not-allowed" : "cursor-pointer transition-transform duration-75 active:translate-y-[3px] active:brightness-95"}`,
+      className: `relative block select-none ${a ? "cursor-not-allowed" : "cursor-pointer"}`,
       style: {
         width: "100%",
         aspectRatio: "4.505",
