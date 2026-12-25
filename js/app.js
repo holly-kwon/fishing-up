@@ -19221,7 +19221,7 @@ Error generating stack: ` +
     /* 찌(6)를 사이에 두고 뒤(5)·앞(7) */
     return r.jsxs(r.Fragment, { children: [r.jsx("div", { ref: bk, "aria-hidden": !0, style: st(5) }, "b"), r.jsx("div", { ref: ref, "aria-hidden": !0, style: st(7) }, "f")] });
   }
-  function CatchLeap({ fx, scene, onEnd }) {
+  function CatchLeap({ fx, scene, hook, onFree, onEnd }) {
     let ref = H.useRef(null),
       skipped = H.useRef(!1);
     H.useLayoutEffect(() => {
@@ -19283,22 +19283,44 @@ Error generating stack: ` +
         ks = [],
         at = (x, y, rot, sc, offset) => ks.push({ transform: `translate(${(x - fx.size / 2).toFixed(1)}px,${(y - fx.size / 2).toFixed(1)}px) rotate(${rot.toFixed(1)}deg) scale(${sc.toFixed(3)})`, opacity: 1, offset }),
         end = big ? 1.22 : 1.06;
-      for (let i = 0; i <= 26; i++) {
-        let t = i / 26,
-          y = ys - v0 * t + (g2 * t * t) / 2,
+      let pose = (t) => {
+        let y = ys - v0 * t + (g2 * t * t) / 2,
           vy = -v0 + g2 * t,
           x = x0 + dx * (1 - Math.pow(1 - t, 1.3)),
           vx = Math.min(-1, dx * 1.3 * Math.pow(1 - t, 0.3)),
           rot = Math.max(-25, Math.min(74, (Math.atan2(-vy, -vx) * 180) / Math.PI));
-        at(x, y, (rot * (1 - sm(0.6, 1, t)) + Math.sin(t * Math.PI * 5) * 8 * (1 - t)) * turn, 0.62 + (end - 0.62) * sm(0, 0.95, t), t * fly);
-      }
+        return [x, y, (rot * (1 - sm(0.6, 1, t)) + Math.sin(t * Math.PI * 5) * 8 * (1 - t)) * turn, 0.62 + (end - 0.62) * sm(0, 0.95, t)];
+      };
+      for (let i = 0; i <= 26; i++) at(...pose(i / 26), (i / 26) * fly);
       if (big) {
         at(x1, y1 + 4, 2.5, 1.27, 0.58);
         at(x1, y1 - 2, -2.5, 1.27, 0.76);
         at(x1, y1, 0, 0.97, 0.93);
       } else at(x1, y1 + 3, 0, 0.98, 0.95);
       at(x1, y1, 0, 1, 1);
-      f.animate(ks, { duration: ms, easing: "linear", fill: "forwards" });
+      let fa = f.animate(ks, { duration: ms, easing: "linear", fill: "forwards" }),
+        free = !1,
+        /* 찌는 물고기 입에 물려 같이 올라오다가, 카드 자리에 닿으면 낚싯대로 돌아감 */
+        letGo = () => {
+          if (free) return;
+          free = !0;
+          hook.current = null;
+          onFree();
+        };
+      hook.current = () => {
+        if (skipped.current) return (letGo(), null);
+        let t = (fa.currentTime ?? 0) / (ms * fly);
+        if (t >= 1) return (letGo(), null);
+        let [x, y, rot, sc] = pose(t),
+          a = (rot * Math.PI) / 180,
+          mx = fx.mouth[0] * fx.size * sc,
+          my = fx.mouth[1] * fx.size * sc;
+        let ox = mx * Math.cos(a) - my * Math.sin(a),
+          oy = mx * Math.sin(a) + my * Math.cos(a),
+          ol = Math.hypot(ox, oy) || 1;
+        /* nx, ny: 몸 가운데에서 입 쪽 방향 (찌가 몸에 가리지 않게 입 앞에 둠) */
+        return { x: x + ox, y: y + oy, nx: ox / ol, ny: oy / ol };
+      };
       /* 몸에서 떨어지는 물방울 */
       let tms = [];
       for (let i = 1; i <= 5 + fx.tier; i++) {
@@ -19315,6 +19337,7 @@ Error generating stack: ` +
         tms.forEach((t) => window.clearTimeout(t));
         wt.stop();
         shake?.cancel();
+        hook.current = null;
         host.replaceChildren();
       };
     }, []);
@@ -23660,14 +23683,18 @@ Error generating stack: ` +
                 : 1,
               kt = Z,
               Qn = 1,
-              Ln = 5;
-            if (B) {
+              Ln = 5,
+              hk = leapHook.current?.();
+            if (hk) {
+              /* 잡은 물고기에 물린 찌: 입 바로 앞, 줄은 팽팽 */
+              ((kt = { x: hk.x + hk.nx * 9, y: hk.y + hk.ny * 9 }), (Qn = hn), (Ln = 1));
+            } else if (B) {
               let mt = Math.min(1, (ce - B.start) / 520),
                 Ge = 1 - (1 - mt) * (1 - mt),
                 Xe = { x: (B.from.x / 100) * K.w, y: (B.from.y / 100) * K.h };
               ((kt = {
                 x: Xe.x + (Z.x - Xe.x) * Ge,
-                y: Xe.y + (Z.y - Xe.y) * Ge - Math.sin(mt * Math.PI) * 56,
+                y: Xe.y + (Z.y - Xe.y) * Ge - Math.sin(mt * Math.PI) * Math.min(56, Math.hypot(Z.x - Xe.x, Z.y - Xe.y) * 0.3),
               }),
                 (Qn = hn + (1 - hn) * Ge),
                 (Ln = 16 * (1 - mt) + 5));
@@ -23713,13 +23740,13 @@ Error generating stack: ` +
             }
             /* 단계가 바뀌는 순간(입질 → 당기기 → 회수) 찌·줄이 순간 이동하지 않게, 보이던 자리에서 이어서 움직임 */
             let bb = bobAt.current,
-              bk = B ? "back" : O;
+              bk = hk ? "hook" : B ? "back" : O;
             if (bb.k !== bk) {
               if (bb.x != null) ((bb.ox = bb.x - kt.x), (bb.oy = bb.y - kt.y), (bb.ol = bb.l - Ln), (bb.t = ce));
               bb.k = bk;
             }
             if (bb.t) {
-              let q = Math.min(1, (ce - bb.t) / (bk === "reel" ? 480 : bk === "bite" ? 130 : 220)),
+              let q = Math.min(1, (ce - bb.t) / (bk === "reel" ? 480 : bk === "bite" ? 130 : bk === "hook" ? 100 : 220)),
                 m = 1 - q * q * (3 - 2 * q);
               ((kt.x += bb.ox * m), (kt.y += bb.oy * m), (Ln += bb.ol * m));
             }
@@ -23967,15 +23994,19 @@ Error generating stack: ` +
       [leap, setLeap] = H.useState(null),
       leapEnd = H.useRef(0),
       leapUsed = H.useRef(!1),
+      leapHook = H.useRef(null) /* 튀어 오르는 동안 물고기 입 자리를 알려 주는 함수 */,
       bobAt = H.useRef({}) /* 찌가 실제로 보이는 자리와, 단계가 바뀔 때 부드럽게 이어 주는 값 */,
-      startLeap = (src, size, tier, color, tall) => {
+      startLeap = (src, size, tier, color, box) => {
         let ms = Nd.current ? leapMs(tier) : 0,
           b = bobAt.current,
           L = kd.current.line;
         leapEnd.current = performance.now() + ms;
         leapUsed.current = ms > 0;
+        /* 입 자리(그림 가운데 기준, 크기 대비): 옆모습은 왼쪽 끝, 세로로 선 것·잡동사니는 위쪽 */
+        let tall = !box || box[3] > box[2] * 0.92,
+          mouth = box ? (tall ? [box[0] - 0.5, box[1] - 0.5 - box[3] * 0.42] : [box[0] - 0.5 - box[2] * 0.47, box[1] - 0.5 + 0.02]) : [0, -0.38];
         /* 튀어 오르는 자리 = 지금 보이는 찌 자리 */
-        setLeap(ms ? { src, size, tier, color, tall, from: b.x != null && L ? { x: (b.x / L.w) * 100, y: (b.y / L.h) * 100 } : Nd.current, zone: e.zone, nonce: Date.now() } : null);
+        setLeap(ms ? { src, size, tier, color, tall, mouth, from: b.x != null && L ? { x: (b.x / L.w) * 100, y: (b.y / L.h) * 100 } : Nd.current, zone: e.zone, nonce: Date.now() } : null);
         ms && window.setTimeout(() => Snd("splash"), 40);
         return ms;
       };
@@ -24580,7 +24611,7 @@ Error generating stack: ` +
           ].filter(Boolean),
         }),
         Vi(),
-        (lms = startLeap(xr[v.id], fishFit(v.id, 220, 112, yt).width, Math.max(0, Xf.indexOf(v.grade)), ss[v.grade], (FISH_BOX[v.id]?.[3] ?? 0) > (FISH_BOX[v.id]?.[2] ?? 1) * 0.92)),
+        (lms = startLeap(xr[v.id], fishFit(v.id, 220, 112, yt).width, Math.max(0, Xf.indexOf(v.grade)), ss[v.grade], FISH_BOX[v.id] ?? [0.5, 0.5, 0.84, 0.6])),
         window.setTimeout(() => {
           let gi = Xf.indexOf(v.grade);
           Snd(gi >= 4 ? "catchLegend" : gi >= 2 ? "catchRare" : "catch");
@@ -26570,7 +26601,7 @@ Error generating stack: ` +
                 },
                 jt.nonce,
               ),
-            n === "result" && R && leap && r.jsx(CatchLeap, { fx: leap, scene: N, onEnd: () => setLeap((q) => q && { ...q, out: 1 }) }, `leap-${leap.nonce}`),
+            n === "result" && R && leap && r.jsx(CatchLeap, { fx: leap, scene: N, hook: leapHook, onFree: () => { let b = bobAt.current, L = kd.current.line; b.x != null && L && vs({ from: { x: (b.x / L.w) * 100, y: (b.y / L.h) * 100 }, start: performance.now() }); }, onEnd: () => setLeap((q) => q && { ...q, out: 1 }) }, `leap-${leap.nonce}`),
             n === "result" &&
               R &&
               r.jsx("div", {
