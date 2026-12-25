@@ -19115,6 +19115,8 @@ Error generating stack: ` +
    * ============================================================ */
   /* 등급별 길이(ms): 일반 · 고급 · 레어 · 에픽 · 전설 · 신화 */
   const LEAP_MS = [480, 480, 520, 620, 1200, 1400];
+  /* 물고기가 나올 때 캐릭터가 뒤로 젖혔다 돌아오는 시간(ms). 가장 짧은 튀어 오르기보다 짧게 */
+  const PULL_MS = 380;
   function calmFx() {
     return !!window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches || !Element.prototype.animate;
   }
@@ -23567,7 +23569,37 @@ Error generating stack: ` +
       return () => window.clearTimeout(v);
     }, [n, e?.combo]);
     let rodTipRef = H.useRef(null),
-      rodTipLast = H.useRef("");
+      rodTipLast = H.useRef(""),
+      /* 물고기가 물에서 나오는 순간 캐릭터가 낚싯대째 뒤로 휙 젖혔다 돌아옴 (2026-12-26). an 움직임, on 줄 시작점을 따라가는 중 */
+      bodyRef = H.useRef(null),
+      pull = H.useRef({ an: null, on: !1 }),
+      pullBack = (tier) => {
+        let el = bodyRef.current,
+          deg = [4, 4, 6, 6, 9, 9][tier] ?? 4,
+          w = we[e.char],
+          k = pull.current;
+        if (!el) return;
+        k.an?.cancel();
+        /* 발은 붙인 채로: 두 발 가운데가 축 */
+        el.style.transformOrigin = `${w.bodyCx}% ${w.feet}%`;
+        let an = el.animate(
+          [
+            { transform: "rotate(0deg)", easing: "ease-out" },
+            { transform: `rotate(${deg * 0.25}deg)`, offset: 0.14, easing: "cubic-bezier(.2,.8,.3,1)" },
+            { transform: `rotate(${-deg}deg)`, offset: 0.48, easing: "ease-in-out" },
+            { transform: `rotate(${deg * 0.12}deg)`, offset: 0.86, easing: "ease-out" },
+            { transform: "rotate(0deg)" },
+          ],
+          { duration: PULL_MS },
+        );
+        an.onfinish = an.oncancel = () => {
+          if (k.an !== an) return;
+          k.an = null;
+          el.style.transformOrigin = "";
+        };
+        k.an = an;
+        k.on = !0;
+      };
     H.useEffect(() => {
       /* 실제 캐릭터 이미지에서 낚싯대 끝(오른쪽 위 첫 불투명 픽셀)을 찾아 표시점을 그 자리에 둔다.
          슈트·코디마다 그림 크기가 달라 고정 비율(tipX/tipY)로는 어긋나기 때문 */
@@ -23638,6 +23670,12 @@ Error generating stack: ` +
           bw = B.width / zf,
           bh = B.height / zf,
           key = `${Math.round(nx * 2)},${Math.round(ny * 2)},${Math.round(bw)},${Math.round(bh)}`;
+        /* 당기는 동안은 줄 그리는 값만 바꿈: 화면 전체를 매 프레임 다시 그리지 않게 */
+        if (pull.current.on) {
+          kd.current.line = { x1: nx, y1: ny, w: bw, h: bh };
+          if (pull.current.an) return;
+          pull.current.on = !1;
+        }
         if (key === rodTipLast.current) return;
         rodTipLast.current = key;
         y({ x1: nx, y1: ny, w: bw, h: bh });
@@ -24207,6 +24245,7 @@ Error generating stack: ` +
         let ms = Nd.current ? leapMs(tier) : 0,
           b = bobAt.current,
           L = kd.current.line;
+        ms && pullBack(tier);
         leapEnd.current = performance.now() + ms;
         leapUsed.current = ms > 0;
         /* 입 자리(그림 가운데 기준, 크기 대비): 옆모습은 왼쪽 끝, 세로로 선 것·잡동사니는 위쪽 */
@@ -24219,6 +24258,7 @@ Error generating stack: ` +
       };
     H.useEffect(() => {
       n !== "result" && setLeap(null);
+      n === "casting" && pull.current.an?.cancel();
     }, [n]);
     /* 물고기는 카드가 다 나타날 때까지 그 자리에 남아 카드 그림이 됨 */
     H.useEffect(() => {
@@ -26477,6 +26517,7 @@ Error generating stack: ` +
                   },
                 }),
                 r.jsx("div", {
+                ref: bodyRef,
                 className: `relative h-full ${n === "casting" ? "origin-bottom animate-[cast_.5s_ease-in-out]" : n === "bite" ? "origin-bottom animate-[wiggle_.3s_ease-in-out_infinite]" : ""}`,
                 children: [
                 /* 낚싯대 끝 표시점 — 캐릭터 애니메이션과 같이 움직임 */
