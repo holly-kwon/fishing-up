@@ -16864,7 +16864,9 @@ Error generating stack: ` +
   }
   function $f({ label: t, onClick: e, disabled: a, tone: n = "orange", press: pr }) {
     let key = BTN_TEXT[t] ?? "fish",
-      img = `assets/btn/full_${key}.webp`;
+      /* 흐린 모습(던지는 중·기다리는 중)은 그림에 미리 넣음. 같은 버튼에 filter·opacity 를 걸었다 풀면
+         아이폰 사파리에서 당기기·멈추기로 바뀐 뒤에도 탁한 색이 남음 (2026-12-25) */
+      img = `assets/btn/full_${key}${a ? "_dim" : ""}.webp`;
     return aa.jsx("button", {
       "aria-label": t,
       onClick: e,
@@ -16879,8 +16881,7 @@ Error generating stack: ` +
         padding: 0,
         border: 0,
         background: `url(${img}) center / 100% 100% no-repeat`,
-        opacity: a ? 0.72 : 1,
-        filter: a ? "saturate(.35) brightness(1.03) drop-shadow(0 4px 6px rgba(0,0,0,.3))" : "drop-shadow(0 4px 6px rgba(0,0,0,.3))",
+        filter: "drop-shadow(0 4px 6px rgba(0,0,0,.3))",
       },
     });
   }
