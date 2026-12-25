@@ -16848,6 +16848,7 @@ Error generating stack: ` +
       off = () => {
         window.clearTimeout(t);
         window.removeEventListener("click", eat, !0);
+        window.removeEventListener("pointerdown", next, !0);
         window.removeEventListener("pointerup", up, !0);
         window.removeEventListener("pointercancel", up, !0);
       },
@@ -16857,8 +16858,18 @@ Error generating stack: ` +
         c.preventDefault();
         off();
       },
-      up = () => { t = window.setTimeout(off, 300); };
+      lifted = !1,
+      /* 취소된 손가락은 click 이 안 오므로 바로 끝냄 */
+      up = (u) => {
+        if (u.pointerId !== ev.pointerId) return;
+        if (u.type === "pointercancel") return off();
+        lifted = !0;
+        t = window.setTimeout(off, 300);
+      },
+      /* 손을 뗀 뒤 새로 누르면 그건 다른 누름이라 삼키지 않음 (2026-12-25) */
+      next = () => { lifted && off(); };
     window.addEventListener("click", eat, !0);
+    window.addEventListener("pointerdown", next, !0);
     window.addEventListener("pointerup", up, !0);
     window.addEventListener("pointercancel", up, !0);
     fn(ev);
@@ -23669,6 +23680,10 @@ Error generating stack: ` +
       if (stHintPrev.current !== null && stHintKey && stHintKey !== stHintPrev.current) {
         stHintPend.current = stHintKey.split("|")[0];
         wd.current = !0;
+      } else if (!stHintKey && stHintPrev.current) {
+        /* 마지막 보상까지 받아 안내할 것이 없어지면 예약해 둔 '보상 받을 수 있어'도 지움 (2026-12-25) */
+        stHintPend.current = null;
+        wd.current = !0;
       }
       stHintPrev.current = stHintKey;
     }, [stHintKey]);
@@ -24333,7 +24348,12 @@ Error generating stack: ` +
     function gaugeSeen(ev, g) {
       let L = gaugeDrawn.current;
       if (!ev?.timeStamp || !L.length) return { at: Md(g === "boss" ? "에픽" : g), c: gaugeCenter(g), h: gaugeHalf(g) };
-      for (let i = L.length - 1; i > 0; i--) if (L[i].t <= ev.timeStamp - 16) return L[i];
+      let now = performance.now(),
+        /* 누른 시각이 지금과 크게 다르면(시계 기준이 다른 브라우저) 지금 시각으로 */
+        ts = ev.timeStamp <= now + 1 && now - ev.timeStamp < 150 ? ev.timeStamp : now,
+        /* 그린 것이 보이기까지 = 화면 한 번 그리는 시간 (60Hz 16ms, 120Hz 8ms) */
+        lag = L.length > 1 ? Math.min(16, Math.max(8, (L[L.length - 1].t - L[0].t) / (L.length - 1))) : 16;
+      for (let i = L.length - 1; i > 0; i--) if (L[i].t <= ts - lag) return L[i];
       return L[0];
     }
     function Md(v) {
