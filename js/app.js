@@ -16996,14 +16996,14 @@ Error generating stack: ` +
       {
         id: "suit_shark",
         name: "상어 슈트",
-        desc: "파란 후드에 상어 이빨, 지느러미와 꼬리, 상어 슬리퍼",
+        desc: "파란 후드에 지느러미와 꼬리, 하얀 배",
         pieces: 20,
         legacyId: "body_shark",
       },
       {
         id: "suit_pig",
         name: "돼지 슈트",
-        desc: "분홍 돼지코와 귀, 돌돌 말린 꼬리",
+        desc: "분홍 몸에 접힌 귀, 돌돌 말린 꼬리와 발굽",
         pieces: 20,
         legacyId: "body_pig",
       },
@@ -17016,7 +17016,7 @@ Error generating stack: ` +
       {
         id: "suit_penguin",
         name: "펭귄 슈트",
-        desc: "검정·흰색 몸, 노란 부리 장식, 짧은 날개 팔",
+        desc: "검정·흰색 몸, 짧은 날개 팔, 노란 발",
         pieces: 20,
         legacyId: "body_penguin",
       },
@@ -17029,14 +17029,14 @@ Error generating stack: ` +
       {
         id: "suit_cat",
         name: "고양이 슈트",
-        desc: "크림 몸에 주황·회색 얼룩, 고양이 귀와 꼬리",
+        desc: "크림 몸에 회색 얼룩, 고양이 귀와 꼬리",
         pieces: 20,
         legacyId: "body_cat",
       },
       {
         id: "suit_frog",
         name: "개구리 슈트",
-        desc: "초록 몸에 동그란 눈 후드, 노란 배, 물갈퀴 발",
+        desc: "초록 몸에 볼록한 개구리 후드, 노란 배, 물갈퀴 발",
         pieces: 20,
       },
       {
@@ -17049,44 +17049,44 @@ Error generating stack: ` +
     Jf = (t) => us.find((e) => e.id === t),
     Hn = {
       suit_shark: {
-        jaeyong: "assets/suit/shark_jaeyong.webp?v=153",
-        hayoung: "assets/suit/shark_hayoung.webp?v=154",
-        yeri: "assets/suit/shark_yeri.webp?v=154",
+        jaeyong: "assets/suit/shark_jaeyong.webp?v=298",
+        hayoung: "assets/suit/shark_hayoung.webp?v=298",
+        yeri: "assets/suit/shark_yeri.webp?v=298",
       },
       suit_pig: {
-        jaeyong: "assets/suit/pig_jaeyong.webp?v=153",
-        hayoung: "assets/suit/pig_hayoung.webp?v=154",
-        yeri: "assets/suit/pig_yeri.webp?v=154",
+        jaeyong: "assets/suit/pig_jaeyong.webp?v=298",
+        hayoung: "assets/suit/pig_hayoung.webp?v=298",
+        yeri: "assets/suit/pig_yeri.webp?v=298",
       },
       suit_dino: {
-        jaeyong: "assets/suit/dino_jaeyong.webp?v=153",
-        hayoung: "assets/suit/dino_hayoung.webp?v=154",
-        yeri: "assets/suit/dino_yeri.webp?v=154",
+        jaeyong: "assets/suit/dino_jaeyong.webp?v=298",
+        hayoung: "assets/suit/dino_hayoung.webp?v=298",
+        yeri: "assets/suit/dino_yeri.webp?v=298",
       },
       suit_penguin: {
-        jaeyong: "assets/suit/penguin_jaeyong.webp?v=153",
-        hayoung: "assets/suit/penguin_hayoung.webp?v=154",
-        yeri: "assets/suit/penguin_yeri.webp?v=154",
+        jaeyong: "assets/suit/penguin_jaeyong.webp?v=298",
+        hayoung: "assets/suit/penguin_hayoung.webp?v=298",
+        yeri: "assets/suit/penguin_yeri.webp?v=298",
       },
       suit_bear: {
-        jaeyong: "assets/suit/bear_jaeyong.webp?v=153",
-        hayoung: "assets/suit/bear_hayoung.webp?v=154",
-        yeri: "assets/suit/bear_yeri.webp?v=154",
+        jaeyong: "assets/suit/bear_jaeyong.webp?v=298",
+        hayoung: "assets/suit/bear_hayoung.webp?v=298",
+        yeri: "assets/suit/bear_yeri.webp?v=298",
       },
       suit_cat: {
-        jaeyong: "assets/suit/cat_jaeyong.webp?v=153",
-        hayoung: "assets/suit/cat_hayoung.webp?v=154",
-        yeri: "assets/suit/cat_yeri.webp?v=154" /* 새 그림으로 교체 (v153) */,
+        jaeyong: "assets/suit/cat_jaeyong.webp?v=298",
+        hayoung: "assets/suit/cat_hayoung.webp?v=298",
+        yeri: "assets/suit/cat_yeri.webp?v=298" /* 새 그림으로 교체 (v153) */,
       },
       suit_frog: {
-        jaeyong: "assets/suit/frog_jaeyong.webp?v=153",
-        hayoung: "assets/suit/frog_hayoung.webp?v=154",
-        yeri: "assets/suit/frog_yeri.webp?v=154",
+        jaeyong: "assets/suit/frog_jaeyong.webp?v=298",
+        hayoung: "assets/suit/frog_hayoung.webp?v=298",
+        yeri: "assets/suit/frog_yeri.webp?v=298",
       },
       suit_rabbit: {
-        jaeyong: "assets/suit/rabbit_jaeyong.webp?v=1",
-        hayoung: "assets/suit/rabbit_hayoung.webp?v=1",
-        yeri: "assets/suit/rabbit_yeri.webp?v=1",
+        jaeyong: "assets/suit/rabbit_jaeyong.webp?v=298",
+        hayoung: "assets/suit/rabbit_hayoung.webp?v=298",
+        yeri: "assets/suit/rabbit_yeri.webp?v=298",
       },
     },
     fs = [
@@ -17873,12 +17873,17 @@ Error generating stack: ` +
   /* 표정 (2026-12-25): 캐릭터 그림은 얼굴(눈·눈썹·입)을 지운 assets/nf 를 쓰고, 그 위에 assets/face2 표정 한 장을 얹음.
      FACE_POS: 그림마다 [입 x%, 입 y%, 눈썹 y%, 크기, 모자 챙이 눈썹을 가리면 1, 표정 칸 왼쪽%, 위%].
      여기 없는 그림(새 옷 등)은 얼굴이 그려진 원래 그림 그대로 나옴 */
-  var FACE_POS = {"assets/jaeyong.webp":[28.86,41.44,26.79,0.1342,0,10.03,21.83],"assets/coordi/angelhat_jaeyong.webp":[29.33,48.95,37.31,0.1259,0,11.67,33.37],"assets/coordi/astrohat_jaeyong.webp":[34.24,47.91,35.44,0.1019,0,19.94,31.22],"assets/suit/bear_jaeyong.webp":[29.49,48.81,37.21,0.1253,0,11.91,33.29],"assets/coordi/camping_jaeyong.webp":[28.92,39.48,25.74,0.1259,0,11.27,21.09],"assets/coordi/campushat_jaeyong.webp":[29.06,48.95,37.12,0.128,0,11.11,33.11],"assets/coordi/captainhat_jaeyong.webp":[29.23,49.02,37.23,0.1274,0,11.35,33.25],"assets/suit/cat_jaeyong.webp":[29.83,48.93,37.33,0.1253,0,12.25,33.41],"assets/coordi/chefhat_jaeyong.webp":[34.24,48.54,36.08,0.1019,0,19.94,31.86],"assets/coordi/devilhat_jaeyong.webp":[29.29,49.02,37.33,0.1264,0,11.57,33.37],"assets/suit/dino_jaeyong.webp":[29.7,48.86,37.26,0.1253,0,12.12,33.34],"assets/coordi/dokkaebihat_jaeyong.webp":[34.24,47.86,35.39,0.1019,0,19.94,31.17],"assets/suit/frog_jaeyong.webp":[29.83,48.83,37.24,0.1253,0,12.25,33.31],"assets/coordi/hanbokhat_jaeyong.webp":[34.24,48.24,35.77,0.1019,0,19.94,31.55],"assets/coordi/kinghat_jaeyong.webp":[29.16,48.88,37.19,0.1264,0,11.43,33.23],"assets/coordi/marinehat_jaeyong.webp":[29.06,48.95,37.12,0.128,0,11.11,33.11],"assets/coordi/pajamahat_jaeyong.webp":[34.26,50.37,38.34,0.0984,0,20.47,34.27],"assets/suit/penguin_jaeyong.webp":[30.0,48.88,37.24,0.1259,0,12.34,33.3],"assets/suit/pig_jaeyong.webp":[29.63,48.9,37.31,0.1253,0,12.05,33.38],"assets/coordi/pro_jaeyong.webp":[29.06,40.22,26.67,0.1398,0,9.39,20.27],"assets/suit/rabbit_jaeyong.webp":[29.56,49.27,36.9,0.1337,0,10.81,32.71],"assets/coordi/rainhat_jaeyong.webp":[28.72,49.0,37.26,0.1269,0,10.92,33.29],"assets/coordi/resorthat_jaeyong.webp":[34.14,49.19,37.49,0.0956,0,20.73,33.54],"assets/coordi/santahat_jaeyong.webp":[29.16,48.88,37.28,0.1253,0,11.58,33.36],"assets/suit/shark_jaeyong.webp":[29.36,48.9,37.31,0.1253,0,11.78,33.38],"assets/coordi/sportshat_jaeyong.webp":[28.86,48.74,37.0,0.1269,0,11.06,33.03],"assets/coordi/springhat_jaeyong.webp":[29.19,48.86,37.21,0.1259,0,11.54,33.27],"assets/coordi/street_jaeyong.webp":[28.96,39.82,25.91,0.1274,0,11.08,21.2],"assets/coordi/vacation_jaeyong.webp":[28.96,39.71,26.02,0.1253,0,11.38,21.39],"assets/coordi/wizardhat_jaeyong.webp":[29.26,49.0,37.26,0.1269,0,11.46,33.29],"assets/coordi/yeomrahat_jaeyong.webp":[34.24,48.71,36.24,0.1019,0,19.94,32.02],"assets/hayoung.webp":[37.66,46.56,32.67,0.1603,0,15.22,27.14],"assets/coordi/angelhat_hayoung.webp":[38.02,53.52,42.27,0.1532,0,16.57,37.79],"assets/coordi/astrohat_hayoung.webp":[41.38,53.13,41.55,0.1139,0,25.43,36.94],"assets/suit/bear_hayoung.webp":[38.1,54.04,42.51,0.1571,0,16.11,37.92],"assets/coordi/camping_hayoung.webp":[38.14,45.89,32.11,0.159,0,15.88,26.63],"assets/coordi/campushat_hayoung.webp":[38.3,54.16,42.49,0.159,0,16.04,37.84],"assets/coordi/captainhat_hayoung.webp":[38.18,54.09,42.56,0.1571,0,16.19,37.97],"assets/suit/cat_hayoung.webp":[38.18,54.19,42.65,0.1571,0,16.19,38.06],"assets/coordi/chefhat_hayoung.webp":[41.44,53.76,42.09,0.1148,0,25.36,37.44],"assets/coordi/devilhat_hayoung.webp":[38.22,53.88,42.3,0.1577,0,16.14,37.69],"assets/suit/dino_hayoung.webp":[38.38,53.97,42.39,0.1577,0,16.3,37.78],"assets/coordi/dokkaebihat_hayoung.webp":[41.44,53.04,41.36,0.1148,0,25.36,36.71],"assets/suit/frog_hayoung.webp":[38.26,53.95,42.42,0.1571,0,16.27,37.82],"assets/coordi/hanbokhat_hayoung.webp":[41.41,53.5,41.88,0.1144,0,25.4,37.25],"assets/coordi/kinghat_hayoung.webp":[38.1,54.14,42.51,0.1583,0,15.93,37.88],"assets/coordi/marinehat_hayoung.webp":[38.34,54.1,42.37,0.1596,0,16.0,37.71],"assets/coordi/pajamahat_hayoung.webp":[41.38,53.44,41.76,0.1148,0,25.3,37.11],"assets/suit/penguin_hayoung.webp":[38.3,54.09,42.51,0.1577,0,16.22,37.9],"assets/suit/pig_hayoung.webp":[38.06,54.11,42.63,0.1564,0,16.16,38.05],"assets/coordi/pro_hayoung.webp":[37.9,46.0,32.44,0.1622,0,15.15,26.52],"assets/suit/rabbit_hayoung.webp":[38.1,54.11,42.67,0.1558,0,16.29,38.12],"assets/coordi/rainhat_hayoung.webp":[37.82,53.92,42.62,0.1538,0,16.28,38.13],"assets/coordi/resorthat_hayoung.webp":[41.55,54.19,42.33,0.1167,0,25.22,37.61],"assets/coordi/santahat_hayoung.webp":[38.26,54.09,42.46,0.1583,0,16.09,37.84],"assets/suit/shark_hayoung.webp":[38.34,54.02,42.49,0.1571,0,16.35,37.9],"assets/coordi/sportshat_hayoung.webp":[37.54,53.75,42.69,0.1506,0,16.45,38.29],"assets/coordi/springhat_hayoung.webp":[38.34,53.76,42.23,0.1571,0,16.35,37.64],"assets/coordi/street_hayoung.webp":[38.34,45.89,32.05,0.1596,0,16.0,26.55],"assets/coordi/vacation_hayoung.webp":[38.18,45.78,31.94,0.1596,0,15.83,26.44],"assets/coordi/wizardhat_hayoung.webp":[38.22,54.07,42.49,0.1577,0,16.14,37.88],"assets/coordi/yeomrahat_hayoung.webp":[41.41,53.86,42.23,0.1144,0,25.4,37.6],"assets/yeri.webp":[39.37,45.33,30.47,0.1362,0,20.1,25.89],"assets/coordi/angelhat_yeri.webp":[39.29,52.58,40.78,0.1276,0,21.24,37.14],"assets/coordi/astrohat_yeri.webp":[41.99,52.63,40.39,0.0998,0,27.87,36.61],"assets/suit/bear_yeri.webp":[40.35,52.67,40.92,0.1271,0,22.36,37.3],"assets/coordi/camping_yeri.webp":[39.56,44.01,30.1,0.1276,0,21.51,25.8],"assets/coordi/campushat_yeri.webp":[39.67,52.69,40.76,0.129,0,21.41,37.08],"assets/coordi/captainhat_yeri.webp":[39.74,52.72,40.88,0.1281,0,21.61,37.23],"assets/suit/cat_yeri.webp":[36.53,52.53,40.78,0.1271,0,18.54,37.16],"assets/coordi/chefhat_yeri.webp":[42.04,53.12,40.88,0.0998,0,27.92,37.11],"assets/coordi/devilhat_yeri.webp":[39.97,52.6,40.81,0.1276,0,21.92,37.17],"assets/suit/dino_yeri.webp":[40.28,52.65,40.81,0.1281,0,22.16,37.15],"assets/coordi/dokkaebihat_yeri.webp":[42.06,52.39,40.11,0.1001,0,27.9,36.32],"assets/suit/frog_yeri.webp":[40.21,52.56,40.81,0.1271,0,22.22,37.18],"assets/coordi/hanbokhat_yeri.webp":[42.04,52.93,40.7,0.0998,0,27.92,36.92],"assets/coordi/kinghat_yeri.webp":[39.77,52.65,40.95,0.1266,0,21.85,37.33],"assets/coordi/marinehat_yeri.webp":[39.67,52.69,40.76,0.129,0,21.41,37.08],"assets/coordi/pajamahat_yeri.webp":[42.06,53.05,40.77,0.1001,0,27.9,36.98],"assets/suit/penguin_yeri.webp":[40.79,52.55,40.76,0.1276,0,22.73,37.12],"assets/suit/pig_yeri.webp":[39.8,52.56,40.81,0.1271,0,21.81,37.18],"assets/coordi/pro_yeri.webp":[39.65,44.39,29.5,0.1424,0,19.44,24.5],"assets/suit/rabbit_yeri.webp":[39.8,52.58,40.83,0.1271,0,21.81,37.2],"assets/coordi/rainhat_yeri.webp":[39.5,52.84,41.13,0.1266,0,21.57,37.52],"assets/coordi/resorthat_yeri.webp":[41.93,52.72,40.92,0.0962,0,28.32,37.29],"assets/coordi/santahat_yeri.webp":[39.44,52.86,40.62,0.1324,0,20.7,36.85],"assets/suit/shark_yeri.webp":[39.97,52.61,40.9,0.1266,0,22.05,37.29],"assets/coordi/sportshat_yeri.webp":[39.67,52.58,40.83,0.1271,0,21.68,37.2],"assets/coordi/springhat_yeri.webp":[39.73,52.58,40.83,0.1271,0,21.75,37.2],"assets/coordi/street_yeri.webp":[39.63,44.12,30.1,0.1286,0,21.44,25.77],"assets/coordi/vacation_yeri.webp":[39.67,44.07,30.21,0.1271,0,21.68,25.93],"assets/coordi/wizardhat_yeri.webp":[39.67,52.67,40.92,0.1271,0,21.68,37.3],"assets/coordi/yeomrahat_yeri.webp":[42.04,53.31,41.07,0.0998,0,27.92,37.3]},
+  var FACE_POS = {"assets/jaeyong.webp":[28.86,41.44,26.79,0.1342,0,10.03,21.83],"assets/coordi/angelhat_jaeyong.webp":[29.33,48.95,37.31,0.1259,0,11.67,33.37],"assets/coordi/astrohat_jaeyong.webp":[34.24,47.91,35.44,0.1019,0,19.94,31.22],"assets/suit/bear_jaeyong.webp":[29.6,48.92,37.43,0.1337,0,10.75,32.48],"assets/coordi/camping_jaeyong.webp":[28.92,39.48,25.74,0.1259,0,11.27,21.09],"assets/coordi/campushat_jaeyong.webp":[29.06,48.95,37.12,0.128,0,11.11,33.11],"assets/coordi/captainhat_jaeyong.webp":[29.23,49.02,37.23,0.1274,0,11.35,33.25],"assets/suit/cat_jaeyong.webp":[29.8,49.39,37.9,0.1331,0,11.19,33.09],"assets/coordi/chefhat_jaeyong.webp":[34.24,48.54,36.08,0.1019,0,19.94,31.86],"assets/coordi/devilhat_jaeyong.webp":[29.29,49.02,37.33,0.1264,0,11.57,33.37],"assets/suit/dino_jaeyong.webp":[29.66,49.25,37.76,0.1331,0,10.99,32.85],"assets/coordi/dokkaebihat_jaeyong.webp":[34.24,47.86,35.39,0.1019,0,19.94,31.17],"assets/suit/frog_jaeyong.webp":[29.87,49.2,37.71,0.1326,0,11.24,32.9],"assets/coordi/hanbokhat_jaeyong.webp":[34.24,48.24,35.77,0.1019,0,19.94,31.55],"assets/coordi/kinghat_jaeyong.webp":[29.16,48.88,37.19,0.1264,0,11.43,33.23],"assets/coordi/marinehat_jaeyong.webp":[29.06,48.95,37.12,0.128,0,11.11,33.11],"assets/coordi/pajamahat_jaeyong.webp":[34.26,50.37,38.34,0.0984,0,20.47,34.27],"assets/suit/penguin_jaeyong.webp":[29.93,49.34,37.85,0.1331,0,11.26,32.9],"assets/suit/pig_jaeyong.webp":[29.6,50.0,38.51,0.1364,0,10.53,33.4],"assets/coordi/pro_jaeyong.webp":[29.06,40.22,26.67,0.1398,0,9.39,20.27],"assets/suit/rabbit_jaeyong.webp":[29.53,49.06,37.57,0.1398,0,9.93,31.99],"assets/coordi/rainhat_jaeyong.webp":[28.72,49.0,37.26,0.1269,0,10.92,33.29],"assets/coordi/resorthat_jaeyong.webp":[34.14,49.19,37.49,0.0956,0,20.73,33.54],"assets/coordi/santahat_jaeyong.webp":[29.16,48.88,37.28,0.1253,0,11.58,33.36],"assets/suit/shark_jaeyong.webp":[32.25,49.44,37.95,0.1151,0,16.14,32.91],"assets/coordi/sportshat_jaeyong.webp":[28.86,48.74,37.0,0.1269,0,11.06,33.03],"assets/coordi/springhat_jaeyong.webp":[29.19,48.86,37.21,0.1259,0,11.54,33.27],"assets/coordi/street_jaeyong.webp":[28.96,39.82,25.91,0.1274,0,11.08,21.2],"assets/coordi/vacation_jaeyong.webp":[28.96,39.71,26.02,0.1253,0,11.38,21.39],"assets/coordi/wizardhat_jaeyong.webp":[29.26,49.0,37.26,0.1269,0,11.46,33.29],"assets/coordi/yeomrahat_jaeyong.webp":[34.24,48.71,36.24,0.1019,0,19.94,32.02],"assets/hayoung.webp":[37.66,46.56,32.67,0.1603,0,15.22,27.14],"assets/coordi/angelhat_hayoung.webp":[38.02,53.52,42.27,0.1532,0,16.57,37.79],"assets/coordi/astrohat_hayoung.webp":[41.38,53.13,41.55,0.1139,0,25.43,36.94],"assets/suit/bear_hayoung.webp":[38.14,54.33,42.84,0.1603,0,15.71,37.88],"assets/coordi/camping_hayoung.webp":[38.14,45.89,32.11,0.159,0,15.88,26.63],"assets/coordi/campushat_hayoung.webp":[38.3,54.16,42.49,0.159,0,16.04,37.84],"assets/coordi/captainhat_hayoung.webp":[38.18,54.09,42.56,0.1571,0,16.19,37.97],"assets/suit/cat_hayoung.webp":[38.14,54.38,42.89,0.1603,0,15.71,37.88],"assets/coordi/chefhat_hayoung.webp":[41.44,53.76,42.09,0.1148,0,25.36,37.44],"assets/coordi/devilhat_hayoung.webp":[38.22,53.88,42.3,0.1577,0,16.14,37.69],"assets/suit/dino_hayoung.webp":[38.38,54.14,42.66,0.1609,0,15.89,37.65],"assets/coordi/dokkaebihat_hayoung.webp":[41.44,53.04,41.36,0.1148,0,25.36,36.71],"assets/suit/frog_hayoung.webp":[38.3,54.0,42.51,0.159,0,16.05,37.63],"assets/coordi/hanbokhat_hayoung.webp":[41.41,53.5,41.88,0.1144,0,25.4,37.25],"assets/coordi/kinghat_hayoung.webp":[38.1,54.14,42.51,0.1583,0,15.93,37.88],"assets/coordi/marinehat_hayoung.webp":[38.34,54.1,42.37,0.1596,0,16.0,37.71],"assets/coordi/pajamahat_hayoung.webp":[41.38,53.44,41.76,0.1148,0,25.3,37.11],"assets/suit/penguin_hayoung.webp":[38.22,54.33,42.84,0.1609,0,15.81,37.83],"assets/suit/pig_hayoung.webp":[38.06,54.66,43.17,0.1616,0,15.44,38.07],"assets/coordi/pro_hayoung.webp":[37.9,46.0,32.44,0.1622,0,15.15,26.52],"assets/suit/rabbit_hayoung.webp":[38.06,54.9,43.41,0.1616,0,15.44,38.48],"assets/coordi/rainhat_hayoung.webp":[37.82,53.92,42.62,0.1538,0,16.28,38.13],"assets/coordi/resorthat_hayoung.webp":[41.55,54.19,42.33,0.1167,0,25.22,37.61],"assets/coordi/santahat_hayoung.webp":[38.26,54.09,42.46,0.1583,0,16.09,37.84],"assets/suit/shark_hayoung.webp":[40.19,54.47,42.98,0.135,0,21.26,38.0],"assets/coordi/sportshat_hayoung.webp":[37.54,53.75,42.69,0.1506,0,16.45,38.29],"assets/coordi/springhat_hayoung.webp":[38.34,53.76,42.23,0.1571,0,16.35,37.64],"assets/coordi/street_hayoung.webp":[38.34,45.89,32.05,0.1596,0,16.0,26.55],"assets/coordi/vacation_hayoung.webp":[38.18,45.78,31.94,0.1596,0,15.83,26.44],"assets/coordi/wizardhat_hayoung.webp":[38.22,54.07,42.49,0.1577,0,16.14,37.88],"assets/coordi/yeomrahat_hayoung.webp":[41.41,53.86,42.23,0.1144,0,25.4,37.6],"assets/yeri.webp":[39.37,45.33,30.47,0.1362,0,20.1,25.89],"assets/coordi/angelhat_yeri.webp":[39.29,52.58,40.78,0.1276,0,21.24,37.14],"assets/coordi/astrohat_yeri.webp":[41.99,52.63,40.39,0.0998,0,27.87,36.61],"assets/suit/bear_yeri.webp":[40.53,53.39,40.77,0.1373,0,20.97,37.02],"assets/coordi/camping_yeri.webp":[39.56,44.01,30.1,0.1276,0,21.51,25.8],"assets/coordi/campushat_yeri.webp":[39.67,52.69,40.76,0.129,0,21.41,37.08],"assets/coordi/captainhat_yeri.webp":[39.74,52.72,40.88,0.1281,0,21.61,37.23],"assets/suit/cat_yeri.webp":[40.4,53.2,40.58,0.1373,0,20.84,36.88],"assets/coordi/chefhat_yeri.webp":[42.04,53.12,40.88,0.0998,0,27.92,37.11],"assets/coordi/devilhat_yeri.webp":[39.97,52.6,40.81,0.1276,0,21.92,37.17],"assets/suit/dino_yeri.webp":[40.4,52.97,40.35,0.1373,0,20.91,36.65],"assets/coordi/dokkaebihat_yeri.webp":[42.06,52.39,40.11,0.1001,0,27.9,36.32],"assets/suit/frog_yeri.webp":[40.33,52.73,40.11,0.1362,0,21.05,36.51],"assets/coordi/hanbokhat_yeri.webp":[42.04,52.93,40.7,0.0998,0,27.92,36.92],"assets/coordi/kinghat_yeri.webp":[39.77,52.65,40.95,0.1266,0,21.85,37.33],"assets/coordi/marinehat_yeri.webp":[39.67,52.69,40.76,0.129,0,21.41,37.08],"assets/coordi/pajamahat_yeri.webp":[42.06,53.05,40.77,0.1001,0,27.9,36.98],"assets/suit/penguin_yeri.webp":[40.94,53.3,40.68,0.1383,0,21.31,36.9],"assets/suit/pig_yeri.webp":[39.92,53.77,41.15,0.1393,0,20.14,37.29],"assets/coordi/pro_yeri.webp":[39.65,44.39,29.5,0.1424,0,19.44,24.5],"assets/suit/rabbit_yeri.webp":[39.78,53.44,40.82,0.1378,0,20.25,37.1],"assets/coordi/rainhat_yeri.webp":[39.5,52.84,41.13,0.1266,0,21.57,37.52],"assets/coordi/resorthat_yeri.webp":[41.93,52.72,40.92,0.0962,0,28.32,37.29],"assets/coordi/santahat_yeri.webp":[39.44,52.86,40.62,0.1324,0,20.7,36.85],"assets/suit/shark_yeri.webp":[40.12,53.58,40.96,0.1388,0,20.38,37.12],"assets/coordi/sportshat_yeri.webp":[39.67,52.58,40.83,0.1271,0,21.68,37.2],"assets/coordi/springhat_yeri.webp":[39.73,52.58,40.83,0.1271,0,21.75,37.2],"assets/coordi/street_yeri.webp":[39.63,44.12,30.1,0.1286,0,21.44,25.77],"assets/coordi/vacation_yeri.webp":[39.67,44.07,30.21,0.1271,0,21.68,25.93],"assets/coordi/wizardhat_yeri.webp":[39.67,52.67,40.92,0.1271,0,21.68,37.3],"assets/coordi/yeomrahat_yeri.webp":[42.04,53.31,41.07,0.0998,0,27.92,37.3]},
     /* [id, 이름, 값]. 산 것은 ownedBy 에 face_id, 낀 것은 fxEquip[캐릭터].face 에 (랭킹·구경으로 넘어가는 자리라 SQL 그대로). 없으면 활짝 웃음 */
     FACES = [["smile","활짝 웃음",0],["soft","눈웃음",70000],["neutral","무표정",70000],["cat","고양이",90000],["tongue","윙크 메롱",90000],["surprise","깜짝",90000],["grin","씨익",90000],["kiss","뽀뽀",90000],["rabbit","토끼",90000],["puppy","강아지",110000],["pig","돼지",110000],["sad","시무룩",110000],["angry","화남",110000]],
     faceOk = (id) => (FACES.some((x) => "face_" + x[0] === id) ? id.slice(5) : "smile"),
     faceKey = (src) => (src ?? "").split("?")[0],
-    nfSrc = (src) => (FACE_POS[faceKey(src)] ? faceKey(src).replace("assets/", "assets/nf/") + (src.includes("coordi/pro_") ? "?v=2" : "?v=1") : src);
+    nfSrc = (src) => (FACE_POS[faceKey(src)] ? faceKey(src).replace("assets/", "assets/nf/") + (/coordi\/pro_|\/suit\/(?!mermaid)/.test(src) ? "?v=2" : "?v=1") : src);
+  /* 슈트 그림 폭이 기본보다 넓은 것: 상어 꼬리가 옆으로 나와서 양옆 60px 넓힘 (캐릭터 크기는 그대로) */
+  var SUIT_PAD = {
+      "assets/suit/shark_jaeyong.webp": { left: 60 / 745, right: 60 / 745 },
+      "assets/suit/shark_hayoung.webp": { left: 60 / 624, right: 60 / 624 },
+    };
   function FaceOn({ src, face }) {
     let k = faceKey(src),
       p = FACE_POS[k];
@@ -17887,6 +17892,7 @@ Error generating stack: ` +
     return Y.jsx("img", { "data-face": 1, src: `assets/face2/${faceOk(face)}_${c}.svg?v=3`, alt: "", draggable: !1, style: { position: "absolute", left: `${p[5]}%`, top: `${p[6]}%`, width: `${p[3] * 280}%`, height: "auto", maxWidth: "none", pointerEvents: "none", ...(p[4] ? { clipPath: "inset(26% 0 0 0)" } : {}) } });
   }
   function sn({ char: t, equip: e, alt: a, shoes: n, coordi: i, face }) {
+    if (i && !i.pad && SUIT_PAD[faceKey(i.img)]) i = { ...i, pad: SUIT_PAD[faceKey(i.img)] };
     let l = we[t],
       s = Vv[t],
       o = l.bodyCx,
@@ -21601,6 +21607,7 @@ Error generating stack: ` +
    * 착용 테스트 화면 (설정에서 열림)
    * ============================================================ */
   function Og({ char: t, img: e, hat: a, pad: n }) {
+    n = n ?? SUIT_PAD[faceKey(e)];
     let i = we[t],
       l = Ag[t];
     return F.jsx("div", {
@@ -22085,7 +22092,7 @@ Error generating stack: ` +
     "assets/suit/bear_yeri.webp": [0.543, 1.916, 1.347, 1.949],
     "assets/suit/cat_hayoung.webp": [0.449, 1.964, 1.175, 2.000],
     "assets/suit/cat_jaeyong.webp": [0.380, 1.784, 1.275, 1.818],
-    "assets/suit/cat_yeri.webp": [0.492, 1.914, 1.347, 1.949],
+    "assets/suit/cat_yeri.webp": [0.540, 1.914, 1.347, 1.949],
     "assets/suit/dino_hayoung.webp": [0.449, 1.956, 1.170, 1.991],
     "assets/suit/dino_jaeyong.webp": [0.378, 1.782, 1.275, 1.818],
     "assets/suit/dino_yeri.webp": [0.538, 1.912, 1.343, 1.943],
@@ -22101,8 +22108,8 @@ Error generating stack: ` +
     "assets/suit/rabbit_jaeyong.webp": [0.377, 1.783, 1.275, 1.818],
     "assets/suit/rabbit_hayoung.webp": [0.449, 1.964, 1.175, 2.000],
     "assets/suit/rabbit_yeri.webp": [0.535, 1.913, 1.346, 1.947],
-    "assets/suit/shark_hayoung.webp": [0.451, 1.962, 1.175, 2.000],
-    "assets/suit/shark_jaeyong.webp": [0.373, 1.781, 1.272, 1.814],
+    "assets/suit/shark_hayoung.webp": [0.564, 1.962, 1.401, 2.000],
+    "assets/suit/shark_jaeyong.webp": [0.476, 1.781, 1.481, 1.818],
     "assets/suit/shark_yeri.webp": [0.537, 1.916, 1.347, 1.949]
   };
   /* 상점 썸네일 — 캐릭터 얼굴을 가운데에 두고, 모든 코디·슈트를 같은 크기로 꽉 차게 보여 줌 (낚싯대 끝은 잘림) */
