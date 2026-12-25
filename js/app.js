@@ -24269,7 +24269,7 @@ Error generating stack: ` +
         Math.min(
           GAUGE_HALF_MAX / YELLOW_K,
           (cn[g] ?? cn["일반"]).half + rodGauge(e?.rod) + (titleBonus?.gauge ?? 0) + ((e?.combo ?? 0) >= 5 ? 3 : 0),
-        ) * (e?.zone >= 8 ? 0.5 : e?.zone === 7 ? 0.55 : e?.zone === 6 ? 0.62 : e?.zone === 5 ? 0.7 : 1) /* 우주 30%·유령 38%·토이 45% 좁게 */,
+        ) * (gaugeZone(e) >= 8 ? 0.5 : e?.zone === 7 ? 0.55 : e?.zone === 6 ? 0.62 : e?.zone === 5 ? 0.7 : 1) /* 우주 30%·유령 38%·토이 45% 좁게 */,
       greenK = (g) => (g === "boss" ? 0.28 : 0.28 / YELLOW_K),
       /* 우주~천국마을 물고기 게이지는 35% 빠르게(바늘·칸 같이). 누르는 순간 판정으로 바뀌며 쉬워진 만큼 되돌림 (2026-12-25).
          보스는 중급·상급만 35% 빠르게(바늘·칸 같이). 초급 보스·초보~심해마을·이벤트 마을은 그대로 */
@@ -24281,7 +24281,7 @@ Error generating stack: ` +
             : ({ 레어: 10, 에픽: 16, 전설: 20, 신화: 24 }[g] ?? (e?.zone >= 5 && e?.zone <= 11 ? { 일반: 6, 고급: 8 }[g] ?? 0 : 0)) /* 우주·유령·토이는 일반·고급 칸도 살짝 움직임 */;
         if (!A) return 50;
         let h = gaugeHalf(g),
-          c = 50 + A * Math.sin(((performance.now() - kr.current) / (e?.zone >= 8 ? 1550 : e?.zone === 7 ? 1650 : e?.zone === 6 ? 1800 : e?.zone === 5 ? 2000 : 2400)) * sinkSlow(e, g) * gaugeFast(g) * 2 * Math.PI) /* 우주·유령·토이 단계별 빠르게 */;
+          c = 50 + A * Math.sin(((performance.now() - kr.current) / (gaugeZone(e) >= 8 ? 1550 : e?.zone === 7 ? 1650 : e?.zone === 6 ? 1800 : e?.zone === 5 ? 2000 : 2400)) * sinkSlow(e, g) * gaugeFast(g) * 2 * Math.PI) /* 우주·유령·토이 단계별 빠르게 */;
         return Math.min(99 - h, Math.max(1 + h, c));
       };
     H.useEffect(() => {
@@ -24359,7 +24359,7 @@ Error generating stack: ` +
     function Md(v) {
       let M =
           (cn[v] ?? cn["일반"]).period *
-          (n === "boss" ? [1, 0.85, 0.72][bossStage(cd)] * (bossTier?.speedMult ?? 1) : e.zone >= 8 ? 0.7 : e.zone === 7 ? 0.74 : e.zone === 6 ? 0.8 : e.zone === 5 ? 0.87 : 1) /* 우주 15%·유령 20%·토이 26% 빠르게 */,
+          (n === "boss" ? [1, 0.85, 0.72][bossStage(cd)] * (bossTier?.speedMult ?? 1) : gaugeZone(e) >= 8 ? 0.7 : e.zone === 7 ? 0.74 : e.zone === 6 ? 0.8 : e.zone === 5 ? 0.87 : 1) /* 우주 15%·유령 20%·토이 26% 빠르게 */,
         O = (((performance.now() - kr.current) * (n === "boss" ? gaugeFast("boss") : sinkSlow(e, v) * gaugeFast(v))) % M) / M;
       return O < 0.5 ? O * 200 : 200 - O * 200;
     }
@@ -28707,6 +28707,10 @@ Error generating stack: ` +
   const UPG_MAX = { rod: 20, bobberLv: 20, bagLv: 30, house: 8, sinkLv: 10 };
   /* 느림보 추 (2026-12-23, Lv.30부터): 에픽 이상이 걸리면 바늘과 칸이 단계당 2%씩 느려짐(최대 20%). 보스전은 그대로. 0강에서 시작 */
   const SINK_LV = 30;
+  /* 게이지 난이도용 마을 번호. 이벤트 마을(산타 91·새해 92)은 초보마을 난이도: 번호가 커서 천국마을 난이도로 걸리던 것 (2026-12-25) */
+  function gaugeZone(v) {
+    return isEvZ(v?.zone) ? 1 : (v?.zone ?? 1);
+  }
   function sinkSlow(v, g) {
     return g === "에픽" || g === "전설" || g === "신화" ? 1 - 0.02 * Math.max(0, Math.min(UPG_MAX.sinkLv, v?.sinkLv ?? 0)) : 1;
   }
