@@ -26314,7 +26314,7 @@ Error generating stack: ` +
                 },
                 jt.nonce,
               ),
-            n === "result" && R && leap && r.jsx(CatchLeap, { fx: leap, scene: N, card: resCardBox, onEnd: () => setLeap(null) }, leap.nonce),
+            n === "result" && R && leap && r.jsx(CatchLeap, { fx: leap, scene: N, card: resCardBox, onEnd: () => setLeap(null) }, `leap-${leap.nonce}`),
             n === "result" &&
               R &&
               r.jsx("div", {
