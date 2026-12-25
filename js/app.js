@@ -16860,7 +16860,7 @@ Error generating stack: ` +
     window.addEventListener("click", eat, !0);
     window.addEventListener("pointerup", up, !0);
     window.addEventListener("pointercancel", up, !0);
-    fn();
+    fn(ev);
   }
   /* 멈추기·공격을 누른 순간 (2026-12-25, 보여 주는 것만): 바늘이 콕 박혔다가 부르르 떨리고, 그 자리에서 빛 고리와 불꽃이 튐.
      낚시는 게이지가 바로 사라지므로 복제한 게이지를 0.42초 남겨 보여 줌. 보스전은 게이지가 그대로 있어 바늘 자국만 남김 */
@@ -24238,6 +24238,8 @@ Error generating stack: ` +
       gaugeYellowRef = H.useRef(null),
       gaugeGreenRef = H.useRef(null),
       gaugeShineRef = H.useRef(null),
+      /* 최근에 그린 게이지 자리들. 판정은 누른 시각에 화면에 보이던 자리로 (2026-12-25, gaugeSeen) */
+      gaugeDrawn = H.useRef([]),
       bossStage = (hp) => (hp > 66 ? 0 : hp > 33 ? 1 : 2),
       gaugeHalf = (g) =>
         g === "boss"
@@ -24268,6 +24270,7 @@ Error generating stack: ` +
       };
     H.useEffect(() => {
       if (n !== "reel" && n !== "boss") return;
+      gaugeDrawn.current = [];
       let raf = 0,
         loop = () => {
           let g = n === "boss" ? "boss" : (Mr.current.fish?.grade ?? "일반"),
@@ -24280,7 +24283,11 @@ Error generating stack: ` +
           if (y) ((y.style.left = `${c - h}%`), (y.style.width = `${h * 2}%`));
           if (sh) ((sh.style.left = `${c - h + 1.5}%`), (sh.style.width = `${h * 2 - 3}%`));
           if (gr) ((gr.style.left = `${c - h * greenK(g)}%`), (gr.style.width = `${h * 2 * greenK(g)}%`));
-          if (nd) nd.style.left = `${Md(n === "boss" ? "에픽" : g)}%`;
+          let at = Md(n === "boss" ? "에픽" : g),
+            dl = gaugeDrawn.current;
+          if (nd) nd.style.left = `${at}%`;
+          dl.push({ t: performance.now(), at, c, h });
+          if (dl.length > 12) dl.shift();
           raf = requestAnimationFrame(loop);
         };
       loop();
@@ -24319,6 +24326,15 @@ Error generating stack: ` +
         }, 16);
       return () => window.clearInterval(iv);
     }, [n, cd]);
+    /* 누른 순간 화면에 보이던 바늘·칸 자리 (2026-12-25). 예전엔 신호를 처리하는 순간의 자리로 다시 계산해서,
+       바늘이 빠른 마을은 노란 칸 밖에서 눌러도 잡히고 안에서 눌러도 놓쳤음. 그린 것은 다음 화면(약 16ms 뒤)에 보임.
+       자동 보조(누른 이벤트 없음)는 지금 자리로 계산 */
+    function gaugeSeen(ev, g) {
+      let L = gaugeDrawn.current;
+      if (!ev?.timeStamp || !L.length) return { at: Md(g === "boss" ? "에픽" : g), c: gaugeCenter(g), h: gaugeHalf(g) };
+      for (let i = L.length - 1; i > 0; i--) if (L[i].t <= ev.timeStamp - 16) return L[i];
+      return L[0];
+    }
     function Md(v) {
       let M =
           (cn[v] ?? cn["일반"]).period *
@@ -24603,14 +24619,15 @@ Error generating stack: ` +
         i("reel"),
         m("초록 칸에서 터치!"));
     }
-    function Od() {
-      if (n === "boss") return rb();
+    function Od(ev) {
+      if (n === "boss") return rb(ev);
       if (n !== "reel") return;
       let { fish: v, junkId: M } = Mr.current,
         O = v?.grade ?? "일반",
-        X = gaugeHalf(O),
-        hitAt = Md(O),
-        hitC = gaugeCenter(O),
+        seen = gaugeSeen(ev, O),
+        X = seen.h,
+        hitAt = seen.at,
+        hitC = seen.c,
         B = Math.abs(hitAt - hitC);
       gaugeHit(gaugeNeedleRef.current, B > X ? "miss" : B <= X * greenK(O) ? "perfect" : "good", !1, { at: hitAt, c: hitC, h: X, gh: X * greenK(O) });
       if (B > X) {
@@ -24977,10 +24994,11 @@ Error generating stack: ` +
         Snd("bossAppear"),
         m(e.combo >= 5 ? `[${bt.label}] ${bt.name} 출현! (피버 공격력 +5 적용)` : `[${bt.label}] ${bt.name} 출현!`));
     }
-    function rb() {
-      let v = gaugeHalf("boss"),
-        hitAt = Md("에픽"),
-        M = Math.abs(hitAt - gaugeCenter("boss"));
+    function rb(ev) {
+      let seen = gaugeSeen(ev, "boss"),
+        v = seen.h,
+        hitAt = seen.at,
+        M = Math.abs(hitAt - seen.c);
       gaugeHit(gaugeNeedleRef.current, M > v ? "miss" : M <= v * 0.28 ? "perfect" : "good", !0, { at: hitAt });
       if (M > v) {
         /* 빗나감: 하트 1개 차감 + 화면 빨갛게 번쩍. 하트를 다 쓰면 시간 초과와 똑같이 도망(게이지 절반 남김) */
