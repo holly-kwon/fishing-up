@@ -16875,7 +16875,7 @@ Error generating stack: ` +
     fn(ev);
   }
   /* 멈추기·공격을 누른 순간 (2026-12-25, 보여 주는 것만): 바늘이 콕 박혔다가 부르르 떨리고, 그 자리에서 빛 고리와 불꽃이 튐.
-     낚시는 게이지가 바로 사라지므로 복제한 게이지를 0.42초 남겨 보여 줌. 보스전은 게이지가 그대로 있어 바늘 자국만 남김 */
+     낚시는 게이지가 바로 사라지므로 복제한 게이지를 0.42초 남겨 보여 줌. 보스전은 게이지가 그대로 멈추므로(holdBoss) 바늘만 떨리는 것으로 잠깐 바꿔 보여 줌 */
   const HIT_MS = 420, HIT_TXT = 0.16 /* 판정 글씨가 뜨기까지(초) */;
   const calmMotion = () => !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
   function gaugeHit(needle, kind, boss, pos) {
@@ -16886,7 +16886,8 @@ Error generating stack: ` +
     if (boss) {
       nd = needle.cloneNode(!0);
       track.appendChild(nd);
-      window.setTimeout(() => nd.remove(), HIT_MS);
+      needle.style.visibility = "hidden";
+      window.setTimeout(() => (nd.remove(), (needle.style.visibility = "")), HIT_MS);
     } else {
       let ix = [...panel.children].indexOf(track), jx = [...track.children].indexOf(needle), box = panel.cloneNode(!0);
       box.className = "absolute z-[6]";
@@ -16930,7 +16931,7 @@ Error generating stack: ` +
         { transform: "translateY(0) rotate(-11deg)", offset: 0.32 },
         { transform: "rotate(8deg)", offset: 0.48 },
         { transform: "rotate(-4deg)", opacity: 1, offset: 0.64 },
-        { transform: "rotate(0)", opacity: boss ? 0 : 1 },
+        { transform: "rotate(0)", opacity: 1 },
       ],
       { duration: HIT_MS, easing: "ease-out", fill: "forwards" },
     );
@@ -24282,6 +24283,13 @@ Error generating stack: ` +
       gaugeShineRef = H.useRef(null),
       /* 최근에 그린 게이지 자리들. 판정은 누른 시각에 화면에 보이던 자리로 (2026-12-25, gaugeSeen) */
       gaugeDrawn = H.useRef([]),
+      /* 보스전: 공격을 누르면 게이지가 HIT_MS 동안 그 자리에 멈췄다가 이어서 움직임 (2026-12-25).
+         계속 움직이면 빗나간 뒤에 바늘이 노란 칸으로 들어가 '노란 칸에서 눌렀는데 Miss' 로 보였음.
+         until 멈춤이 끝나는 시각, p 멈춘 자리, off·band 체력 단계가 바뀌어도 바늘·칸이 그 자리에서 이어지게 하는 값(ms) */
+      bossHold = H.useRef({ until: 0, p: null, off: 0, band: 0 }),
+      BOSS_SWING = [0, 14, 22],
+      /* 칸이 한 번 왔다 갔다 하는 시간(ms) */
+      swingMs = () => (gaugeZone(e) >= 8 ? 1550 : e?.zone === 7 ? 1650 : e?.zone === 6 ? 1800 : e?.zone === 5 ? 2000 : 2400) /* 우주·유령·토이 단계별 빠르게 */,
       bossStage = (hp) => (hp > 66 ? 0 : hp > 33 ? 1 : 2),
       gaugeHalf = (g) =>
         g === "boss"
@@ -24303,11 +24311,11 @@ Error generating stack: ` +
       gaugeCenter = (g) => {
         let A =
           g === "boss"
-            ? [0, 14, 22][bossStage(cd)]
+            ? BOSS_SWING[bossStage(cd)]
             : ({ 레어: 10, 에픽: 16, 전설: 20, 신화: 24 }[g] ?? (e?.zone >= 5 && e?.zone <= 11 ? { 일반: 6, 고급: 8 }[g] ?? 0 : 0)) /* 우주·유령·토이는 일반·고급 칸도 살짝 움직임 */;
         if (!A) return 50;
         let h = gaugeHalf(g),
-          c = 50 + A * Math.sin(((performance.now() - kr.current) / (gaugeZone(e) >= 8 ? 1550 : e?.zone === 7 ? 1650 : e?.zone === 6 ? 1800 : e?.zone === 5 ? 2000 : 2400)) * sinkSlow(e, g) * gaugeFast(g) * 2 * Math.PI) /* 우주·유령·토이 단계별 빠르게 */;
+          c = 50 + A * Math.sin((((performance.now() - kr.current) * sinkSlow(e, g) * gaugeFast(g) + (g === "boss" ? bossHold.current.band : 0)) / swingMs()) * 2 * Math.PI);
         return Math.min(99 - h, Math.max(1 + h, c));
       };
     H.useEffect(() => {
@@ -24316,8 +24324,9 @@ Error generating stack: ` +
       let raf = 0,
         loop = () => {
           let g = n === "boss" ? "boss" : (Mr.current.fish?.grade ?? "일반"),
-            h = gaugeHalf(g),
-            c = gaugeCenter(g),
+            held = n === "boss" && performance.now() < bossHold.current.until ? bossHold.current.p : null,
+            h = held ? held.h : gaugeHalf(g),
+            c = held ? held.c : gaugeCenter(g),
             y = gaugeYellowRef.current,
             gr = gaugeGreenRef.current,
             sh = gaugeShineRef.current,
@@ -24325,7 +24334,7 @@ Error generating stack: ` +
           if (y) ((y.style.left = `${c - h}%`), (y.style.width = `${h * 2}%`));
           if (sh) ((sh.style.left = `${c - h + 1.5}%`), (sh.style.width = `${h * 2 - 3}%`));
           if (gr) ((gr.style.left = `${c - h * greenK(g)}%`), (gr.style.width = `${h * 2 * greenK(g)}%`));
-          let at = Md(n === "boss" ? "에픽" : g),
+          let at = held ? held.at : Md(n === "boss" ? "에픽" : g),
             dl = gaugeDrawn.current;
           if (nd) nd.style.left = `${at}%`;
           dl.push({ t: performance.now(), at, c, h });
@@ -24382,11 +24391,32 @@ Error generating stack: ` +
       for (let i = L.length - 1; i > 0; i--) if (L[i].t <= ts - lag) return L[i];
       return L[0];
     }
+    const bossPeriod = (hp) => cn["에픽"].period * [1, 0.85, 0.72][bossStage(hp)] * (bossTier?.speedMult ?? 1);
+    /* 공격을 누른 자리(p)에서 게이지를 멈춤. hp = 이번 공격 뒤 보스 체력 */
+    function holdBoss(p, hp) {
+      let now = performance.now(),
+        k = bossHold.current,
+        run = ((p.t ?? now) - kr.current) * gaugeFast("boss"),
+        x = run + k.off,
+        M = bossPeriod(cd),
+        M2 = bossPeriod(hp);
+      if (M2 !== M) {
+        k.off += ((x % M) / M) * M2 - (x % M2);
+        let S = swingMs(),
+          b = run + k.band,
+          a = Math.asin(Math.max(-1, Math.min(1, (p.c - 50) / BOSS_SWING[bossStage(hp)])));
+        if (Math.cos((b / S) * 2 * Math.PI) < 0) a = Math.PI - a;
+        k.band += (a / (2 * Math.PI)) * S - (b % S);
+      }
+      k.p = p;
+      k.until = now + HIT_MS;
+      kr.current += k.until - (p.t ?? now);
+    }
     function Md(v) {
       let M =
-          (cn[v] ?? cn["일반"]).period *
-          (n === "boss" ? [1, 0.85, 0.72][bossStage(cd)] * (bossTier?.speedMult ?? 1) : gaugeZone(e) >= 8 ? 0.7 : e.zone === 7 ? 0.74 : e.zone === 6 ? 0.8 : e.zone === 5 ? 0.87 : 1) /* 우주 15%·유령 20%·토이 26% 빠르게 */,
-        O = (((performance.now() - kr.current) * (n === "boss" ? gaugeFast("boss") : sinkSlow(e, v) * gaugeFast(v))) % M) / M;
+          n === "boss" ? bossPeriod(cd) : (cn[v] ?? cn["일반"]).period *
+          ( gaugeZone(e) >= 8 ? 0.7 : e.zone === 7 ? 0.74 : e.zone === 6 ? 0.8 : e.zone === 5 ? 0.87 : 1) /* 우주 15%·유령 20%·토이 26% 빠르게 */,
+        O = (((performance.now() - kr.current) * (n === "boss" ? gaugeFast("boss") : sinkSlow(e, v) * gaugeFast(v)) + (n === "boss" ? bossHold.current.off : 0)) % M) / M;
       return O < 0.5 ? O * 200 : 200 - O * 200;
     }
     if (!e)
@@ -25037,17 +25067,21 @@ Error generating stack: ` +
         setBossLeft(bt.time),
         setBossHearts(bt.hearts),
         (kr.current = performance.now()),
+        (bossHold.current = { until: 0, p: null, off: 0, band: 0 }),
         i("boss"),
         Snd("bossAppear"),
         m(e.combo >= 5 ? `[${bt.label}] ${bt.name} 출현! (피버 공격력 +5 적용)` : `[${bt.label}] ${bt.name} 출현!`));
     }
     function rb(ev) {
+      /* 게이지가 멈춘 동안 또 누른 것은 세지 않음 */
+      if (performance.now() < bossHold.current.until) return;
       let seen = gaugeSeen(ev, "boss"),
         v = seen.h,
         hitAt = seen.at,
         M = Math.abs(hitAt - seen.c);
       gaugeHit(gaugeNeedleRef.current, M > v ? "miss" : M <= v * 0.28 ? "perfect" : "good", !0, { at: hitAt });
       if (M > v) {
+        holdBoss(seen, cd);
         /* 빗나감: 하트 1개 차감 + 화면 빨갛게 번쩍. 하트를 다 쓰면 시간 초과와 똑같이 도망(게이지 절반 남김) */
         let left = bossHearts - 1;
         setBossHearts(left);
@@ -25057,8 +25091,11 @@ Error generating stack: ` +
         window.setTimeout(() => setBossFlash(null), 420);
         if (left <= 0) {
           Dt((yt) => ((yt.bossGauge = isLocalTest || bossTier?.easy ? 20 : 0), stInc(yt, "bt"), yt));
-          Snd("escape");
-          bossLoseCard("기회를 다 썼어요", cd);
+          /* 마지막 기회도 어디서 눌렀는지 보이게, 멈춘 게이지를 보여 준 다음 결과 카드 (2026-12-25) */
+          bossEndRef.current = Math.max(bossEndRef.current, performance.now() + HIT_MS + 400);
+          bossHold.current.until += 400;
+          Snd("miss");
+          window.setTimeout(() => (Snd("escape"), bossLoseCard("기회를 다 썼어요", cd)), HIT_MS + 60);
           return;
         }
         (Snd("miss"), m(`빗나감! 남은 기회 ${left}번`));
@@ -25073,6 +25110,7 @@ Error generating stack: ` +
       let X = Math.round((O ? 25 : 18) * (bossTier?.dmgMult ?? 1)) + (e.combo >= 5 ? 5 : 0),
         B = cd - X;
       if (B > 0) {
+        holdBoss(seen, B);
         (ud(B),
           Snd(O ? "bossCritical" : "bossHit"),
           d("hit"),
