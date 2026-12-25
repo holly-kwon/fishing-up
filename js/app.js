@@ -18024,12 +18024,21 @@ Error generating stack: ` +
       "assets/suit/shark_jaeyong.webp": { left: 60 / 745, right: 60 / 745 },
       "assets/suit/shark_hayoung.webp": { left: 60 / 624, right: 60 / 624 },
     };
+  /* 엉엉 눈물은 턱 아래까지 길게 그려 두고 얼굴선에서 잘라 냄 (2026-12-25). 얼굴선 높이가 옷마다 달라서 그림마다 잼.
+     값 18개 = 표정 칸(280) 가로 48,54,…,96 과 184,190,…,232 자리의 얼굴선 높이. jaeyong·hayoung·yeri 는 프로필 원 얼굴 */
+  var CRY_JAW = {"jaeyong":[183,187,191,194,197,200,202,204,206,207,205,203,201,198,196,192,189,185],"hayoung":[182,186,189,193,195,198,200,202,203,203,201,199,196,194,191,187,183,179],"yeri":[187,191,195,198,201,203,205,207,209,210,208,206,204,201,199,195,192,188],"assets/jaeyong.webp":[192,195,198,201,204,206,209,211,212,213,211,209,207,205,202,199,195,192],"assets/coordi/angelhat_jaeyong.webp":[194,197,200,203,206,208,211,212,214,215,214,212,209,207,204,201,198,194],"assets/coordi/astrohat_jaeyong.webp":[190,194,197,200,203,205,207,209,211,213,211,209,207,204,201,198,195,191],"assets/suit/bear_jaeyong.webp":[181,185,189,193,196,199,202,204,206,209,207,204,202,199,195,192,188,183],"assets/coordi/camping_jaeyong.webp":[192,196,199,202,205,207,210,212,214,215,213,211,209,206,203,200,197,193],"assets/coordi/campushat_jaeyong.webp":[192,196,199,202,205,207,209,211,213,214,212,210,208,206,203,200,196,192],"assets/coordi/captainhat_jaeyong.webp":[192,196,199,202,205,207,209,211,213,214,212,210,208,206,203,200,196,193],"assets/suit/cat_jaeyong.webp":[182,186,190,194,197,200,202,205,207,209,207,204,202,199,195,191,187,183],"assets/coordi/chefhat_jaeyong.webp":[191,194,197,200,203,205,208,210,212,214,212,210,207,205,201,198,194,190],"assets/coordi/devilhat_jaeyong.webp":[193,197,200,203,206,208,210,212,214,215,213,211,209,207,204,201,197,194],"assets/suit/dino_jaeyong.webp":[182,186,190,194,198,201,203,206,208,209,207,205,202,199,196,192,188,183],"assets/coordi/dokkaebihat_jaeyong.webp":[188,192,196,199,202,205,208,210,212,213,211,209,207,204,201,197,193,189],"assets/suit/frog_jaeyong.webp":[182,187,191,195,198,201,204,206,208,210,208,205,203,200,196,193,188,184],"assets/coordi/hanbokhat_jaeyong.webp":[191,195,198,201,204,206,208,210,212,213,211,209,207,205,202,199,195,191],"assets/coordi/kinghat_jaeyong.webp":[193,197,201,204,206,209,211,213,215,216,214,212,210,207,205,202,198,195],"assets/coordi/marinehat_jaeyong.webp":[193,196,200,203,205,208,210,212,214,215,213,211,209,206,203,200,197,193],"assets/coordi/pajamahat_jaeyong.webp":[190,194,197,200,202,205,207,209,211,211,210,208,206,203,200,197,194,190],"assets/suit/penguin_jaeyong.webp":[183,187,190,194,197,200,202,204,206,209,208,206,203,201,198,194,191,186],"assets/suit/pig_jaeyong.webp":[182,185,188,191,194,197,199,201,203,207,206,204,202,199,196,193,190,186],"assets/coordi/pro_jaeyong.webp":[182,186,190,193,196,199,201,203,205,206,204,202,200,197,194,191,187,183],"assets/suit/rabbit_jaeyong.webp":[181,185,188,191,194,196,199,201,203,207,206,204,201,199,196,193,190,186],"assets/coordi/rainhat_jaeyong.webp":[193,197,201,204,206,209,211,213,214,215,213,212,209,207,204,201,198,194],"assets/coordi/resorthat_jaeyong.webp":[193,196,200,203,205,208,210,212,214,215,213,211,209,206,204,201,197,193],"assets/coordi/santahat_jaeyong.webp":[194,197,201,204,206,209,211,213,215,215,214,212,210,207,204,201,198,194],"assets/suit/shark_jaeyong.webp":[182,187,192,196,200,203,206,208,210,211,209,208,205,203,200,197,194,190],"assets/coordi/sportshat_jaeyong.webp":[192,196,199,202,205,208,210,212,213,214,213,211,209,206,204,201,197,193],"assets/coordi/springhat_jaeyong.webp":[194,197,201,203,206,208,211,213,214,215,214,212,210,207,204,201,198,194],"assets/coordi/street_jaeyong.webp":[192,196,199,202,204,207,209,211,213,214,212,210,208,205,203,199,196,193],"assets/coordi/vacation_jaeyong.webp":[193,196,200,203,206,208,210,212,214,215,214,212,210,207,204,201,198,194],"assets/coordi/wizardhat_jaeyong.webp":[193,196,200,203,206,208,210,212,214,214,213,211,209,206,203,200,197,193],"assets/coordi/yeomrahat_jaeyong.webp":[191,194,197,200,203,206,208,210,212,213,211,209,207,204,202,199,195,192],"assets/hayoung.webp":[184,188,191,194,197,199,201,203,204,204,203,201,198,196,192,188,184,179],"assets/coordi/angelhat_hayoung.webp":[184,188,192,195,198,200,202,204,206,205,204,202,199,196,193,189,185,180],"assets/coordi/astrohat_hayoung.webp":[177,176,178,180,184,189,194,199,205,204,199,193,188,183,179,176,175,175],"assets/suit/bear_hayoung.webp":[177,182,185,188,191,194,196,198,200,201,199,197,194,192,188,184,180,175],"assets/coordi/camping_hayoung.webp":[183,187,191,194,196,199,201,202,204,204,202,200,197,195,191,187,183,178],"assets/coordi/campushat_hayoung.webp":[183,187,191,194,196,199,201,203,204,204,203,201,198,195,192,188,183,178],"assets/coordi/captainhat_hayoung.webp":[184,188,191,194,197,199,201,203,204,204,203,201,198,195,192,188,183,178],"assets/suit/cat_hayoung.webp":[178,182,186,189,192,194,197,199,200,201,199,197,195,192,189,185,181,176],"assets/coordi/chefhat_hayoung.webp":[182,187,191,194,197,199,201,202,204,204,202,200,198,195,191,187,182,176],"assets/coordi/devilhat_hayoung.webp":[183,187,190,194,196,198,200,202,203,204,202,200,198,195,191,187,183,178],"assets/suit/dino_hayoung.webp":[177,181,185,188,191,194,196,198,200,200,198,196,194,191,188,184,180,175],"assets/coordi/dokkaebihat_hayoung.webp":[183,187,191,194,197,199,201,203,205,204,202,200,198,195,192,189,185,181],"assets/suit/frog_hayoung.webp":[177,181,185,188,191,194,196,198,200,201,199,197,194,192,189,185,181,177],"assets/coordi/hanbokhat_hayoung.webp":[183,187,191,194,197,200,202,203,205,205,203,201,199,196,193,189,184,179],"assets/coordi/kinghat_hayoung.webp":[182,187,190,193,196,198,200,202,204,204,202,200,197,195,191,187,183,177],"assets/coordi/marinehat_hayoung.webp":[183,187,191,194,197,199,201,203,204,204,203,201,198,195,192,188,184,178],"assets/coordi/pajamahat_hayoung.webp":[182,187,190,193,196,199,201,202,204,204,202,200,198,195,191,187,182,177],"assets/suit/penguin_hayoung.webp":[179,183,187,190,193,196,199,201,203,202,200,198,196,193,190,187,184,180],"assets/suit/pig_hayoung.webp":[179,184,188,192,195,198,200,202,203,202,200,199,196,193,190,186,182,177],"assets/coordi/pro_hayoung.webp":[180,184,188,192,195,197,199,200,202,202,200,198,196,193,190,186,181,176],"assets/suit/rabbit_hayoung.webp":[178,182,186,189,192,194,197,199,200,200,198,196,193,190,187,184,180,176],"assets/coordi/rainhat_hayoung.webp":[184,188,192,195,198,201,203,204,206,206,204,202,200,197,194,190,185,180],"assets/coordi/resorthat_hayoung.webp":[182,187,190,193,196,198,200,202,203,203,201,199,197,194,191,187,183,177],"assets/coordi/santahat_hayoung.webp":[183,187,191,194,197,199,201,203,204,204,202,200,198,195,191,187,183,178],"assets/suit/shark_hayoung.webp":[178,182,186,190,193,196,198,200,202,201,199,197,195,192,189,186,182,178],"assets/coordi/sportshat_hayoung.webp":[185,190,193,197,199,202,203,205,206,206,205,203,200,198,194,190,186,180],"assets/coordi/springhat_hayoung.webp":[183,188,191,194,197,199,201,203,205,204,203,201,198,195,192,188,184,179],"assets/coordi/street_hayoung.webp":[183,187,190,194,196,198,200,202,203,204,202,200,198,195,192,188,183,178],"assets/coordi/vacation_hayoung.webp":[183,187,190,193,196,198,201,202,204,204,202,200,198,195,192,189,185,180],"assets/coordi/wizardhat_hayoung.webp":[183,187,191,194,197,199,201,202,204,204,202,200,198,195,192,188,183,178],"assets/coordi/yeomrahat_hayoung.webp":[184,188,191,194,197,199,201,203,205,205,203,201,199,196,193,190,187,183],"assets/yeri.webp":[194,197,199,202,204,206,207,209,210,209,207,205,203,201,198,195,192,188],"assets/coordi/angelhat_yeri.webp":[195,198,201,203,206,208,210,211,212,211,209,207,205,203,200,197,193,189],"assets/coordi/astrohat_yeri.webp":[179,182,186,190,194,199,204,209,213,207,203,198,193,188,183,180,176,174],"assets/suit/bear_yeri.webp":[179,183,187,190,192,195,197,199,201,201,199,197,194,191,188,185,181,176],"assets/coordi/camping_yeri.webp":[196,199,202,204,206,208,210,212,213,211,210,208,205,203,200,197,193,189],"assets/coordi/campushat_yeri.webp":[195,198,201,203,206,208,209,211,212,210,209,207,205,202,200,196,193,189],"assets/coordi/captainhat_yeri.webp":[195,198,201,204,206,208,210,211,212,210,209,207,205,202,199,196,192,188],"assets/suit/cat_yeri.webp":[178,182,185,189,192,194,197,199,201,201,199,196,194,191,188,184,180,176],"assets/coordi/chefhat_yeri.webp":[191,195,198,201,203,205,207,208,210,208,206,204,202,200,197,194,190,186],"assets/coordi/devilhat_yeri.webp":[196,199,202,205,207,209,210,212,213,211,210,208,206,203,200,197,193,189],"assets/suit/dino_yeri.webp":[179,183,187,190,193,195,197,199,201,200,198,196,193,191,187,184,180,175],"assets/coordi/dokkaebihat_yeri.webp":[193,196,198,201,203,205,207,208,210,208,206,204,201,199,196,193,190,187],"assets/suit/frog_yeri.webp":[179,183,187,190,193,195,198,200,201,201,199,197,194,192,189,185,181,177],"assets/coordi/hanbokhat_yeri.webp":[193,196,199,202,204,206,208,209,210,208,207,205,203,200,197,194,191,187],"assets/coordi/kinghat_yeri.webp":[196,200,203,205,208,209,211,213,214,212,211,209,207,204,202,198,195,191],"assets/coordi/marinehat_yeri.webp":[195,198,201,203,206,208,209,211,212,210,208,207,205,202,199,196,193,189],"assets/coordi/pajamahat_yeri.webp":[192,195,198,201,203,205,207,208,210,208,206,204,202,200,197,194,190,186],"assets/suit/penguin_yeri.webp":[184,187,190,193,196,198,199,201,202,201,199,197,194,192,189,185,181,177],"assets/suit/pig_yeri.webp":[178,182,186,189,192,194,197,199,200,200,198,196,193,191,188,184,180,176],"assets/coordi/pro_yeri.webp":[184,188,191,194,196,198,200,202,203,200,199,197,195,192,189,185,182,177],"assets/suit/rabbit_yeri.webp":[181,186,190,193,196,199,201,203,205,204,202,200,197,194,190,186,182,177],"assets/coordi/rainhat_yeri.webp":[197,200,203,205,207,209,211,212,214,212,210,208,206,204,201,198,194,190],"assets/coordi/resorthat_yeri.webp":[196,199,202,204,207,209,210,212,213,211,210,208,205,203,200,197,193,189],"assets/coordi/santahat_yeri.webp":[193,196,198,201,203,205,206,208,209,207,205,204,201,199,196,193,190,186],"assets/suit/shark_yeri.webp":[180,184,187,190,193,195,198,199,201,202,201,199,196,194,191,188,184,179],"assets/coordi/sportshat_yeri.webp":[196,199,202,205,207,209,211,212,213,212,210,208,206,204,201,198,194,190],"assets/coordi/springhat_yeri.webp":[196,199,202,205,207,209,210,212,213,211,210,208,206,203,200,197,194,189],"assets/coordi/street_yeri.webp":[196,199,202,204,206,208,210,212,213,211,209,207,205,202,199,196,193,189],"assets/coordi/vacation_yeri.webp":[196,199,202,205,207,209,211,212,213,212,210,208,206,203,201,197,194,189],"assets/coordi/wizardhat_yeri.webp":[196,200,203,205,207,209,211,213,214,212,210,208,206,204,201,198,194,189],"assets/coordi/yeomrahat_yeri.webp":[193,196,199,201,203,205,207,209,210,208,206,204,202,200,197,194,191,187]};
+  function cryClip(k, c, top) {
+    let j = CRY_JAW[k] ?? CRY_JAW[`assets/${c}.webp`],
+      f = (x, y) => `${((x / 280) * 100).toFixed(2)}% ${((y / 280) * 100).toFixed(2)}%`,
+      P = j.map((y, i) => f(i < 9 ? 48 + i * 6 : 130 + i * 6, y));
+    return `polygon(${[f(0, top), f(280, top), f(280, j[17]), ...P.slice(9).reverse(), f(184, 280), f(96, 280), ...P.slice(0, 9).reverse(), f(0, j[0])].join(",")})`;
+  }
   function FaceOn({ src, face }) {
     let k = faceKey(src),
       p = FACE_POS[k];
     if (!p) return null;
     let c = /(jaeyong|hayoung|yeri)\.webp$/.exec(k)[1];
-    return Y.jsx("img", { "data-face": 1, src: `assets/face2/${faceOk(face)}_${c}.svg?v=4`, alt: "", draggable: !1, style: { position: "absolute", left: `${p[5]}%`, top: `${p[6]}%`, width: `${p[3] * 280}%`, height: "auto", maxWidth: "none", pointerEvents: "none", ...(p[4] ? { clipPath: "inset(26% 0 0 0)" } : {}) } });
+    return Y.jsx("img", { "data-face": 1, src: `assets/face2/${faceOk(face)}_${c}.svg?v=5`, alt: "", draggable: !1, style: { position: "absolute", left: `${p[5]}%`, top: `${p[6]}%`, width: `${p[3] * 280}%`, height: "auto", maxWidth: "none", pointerEvents: "none", ...(faceOk(face) === "cry" ? { clipPath: cryClip(k, c, p[4] ? 72.8 : 0) } : p[4] ? { clipPath: "inset(26% 0 0 0)" } : {}) } });
   }
   function sn({ char: t, equip: e, alt: a, shoes: n, coordi: i, face }) {
     if (i && !i.pad && SUIT_PAD[faceKey(i.img)]) i = { ...i, pad: SUIT_PAD[faceKey(i.img)] };
@@ -23131,6 +23140,7 @@ Error generating stack: ` +
       [baitMenu, setBaitMenu] = H.useState(!1),
       [q, at] = H.useState(null),
       [jt, rd] = H.useState(null),
+      jtBoss = H.useRef(0) /* 보스 게이지에서 이미 보여 준 판정 글씨 */,
       /* 놓침 안내(sub 있음)가 뜨면 남아 있던 말풍선("입질! 당기세요!" 등)도 끔 */
       bs = (v, M, sub, long) => (sub && S(!1), rd({ text: v, kind: M, sub, long, nonce: Date.now() }));
     /* 보스 시간제한: 끝나면 보스가 물속으로 도망 (게이지는 절반 남김) */
@@ -24433,6 +24443,63 @@ Error generating stack: ` +
           r.jsx("span", { children: "불러오는 중…" }),
         ],
       });
+    /* 판정 글씨 (Perfect!·Good!·Miss). inBoss: 보스 게이지 패널 바로 아래 */
+    const judgeTxt = (inBoss) =>
+              r.jsx(
+                "div",
+                {
+                  "aria-hidden": !0,
+                  className:
+                    "pointer-events-none absolute inset-x-4 text-center leading-none font-display",
+                  /* 판정 글씨: 보스전은 게이지 바로 아래, 낚시는 물고기 카드 바로 위.
+                     굵은 Jua + 등급색 채움 + 진한 외곽선(글자 뒤) + 아래 두께 그림자 */
+                  style: {
+                    top: inBoss ? "calc(100% + 20px)" : "calc(38% - 4px)" /* 낚시는 게이지가 있던 자리 (2026-12-25, 예전 -56px 는 너무 위) */,
+                    zIndex: 13,
+                    /* 키 작은 화면은 보스 체력바가 게이지 바로 밑이라 왼쪽 빈자리로 */
+                    ...(inBoss && window.innerHeight < 770 ? { left: 0, right: "50%", whiteSpace: "nowrap" } : {}),
+                    animation: `${inBoss ? "reelPopBoss" : "reelPop"} ${jt.long ? 3.2 : jt.sub ? 1.9 : 0.95}s ease-out ${n === "boss" || calmMotion() ? 0 : HIT_TXT}s both`,
+                    /* 판정 글씨: 쿠키런 Bold (Perfect!·Good!·Miss 글자만 담은 웹폰트) */
+                    fontFamily: '"CookieRunJudge", "Jua", sans-serif',
+                    fontSize: jt.kind === "perfect" ? 42 : 36,
+                    fontWeight: 700,
+                    letterSpacing: 0.5,
+                    /* Perfect = 초록, Good = 노랑, Miss = 빨강 */
+                    color: jt.kind === "perfect" ? "#8dffb0" : jt.kind === "good" ? "#ffe066" : "#ff9a9a",
+                    /* 외곽선은 text-shadow 로 (구형 안드로이드에서 글씨가 테두리에 먹히지 않게) */
+                    textShadow:
+                      olShadow(3, jt.kind === "perfect" ? "#0f5e33" : jt.kind === "good" ? "#9a4a06" : "#7a1c1c") +
+                      (jt.kind === "perfect"
+                        ? ", 0 6px 0 #0a4223, 0 0 18px rgba(120,255,170,.7)"
+                        : jt.kind === "good"
+                          ? ", 0 6px 0 #6b3204, 0 0 14px rgba(255,214,90,.55)"
+                          : ", 0 6px 0 #551212"),
+                  },
+                  children: jt.sub
+                    ? [
+                        jt.text,
+                        /* 놓친 이유 한 줄: 흰 알약 */
+                        r.jsx("div", {
+                          className: "mx-auto mt-2 w-max font-sans",
+                          style: {
+                            fontSize: 14,
+                            fontWeight: 800,
+                            padding: "5px 12px",
+                            borderRadius: 999,
+                            color: "#7a1c1c",
+                            background: "rgba(255,255,255,.92)",
+                            WebkitTextStroke: 0,
+                            textShadow: "none",
+                            letterSpacing: 0,
+                            boxShadow: "0 2px 6px rgba(20,30,50,.25)",
+                          },
+                          children: jt.sub,
+                        }, "sub"),
+                      ]
+                    : jt.text,
+                },
+                jt.nonce,
+              );
     let Ss = zt.find((v) => v.key === e.char) ?? zt[1],
       qr = zoneInfo(e.zone),
       /* 칭호는 조건 달성으로 얻은 것만. 레벨 기본 칭호는 없앰(고르지 않았으면 "칭호 없음") */
@@ -26031,6 +26098,9 @@ Error generating stack: ` +
                             "inset 0 2px 0 rgba(255,255,255,.28), inset 0 -3px 8px rgba(0,0,0,.35), 0 0 0 2px #5c3e10, 0 8px 18px rgba(8,15,40,.5)",
                         },
                         children: [
+                          /* 보스전 판정 글씨: 게이지 패널에 붙어 있어야 위쪽 여백(노치)이 있는 폰에서도 게이지를 안 가림 (2026-12-25).
+                             배열로 감싸 자리를 따로 둠. 마지막 글씨가 결과 카드에서 한 번 더 안 뜨게 nonce 를 적어 둠 */
+                          n === "boss" && jt && ((jtBoss.current = jt.nonce), judgeTxt(!0)),
                           /* 4귀퉁이 금색 리벳 장식 */
                           [
                             { left: 10, top: 10 },
@@ -26801,61 +26871,8 @@ Error generating stack: ` +
                   children: [e.combo, "콤보!"],
                 }),
               }),
-            /* Perfect/Good/Miss 글씨 — 물고기 카드 바로 위에 붙어서 뜬다 */
-            jt &&
-              r.jsx(
-                "div",
-                {
-                  "aria-hidden": !0,
-                  className:
-                    "pointer-events-none absolute inset-x-4 text-center leading-none font-display",
-                  /* 판정 글씨: 보스전은 게이지 바로 아래, 낚시는 물고기 카드 바로 위.
-                     굵은 Jua + 등급색 채움 + 진한 외곽선(글자 뒤) + 아래 두께 그림자 */
-                  style: { zIndex: 13,
-                    top: n === "boss" ? "calc(max(21vh, 125px) + 3vh + 160px)" : "calc(38% - 4px)" /* 게이지가 있던 자리 (2026-12-25, 예전 -56px 는 너무 위) */,
-                    zIndex: 13,
-                    animation: `reelPop ${jt.long ? 3.2 : jt.sub ? 1.9 : 0.95}s ease-out ${n === "boss" || calmMotion() ? 0 : HIT_TXT}s both`,
-                    /* 판정 글씨: 쿠키런 Bold (Perfect!·Good!·Miss 글자만 담은 웹폰트) */
-                    fontFamily: '"CookieRunJudge", "Jua", sans-serif',
-                    fontSize: jt.kind === "perfect" ? 42 : 36,
-                    fontWeight: 700,
-                    letterSpacing: 0.5,
-                    /* Perfect = 초록, Good = 노랑, Miss = 빨강 */
-                    color: jt.kind === "perfect" ? "#8dffb0" : jt.kind === "good" ? "#ffe066" : "#ff9a9a",
-                    /* 외곽선은 text-shadow 로 (구형 안드로이드에서 글씨가 테두리에 먹히지 않게) */
-                    textShadow:
-                      olShadow(3, jt.kind === "perfect" ? "#0f5e33" : jt.kind === "good" ? "#9a4a06" : "#7a1c1c") +
-                      (jt.kind === "perfect"
-                        ? ", 0 6px 0 #0a4223, 0 0 18px rgba(120,255,170,.7)"
-                        : jt.kind === "good"
-                          ? ", 0 6px 0 #6b3204, 0 0 14px rgba(255,214,90,.55)"
-                          : ", 0 6px 0 #551212"),
-                  },
-                  children: jt.sub
-                    ? [
-                        jt.text,
-                        /* 놓친 이유 한 줄: 흰 알약 */
-                        r.jsx("div", {
-                          className: "mx-auto mt-2 w-max font-sans",
-                          style: {
-                            fontSize: 14,
-                            fontWeight: 800,
-                            padding: "5px 12px",
-                            borderRadius: 999,
-                            color: "#7a1c1c",
-                            background: "rgba(255,255,255,.92)",
-                            WebkitTextStroke: 0,
-                            textShadow: "none",
-                            letterSpacing: 0,
-                            boxShadow: "0 2px 6px rgba(20,30,50,.25)",
-                          },
-                          children: jt.sub,
-                        }, "sub"),
-                      ]
-                    : jt.text,
-                },
-                jt.nonce,
-              ),
+            /* Perfect/Good/Miss 글씨 — 게이지가 있던 자리에 뜬다. 보스전은 게이지 패널 안에서 그림 */
+            jt && n !== "boss" && jtBoss.current !== jt.nonce && judgeTxt(!1),
             n === "result" && R && leap && r.jsx(CatchLeap, { fx: leap, scene: N, hook: leapHook, onFree: () => { let b = bobAt.current; b.x != null && (leapFree.current = { x: b.x, y: b.y, l: b.l, s: b.s ?? 1, t: performance.now() }); }, onEnd: () => setLeap((q) => q && { ...q, out: 1 }) }, `leap-${leap.nonce}`),
             n === "result" &&
               R &&
@@ -28353,6 +28370,7 @@ Error generating stack: ` +
         @keyframes evBlink { 0%,100%{opacity:1} 50%{opacity:.5} }
         @keyframes santaBlink { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.55;transform:scale(1.1)} }
         @keyframes hotPulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.22;transform:scale(.97)} }
+        @keyframes reelPopBoss { 0%{transform:translateY(8px) scale(.7);opacity:0} 25%{transform:translateY(0) scale(1.1);opacity:1} 45%{transform:translateY(-3px) scale(1);opacity:1} 70%{transform:translateY(-3px) scale(1);opacity:1} 100%{transform:translateY(-8px) scale(1);opacity:0} }
         @keyframes reelPop { 0%{transform:translateY(8px) scale(.7);opacity:0} 25%{transform:translateY(0) scale(1.15);opacity:1} 45%{transform:translateY(-6px) scale(1);opacity:1} 100%{transform:translateY(-38px) scale(1);opacity:0} }
         @keyframes splashRing { 0%{transform:translate(-50%,-50%) scale(.25);opacity:.95} 100%{transform:translate(-50%,-50%) scale(1.9);opacity:0} }
         @keyframes splashDrop { 0%{transform:translateY(0);opacity:1} 55%{transform:translateY(-17px);opacity:1} 100%{transform:translateY(2px);opacity:0} }
@@ -32024,7 +32042,7 @@ Error generating stack: ` +
       style: { position: "absolute", inset: 0, overflow: "hidden" },
       children: [
         r.jsx("img", { src: `assets/nf/face/${c}.webp?v=1`, alt: "", draggable: !1, style: { position: "absolute", inset: 0, width: "100%", height: "100%", maxWidth: "none", objectFit: "cover" } }),
-        r.jsx("img", { src: `assets/face2/${faceOk(face)}_${c}.svg?v=4`, alt: "", draggable: !1, style: { position: "absolute", left: `${p[0]}%`, top: `${p[1]}%`, width: `${p[2]}%`, height: "auto", maxWidth: "none" } }),
+        r.jsx("img", { src: `assets/face2/${faceOk(face)}_${c}.svg?v=5`, alt: "", draggable: !1, style: { position: "absolute", left: `${p[0]}%`, top: `${p[1]}%`, width: `${p[2]}%`, height: "auto", maxWidth: "none", ...(faceOk(face) === "cry" ? { clipPath: cryClip(c, c, 0) } : {}) } }),
       ],
     });
   }
