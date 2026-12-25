@@ -18953,6 +18953,151 @@ Error generating stack: ` +
     91: ["#0c4155", 0.64] /* 산타 */,
     92: ["#08344a", 0.7] /* 새해 */,
   };
+  /* ============================================================
+   * 손맛 연출 (2026-12-25): 물고기가 물에서 튀어 올라 결과 카드 자리로 날아옴 + 당기는 동안 물 튀김
+   * 보여 주는 것만 다룸 (저장·확률·판정은 그대로, 연출 중에 꺼져도 물고기는 이미 저장됨)
+   * ============================================================ */
+  /* 등급별 길이(ms): 일반 · 고급 · 레어 · 에픽 · 전설 · 신화 */
+  const LEAP_MS = [460, 460, 560, 720, 1250, 1450];
+  function leapMs(tier) {
+    return window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches || !Element.prototype.animate ? 0 : LEAP_MS[tier] ?? 460;
+  }
+  /* 물방울 색: 지옥마을은 용암 */
+  function wetCol(zone) {
+    return zone === 10 ? ["#ffe08a", "#ff8a3c"] : ["#ffffff", "#c4ecff"];
+  }
+  /* 물방울 하나: (x, y)에서 튀어 올랐다 떨어지고 사라짐 */
+  function wetDrop(host, x, y, { vx, up, size, ms, delay = 0, col }) {
+    let d = document.createElement("span");
+    d.style.cssText = `position:absolute;left:${x}px;top:${y}px;width:${size}px;height:${size}px;border-radius:50%;background:${col};box-shadow:0 0 3px rgba(255,255,255,.55);opacity:0;pointer-events:none`;
+    host.appendChild(d);
+    let ks = [];
+    for (let i = 0; i <= 6; i++) {
+      let t = i / 6;
+      ks.push({ transform: `translate(-50%,-50%) translate(${(vx * t).toFixed(1)}px,${(-4 * up * t * (1 - t) + 10 * t * t).toFixed(1)}px) scale(${(1 - 0.45 * t).toFixed(2)})`, opacity: t < 0.7 ? 0.95 : (1 - t) * 3 });
+    }
+    d.animate(ks, { duration: ms, delay, easing: "linear" }).onfinish = () => d.remove();
+  }
+  function CatchLeap({ fx, scene, card, onEnd }) {
+    let ref = H.useRef(null);
+    H.useLayoutEffect(() => {
+      let host = ref.current;
+      if (!host) return;
+      let W = host.offsetWidth,
+        hb = host.getBoundingClientRect(),
+        zf = hb.width / W || 1,
+        ic = card.current?.querySelector("img")?.getBoundingClientRect(),
+        x0 = (fx.from.x / 100) * W,
+        y0 = (fx.from.y / 100) * host.offsetHeight,
+        x1 = ic ? (ic.left + ic.width / 2 - hb.left) / zf : W / 2,
+        y1 = ic ? (ic.top + ic.height / 2 - hb.top) / zf : host.offsetHeight * 0.5,
+        ms = LEAP_MS[fx.tier],
+        big = fx.tier >= 4,
+        col = wetCol(fx.zone),
+        add = (css) => {
+          let d = document.createElement("span");
+          d.style.cssText = "position:absolute;pointer-events:none;" + css;
+          host.appendChild(d);
+          return d;
+        };
+      /* 물결 고리 */
+      [0, 90].forEach((dl, i) =>
+        add(`left:${x0}px;top:${y0}px;width:${70 + fx.tier * 9}px;height:${22 + fx.tier * 2.5}px;border-radius:50%;opacity:0;background:radial-gradient(ellipse,transparent 42%,${col[1]} 64%,transparent 80%)`).animate(
+          [{ transform: "translate(-50%,-50%) scale(.25)", opacity: 0.95 }, { transform: `translate(-50%,-50%) scale(${1.25 + i * 0.35})`, opacity: 0 }],
+          { duration: 620, delay: dl, easing: "ease-out" },
+        ));
+      /* 물보라 */
+      let nd = [9, 10, 13, 18, 24, 28][fx.tier];
+      for (let i = 0; i < nd; i++) {
+        let k = nd > 1 ? (i / (nd - 1)) * 2 - 1 : 0;
+        wetDrop(host, x0 + k * 9, y0, { vx: k * (34 + fx.tier * 9) + (Math.random() - 0.5) * 14, up: 26 + Math.random() * (34 + fx.tier * 13), size: 4 + Math.random() * (4 + fx.tier * 0.8), ms: 430 + Math.random() * 220, delay: Math.random() * 60, col: col[i % 2] });
+      }
+      /* 에픽부터 등급색 빛, 전설·신화는 어두워진 뒤 빛살 */
+      let rise = big ? 0.34 : 1;
+      if (big) {
+        add("inset:0;background:rgba(8,14,34,.5);opacity:0").animate([{ opacity: 0 }, { opacity: 1, offset: 0.25 }, { opacity: 1, offset: 0.85 }, { opacity: 0 }], { duration: ms, fill: "forwards" });
+        let R = Math.round(W * 1.15);
+        add(`left:${x1}px;top:${y1}px;width:${R}px;height:${R}px;margin:${-R / 2}px 0 0 ${-R / 2}px;opacity:0;background:repeating-conic-gradient(${fx.color}cc 0deg 9deg,transparent 9deg 24deg);-webkit-mask-image:radial-gradient(circle,#000 12%,transparent 62%);mask-image:radial-gradient(circle,#000 12%,transparent 62%)`).animate(
+          [{ transform: "scale(.4) rotate(0deg)", opacity: 0 }, { transform: "scale(1) rotate(12deg)", opacity: 0.85, offset: 0.25 }, { transform: "scale(1.05) rotate(38deg)", opacity: 0.85, offset: 0.8 }, { transform: "scale(1.1) rotate(48deg)", opacity: 0 }],
+          { duration: ms * (1 - rise), delay: ms * rise * 0.85, fill: "forwards" },
+        );
+      }
+      if (fx.tier >= 3)
+        add(`left:${x1}px;top:${y1}px;width:250px;height:250px;margin:-125px 0 0 -125px;border-radius:50%;opacity:0;background:radial-gradient(circle,rgba(255,255,255,.95) 0%,${fx.color}aa 34%,transparent 68%)`).animate(
+          [{ transform: "scale(.3)", opacity: 0 }, { transform: "scale(1.15)", opacity: 0.95, offset: 0.45 }, { transform: "scale(1)", opacity: big ? 0.6 : 0.2 }],
+          { duration: big ? ms * (1 - rise) : ms * 0.6, delay: big ? ms * rise * 0.8 : ms * 0.45, fill: "forwards" },
+        );
+      /* 물고기 */
+      let f = document.createElement("img");
+      f.src = fx.src;
+      f.alt = "";
+      f.style.cssText = `position:absolute;left:0;top:0;width:${fx.size}px;height:${fx.size}px;max-width:none;object-fit:contain;opacity:0;pointer-events:none;filter:drop-shadow(0 5px 6px rgba(10,25,55,.35))`;
+      host.appendChild(f);
+      let arc = 46 + fx.tier * 6,
+        ks = [],
+        at = (x, y, rot, sc, op, offset) => ks.push({ transform: `translate(${(x - fx.size / 2).toFixed(1)}px,${(y - fx.size / 2).toFixed(1)}px) rotate(${rot.toFixed(1)}deg) scale(${sc.toFixed(3)})`, opacity: op, offset });
+      for (let i = 0; i <= 14; i++) {
+        let t = i / 14,
+          e2 = 1 - (1 - t) * (1 - t);
+        at(x0 + (x1 - x0) * e2, y0 + (y1 - y0) * e2 - Math.sin(t * Math.PI) * arc, -42 * (1 - t) + Math.sin(t * Math.PI * 5) * 11 * (1 - t), 0.32 + 0.68 * e2, i ? 1 : 0, t * rise);
+      }
+      if (big) {
+        /* 잠깐 멈춰서 뽐내기 → 카드 자리 크기로 */
+        at(x1, y1 - 4, -3, 1.24, 1, 0.5);
+        at(x1, y1 + 3, 3, 1.28, 1, 0.78);
+        at(x1, y1, 0, 1, 1, 1);
+      }
+      f.animate(ks, { duration: ms, easing: "linear", fill: "forwards" });
+      /* 날아가며 떨어지는 물방울 */
+      for (let i = 1; i <= 3 + fx.tier; i++) {
+        let t = i / (5 + fx.tier),
+          e2 = 1 - (1 - t) * (1 - t);
+        wetDrop(host, x0 + (x1 - x0) * e2, y0 + (y1 - y0) * e2 - Math.sin(t * Math.PI) * arc, { vx: 12 - Math.random() * 24, up: -8, size: 3.5 + Math.random() * 3, ms: 380, delay: t * ms * rise, col: col[i % 2] });
+      }
+      /* 화면 흔들림: 에픽부터 */
+      let sk = fx.tier >= 3 ? [0, 0, 0, 2.5, 4, 5][fx.tier] : 0,
+        shake = sk
+          ? scene.current?.animate([[0, 0], [-sk, sk * 0.6], [sk, -sk * 0.5], [-sk * 0.7, -sk * 0.4], [sk * 0.4, sk * 0.3], [0, 0]].map(([a, b]) => ({ transform: `translate(${a}px,${b}px) scale(${a || b ? 1.03 : 1})` })), { duration: 260 })
+          : null,
+        tm = window.setTimeout(onEnd, ms);
+      return () => {
+        window.clearTimeout(tm);
+        shake?.cancel();
+        host.replaceChildren();
+      };
+    }, []);
+    return r.jsxs("div", {
+      "aria-hidden": !0,
+      className: "absolute inset-0",
+      style: { zIndex: 12, pointerEvents: "none", overflow: "hidden" },
+      children: [
+        /* 누르면 건너뜀 (아래 낚시하기 버튼 자리는 비워 둠: 버튼을 누르면 바로 다음 던지기) */
+        r.jsx("div", { onClick: onEnd, style: { position: "absolute", left: 0, right: 0, top: 0, bottom: 170, pointerEvents: "auto" } }, "skip"),
+        r.jsx("div", { ref: ref, style: { position: "absolute", inset: 0 } }, "fx"),
+      ],
+    });
+  }
+  /* 당기는 동안 찌 둘레에 물이 튐: 등급이 높을수록 자주, 많이 */
+  function ReelSpray({ tier, zone, top }) {
+    let ref = H.useRef(null);
+    H.useEffect(() => {
+      if (!leapMs(0)) return;
+      let col = wetCol(zone),
+        go = () => {
+          let host = ref.current;
+          if (!host || document.hidden) return;
+          let n = 2 + Math.floor(tier / 2);
+          for (let i = 0; i < n; i++) {
+            let s = Math.random() < 0.5 ? -1 : 1;
+            wetDrop(host, s * (3 + Math.random() * 6), 0, { vx: s * (8 + Math.random() * (12 + tier * 4)), up: 9 + Math.random() * (10 + tier * 5), size: 2.5 + Math.random() * (2 + tier * 0.4), ms: 340 + Math.random() * 120, col: col[i % 2] });
+          }
+        };
+      go();
+      let iv = window.setInterval(go, 260 - tier * 26);
+      return () => window.clearInterval(iv);
+    }, []);
+    return r.jsx("div", { ref: ref, "aria-hidden": !0, style: { position: "absolute", left: "50%", top, width: 0, height: 0 } });
+  }
   function FishShadow({ delay, zone, night }) {
     /* 낮 마을에서 밤 배경효과를 끼면 물이 어두워지므로 짙은 남색으로 */
     const tint = night && !DARK_SKY.includes(zone) ? ["#0a1030", 0.62] : FISH_TINT[zone] || FISH_TINT[1];
@@ -23221,8 +23366,8 @@ Error generating stack: ` +
       sndPrev.current = cur;
       if (!p) return;
       if (cur.lv > p.lv)
-        (window.setTimeout(() => Snd("levelup"), 700),
-          window.setTimeout(() => setLvPop({ lv: cur.lv, from: p.lv, nonce: Date.now() }), 650));
+        (window.setTimeout(() => Snd("levelup"), Math.max(700, leapEnd.current - performance.now() + 450)),
+          window.setTimeout(() => setLvPop({ lv: cur.lv, from: p.lv, nonce: Date.now() }), Math.max(650, leapEnd.current - performance.now() + 400)));
       else if (cur.claimed > p.claimed || (cur.allClaimed && !p.allClaimed))
         Snd("reward");
       else if (cur.coins < p.coins) Snd("buy");
@@ -23306,9 +23451,15 @@ Error generating stack: ` +
                   (Ln = Math.min(14, mt * 0.06)));
               }
               else
-                ((kt.x += (Z.x - kt.x) * 0.16 + Math.sin(ce / 45) * 0.7),
-                  (kt.y += (Z.y - kt.y) * 0.1 + Math.sin(ce / 70) * 0.6),
-                  (Ln = Math.min(4, mt * 0.015)));
+                {
+                  /* 당기는 동안: 줄이 떨리고 물고기가 1.4초마다 홱 끌고 감 (등급이 높을수록 세게) */
+                  let tr = Math.max(0, Xf.indexOf(Mr.current.fish?.grade)),
+                    am = 1 + tr * 0.4,
+                    tug = Math.pow(Math.max(0, Math.sin(ce / 225)), 5);
+                  ((kt.x += (Z.x - kt.x) * 0.16 + Math.sin(ce / 45) * 0.7 * am + tug * (3 + tr * 2)),
+                    (kt.y += (Z.y - kt.y) * 0.1 + Math.sin(ce / 70) * 0.6 * am + tug * (3 + tr * 1.3)),
+                    (Ln = Math.min(4, mt * 0.015) + Math.sin(ce / 17) * (0.9 + tr * 0.55)));
+                }
             }
             yt.style.transform = `translate(${kt.x}px, ${kt.y}px) translate(-50%, -62%) scale(${Qn})`;
             let qd = (ue.x + kt.x) / 2,
@@ -23548,14 +23699,35 @@ Error generating stack: ` +
     let tutBtn = e && l == null ? storyTutBtn(e) : null;
     /* 알림을 물고기 카드 바로 위에 붙임 (카드 위 등급 리본 13px + 간격 8px). 카드가 닫혀도 그 자리에 둠 */
     const stOkBox = H.useRef(null),
-      resCardBox = H.useRef(null);
+      resCardBox = H.useRef(null),
+      /* 물고기 튀어 오르기 연출: 끝날 때까지 결과 카드는 자리만 잡고 안 보임 */
+      [leap, setLeap] = H.useState(null),
+      leapEnd = H.useRef(0),
+      startLeap = (src, size, tier, color) => {
+        let ms = Nd.current ? leapMs(tier) : 0;
+        leapEnd.current = performance.now() + ms;
+        setLeap(ms ? { src, size, tier, color, from: Nd.current, zone: e.zone, nonce: Date.now() } : null);
+        ms && window.setTimeout(() => Snd("splash"), 40);
+        return ms;
+      };
+    H.useEffect(() => {
+      n !== "result" && setLeap(null);
+    }, [n]);
+    /* 당기는 동안 레어부터 손에 툭툭 (진동 되는 기기만) */
+    H.useEffect(() => {
+      if (n !== "reel") return;
+      let tr = Math.max(0, Xf.indexOf(Mr.current.fish?.grade));
+      if (tr < 2) return;
+      let iv = window.setInterval(() => vib(10 + tr * 5), 520);
+      return () => window.clearInterval(iv);
+    }, [n]);
     H.useLayoutEffect(() => {
       let bx = stOkBox.current,
         cd = resCardBox.current;
       if (!storyOkPop || !bx || !cd) return;
       let y = cd.getBoundingClientRect().top - (bx.offsetParent?.getBoundingClientRect().top ?? 0) - 21 - bx.offsetHeight;
       bx.style.top = Math.max(8, Math.round(y)) + "px";
-    }, [storyOkPop, n, R]);
+    }, [storyOkPop, n, R, leap]);
     H.useEffect(() => {
       if (!storyOkPop) return;
       let tm = window.setTimeout(() => setStoryOkPop(null), 5000);
@@ -23931,6 +24103,8 @@ Error generating stack: ` +
                 special: v,
                 dexBait: rbOn,
               }),
+                /* 튀어 오를 때 그림이 바로 보이게 미리 받아 둠 */
+                (new Image().src = M ? Yg[Mr.current.junkId] : xr[Mr.current.fish?.id]),
                 i("bite"),
                 Snd("bite"),
                 vib([90, 60, 90]),
@@ -24017,7 +24191,8 @@ Error generating stack: ` +
         /* 주간 대어 대회: 이번 주 대상 물고기 내 기록 갱신 */
         bigHit = !visit && v.id === bigFish().id,
         bigRec = bigHit && yt > bigOf(e),
-        atHot = getHotZone().zone === e.zone;
+        atHot = getHotZone().zone === e.zone,
+        lms = 0 /* 튀어 오르기 연출 길이 */;
       (Dt((Z) => {
         /* 구경 낚시: 아무것도 저장 안 함 (어망·도감·기록·콤보·경험치) */
         if (atHot) stInc(Z, "hot"); /* 핫타임 스토리는 구경 낚시도 셈 */
@@ -24125,13 +24300,15 @@ Error generating stack: ` +
           ].filter(Boolean),
         }),
         Vi(),
+        (lms = startLeap(xr[v.id], fishFit(v.id, 220, 112, yt).width, Math.max(0, Xf.indexOf(v.grade)), ss[v.grade])),
         window.setTimeout(() => {
           let gi = Xf.indexOf(v.grade);
           Snd(gi >= 4 ? "catchLegend" : gi >= 2 ? "catchRare" : "catch");
-        }, 220),
+          /* 전설·신화 소리는 0.4초 뒤에 터지므로 미리 */
+        }, Math.max(220, lms - (Xf.indexOf(v.grade) >= 4 ? 700 : 60))),
         S(!1),
         !visit && rollPetGift(),
-        gotBox && window.setTimeout(() => setGiftPop({ n: boxN }), 600),
+        gotBox && window.setTimeout(() => setGiftPop({ n: boxN }), Math.max(600, lms + 400)),
         at({ kind: K ? "perfect" : "catch", nonce: Date.now() }),
         i("result"));
     }
@@ -24152,7 +24329,7 @@ Error generating stack: ` +
                 : { kind: "coins", n: Math.round((40 + effZone(e) * 40) * (1 + Math.random() * 1.5)) };
       if (g.kind === "bait") g.label = `${BAIT[e.zone].name} +${g.n}`;
       if (g.kind === "coins") g.label = `코인 +${Rt(g.n)}`;
-      window.setTimeout(() => setPetGift({ ...g, nonce: Date.now() }), 900);
+      window.setTimeout(() => setPetGift({ ...g, nonce: Date.now() }), Math.max(900, leapEnd.current - performance.now() + 500));
     }
     function takePetGift() {
       let g = petGift;
@@ -24252,7 +24429,7 @@ Error generating stack: ` +
         window.setTimeout(
           () =>
             Snd(M.id === "junk_chest" || M.id === "junk_gold" ? "chest" : "junk"),
-          220,
+          Math.max(220, startLeap(Yg[M.id], 72, 0, "#94a3b8") - 60),
         ),
         S(!1),
         i("result"));
@@ -25963,6 +26140,7 @@ Error generating stack: ` +
                         ],
                       }),
                     }),
+                  n === "reel" && un && !Cr && r.jsx(ReelSpray, { tier: Math.max(0, Xf.indexOf(Mr.current.fish?.grade)), zone: e.zone, top: 14 + bobD }, "spray"),
                   (n === "waiting" || n === "bite" || n === "reel") && un && !Cr
                     ? r.jsxs(r.Fragment, {
                         children: [
@@ -26136,6 +26314,7 @@ Error generating stack: ` +
                 },
                 jt.nonce,
               ),
+            n === "result" && R && leap && r.jsx(CatchLeap, { fx: leap, scene: N, card: resCardBox, onEnd: () => setLeap(null) }, leap.nonce),
             n === "result" &&
               R &&
               r.jsx("div", {
@@ -26144,14 +26323,14 @@ Error generating stack: ` +
                   "absolute inset-x-0 z-[12] flex justify-center px-6",
                 /* 하단 정렬: 낚시하기 버튼 바로 위에 카드 아래쪽을 붙임. 기록·콤보 줄이 늘면 위로 커져서 버튼을 가리지 않음. 2026-12-22: 버튼과 너무 붙어 보여 30px 올림(96 → 126) */
                 /* 2026-12-23: 키 작은 폰(SE 667)에서만 너무 높게 떠서 화면 높이에 따라 내림: 812 이상 126 그대로, 667 이면 약 104 */
-                style: { bottom: "clamp(96px, calc(var(--vh, 1dvh) * 100 - 563px), 126px)" },
+                style: { bottom: "clamp(96px, calc(var(--vh, 1dvh) * 100 - 563px), 126px)", visibility: leap ? "hidden" : void 0 },
                 children: r.jsxs("button", {
                   "aria-label": "결과 카드 닫기",
                   onClick: () => {
                     (T(null), i("idle"));
                   },
                   className:
-                    "relative w-full animate-[pop_.35s_ease-out] rounded-[26px] text-center",
+                    leap ? "relative w-full rounded-[26px] text-center" : "relative w-full animate-[pop_.35s_ease-out] rounded-[26px] text-center",
                   style: { maxWidth: 264,
                     padding: "16px 14px 12px",
                     background: "linear-gradient(180deg, #fffdf8 0%, #f5ebd4 100%)",
@@ -27236,6 +27415,7 @@ Error generating stack: ` +
             tutBtn &&
               r.jsx("style", { children: `@keyframes tutRing{0%,100%{opacity:.35;transform:scale(.95)}50%{opacity:1;transform:scale(1)}}@keyframes tutGlow{0%,100%{box-shadow:0 0 0 0 rgba(255,209,71,0)}50%{box-shadow:0 0 0 3px #ffd147,0 0 14px 5px rgba(255,209,71,.75)}}${tutBtn}:not(.game-nav *){animation:tutGlow 1.1s ease-in-out infinite;z-index:2}.game-nav ${tutBtn}{isolation:isolate}.game-nav ${tutBtn}::after{content:"";position:absolute;z-index:-1;left:50%;top:1px;width:56px;height:56px;margin-left:-28px;box-sizing:border-box;border:2.5px solid #ffd147;border-radius:50%;box-shadow:0 0 8px rgba(255,209,71,.7);pointer-events:none;animation:tutRing 1.1s ease-in-out infinite}` }),
             storyOkPop &&
+              !leap &&
               r.jsx("div", {
                 key: "stok" + storyOkPop.at,
                 role: "status",
