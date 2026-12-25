@@ -25757,26 +25757,6 @@ Error generating stack: ` +
                           setChatPick(found);
                         },
                       }),
-                    /* 콤보 피버 배지 (5콤보 이상) */
-                    e.combo >= 5 &&
-                      r.jsxs("div", {
-                        className: "pointer-events-none absolute z-[6]",
-                        style: {
-                          right: 12,
-                          /* 산타 이벤트 중엔 우상단 선물상자 버튼 아래 */
-                          top: 62 + evKindsOn().length * 60,
-                          padding: "4px 12px",
-                          borderRadius: 999,
-                          background: "linear-gradient(180deg,#ff8c28 0%,#e03a1e 100%)",
-                          border: "2px solid #ffe680",
-                          boxShadow: "0 3px 10px rgba(255,100,30,.5)",
-                          color: "#ffffff",
-                          fontSize: 12,
-                          fontWeight: 900,
-                          whiteSpace: "nowrap",
-                        },
-                        children: ["🔥 FEVER ", e.combo, "콤보 · 희귀↑"],
-                      }),
                     /* 타이밍 게이지 — 금테 남색 패널 + 4귀퉁이 금리벳 + 산호색 리본 + 선명한 눈금 + 발광 초록 칸 + 카툰 금핀 */
                     (n === "reel" || n === "boss") &&
                       r.jsxs("div", {
@@ -27021,8 +27001,25 @@ Error generating stack: ` +
                 return [
                   bossBtn,
                   r.jsx("div", {
-                    style: { flex: 1, minWidth: 0 },
-                    children:
+                    style: { flex: 1, minWidth: 0, position: "relative" },
+                    children: [
+                      /* 피버(5콤보 이상): 버튼처럼 안 보이게 배경 없이 글씨만, 버튼 바로 위. 결과 카드에는 콤보 줄이 따로 있어서 안 띄움 (2026-12-25) */
+                      e.combo >= 5 &&
+                        n !== "result" &&
+                        r.jsx("div", {
+                          className: "pointer-events-none leading-none",
+                          style: {
+                            position: "absolute",
+                            left: "50%",
+                            bottom: "calc(100% + 7px)",
+                            transform: "translateX(-50%)",
+                            whiteSpace: "nowrap",
+                            fontSize: 16,
+                            color: "#fff",
+                            textShadow: `${olShadow(2, "#c2360c")}, 0 2px 4px rgba(60,15,0,.45)`,
+                          },
+                          children: `🔥 ${e.combo}콤보 · 희귀↑`,
+                        }, "fever"),
                       n === "bite"
                         ? r.jsx($f, { label: "당기기!", onClick: lb, tone: "red" })
                         : n === "reel"
@@ -27039,6 +27036,7 @@ Error generating stack: ` +
                                 onClick: nb,
                                 disabled: n === "casting" || n === "waiting",
                               }),
+                    ],
                   }),
                   baitBtn,
                 ].map((el, i) => r.jsx(r.Fragment, { children: el }, i));
