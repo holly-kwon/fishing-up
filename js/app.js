@@ -19078,12 +19078,12 @@ Error generating stack: ` +
    * 보여 주는 것만 다룸 (저장·확률·판정은 그대로, 연출 중에 꺼져도 물고기는 이미 저장됨)
    * ============================================================ */
   /* 등급별 길이(ms): 일반 · 고급 · 레어 · 에픽 · 전설 · 신화 */
-  const LEAP_MS = [640, 640, 700, 820, 1450, 1650];
+  const LEAP_MS = [480, 480, 520, 620, 1200, 1400];
   function calmFx() {
     return !!window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches || !Element.prototype.animate;
   }
   function leapMs(tier) {
-    return calmFx() ? 0 : LEAP_MS[tier] ?? 640;
+    return calmFx() ? 0 : LEAP_MS[tier] ?? 480;
   }
   /* 물 그림(캔버스): host 안 (ox, oy)가 수면 위 한 점. back 을 주면 뒤쪽 반(물고리·뒤 물줄기)은 거기에 그려서, 찌·물고기가 타원 가운데 서 있는 것처럼 보임. burst = 풍덩, spray = 당기는 동안 튐, drip = 공중에서 떨어지는 물방울 */
   function makeWater(host, { w, h, ox, oy, zone, back, op = 0.85 }) {
