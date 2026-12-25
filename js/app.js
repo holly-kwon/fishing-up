@@ -16880,6 +16880,8 @@ Error generating stack: ` +
   const BOSS_HOLD = 120, BOSS_LOCK = 200;
   const HIT_MS = 420, HIT_TXT = 0.16 /* 판정 글씨가 뜨기까지(초) */;
   const calmMotion = () => !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  /* 바늘 자리: 칸은 테두리(2.5px) 안쪽 기준이라 바늘도 같은 기준으로 */
+  const needleX = (at) => `calc(${at}% + ${2.5 - at * 0.05}px)`;
   function gaugeHit(needle, kind, boss, pos) {
     let track = needle?.parentElement, panel = track?.parentElement;
     if (!panel?.animate || calmMotion()) return;
@@ -16924,22 +16926,24 @@ Error generating stack: ` +
         { duration: HIT_MS, easing: "ease-out", fill: "forwards" },
       );
     }
-    nd.style.left = `${pos.at}%`;
+    nd.style.left = needleX(pos.at);
+    /* 잡았으면 칸 가운데 쪽으로, 놓쳤으면 바깥쪽으로 먼저 기욺 (칸 밖으로 나가 보이지 않게) */
+    let lean = (pos.at <= pos.c ? 1 : -1) * (kind === "miss" ? -1 : 1);
     nd.style.transformOrigin = "0 57px";
     nd.animate(
       [
         { transform: "translateY(-7px) scaleY(1.06)" },
         { transform: "translateY(5px) scale(1.18,.86)", offset: 0.14 },
-        { transform: "translateY(0) rotate(-11deg)", offset: 0.32 },
-        { transform: "rotate(8deg)", offset: 0.48 },
-        { transform: "rotate(-4deg)", opacity: 1, offset: 0.64 },
+        { transform: `translateY(0) rotate(${lean * 8}deg)`, offset: 0.32 },
+        { transform: `rotate(${lean * -3}deg)`, offset: 0.48 },
+        { transform: `rotate(${lean * 2}deg)`, opacity: 1, offset: 0.64 },
         { transform: "rotate(0)", opacity: 1 },
       ],
       { duration: boss ? BOSS_HOLD : HIT_MS, easing: "ease-out", fill: "forwards" },
     );
     let dot = (css, frames, ms) => {
       let d = document.createElement("div");
-      d.style.cssText = `position:absolute;left:${pos.at}%;top:18px;pointer-events:none;${css}`;
+      d.style.cssText = `position:absolute;left:${needleX(pos.at)};top:18px;pointer-events:none;${css}`;
       host.appendChild(d);
       d.animate(frames, { duration: ms, easing: "cubic-bezier(.15,.7,.3,1)", fill: "forwards" });
       window.setTimeout(() => d.remove(), HIT_MS);
@@ -24283,7 +24287,7 @@ Error generating stack: ` +
       gaugeYellowRef = H.useRef(null),
       gaugeGreenRef = H.useRef(null),
       gaugeShineRef = H.useRef(null),
-      /* 최근에 그린 게이지 자리들. 판정은 누른 시각에 화면에 보이던 자리로 (2026-12-25, gaugeSeen) */
+      /* 최근에 그린 게이지 자리들. 판정은 마지막으로 그린 자리로 (2026-12-25, gaugeSeen) */
       gaugeDrawn = H.useRef([]),
       /* 보스전: 공격을 누르면 게이지가 BOSS_HOLD(0.12초) 동안 움찔 멈췄다가 이어서 움직임 (2026-12-25).
          계속 움직이면 빗나간 뒤에 바늘이 노란 칸으로 들어가 '노란 칸에서 눌렀는데 Miss' 로 보였음.
@@ -24338,7 +24342,7 @@ Error generating stack: ` +
           if (gr) ((gr.style.left = `${c - h * greenK(g)}%`), (gr.style.width = `${h * 2 * greenK(g)}%`));
           let at = held ? held.at : Md(n === "boss" ? "에픽" : g),
             dl = gaugeDrawn.current;
-          if (nd) nd.style.left = `${at}%`;
+          if (nd) nd.style.left = needleX(at);
           dl.push({ t: performance.now(), at, c, h });
           if (dl.length > 12) dl.shift();
           raf = requestAnimationFrame(loop);
@@ -24379,19 +24383,13 @@ Error generating stack: ` +
         }, 16);
       return () => window.clearInterval(iv);
     }, [n, cd]);
-    /* 누른 순간 화면에 보이던 바늘·칸 자리 (2026-12-25). 예전엔 신호를 처리하는 순간의 자리로 다시 계산해서,
-       바늘이 빠른 마을은 노란 칸 밖에서 눌러도 잡히고 안에서 눌러도 놓쳤음. 그린 것은 다음 화면(약 16ms 뒤)에 보임.
+    /* 판정에 쓰는 바늘·칸 자리 = 마지막으로 그린 자리 (2026-12-25). 멈춘 바늘이 보이는 곳이 곧 판정.
+       누른 시각에 맞춰 한 장면 앞 자리를 썼더니, 바늘이 빠른 마을은 칸을 벗어난 게 보인 뒤 되돌아오며 잡혔음.
        자동 보조(누른 이벤트 없음)는 지금 자리로 계산 */
     function gaugeSeen(ev, g) {
       let L = gaugeDrawn.current;
       if (!ev?.timeStamp || !L.length) return { at: Md(g === "boss" ? "에픽" : g), c: gaugeCenter(g), h: gaugeHalf(g) };
-      let now = performance.now(),
-        /* 누른 시각이 지금과 크게 다르면(시계 기준이 다른 브라우저) 지금 시각으로 */
-        ts = ev.timeStamp <= now + 1 && now - ev.timeStamp < 150 ? ev.timeStamp : now,
-        /* 그린 것이 보이기까지 = 화면 한 번 그리는 시간 (60Hz 16ms, 120Hz 8ms) */
-        lag = L.length > 1 ? Math.min(16, Math.max(8, (L[L.length - 1].t - L[0].t) / (L.length - 1))) : 16;
-      for (let i = L.length - 1; i > 0; i--) if (L[i].t <= ts - lag) return L[i];
-      return L[0];
+      return L[L.length - 1];
     }
     const bossPeriod = (hp) => cn["에픽"].period * [1, 0.85, 0.72][bossStage(hp)] * (bossTier?.speedMult ?? 1);
     /* 공격을 누른 자리(p)에서 게이지를 멈춤. hp = 이번 공격 뒤 보스 체력 */
@@ -25082,7 +25080,7 @@ Error generating stack: ` +
         v = seen.h,
         hitAt = seen.at,
         M = Math.abs(hitAt - seen.c);
-      gaugeHit(gaugeNeedleRef.current, M > v ? "miss" : M <= v * 0.28 ? "perfect" : "good", !0, { at: hitAt });
+      gaugeHit(gaugeNeedleRef.current, M > v ? "miss" : M <= v * 0.28 ? "perfect" : "good", !0, { at: hitAt, c: seen.c });
       if (M > v) {
         holdBoss(seen, cd);
         /* 빗나감: 하트 1개 차감 + 화면 빨갛게 번쩍. 하트를 다 쓰면 시간 초과와 똑같이 도망(게이지 절반 남김) */
