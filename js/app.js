@@ -22287,10 +22287,10 @@ Error generating stack: ` +
   const SHOP_GRID = { display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 8 };
   /* body: 얼굴은 빼고 목 아래 옷만 크게 (입은 모습은 위 미리보기에서 봄) · bg: 배경색 바꾸기 */
   /* 표정 카드: 기본 그림의 얼굴만 크게 */
-  function FaceThumb({ char: c, face, size: z, h: vh, zoom = 1 }) {
+  function FaceThumb({ char: c, face, size: z, h: vh, zoom = 1, cy = 0.47 }) {
     /* 프로필 원 얼굴과 같은 그림(낚싯대 없음). 눈썹~입 가운데(그림의 53%)를 칸 가운데에 (2026-12-25) */
     let w = z * 1.14 * zoom;
-    return r.jsx("div", { style: { position: "absolute", left: (z - w) / 2, top: (vh ? vh * 0.47 : z * 0.52) - w * 0.53, width: w, height: w }, children: r.jsx(FaceImg, { char: c, face }) });
+    return r.jsx("div", { style: { position: "absolute", left: (z - w) / 2, top: (vh ? vh * cy : z * 0.52) - w * 0.53, width: w, height: w }, children: r.jsx(FaceImg, { char: c, face }) });
   }
   function ShopThumb({ src: t, w: e, h: a, label: l, body, bg, face }) {
     let n = SHOP_THUMB[(t ?? "").split("?")[0]],
@@ -32181,7 +32181,7 @@ Error generating stack: ` +
                 own2 = c || id2 === "smile" || mineIds.includes("face_" + id2),
                 on2 = faceOk(f.face) === id2;
               return r.jsx(ShopCard, {
-                thumb: r.jsx("div", { style: { position: "relative", width: 66, height: 66, borderRadius: 12, overflow: "hidden", background: "#bfe3f5" }, children: r.jsx(FaceThumb, { char: t.char, face: "face_" + id2, size: 66 }) }),
+                thumb: r.jsx("div", { style: { position: "relative", width: 66, height: 53, borderRadius: 12, overflow: "hidden", background: "#bfe3f5" }, children: r.jsx(FaceThumb, { char: t.char, face: "face_" + id2, size: 66, h: 53, cy: 0.585 }) }) /* 턱까지만, 어깨는 안 보이게 */,
                 name: nm2,
                 own: own2,
                 on: on2,
