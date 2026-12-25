@@ -18991,7 +18991,7 @@ Error generating stack: ` +
   }
   /* 물 그림(캔버스): host 안 (ox, oy)가 수면 위 한 점. back 을 주면 뒤쪽 반(물고리·뒤 물줄기)은 거기에 그려서, 찌·물고기가 타원 가운데 서 있는 것처럼 보임. burst = 풍덩, spray = 당기는 동안 튐, drip = 공중에서 떨어지는 물방울 */
   function makeWater(host, { w, h, ox, oy, zone, back, op = 0.85 }) {
-    let dpr = Math.min(2.5, window.devicePixelRatio || 1),
+    let dpr = Math.min(2, window.devicePixelRatio || 1),
       mk = (to) => {
         let c = document.createElement("canvas");
         c.width = Math.round(w * dpr);
@@ -19226,8 +19226,8 @@ Error generating stack: ` +
       stop() {
         dead = !0;
         raf && cancelAnimationFrame(raf);
-        gB.canvas.remove();
-        gF.canvas.remove();
+        /* 크기를 0으로: 아이폰 사파리는 떼어 낸 캔버스 메모리를 바로 안 비워서, 낚을 때마다 약 10MB씩 쌓여 버벅였음 (2026-12-25) */
+        for (let q of [gB, gF]) ((q.canvas.width = q.canvas.height = 0), q.canvas.remove());
       },
     };
   }
@@ -19460,7 +19460,7 @@ Error generating stack: ` +
         x.globalAlpha = 1;
       };
       raf = requestAnimationFrame(draw);
-      return () => cancelAnimationFrame(raf);
+      return () => (cancelAnimationFrame(raf), (cv.width = cv.height = sh.width = sh.height = 0)) /* 캔버스 메모리 바로 비움 (아이폰) */;
     }, []);
     return Lt.jsx("canvas", { ref, "aria-hidden": !0, style: { position: "absolute", left: -92, top: -62, width: 260, height: 190, maxWidth: "none", filter: "blur(.7px)" } });
   }
@@ -30071,7 +30071,7 @@ Error generating stack: ` +
                             Snd("tap");
                             a?.(on ? `${ownerName}님을 이웃에서 뺐어요` : `⭐ ${ownerName}님을 이웃으로 등록했어요`);
                           },
-                          style: { marginLeft: on && FDm.list ? 0 : "auto", padding: "3px 9px", borderRadius: 999, background: on ? "#fff1c9" : "#fff", border: `1.5px solid ${on ? "#f5b820" : "#e2cba0"}`, color: on ? "#a16207" : "#334155", fontSize: 11, fontWeight: 700, whiteSpace: "nowrap" },
+                          style: { marginLeft: DM_ON && on && FDm.list ? 0 : "auto" /* 1:1 버튼이 있을 때만 그 옆에 붙음. 숨긴 동안에도 0이라 하트와 벌어졌음 */, padding: "3px 9px", borderRadius: 999, background: on ? "#fff1c9" : "#fff", border: `1.5px solid ${on ? "#f5b820" : "#e2cba0"}`, color: on ? "#a16207" : "#334155", fontSize: 11, fontWeight: 700, whiteSpace: "nowrap" },
                           children: on ? "★ 이웃" : "☆ 이웃",
                         });
                       })(),
