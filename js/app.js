@@ -16862,6 +16862,86 @@ Error generating stack: ` +
     window.addEventListener("pointercancel", up, !0);
     fn();
   }
+  /* 멈추기·공격을 누른 순간 (2026-12-25, 보여 주는 것만): 바늘이 콕 박혔다가 부르르 떨리고, 그 자리에서 빛 고리와 불꽃이 튐.
+     낚시는 게이지가 바로 사라지므로 복제한 게이지를 0.42초 남겨 보여 줌. 보스전은 게이지가 그대로 있어 바늘 자국만 남김 */
+  const HIT_MS = 420, HIT_TXT = 0.16 /* 판정 글씨가 뜨기까지(초) */;
+  const calmMotion = () => !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  function gaugeHit(needle, kind, boss, pos) {
+    let track = needle?.parentElement, panel = track?.parentElement;
+    if (!panel?.animate || calmMotion()) return;
+    let col = { perfect: ["#8dffb0", "#eafff1", "#ffe27a"], good: ["#ffd84d", "#fff6d0", "#ffb03a"], miss: ["#ff9a9a", "#ffe1e1", "#c9d2e4"] }[kind],
+      host = track, nd;
+    if (boss) {
+      nd = needle.cloneNode(!0);
+      track.appendChild(nd);
+      window.setTimeout(() => nd.remove(), HIT_MS);
+    } else {
+      let ix = [...panel.children].indexOf(track), jx = [...track.children].indexOf(needle), box = panel.cloneNode(!0);
+      box.className = "absolute z-[6]";
+      box.style.animation = "none";
+      box.style.pointerEvents = "none";
+      box.setAttribute("aria-hidden", "true");
+      host = box.children[ix];
+      nd = host.children[jx];
+      /* 판정에 쓴 자리 그대로 */
+      let y = host.children[0].children[2], g = host.children[0].children[3];
+      y && ((y.style.left = `${pos.c - pos.h}%`), (y.style.width = `${pos.h * 2}%`));
+      g && ((g.style.left = `${pos.c - pos.gh}%`), (g.style.width = `${pos.gh * 2}%`));
+      panel.parentElement.appendChild(box);
+      window.setTimeout(() => box.remove(), HIT_MS);
+      box.animate(
+        kind === "miss"
+          ? [
+              { transform: "translateX(0)", opacity: 1 },
+              { transform: "translateX(-7px)", offset: 0.12 },
+              { transform: "translateX(6px)", offset: 0.27 },
+              { transform: "translateX(-4px)", offset: 0.42 },
+              { transform: "translateX(0)", opacity: 1, offset: 0.58 },
+              { transform: "translateX(0)", opacity: 0 },
+            ]
+          : [
+              { transform: "scale(1)", opacity: 1 },
+              { transform: "scale(.965,.93)", offset: 0.12 },
+              { transform: "scale(1.025,1.05)", offset: 0.34 },
+              { transform: "scale(1)", opacity: 1, offset: 0.55 },
+              { transform: "scale(1.03,1.06)", opacity: 0 },
+            ],
+        { duration: HIT_MS, easing: "ease-out", fill: "forwards" },
+      );
+    }
+    nd.style.left = `${pos.at}%`;
+    nd.style.transformOrigin = "0 57px";
+    nd.animate(
+      [
+        { transform: "translateY(-7px) scaleY(1.06)" },
+        { transform: "translateY(5px) scale(1.18,.86)", offset: 0.14 },
+        { transform: "translateY(0) rotate(-11deg)", offset: 0.32 },
+        { transform: "rotate(8deg)", offset: 0.48 },
+        { transform: "rotate(-4deg)", opacity: 1, offset: 0.64 },
+        { transform: "rotate(0)", opacity: boss ? 0 : 1 },
+      ],
+      { duration: HIT_MS, easing: "ease-out", fill: "forwards" },
+    );
+    let dot = (css, frames, ms) => {
+      let d = document.createElement("div");
+      d.style.cssText = `position:absolute;left:${pos.at}%;top:18px;pointer-events:none;${css}`;
+      host.appendChild(d);
+      d.animate(frames, { duration: ms, easing: "cubic-bezier(.15,.7,.3,1)", fill: "forwards" });
+      window.setTimeout(() => d.remove(), HIT_MS);
+    };
+    /* 빛 고리 */
+    let big = kind === "perfect" ? 92 : kind === "good" ? 70 : 46;
+    dot(`width:${big}px;height:${big}px;margin:${-big / 2}px 0 0 ${-big / 2}px;border-radius:50%;border:4px solid ${col[0]};background:radial-gradient(circle, ${col[1]} 0%, rgba(255,255,255,0) 62%)`,
+      [{ transform: "scale(.15)", opacity: 1 }, { transform: "scale(1)", opacity: 0 }], 330);
+    /* 튀는 불꽃 */
+    let m = kind === "perfect" ? 12 : kind === "good" ? 8 : 4;
+    for (let i = 0; i < m; i++) {
+      let a = (i / m) * Math.PI * 2 + Math.random() * 0.4, far = (kind === "perfect" ? 46 : 34) + Math.random() * 20, s = 5 + Math.random() * 4,
+        x = Math.cos(a) * far * 1.25, y = Math.sin(a) * far * 0.85;
+      dot(`width:${s}px;height:${s}px;margin:${-s / 2}px 0 0 ${-s / 2}px;border-radius:${i % 2 ? "50%" : "2px"};background:${i % 3 ? col[0] : col[2]}`,
+        [{ transform: "translate(0,0) rotate(45deg) scale(1.3)", opacity: 1 }, { transform: `translate(${x * 0.8}px,${y * 0.8}px) rotate(120deg) scale(1)`, opacity: 1, offset: 0.6 }, { transform: `translate(${x}px,${y + 8}px) rotate(200deg) scale(.2)`, opacity: 0 }], 400);
+    }
+  }
   /* 낚시 버튼을 누르면 쏙 눌렸다가 통 튀어 오름. 손을 계속 대고 있어도 튀어 올라옴 (2026-12-25) */
   function btnPop(el) {
     if (!el?.animate || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
@@ -23018,7 +23098,7 @@ Error generating stack: ` +
     }, [n]);
     H.useEffect(() => {
       if (!jt) return;
-      let v = window.setTimeout(() => rd(null), jt.long ? 3250 : jt.sub ? 1950 : 980);
+      let v = window.setTimeout(() => rd(null), (jt.long ? 3250 : jt.sub ? 1950 : 980) + HIT_TXT * 1000);
       return () => window.clearTimeout(v);
     }, [jt]);
     let kr = H.useRef(0),
@@ -24520,7 +24600,10 @@ Error generating stack: ` +
       let { fish: v, junkId: M } = Mr.current,
         O = v?.grade ?? "일반",
         X = gaugeHalf(O),
-        B = Math.abs(Md(O) - gaugeCenter(O));
+        hitAt = Md(O),
+        hitC = gaugeCenter(O),
+        B = Math.abs(hitAt - hitC);
+      gaugeHit(gaugeNeedleRef.current, B > X ? "miss" : B <= X * greenK(O) ? "perfect" : "good", !1, { at: hitAt, c: hitC, h: X, gh: X * greenK(O) });
       if (B > X) {
         (bs("Miss", "miss", visitOnly(e) ? "물고기가 도망갔어요" : `물고기가 도망갔어요 · ${Mr.current?.special ? "특수 미끼" : "미끼"} -1`, !0) /* 오래 보여줌(3초): 짧으면 결과 없이 미끼만 사라진 것처럼 보였음 */,
           Snd("miss"),
@@ -24887,7 +24970,9 @@ Error generating stack: ` +
     }
     function rb() {
       let v = gaugeHalf("boss"),
-        M = Math.abs(Md("에픽") - gaugeCenter("boss"));
+        hitAt = Md("에픽"),
+        M = Math.abs(hitAt - gaugeCenter("boss"));
+      gaugeHit(gaugeNeedleRef.current, M > v ? "miss" : M <= v * 0.28 ? "perfect" : "good", !0, { at: hitAt });
       if (M > v) {
         /* 빗나감: 하트 1개 차감 + 화면 빨갛게 번쩍. 하트를 다 쓰면 시간 초과와 똑같이 도망(게이지 절반 남김) */
         let left = bossHearts - 1;
@@ -26605,9 +26690,9 @@ Error generating stack: ` +
                   /* 판정 글씨: 보스전은 게이지 바로 아래, 낚시는 물고기 카드 바로 위.
                      굵은 Jua + 등급색 채움 + 진한 외곽선(글자 뒤) + 아래 두께 그림자 */
                   style: { zIndex: 13,
-                    top: n === "boss" ? "calc(max(21vh, 125px) + 3vh + 160px)" : "calc(38% - 56px)",
+                    top: n === "boss" ? "calc(max(21vh, 125px) + 3vh + 160px)" : "calc(38% - 4px)" /* 게이지가 있던 자리 (2026-12-25, 예전 -56px 는 너무 위) */,
                     zIndex: 13,
-                    animation: `reelPop ${jt.long ? 3.2 : jt.sub ? 1.9 : 0.95}s ease-out forwards`,
+                    animation: `reelPop ${jt.long ? 3.2 : jt.sub ? 1.9 : 0.95}s ease-out ${n === "boss" || calmMotion() ? 0 : HIT_TXT}s both`,
                     /* 판정 글씨: 쿠키런 Bold (Perfect!·Good!·Miss 글자만 담은 웹폰트) */
                     fontFamily: '"CookieRunJudge", "Jua", sans-serif',
                     fontSize: jt.kind === "perfect" ? 42 : 36,
