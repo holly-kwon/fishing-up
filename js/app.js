@@ -17297,7 +17297,7 @@ Error generating stack: ` +
         name: "불사조 날개",
         desc: "붉은·주황·금색 깃털 끝이 불꽃으로 타오름",
         pieces: 30,
-        body: "assets/wing/phoenix.webp?v=2",
+        body: "assets/wing/phoenix.webp?v=3",
         glow: "assets/wing/phoenix_glow.webp",
         particle: "assets/wing/particle_goldfeather.webp",
         particleKind: "rise",
