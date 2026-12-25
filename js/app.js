@@ -18954,114 +18954,366 @@ Error generating stack: ` +
     92: ["#08344a", 0.7] /* 새해 */,
   };
   /* ============================================================
-   * 손맛 연출 (2026-12-25): 물고기가 물에서 튀어 올라 결과 카드 자리로 날아옴 + 당기는 동안 물 튀김
+   * 손맛 연출 (2026-12-25): 물고기가 물에서 튀어 올라 결과 카드 그림 자리로 들어감 + 물 그림(던질 때·당길 때·튀어 오를 때 공통)
    * 보여 주는 것만 다룸 (저장·확률·판정은 그대로, 연출 중에 꺼져도 물고기는 이미 저장됨)
    * ============================================================ */
   /* 등급별 길이(ms): 일반 · 고급 · 레어 · 에픽 · 전설 · 신화 */
-  const LEAP_MS = [460, 460, 560, 720, 1250, 1450];
+  const LEAP_MS = [640, 640, 700, 820, 1450, 1650];
+  function calmFx() {
+    return !!window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches || !Element.prototype.animate;
+  }
   function leapMs(tier) {
-    return window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches || !Element.prototype.animate ? 0 : LEAP_MS[tier] ?? 460;
+    return calmFx() ? 0 : LEAP_MS[tier] ?? 640;
   }
-  /* 물방울 색: 지옥마을은 용암 */
-  function wetCol(zone) {
-    return zone === 10 ? ["#ffe08a", "#ff8a3c"] : ["#ffffff", "#c4ecff"];
+  /* 물 그림(캔버스): host 안 (ox, oy)가 수면 위 한 점. back 을 주면 뒤쪽 반(물고리·뒤 물줄기)은 거기에 그려서, 찌·물고기가 타원 가운데 서 있는 것처럼 보임. burst = 풍덩, spray = 당기는 동안 튐, drip = 공중에서 떨어지는 물방울 */
+  function makeWater(host, { w, h, ox, oy, zone, back, op = 0.85 }) {
+    let dpr = Math.min(2.5, window.devicePixelRatio || 1),
+      mk = (to) => {
+        let c = document.createElement("canvas");
+        c.width = Math.round(w * dpr);
+        c.height = Math.round(h * dpr);
+        c.style.cssText = `position:absolute;left:${-ox}px;top:${-oy}px;width:${w}px;height:${h}px;max-width:none;pointer-events:none;opacity:${op}`;
+        to.appendChild(c);
+        return c.getContext("2d");
+      },
+      gB = mk(back ?? host),
+      gF = back ? mk(host) : gB,
+      g = gB,
+      lava = zone === 10,
+      LI = lava ? "255,236,170" : "255,255,255",
+      BO = lava ? "255,140,50" : "164,222,250",
+      DE = lava ? "176,44,8" : "46,116,178",
+      SQ = 0.32 /* 수면을 비스듬히 보는 비율 */,
+      drops = [],
+      rings = [],
+      crowns = [],
+      raf = 0,
+      last = 0,
+      dead = !1;
+    let R = Math.random,
+      ring = (x, y, r, dur, delay, a) => rings.push({ x, y, r, dur, t: -delay, a }),
+      drop = (x, z, up, vx, vz, vy, s, delay = 0) => drops.push({ x, z, h: up, vx, vz, vy, s, t: -delay }),
+      drawRing = (q) => {
+        let k = q.t / q.dur,
+          e = 1 - (1 - k) * (1 - k),
+          r = q.r * (0.12 + 0.88 * e),
+          a = q.a * (1 - k) * Math.min(1, k * 8);
+        g.save();
+        g.translate(q.x, q.y);
+        g.scale(1, SQ);
+        let lg = g.createLinearGradient(-r, -r, r, r);
+        lg.addColorStop(0, `rgba(${LI},${a})`);
+        lg.addColorStop(0.5, `rgba(${LI},${a * 0.35})`);
+        lg.addColorStop(1, `rgba(${LI},${a * 0.9})`);
+        g.lineWidth = Math.min(r * 0.3, 1 + 3.4 * (1 - k));
+        g.strokeStyle = `rgba(${DE},${a * 0.32})`;
+        g.beginPath();
+        g.arc(0, 0, r + g.lineWidth, 0, 7);
+        g.stroke();
+        g.strokeStyle = lg;
+        g.beginPath();
+        g.arc(0, 0, r, 0, 7);
+        g.stroke();
+        g.restore();
+      },
+      /* 물방울: 나는 방향으로 늘어나고, 가장자리는 진하고 왼쪽 위에 빛 */
+      drawDrop = (d) => {
+        let y = d.z * SQ - d.h,
+          sx = d.vx,
+          sy = d.vz * SQ - d.vy,
+          v = Math.hypot(sx, sy),
+          st = 1 + Math.min(0.9, v / 260),
+          s = d.s;
+        g.save();
+        g.translate(d.x, y);
+        if (s < 1.1) {
+          g.fillStyle = `rgba(${LI},.88)`;
+          g.beginPath();
+          g.arc(0, 0, s, 0, 7);
+          g.fill();
+          g.restore();
+          return;
+        }
+        g.rotate(Math.atan2(sy, sx));
+        let rg = g.createRadialGradient(-s * 0.1, 0, s * 0.15, 0, 0, s * st);
+        rg.addColorStop(0, `rgba(${LI},.8)`);
+        rg.addColorStop(0.55, `rgba(${BO},.82)`);
+        rg.addColorStop(1, `rgba(${DE},.7)`);
+        g.fillStyle = rg;
+        g.beginPath();
+        g.moveTo(s, 0);
+        g.bezierCurveTo(s, s * 0.95, -s * 0.5, s * 0.85, -s * st * 1.15, 0);
+        g.bezierCurveTo(-s * 0.5, -s * 0.85, s, -s * 0.95, s, 0);
+        g.fill();
+        g.rotate(-Math.atan2(sy, sx));
+        g.fillStyle = `rgba(${LI},.96)`;
+        g.beginPath();
+        g.ellipse(-s * 0.28, -s * 0.32, s * 0.3, s * 0.22, -0.6, 0, 7);
+        g.fill();
+        g.restore();
+      },
+      /* 왕관 모양 물: 낮은 물막 + 끝이 둥근 물줄기 여러 개. 뒤쪽 반 → 거품 → 앞쪽 반 */
+      drawCrown = (c) => {
+        let k = c.t / c.dur,
+          rise = Math.sin(Math.pow(k, 0.62) * Math.PI),
+          r0 = c.r * (0.6 + 0.75 * k),
+          a = Math.min(1, k * 10) * (k < 0.5 ? 1 : 1 - (k - 0.5) / 0.5),
+          half = (front) => {
+            /* 물막 */
+            let hh = c.h * rise * 0.36,
+              rt = r0 + hh * 0.35,
+              s0 = front ? 0 : Math.PI,
+              lg = g.createLinearGradient(0, -hh, 0, r0 * SQ);
+            lg.addColorStop(0, `rgba(${LI},${0.72 * a})`);
+            lg.addColorStop(0.35, `rgba(${BO},${0.5 * a})`);
+            lg.addColorStop(1, `rgba(${BO},${0.12 * a})`);
+            g.fillStyle = lg;
+            g.beginPath();
+            g.ellipse(0, -hh, rt, rt * SQ, 0, s0, s0 + Math.PI);
+            g.ellipse(0, 0, r0, r0 * SQ, 0, s0 + Math.PI, s0, !0);
+            g.fill();
+            /* 물줄기 */
+            for (let j of c.jets) {
+              if (Math.sin(j.a) > 0 !== front) continue;
+              let H = c.h * j.k * Math.sin(Math.min(1, Math.pow(k, 0.62) * j.sp) * Math.PI);
+              if (H < 1.5) continue;
+              let ca = Math.cos(j.a),
+                bx = ca * r0,
+                by = Math.sin(j.a) * r0 * SQ,
+                tx = bx + ca * H * (0.28 + 0.5 * k),
+                ty = by - H,
+                cx = bx + ca * H * 0.08,
+                cy = by - H * 0.62,
+                w0 = j.w * 1.9,
+                w1 = j.w * 0.42,
+                jg = g.createLinearGradient(0, by, 0, ty);
+              jg.addColorStop(0, `rgba(${BO},${0.1 * a})`);
+              jg.addColorStop(0.45, `rgba(${BO},${0.72 * a})`);
+              jg.addColorStop(1, `rgba(${LI},${0.96 * a})`);
+              g.fillStyle = jg;
+              g.beginPath();
+              g.moveTo(bx - w0, by + 1);
+              g.quadraticCurveTo(cx - w1 * 1.3, cy, tx - w1, ty);
+              g.lineTo(tx + w1, ty);
+              g.quadraticCurveTo(cx + w1 * 1.3, cy, bx + w0, by + 1);
+              g.fill();
+              /* 끝에 맺힌 물방울 */
+              let s = j.w * (0.75 + 0.35 * k),
+                bg = g.createRadialGradient(tx - s * 0.3, ty - s * 0.35, s * 0.1, tx, ty, s);
+              bg.addColorStop(0, `rgba(${LI},${a})`);
+              bg.addColorStop(0.6, `rgba(${BO},${0.9 * a})`);
+              bg.addColorStop(1, `rgba(${DE},${0.55 * a})`);
+              g.fillStyle = bg;
+              g.beginPath();
+              g.arc(tx, ty, s, 0, 7);
+              g.fill();
+            }
+          };
+        g.save();
+        g.translate(c.x, 0);
+        half(!1);
+        /* 거품 */
+        g.save();
+        g.scale(1, SQ);
+        let fg = g.createRadialGradient(0, 0, 0, 0, 0, r0 * 1.5);
+        fg.addColorStop(0, `rgba(${LI},${0.7 * a})`);
+        fg.addColorStop(0.6, `rgba(${LI},${0.32 * a})`);
+        fg.addColorStop(1, `rgba(${LI},0)`);
+        g.fillStyle = fg;
+        g.beginPath();
+        g.arc(0, 0, r0 * 1.5, 0, 7);
+        g.fill();
+        g.restore();
+        g.restore();
+        g = gF;
+        g.save();
+        g.translate(c.x, 0);
+        half(!0);
+        g.restore();
+        g = gB;
+      },
+      loop = (now) => {
+        raf = 0;
+        if (dead) return;
+        let dt = Math.min(0.04, Math.max(0, (now - last) / 1000));
+        last = now;
+        for (let d of drops) {
+          d.t += dt;
+          if (d.t < 0) continue;
+          d.x += d.vx * dt;
+          d.z += d.vz * dt;
+          d.h += d.vy * dt;
+          d.vy -= 560 * dt;
+          if (d.h <= 0 && d.vy < 0) {
+            d.gone = 1;
+            d.s > 1.3 && rings.length < 26 && ring(d.x, d.z * SQ, 4 + d.s * 2.6, 0.42, 0, 0.75);
+          }
+        }
+        for (let q of rings) q.t += dt;
+        for (let c of crowns) c.t += dt;
+        drops = drops.filter((d) => !d.gone);
+        rings = rings.filter((q) => q.t < q.dur);
+        crowns = crowns.filter((c) => c.t < c.dur);
+        for (let q of back ? [gB, gF] : [gB]) {
+          q.setTransform(1, 0, 0, 1, 0, 0);
+          q.clearRect(0, 0, q.canvas.width, q.canvas.height);
+          q.setTransform(dpr, 0, 0, dpr, ox * dpr, oy * dpr);
+        }
+        for (let q of rings) q.t > 0 && drawRing(q);
+        for (let c of crowns) c.t > 0 && drawCrown(c);
+        for (let d of drops) d.t >= 0 && ((g = d.z < 0 ? gB : gF), drawDrop(d));
+        g = gB;
+        go();
+      },
+      go = () => {
+        if (!raf && !dead && (drops.length || rings.length || crowns.length)) raf = requestAnimationFrame(loop);
+      },
+      wake = () => {
+        raf || (last = performance.now());
+        go();
+      };
+    return {
+      /* rr: 왕관 반지름(찌·물고기를 둘러쌀 만큼) */
+      burst(p, rr = 6 + p * 6) {
+        let m = 8 + Math.round(p * 4 + rr * 0.12),
+          jets = [];
+        for (let i = 0; i < m; i++) jets.push({ a: ((i + R() * 0.7) / m) * Math.PI * 2, k: 0.5 + R() * 0.55, w: 1.5 + p * 0.7 + R() * 0.9, sp: 0.9 + R() * 0.25 });
+        crowns.push({ x: 0, t: 0, dur: 0.5 + p * 0.12, r: rr, h: 12 + p * 32, jets });
+        [0, 0.11, 0.25].forEach((dl, i) => ring(0, 0, (18 + rr + p * 20) * (1 + i * 0.28), 0.8 + i * 0.12, dl, 0.95 - i * 0.2));
+        let n = Math.round(13 + p * 17);
+        for (let i = 0; i < n; i++) {
+          let an = (i / n) * Math.PI * 2 + R() * 0.5,
+            out = 14 + R() * (26 + p * 34);
+          drop(Math.cos(an) * rr * 0.7, Math.sin(an) * rr * 0.7, 2, Math.cos(an) * out, Math.sin(an) * out, 95 + R() * (75 + p * 95), 0.7 + R() * R() * (2.4 + p * 1.7), R() * 0.09);
+        }
+        wake();
+      },
+      spray(tier) {
+        let n = 2 + Math.floor(tier / 2) + (R() < 0.5 ? 1 : 0),
+          s = R() < 0.5 ? -1 : 1;
+        for (let i = 0; i < n; i++) drop(s * (4 + R() * 4), (R() - 0.3) * 8, 1, s * (12 + R() * (22 + tier * 7)), (R() - 0.4) * 24, 70 + R() * (45 + tier * 16), 0.8 + R() * (1.3 + tier * 0.25), R() * 0.05);
+        ring(0, 0, 13 + tier * 2.4 + R() * 4, 0.6, 0, 0.6);
+        wake();
+      },
+      drip(x, up) {
+        drop(x + (R() - 0.5) * 14, R() * 8, up, (R() - 0.5) * 26, 0, 10, 1 + R() * 1.7);
+        wake();
+      },
+      stop() {
+        dead = !0;
+        raf && cancelAnimationFrame(raf);
+        gB.canvas.remove();
+        gF.canvas.remove();
+      },
+    };
   }
-  /* 물방울 하나: (x, y)에서 튀어 올랐다 떨어지고 사라짐 */
-  function wetDrop(host, x, y, { vx, up, size, ms, delay = 0, col }) {
-    let d = document.createElement("span");
-    d.style.cssText = `position:absolute;left:${x}px;top:${y}px;width:${size}px;height:${size}px;border-radius:50%;background:${col};box-shadow:0 0 3px rgba(255,255,255,.55);opacity:0;pointer-events:none`;
-    host.appendChild(d);
-    let ks = [];
-    for (let i = 0; i <= 6; i++) {
-      let t = i / 6;
-      ks.push({ transform: `translate(-50%,-50%) translate(${(vx * t).toFixed(1)}px,${(-4 * up * t * (1 - t) + 10 * t * t).toFixed(1)}px) scale(${(1 - 0.45 * t).toFixed(2)})`, opacity: t < 0.7 ? 0.95 : (1 - t) * 3 });
-    }
-    d.animate(ks, { duration: ms, delay, easing: "linear" }).onfinish = () => d.remove();
+  /* 던진 찌가 물에 닿을 때 */
+  function CastSplash({ x, y, zone }) {
+    let ref = H.useRef(null),
+      bk = H.useRef(null),
+      st = (z) => ({ position: "absolute", left: `${x}%`, top: `calc(${y}% + 4px)`, width: 0, height: 0, zIndex: z, pointerEvents: "none" });
+    H.useEffect(() => {
+      if (calmFx() || !ref.current) return;
+      let wt = makeWater(ref.current, { w: 230, h: 180, ox: 115, oy: 130, zone, back: bk.current, op: 0.6 });
+      wt.burst(0.36, 13);
+      return () => wt.stop();
+    }, []);
+    /* 찌(6)를 사이에 두고 뒤(5)·앞(7) */
+    return r.jsxs(r.Fragment, { children: [r.jsx("div", { ref: bk, "aria-hidden": !0, style: st(5) }, "b"), r.jsx("div", { ref: ref, "aria-hidden": !0, style: st(7) }, "f")] });
   }
-  function CatchLeap({ fx, scene, card, onEnd }) {
-    let ref = H.useRef(null);
+  function CatchLeap({ fx, scene, onEnd }) {
+    let ref = H.useRef(null),
+      skipped = H.useRef(!1);
     H.useLayoutEffect(() => {
       let host = ref.current;
       if (!host) return;
       let W = host.offsetWidth,
         hb = host.getBoundingClientRect(),
         zf = hb.width / W || 1,
-        ic = card.current?.querySelector("img")?.getBoundingClientRect(),
+        /* 카드 ref 는 이 효과보다 늦게 붙어서(형제 순서) 화면에서 직접 찾음 */
+        im = scene.current?.querySelector('[aria-label="결과 카드 닫기"] img'),
+        ic = im?.getBoundingClientRect(),
         x0 = (fx.from.x / 100) * W,
         y0 = (fx.from.y / 100) * host.offsetHeight,
         x1 = ic ? (ic.left + ic.width / 2 - hb.left) / zf : W / 2,
         y1 = ic ? (ic.top + ic.height / 2 - hb.top) / zf : host.offsetHeight * 0.5,
         ms = LEAP_MS[fx.tier],
         big = fx.tier >= 4,
-        col = wetCol(fx.zone),
-        add = (css) => {
+        fly = big ? 0.42 : 0.88 /* 나는 시간의 몫. 나머지는 카드 자리에 자리 잡기 */,
+        add = (css, to = host) => {
           let d = document.createElement("span");
           d.style.cssText = "position:absolute;pointer-events:none;" + css;
-          host.appendChild(d);
+          to.appendChild(d);
           return d;
         };
-      /* 물결 고리 */
-      [0, 90].forEach((dl, i) =>
-        add(`left:${x0}px;top:${y0}px;width:${70 + fx.tier * 9}px;height:${22 + fx.tier * 2.5}px;border-radius:50%;opacity:0;background:radial-gradient(ellipse,transparent 42%,${col[1]} 64%,transparent 80%)`).animate(
-          [{ transform: "translate(-50%,-50%) scale(.25)", opacity: 0.95 }, { transform: `translate(-50%,-50%) scale(${1.25 + i * 0.35})`, opacity: 0 }],
-          { duration: 620, delay: dl, easing: "ease-out" },
-        ));
-      /* 물보라 */
-      let nd = [9, 10, 13, 18, 24, 28][fx.tier];
-      for (let i = 0; i < nd; i++) {
-        let k = nd > 1 ? (i / (nd - 1)) * 2 - 1 : 0;
-        wetDrop(host, x0 + k * 9, y0, { vx: k * (34 + fx.tier * 9) + (Math.random() - 0.5) * 14, up: 26 + Math.random() * (34 + fx.tier * 13), size: 4 + Math.random() * (4 + fx.tier * 0.8), ms: 430 + Math.random() * 220, delay: Math.random() * 60, col: col[i % 2] });
-      }
-      /* 에픽부터 등급색 빛, 전설·신화는 어두워진 뒤 빛살 */
-      let rise = big ? 0.34 : 1;
       if (big) {
-        add("inset:0;background:rgba(8,14,34,.5);opacity:0").animate([{ opacity: 0 }, { opacity: 1, offset: 0.25 }, { opacity: 1, offset: 0.85 }, { opacity: 0 }], { duration: ms, fill: "forwards" });
+        add("inset:0;background:rgba(8,14,34,.5);opacity:0").animate([{ opacity: 0 }, { opacity: 1, offset: 0.25 }, { opacity: 1, offset: 0.82 }, { opacity: 0 }], { duration: ms, fill: "forwards" });
         let R = Math.round(W * 1.15);
         add(`left:${x1}px;top:${y1}px;width:${R}px;height:${R}px;margin:${-R / 2}px 0 0 ${-R / 2}px;opacity:0;background:repeating-conic-gradient(${fx.color}cc 0deg 9deg,transparent 9deg 24deg);-webkit-mask-image:radial-gradient(circle,#000 12%,transparent 62%);mask-image:radial-gradient(circle,#000 12%,transparent 62%)`).animate(
-          [{ transform: "scale(.4) rotate(0deg)", opacity: 0 }, { transform: "scale(1) rotate(12deg)", opacity: 0.85, offset: 0.25 }, { transform: "scale(1.05) rotate(38deg)", opacity: 0.85, offset: 0.8 }, { transform: "scale(1.1) rotate(48deg)", opacity: 0 }],
-          { duration: ms * (1 - rise), delay: ms * rise * 0.85, fill: "forwards" },
+          [{ transform: "scale(.4) rotate(0deg)", opacity: 0 }, { transform: "scale(1) rotate(12deg)", opacity: 0.85, offset: 0.25 }, { transform: "scale(1.05) rotate(34deg)", opacity: 0.85, offset: 0.76 }, { transform: "scale(1.1) rotate(44deg)", opacity: 0 }],
+          { duration: ms * (1 - fly), delay: ms * fly * 0.85, fill: "forwards" },
         );
       }
       if (fx.tier >= 3)
         add(`left:${x1}px;top:${y1}px;width:250px;height:250px;margin:-125px 0 0 -125px;border-radius:50%;opacity:0;background:radial-gradient(circle,rgba(255,255,255,.95) 0%,${fx.color}aa 34%,transparent 68%)`).animate(
-          [{ transform: "scale(.3)", opacity: 0 }, { transform: "scale(1.15)", opacity: 0.95, offset: 0.45 }, { transform: "scale(1)", opacity: big ? 0.6 : 0.2 }],
-          { duration: big ? ms * (1 - rise) : ms * 0.6, delay: big ? ms * rise * 0.8 : ms * 0.45, fill: "forwards" },
+          [{ transform: "scale(.3)", opacity: 0 }, { transform: "scale(1.15)", opacity: 0.95, offset: 0.45 }, { transform: "scale(1)", opacity: big ? 0 : 0.2 }],
+          { duration: big ? ms * (1 - fly) : ms * 0.6, delay: big ? ms * fly * 0.85 : ms * 0.45, fill: "forwards" },
         );
-      /* 물고기 */
-      let f = document.createElement("img");
+      /* 물고기: 수면 아래는 잘려서 물을 뚫고 나오는 것처럼 보임 */
+      let sea = add(`left:0;right:0;top:0;height:${y0 + 3}px;overflow:hidden`),
+        f = document.createElement("img");
       f.src = fx.src;
       f.alt = "";
-      f.style.cssText = `position:absolute;left:0;top:0;width:${fx.size}px;height:${fx.size}px;max-width:none;object-fit:contain;opacity:0;pointer-events:none;filter:drop-shadow(0 5px 6px rgba(10,25,55,.35))`;
-      host.appendChild(f);
-      let arc = 46 + fx.tier * 6,
+      f.style.cssText = `position:absolute;left:0;top:0;width:${fx.size}px;height:${fx.size}px;max-width:none;object-fit:contain;opacity:0;pointer-events:none;filter:drop-shadow(0 5px 6px rgba(10,25,55,.3))`;
+      sea.appendChild(f);
+      let spot = `left:${x0}px;top:${y0}px;width:0;height:0`,
+        bk = add(spot);
+      host.insertBefore(bk, sea);
+      let wt = makeWater(add(spot), { w: W, h: 330, ox: x0, oy: 270, zone: fx.zone, back: bk });
+      wt.burst(0.75 + fx.tier * 0.17, Math.min(34, Math.max(15, fx.size * 0.17)));
+      /* 중력 포물선: ys 에서 솟아 카드 자리보다 살짝 위까지 갔다가 내려앉음. 머리(왼쪽)가 나는 방향을 봄 */
+      let ys = y0 + fx.size * 0.4,
+        up = Math.max(20, ys - y1),
+        top = 26 + fx.tier * 2,
+        v0 = 2 * (up + top) + 2 * Math.sqrt(top * (up + top)),
+        g2 = 2 * (v0 - up),
+        dx = x1 - x0,
+        turn = fx.tall ? 0.3 : 1,
+        sm = (a, b, t) => ((t = Math.min(1, Math.max(0, (t - a) / (b - a)))), t * t * (3 - 2 * t)),
         ks = [],
-        at = (x, y, rot, sc, op, offset) => ks.push({ transform: `translate(${(x - fx.size / 2).toFixed(1)}px,${(y - fx.size / 2).toFixed(1)}px) rotate(${rot.toFixed(1)}deg) scale(${sc.toFixed(3)})`, opacity: op, offset });
-      for (let i = 0; i <= 14; i++) {
-        let t = i / 14,
-          e2 = 1 - (1 - t) * (1 - t);
-        at(x0 + (x1 - x0) * e2, y0 + (y1 - y0) * e2 - Math.sin(t * Math.PI) * arc, -42 * (1 - t) + Math.sin(t * Math.PI * 5) * 11 * (1 - t), 0.32 + 0.68 * e2, i ? 1 : 0, t * rise);
+        at = (x, y, rot, sc, offset) => ks.push({ transform: `translate(${(x - fx.size / 2).toFixed(1)}px,${(y - fx.size / 2).toFixed(1)}px) rotate(${rot.toFixed(1)}deg) scale(${sc.toFixed(3)})`, opacity: 1, offset }),
+        end = big ? 1.22 : 1.06;
+      for (let i = 0; i <= 26; i++) {
+        let t = i / 26,
+          y = ys - v0 * t + (g2 * t * t) / 2,
+          vy = -v0 + g2 * t,
+          x = x0 + dx * (1 - Math.pow(1 - t, 1.3)),
+          vx = Math.min(-1, dx * 1.3 * Math.pow(1 - t, 0.3)),
+          rot = Math.max(-25, Math.min(74, (Math.atan2(-vy, -vx) * 180) / Math.PI));
+        at(x, y, (rot * (1 - sm(0.6, 1, t)) + Math.sin(t * Math.PI * 5) * 8 * (1 - t)) * turn, 0.62 + (end - 0.62) * sm(0, 0.95, t), t * fly);
       }
       if (big) {
-        /* 잠깐 멈춰서 뽐내기 → 카드 자리 크기로 */
-        at(x1, y1 - 4, -3, 1.24, 1, 0.5);
-        at(x1, y1 + 3, 3, 1.28, 1, 0.78);
-        at(x1, y1, 0, 1, 1, 1);
-      }
+        at(x1, y1 + 4, 2.5, 1.27, 0.58);
+        at(x1, y1 - 2, -2.5, 1.27, 0.76);
+        at(x1, y1, 0, 0.97, 0.93);
+      } else at(x1, y1 + 3, 0, 0.98, 0.95);
+      at(x1, y1, 0, 1, 1);
       f.animate(ks, { duration: ms, easing: "linear", fill: "forwards" });
-      /* 날아가며 떨어지는 물방울 */
-      for (let i = 1; i <= 3 + fx.tier; i++) {
-        let t = i / (5 + fx.tier),
-          e2 = 1 - (1 - t) * (1 - t);
-        wetDrop(host, x0 + (x1 - x0) * e2, y0 + (y1 - y0) * e2 - Math.sin(t * Math.PI) * arc, { vx: 12 - Math.random() * 24, up: -8, size: 3.5 + Math.random() * 3, ms: 380, delay: t * ms * rise, col: col[i % 2] });
+      /* 몸에서 떨어지는 물방울 */
+      let tms = [];
+      for (let i = 1; i <= 5 + fx.tier; i++) {
+        let t = 0.16 + (i / (6 + fx.tier)) * 0.7;
+        tms.push(window.setTimeout(() => wt.drip(dx * (1 - Math.pow(1 - t, 1.3)), Math.max(4, y0 - (ys - v0 * t + (g2 * t * t) / 2) - fx.size * 0.12)), t * ms * fly));
       }
       /* 화면 흔들림: 에픽부터 */
       let sk = fx.tier >= 3 ? [0, 0, 0, 2.5, 4, 5][fx.tier] : 0,
         shake = sk
           ? scene.current?.animate([[0, 0], [-sk, sk * 0.6], [sk, -sk * 0.5], [-sk * 0.7, -sk * 0.4], [sk * 0.4, sk * 0.3], [0, 0]].map(([a, b]) => ({ transform: `translate(${a}px,${b}px) scale(${a || b ? 1.03 : 1})` })), { duration: 260 })
-          : null,
-        tm = window.setTimeout(onEnd, ms);
+          : null;
+      tms.push(window.setTimeout(onEnd, ms));
       return () => {
-        window.clearTimeout(tm);
+        tms.forEach((t) => window.clearTimeout(t));
+        wt.stop();
         shake?.cancel();
         host.replaceChildren();
       };
@@ -19069,34 +19321,31 @@ Error generating stack: ` +
     return r.jsxs("div", {
       "aria-hidden": !0,
       className: "absolute inset-0",
-      style: { zIndex: 12, pointerEvents: "none", overflow: "hidden" },
+      style: { zIndex: 12, pointerEvents: "none", overflow: "hidden", display: skipped.current ? "none" : void 0 },
       children: [
         /* 누르면 건너뜀 (아래 낚시하기 버튼 자리는 비워 둠: 버튼을 누르면 바로 다음 던지기) */
-        r.jsx("div", { onClick: onEnd, style: { position: "absolute", left: 0, right: 0, top: 0, bottom: 170, pointerEvents: "auto" } }, "skip"),
+        !fx.out && r.jsx("div", { onClick: () => ((skipped.current = !0), onEnd()), style: { position: "absolute", left: 0, right: 0, top: 0, bottom: 170, pointerEvents: "auto" } }, "skip"),
         r.jsx("div", { ref: ref, style: { position: "absolute", inset: 0 } }, "fx"),
       ],
     });
   }
   /* 당기는 동안 찌 둘레에 물이 튐: 등급이 높을수록 자주, 많이 */
   function ReelSpray({ tier, zone, top }) {
-    let ref = H.useRef(null);
+    let ref = H.useRef(null),
+      bk = H.useRef(null),
+      st = (z) => ({ position: "absolute", left: "50%", top, width: 0, height: 0, zIndex: z });
     H.useEffect(() => {
-      if (!leapMs(0)) return;
-      let col = wetCol(zone),
-        go = () => {
-          let host = ref.current;
-          if (!host || document.hidden) return;
-          let n = 2 + Math.floor(tier / 2);
-          for (let i = 0; i < n; i++) {
-            let s = Math.random() < 0.5 ? -1 : 1;
-            wetDrop(host, s * (3 + Math.random() * 6), 0, { vx: s * (8 + Math.random() * (12 + tier * 4)), up: 9 + Math.random() * (10 + tier * 5), size: 2.5 + Math.random() * (2 + tier * 0.4), ms: 340 + Math.random() * 120, col: col[i % 2] });
-          }
-        };
+      if (calmFx() || !ref.current) return;
+      let wt = makeWater(ref.current, { w: 160, h: 110, ox: 80, oy: 80, zone, back: bk.current, op: 0.75 }),
+        go = () => document.hidden || wt.spray(tier),
+        iv = window.setInterval(go, 330 - tier * 30);
       go();
-      let iv = window.setInterval(go, 260 - tier * 26);
-      return () => window.clearInterval(iv);
+      return () => {
+        window.clearInterval(iv);
+        wt.stop();
+      };
     }, []);
-    return r.jsx("div", { ref: ref, "aria-hidden": !0, style: { position: "absolute", left: "50%", top, width: 0, height: 0 } });
+    return r.jsxs(r.Fragment, { children: [r.jsx("div", { ref: bk, "aria-hidden": !0, style: st(0) }, "b"), r.jsx("div", { ref: ref, "aria-hidden": !0, style: st(2) }, "f")] });
   }
   function FishShadow({ delay, zone, night }) {
     /* 낮 마을에서 밤 배경효과를 끼면 물이 어두워지므로 짙은 남색으로 */
@@ -23452,15 +23701,29 @@ Error generating stack: ` +
               }
               else
                 {
-                  /* 당기는 동안: 줄이 떨리고 물고기가 1.4초마다 홱 끌고 감 (등급이 높을수록 세게) */
+                  /* 당기는 동안: 줄이 떨리고 찌가 1.4초마다 쑥 잠김 (등급이 높을수록 세게) */
                   let tr = Math.max(0, Xf.indexOf(Mr.current.fish?.grade)),
                     am = 1 + tr * 0.4,
                     tug = Math.pow(Math.max(0, Math.sin(ce / 225)), 5);
-                  ((kt.x += (Z.x - kt.x) * 0.16 + Math.sin(ce / 45) * 0.7 * am + tug * (3 + tr * 2)),
-                    (kt.y += (Z.y - kt.y) * 0.1 + Math.sin(ce / 70) * 0.6 * am + tug * (3 + tr * 1.3)),
+                  /* 찌 자리는 던진 곳 그대로: 제자리에서 떨리고 살짝 잠기기만 함 */
+                  ((kt.x += Math.sin(ce / 45) * 0.7 * am),
+                    (kt.y += 3 + Math.sin(ce / 70) * 0.6 * am + tug * (2.5 + tr * 0.7)),
                     (Ln = Math.min(4, mt * 0.015) + Math.sin(ce / 17) * (0.9 + tr * 0.55)));
                 }
             }
+            /* 단계가 바뀌는 순간(입질 → 당기기 → 회수) 찌·줄이 순간 이동하지 않게, 보이던 자리에서 이어서 움직임 */
+            let bb = bobAt.current,
+              bk = B ? "back" : O;
+            if (bb.k !== bk) {
+              if (bb.x != null) ((bb.ox = bb.x - kt.x), (bb.oy = bb.y - kt.y), (bb.ol = bb.l - Ln), (bb.t = ce));
+              bb.k = bk;
+            }
+            if (bb.t) {
+              let q = Math.min(1, (ce - bb.t) / (bk === "reel" ? 480 : bk === "bite" ? 130 : 220)),
+                m = 1 - q * q * (3 - 2 * q);
+              ((kt.x += bb.ox * m), (kt.y += bb.oy * m), (Ln += bb.ol * m));
+            }
+            ((bb.x = kt.x), (bb.y = kt.y), (bb.l = Ln));
             yt.style.transform = `translate(${kt.x}px, ${kt.y}px) translate(-50%, -62%) scale(${Qn})`;
             let qd = (ue.x + kt.x) / 2,
               Ad = (ue.y + kt.y) / 2 + Ln,
@@ -23703,16 +23966,28 @@ Error generating stack: ` +
       /* 물고기 튀어 오르기 연출: 끝날 때까지 결과 카드는 자리만 잡고 안 보임 */
       [leap, setLeap] = H.useState(null),
       leapEnd = H.useRef(0),
-      startLeap = (src, size, tier, color) => {
-        let ms = Nd.current ? leapMs(tier) : 0;
+      leapUsed = H.useRef(!1),
+      bobAt = H.useRef({}) /* 찌가 실제로 보이는 자리와, 단계가 바뀔 때 부드럽게 이어 주는 값 */,
+      startLeap = (src, size, tier, color, tall) => {
+        let ms = Nd.current ? leapMs(tier) : 0,
+          b = bobAt.current,
+          L = kd.current.line;
         leapEnd.current = performance.now() + ms;
-        setLeap(ms ? { src, size, tier, color, from: Nd.current, zone: e.zone, nonce: Date.now() } : null);
+        leapUsed.current = ms > 0;
+        /* 튀어 오르는 자리 = 지금 보이는 찌 자리 */
+        setLeap(ms ? { src, size, tier, color, tall, from: b.x != null && L ? { x: (b.x / L.w) * 100, y: (b.y / L.h) * 100 } : Nd.current, zone: e.zone, nonce: Date.now() } : null);
         ms && window.setTimeout(() => Snd("splash"), 40);
         return ms;
       };
     H.useEffect(() => {
       n !== "result" && setLeap(null);
     }, [n]);
+    /* 물고기는 카드가 다 나타날 때까지 그 자리에 남아 카드 그림이 됨 */
+    H.useEffect(() => {
+      if (!leap?.out) return;
+      let v = window.setTimeout(() => setLeap(null), 300);
+      return () => window.clearTimeout(v);
+    }, [leap?.out]);
     /* 당기는 동안 레어부터 손에 툭툭 (진동 되는 기기만) */
     H.useEffect(() => {
       if (n !== "reel") return;
@@ -24300,7 +24575,7 @@ Error generating stack: ` +
           ].filter(Boolean),
         }),
         Vi(),
-        (lms = startLeap(xr[v.id], fishFit(v.id, 220, 112, yt).width, Math.max(0, Xf.indexOf(v.grade)), ss[v.grade])),
+        (lms = startLeap(xr[v.id], fishFit(v.id, 220, 112, yt).width, Math.max(0, Xf.indexOf(v.grade)), ss[v.grade], (FISH_BOX[v.id]?.[3] ?? 0) > (FISH_BOX[v.id]?.[2] ?? 1) * 0.92)),
         window.setTimeout(() => {
           let gi = Xf.indexOf(v.grade);
           Snd(gi >= 4 ? "catchLegend" : gi >= 2 ? "catchRare" : "catch");
@@ -26054,7 +26329,7 @@ Error generating stack: ` +
                           maxWidth: "none",
                         },
                       }),
-                    r.jsx("span", {
+                    $i && r.jsx("span", {
                       className:
                         "absolute top-0 left-0 h-5 w-14 animate-[splashRing_.9s_ease-out_forwards]",
                       /* 가운데 맞춤은 애니메이션(translate -50%)이 한다. 클래스로 또 옮기면 왼쪽 위로 밀림 */
@@ -26065,34 +26340,15 @@ Error generating stack: ` +
                           : "radial-gradient(ellipse at 50% 50%, transparent 38%, rgba(200,242,255,.72) 64%, transparent 82%)",
                       },
                     }),
-                    r.jsx("span", {
-                      className:
-                        "absolute top-0 left-0 h-5 w-14 animate-[splashRing_.9s_ease-out_.18s_forwards] opacity-0",
-                      style: {
-                        borderRadius: "50%",
-                        background:
-                          "radial-gradient(ellipse at 50% 50%, transparent 45%, rgba(235,250,255,.55) 68%, transparent 85%)",
-                      },
-                    }),
-                    [-16, -6, 5, 15].map((v, M) =>
-                      r.jsx(
-                        "span",
-                        {
-                          className:
-                            "absolute h-1.5 w-1.5 animate-[splashDrop_.55s_ease-out_forwards] rounded-full bg-white shadow",
-                          style: {
-                            left: v,
-                            top: -4,
-                            animationDelay: `${M * 0.05}s`,
-                          },
-                        },
-                        M,
-                      ),
-                    ),
                   ],
                 },
                 fd,
               ),
+            /* 착수 물보라: 찌를 둘러쌈 */
+            fd > 0 &&
+              un &&
+              n === "waiting" &&
+              r.jsx(CastSplash, { x: un.x, y: un.y, zone: e.zone }, `water-${fd}`),
             n !== "boss" &&
               r.jsxs("div", {
                 ref: hd,
@@ -26314,7 +26570,7 @@ Error generating stack: ` +
                 },
                 jt.nonce,
               ),
-            n === "result" && R && leap && r.jsx(CatchLeap, { fx: leap, scene: N, card: resCardBox, onEnd: () => setLeap(null) }, `leap-${leap.nonce}`),
+            n === "result" && R && leap && r.jsx(CatchLeap, { fx: leap, scene: N, onEnd: () => setLeap((q) => q && { ...q, out: 1 }) }, `leap-${leap.nonce}`),
             n === "result" &&
               R &&
               r.jsx("div", {
@@ -26323,14 +26579,14 @@ Error generating stack: ` +
                   "absolute inset-x-0 z-[12] flex justify-center px-6",
                 /* 하단 정렬: 낚시하기 버튼 바로 위에 카드 아래쪽을 붙임. 기록·콤보 줄이 늘면 위로 커져서 버튼을 가리지 않음. 2026-12-22: 버튼과 너무 붙어 보여 30px 올림(96 → 126) */
                 /* 2026-12-23: 키 작은 폰(SE 667)에서만 너무 높게 떠서 화면 높이에 따라 내림: 812 이상 126 그대로, 667 이면 약 104 */
-                style: { bottom: "clamp(96px, calc(var(--vh, 1dvh) * 100 - 563px), 126px)", visibility: leap ? "hidden" : void 0 },
+                style: { bottom: "clamp(96px, calc(var(--vh, 1dvh) * 100 - 563px), 126px)", visibility: leap && !leap.out ? "hidden" : void 0, animation: leapUsed.current && !(leap && !leap.out) ? "leapCard .22s ease-out" : void 0 },
                 children: r.jsxs("button", {
                   "aria-label": "결과 카드 닫기",
                   onClick: () => {
                     (T(null), i("idle"));
                   },
                   className:
-                    leap ? "relative w-full rounded-[26px] text-center" : "relative w-full animate-[pop_.35s_ease-out] rounded-[26px] text-center",
+                    leapUsed.current ? "relative w-full rounded-[26px] text-center" : "relative w-full animate-[pop_.35s_ease-out] rounded-[26px] text-center",
                   style: { maxWidth: 264,
                     padding: "16px 14px 12px",
                     background: "linear-gradient(180deg, #fffdf8 0%, #f5ebd4 100%)",
@@ -27415,7 +27671,7 @@ Error generating stack: ` +
             tutBtn &&
               r.jsx("style", { children: `@keyframes tutRing{0%,100%{opacity:.35;transform:scale(.95)}50%{opacity:1;transform:scale(1)}}@keyframes tutGlow{0%,100%{box-shadow:0 0 0 0 rgba(255,209,71,0)}50%{box-shadow:0 0 0 3px #ffd147,0 0 14px 5px rgba(255,209,71,.75)}}${tutBtn}:not(.game-nav *){animation:tutGlow 1.1s ease-in-out infinite;z-index:2}.game-nav ${tutBtn}{isolation:isolate}.game-nav ${tutBtn}::after{content:"";position:absolute;z-index:-1;left:50%;top:1px;width:56px;height:56px;margin-left:-28px;box-sizing:border-box;border:2.5px solid #ffd147;border-radius:50%;box-shadow:0 0 8px rgba(255,209,71,.7);pointer-events:none;animation:tutRing 1.1s ease-in-out infinite}` }),
             storyOkPop &&
-              !leap &&
+              !(leap && !leap.out) &&
               r.jsx("div", {
                 key: "stok" + storyOkPop.at,
                 role: "status",
@@ -27754,6 +28010,7 @@ Error generating stack: ` +
         @keyframes wiggle { 0%,100%{transform:rotate(-1deg)} 50%{transform:rotate(1deg)} }
         @keyframes cast { 0%{transform:rotate(-5deg) translateY(2px)} 55%{transform:rotate(3deg) translateY(-1px)} 100%{transform:rotate(0)} }
         @keyframes needle { from{left:0%} to{left:100%} }
+        @keyframes leapCard { from{opacity:0} to{opacity:1} }
         @keyframes pop { 0%{transform:scale(.7);opacity:0} 100%{transform:scale(1);opacity:1} }
         @keyframes petGiftBob { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-6px)} }
         /* 펫 선물상자: 잠깐 쉬었다가 좌우로 덜덜 흔들림 */
