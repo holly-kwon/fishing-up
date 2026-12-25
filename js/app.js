@@ -20392,30 +20392,31 @@ Error generating stack: ` +
         [],
       ),
       j = $t.useCallback((E, R) => {
-        /* 물방울은 한 번에 8개: 큰 것 4 + 잔방울 4, 얼굴을 안 가리게 몸 양옆 아래에서 바깥으로 (2026-12-25) */
-        let T = Array.from({ length: E === "drop" ? 8 : R }, (N, C) => {
-          if (E !== "drop") return { id: ++Pv, kind: E, x: 18 + Math.random() * 64, delay: C * 90 };
-          /* [자리 %, 옆으로 px, 위로 px]: 방울끼리 안 뭉치게 자리를 정해 두고 조금씩만 흔듦 */
-          let big = C < 4,
-            jit = (n) => (Math.random() - 0.5) * n,
-            [x, dx, up] = [[36, -7, 7], [60, 7, 6], [18, -16, 13], [82, 17, 12], [8, -10, 21], [94, 10, 19], [24, -31, 6], [74, 32, 6]][C];
-          return {
-            id: ++Pv,
-            kind: E,
-            x: x + jit(5),
-            delay: Math.random() * 60,
-            sz: big ? 7.5 + Math.random() * 2.5 : 3.5 + Math.random() * 1.5,
-            dx: dx + jit(4),
-            up: up + jit(4),
-            dur: 620 + Math.random() * 160,
-          };
-        });
+        /* 물방울 (2026-12-25): 개수·크기·방향·시점을 매번 다르게. 한쪽으로 더 많이 튀고, 큰 것은 드물게.
+           얼굴 쪽은 낮게만 튀어 눈을 안 가리고, 비슷한 길로 가는 방울은 다시 뽑아 안 뭉치게 */
+        let T = [],
+          lean = Math.random() < 0.5 ? -1 : 1,
+          rnd = Math.random;
+        if (E === "drop") {
+          for (let C = 0, M = 6 + Math.floor(rnd() * 4); C < M; C++) {
+            let q;
+            for (let y = 0; y < 8; y++) {
+              let dir = rnd() < 0.68 ? lean : -lean,
+                x = 50 + dir * (2 + rnd() * 36),
+                face = s ? x > 56 : x < 44,
+                sz = 3 + Math.pow(rnd(), 2) * 8;
+              q = { id: ++Pv, kind: E, x, sz, delay: rnd() * 170, dx: dir * (3 + rnd() * 27), up: face ? 3 + rnd() * 6 : 6 + rnd() * 20, dur: 500 + rnd() * 280 };
+              if (!T.some((z) => Math.abs(z.x - q.x) * 0.8 + Math.abs(z.dx - q.dx) + Math.abs(z.up - q.up) * 0.5 < (z.sz + q.sz) * 0.8)) break;
+            }
+            T.push(q);
+          }
+        } else T = Array.from({ length: R }, (N, C) => ({ id: ++Pv, kind: E, x: 18 + rnd() * 64, delay: C * 90 }));
         (b((N) => [...N, ...T]),
           window.setTimeout(
             () => b((N) => N.filter((C) => !T.includes(C))),
             1100,
           ));
-      }, []),
+      }, [s]),
       h = $t.useCallback(
         (E) => {
           let R = u.current;
