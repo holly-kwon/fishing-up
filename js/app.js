@@ -22218,7 +22218,7 @@ Error generating stack: ` +
     "assets/wing/devil.webp": [0.089, 0.233, 0.937, 0.766],
     "assets/wing/fairy2.webp": [0.136, 0.19, 0.875, 0.819],
   };
-  /* 날개만 양쪽 한 쌍 (캐릭터 없이). 입은 모습은 상점 위 미리보기에서 봄 (2026-12-25) */
+  /* 날개만 양쪽 한 쌍, 안 움직임 (상점 미리보기의 작은 날개 칸) */
   function WingPair({ wing: g, w, h, pad = 6 }) {
     let b = WING_BOX[g.body] ?? [0.015, 0.015, 0.985, 0.985],
       z = Math.min((w - pad * 2) / (2 * (b[2] - b[0]) * g.aspect), (h - pad * 2) / (b[3] - b[1])),
@@ -22230,6 +22230,24 @@ Error generating stack: ` +
           style: { position: "absolute", top: (h - (b[3] - b[1]) * z) / 2 - b[1] * z, left: w / 2 - b[0] * z * g.aspect, width: z * g.aspect, height: z, maxWidth: "none", ...(flip ? { transform: "scaleX(-1)", transformOrigin: `${b[0] * 100}% 50%` } : {}) },
         });
     return r.jsxs("div", { "aria-hidden": !0, style: { position: "relative", width: w, height: h, flexShrink: 0 }, children: [img(!0), img(!1)] });
+  }
+  /* 날개 카드: 입었을 때와 똑같은 날개(펄럭임·빛·스파클)를 캐릭터만 빼고 보여 줌. 스파클은 칸 밖으로 안 나가게 자름 (2026-12-25) */
+  function WingLive({ wing: g0, w, h, bg = "#bfe3f5", label }) {
+    let a = Ff.hayoung,
+      b = WING_BOX[g0.body] ?? [0.015, 0.015, 0.985, 0.985],
+      g = { ...g0, rootX: Math.max(g0.rootX, b[0]) } /* 몸이 없으니 양쪽 날개가 가운데서 붙게 */,
+      z = Math.min((w - 18) / (2 * (b[2] - g.rootX) * g.aspect), (h - 18) / (b[3] - b[1])) /* 날개 그림 높이 */,
+      boxH = z / ((g.heightPct * a.scale) / 100),
+      boxW = boxH * we.hayoung.aspect,
+      rootTop = h / 2 + (g.rootY - (b[1] + b[3]) / 2) * z;
+    return r.jsx("div", {
+      "aria-label": label,
+      style: { position: "relative", width: w, height: h, flexShrink: 0, overflow: "hidden", borderRadius: 12, background: bg },
+      children: r.jsx("div", {
+        style: { position: "absolute", width: boxW, height: boxH, left: w / 2 - (a.x / 100) * boxW, top: rootTop - ((a.y + WING_DROP * a.scale) / 100) * boxH },
+        children: r.jsx(Fv, { wing: g, char: "hayoung" }),
+      }),
+    });
   }
   function ShopCard({ thumb, name, chip, own, on: worn, price, was, now, wasUnit, icon, soon, buy = "구매", disabled, label, onClick, onTry, trying, tryText = "입어보기", wornText = "벗기" }) {
     let tag = (txt, bg, col) => r.jsx("span", { style: { fontSize: 10, fontWeight: 900, padding: "2px 6px", borderRadius: 8, background: bg, color: col, lineHeight: 1.15, wordBreak: "keep-all", display: "inline-block" }, children: txt });
@@ -32306,7 +32324,7 @@ Error generating stack: ` +
                               }),
                             ],
                           })
-                        : r.jsx("div", { className: "shrink-0 rounded-xl bg-[#bfe3f5]", "aria-label": `${y.name} 그림`, children: r.jsx(WingPair, { wing: y, w: 118, h: 104 }) }),
+                        : r.jsx(WingLive, { wing: y, w: 118, h: 104, label: `${y.name} 그림` }),
                       r.jsxs("div", {
                         className: "relative min-w-0 flex-1",
                         children: [
