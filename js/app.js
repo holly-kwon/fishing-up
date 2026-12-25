@@ -19300,7 +19300,7 @@ Error generating stack: ` +
       at(x1, y1, 0, 1, 1);
       let fa = f.animate(ks, { duration: ms, easing: "linear", fill: "forwards" }),
         free = !1,
-        /* 찌는 물고기 입에 물려 같이 올라오다가, 카드 자리에 닿으면 그 자리에서 흐려짐 */
+        /* 찌는 물고기 입에 물려 같이 올라오면서 중간부터 흐려져, 카드 자리에 닿을 때 사라짐 */
         letGo = () => {
           if (free) return;
           free = !0;
@@ -19318,8 +19318,8 @@ Error generating stack: ` +
         let ox = mx * Math.cos(a) - my * Math.sin(a),
           oy = mx * Math.sin(a) + my * Math.cos(a),
           ol = Math.hypot(ox, oy) || 1;
-        /* nx, ny: 몸 가운데에서 입 쪽 방향 (찌가 몸에 가리지 않게 입 앞에 둠) */
-        return { x: x + ox, y: y + oy, nx: ox / ol, ny: oy / ol };
+        /* nx, ny: 몸 가운데에서 입 쪽 방향 (찌가 몸에 가리지 않게 입 앞에 둠). o: 올라오는 중간부터 흐려져 카드에 닿을 때 0 */
+        return { x: x + ox, y: y + oy, nx: ox / ol, ny: oy / ol, o: Math.min(1, 2 - 2 * t) };
       };
       /* 몸에서 떨어지는 물방울 */
       let tms = [];
@@ -23690,14 +23690,14 @@ Error generating stack: ` +
             /* 다시 던지면 바로 원래대로 */
             if (fr && (O === "casting" || hk)) fr = leapFree.current = null;
             if (fr) {
-              /* 0.22초 동안 그 자리에서 흐려지고, 이어서 0.26초 동안 낚싯대 끝에 나타남 (날아가지 않음) */
+              /* 남은 만큼(눌러서 건너뛴 때) 0.22초 동안 마저 흐려지고, 이어서 0.26초 동안 낚싯대 끝에 나타남 (날아가지 않음) */
               let q = ce - fr.t;
-              if (q < 220) ((kt = { x: fr.x, y: fr.y }), (Qn = hn), (Ln = fr.l), (seen = 1 - q / 220));
+              if (q < 220) ((kt = { x: fr.x, y: fr.y }), (Qn = hn), (Ln = fr.l), (seen = fr.s * (1 - q / 220)));
               else if (q < 480) seen = (q - 220) / 260;
               else fr = leapFree.current = null;
             } else if (hk) {
               /* 잡은 물고기에 물린 찌: 입 바로 앞, 줄은 팽팽 */
-              ((kt = { x: hk.x + hk.nx * 9, y: hk.y + hk.ny * 9 }), (Qn = hn), (Ln = 1));
+              ((kt = { x: hk.x + hk.nx * 9, y: hk.y + hk.ny * 9 }), (Qn = hn), (Ln = 1), (seen = hk.o));
             } else if (B) {
               let mt = Math.min(1, (ce - B.start) / 520),
                 Ge = 1 - (1 - mt) * (1 - mt),
@@ -24012,7 +24012,7 @@ Error generating stack: ` +
       [leap, setLeap] = H.useState(null),
       leapEnd = H.useRef(0),
       leapUsed = H.useRef(!1),
-      leapFree = H.useRef(null) /* 물고기가 카드에 닿은 순간의 찌 자리: 거기서 흐려진 뒤 낚싯대 끝에 다시 나타남 */,
+      leapFree = H.useRef(null) /* 물고기가 카드에 닿은 순간의 찌 자리: 거기서 마저 흐려진 뒤 낚싯대 끝에 다시 나타남 */,
       leapHook = H.useRef(null) /* 튀어 오르는 동안 물고기 입 자리를 알려 주는 함수 */,
       bobAt = H.useRef({}) /* 찌가 실제로 보이는 자리와, 단계가 바뀔 때 부드럽게 이어 주는 값 */,
       startLeap = (src, size, tier, color, box) => {
@@ -26620,7 +26620,7 @@ Error generating stack: ` +
                 },
                 jt.nonce,
               ),
-            n === "result" && R && leap && r.jsx(CatchLeap, { fx: leap, scene: N, hook: leapHook, onFree: () => { let b = bobAt.current; b.x != null && (leapFree.current = { x: b.x, y: b.y, l: b.l, t: performance.now() }); }, onEnd: () => setLeap((q) => q && { ...q, out: 1 }) }, `leap-${leap.nonce}`),
+            n === "result" && R && leap && r.jsx(CatchLeap, { fx: leap, scene: N, hook: leapHook, onFree: () => { let b = bobAt.current; b.x != null && (leapFree.current = { x: b.x, y: b.y, l: b.l, s: b.s ?? 1, t: performance.now() }); }, onEnd: () => setLeap((q) => q && { ...q, out: 1 }) }, `leap-${leap.nonce}`),
             n === "result" &&
               R &&
               r.jsx("div", {
