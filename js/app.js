@@ -29800,7 +29800,46 @@ Error generating stack: ` +
       [busy, setBusy] = H.useState(!1),
       swimRef = H.useRef([]),
       cmtListRef = H.useRef(null),
+      cmtBoxRef = H.useRef(null),
+      [cmtKb, setCmtKb] = H.useState(null) /* 방명록 쓰는 중 키보드가 가린 만큼 { lift: 올릴 높이, room: 보이는 높이 } */,
       [tick, setTick] = H.useState(0);
+
+    /* 방명록 입력창은 화면 맨 아래라 키보드에 가려 잘렸음 → 쓰는 동안만 키보드 바로 위로 올린다 (2026-12-26) */
+    H.useEffect(() => {
+      let vv = window.visualViewport,
+        box = cmtBoxRef.current;
+      if (!vv || !box) return;
+      let tids = [],
+        measure = () => {
+          let par = box.offsetParent,
+            a2 = document.activeElement;
+          if (!par || !a2 || a2.tagName !== "INPUT" || !box.contains(a2)) return setCmtKb(null);
+          let R = par.getBoundingClientRect(),
+            zf = par.offsetHeight ? R.height / par.offsetHeight || 1 : 1,
+            lift = Math.round((R.bottom - vv.offsetTop - vv.height) / zf),
+            room = Math.round((Math.min(R.bottom, vv.offsetTop + vv.height) - Math.max(R.top, vv.offsetTop)) / zf);
+          setCmtKb((o) => (lift < 60 ? null : o && o.lift === lift && o.room === room ? o : { lift, room }));
+        },
+        later = (ev) => {
+          tids.forEach(clearTimeout);
+          /* 빠질 때는 조금 늦게: '등록'을 누르는 순간 창이 먼저 내려가면 빗나감 */
+          tids = (ev.type === "focusout" ? [250, 700] : [0, 120, 350, 700]).map((ms) => setTimeout(measure, ms));
+        };
+      box.addEventListener("focusin", later);
+      box.addEventListener("focusout", later);
+      vv.addEventListener("resize", measure);
+      vv.addEventListener("scroll", measure);
+      return () => {
+        tids.forEach(clearTimeout);
+        box.removeEventListener("focusin", later);
+        box.removeEventListener("focusout", later);
+        vv.removeEventListener("resize", measure);
+        vv.removeEventListener("scroll", measure);
+      };
+    }, []);
+    H.useEffect(() => {
+      if (cmtKb && !editCmtId && cmtListRef.current) cmtListRef.current.scrollTop = cmtListRef.current.scrollHeight;
+    }, [cmtKb]);
 
     H.useEffect(() => {
       if (cmtExpanded && cmtListRef.current) {
@@ -30619,11 +30658,12 @@ Error generating stack: ` +
             }),
           /* 하단 상시 노출: 좋아요 하트 + 방명록 댓글창 (기본 최신 3개, 확장/축소 지원, 타인은 댓글창 상시 노출) */
           r.jsx("div", {
+            ref: cmtBoxRef,
             style: {
               position: "absolute",
               left: 12,
               right: 12,
-              bottom: "max(10px, calc(env(safe-area-inset-bottom) - 16px))",
+              bottom: cmtKb ? cmtKb.lift + 8 : "max(10px, calc(env(safe-area-inset-bottom) - 16px))",
               zIndex: 6,
             },
             children: r.jsxs("div", {
@@ -30714,7 +30754,7 @@ Error generating stack: ` +
                 r.jsx("div", {
                   ref: cmtListRef,
                   className: "aqua-scroll",
-                  style: { maxHeight: cmtExpanded ? 270 : "none", overflowY: cmtExpanded ? "auto" : "visible", display: "flex", flexDirection: "column", gap: 6, paddingRight: cmtExpanded ? 8 : 0 },
+                  style: { maxHeight: cmtKb ? Math.min(270, Math.max(60, cmtKb.room - 110)) : cmtExpanded ? 270 : "none", overflowY: cmtExpanded || cmtKb ? "auto" : "visible", display: "flex", flexDirection: "column", gap: 6, paddingRight: cmtExpanded ? 8 : 0 },
                   children: (cmtExpanded ? social.comments : social.comments.slice(0, 2)).length
                     ? [...(cmtExpanded ? social.comments : social.comments.slice(0, 2))].reverse().map((c2) => {
                         let isMine = c2.author_id && c2.author_id === myId,
