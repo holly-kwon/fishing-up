@@ -25599,17 +25599,18 @@ Error generating stack: ` +
       if (!B0 || B0.lk) return;
       let v = sellMult(),
         n0 = supplyN(e),
-        M = Math.round(B0.price * v(B0) * supplyMul(n0)),
+        cnt = supplyCnt([B0]),
+        M = Math.round(B0.price * v(B0) * (cnt ? supplyMul(n0) : 1)),
         nm = rs.find((f) => f.id === B0.fishId)?.name ?? "물고기";
       Dt((X) => {
         let [B] = X.bag.splice(idx, 1);
         if (!B) return X;
-        ((X.coins += M), (X.quest.sold += M), supplyAdd(X, 1));
+        ((X.coins += M), (X.quest.sold += M), supplyAdd(X, cnt));
         X.perChar[B.by] && (X.perChar[B.by].coins += M);
         return X;
       });
       Snd("coins");
-      return `${nm} 판매! +${Rt(M)}코인${supplyMsg(n0, 1)}`;
+      return `${nm} 판매! +${Rt(M)}코인${supplyMsg(n0, cnt)}`;
     }
     /* mx: 이 등급까지만 팔기 (0 일반 … 5 신화 = 전체) */
     function cb(quiet, mx = 5) {
@@ -25618,17 +25619,18 @@ Error generating stack: ` +
       let v = sellMult(),
         n0 = supplyN(e),
         M = paySum(supplyPays(e, sellB, v)),
-        O = sellB.length;
+        O = sellB.length,
+        cnt = supplyCnt(sellB);
       (Dt((X) => {
         ((X.coins += M), (X.quest.sold += M));
         let pays = supplyPays(X, X.bag.filter((B) => canSell(B, mx)), v);
         for (let [B, c] of pays) if (X.perChar[B.by]) X.perChar[B.by].coins += c;
-        supplyAdd(X, O);
+        supplyAdd(X, cnt);
         return ((X.bag = X.bag.filter((B) => !canSell(B, mx))), X);
       }),
         Snd("coins"),
-        quiet || Se(`${O}마리 판매! +${Rt(M)}코인${supplyMsg(n0, O)}`));
-      return `${O}마리 판매! +${Rt(M)}코인${supplyMsg(n0, O)}`;
+        quiet || Se(`${O}마리 판매! +${Rt(M)}코인${supplyMsg(n0, cnt)}`));
+      return `${O}마리 판매! +${Rt(M)}코인${supplyMsg(n0, cnt)}`;
     }
     let jd = n === "boss" ? "에픽" : (Mr.current.fish?.grade ?? "일반"),
       ks =
@@ -29172,7 +29174,7 @@ Error generating stack: ` +
   /* 미끼값을 1,000으로 통일하기 전 마을 미끼값. 스토리 코인·코인 묶음처럼 미끼값에 맞춰 주던 금액을 그대로 지키는 데 씀 */
   var OLD_BAIT_COIN = { 1: 1000, 2: 2500, 3: 5000, 4: 7000, 5: 11000, 6: 13000, 7: 15000, 8: 16000, 9: 18000, 10: 20000, 11: 22000, 12: 24000 };
   /* 물고기 공급 (2026-12-23): 하루(밤 12시 기준) 300마리까지 제값, 그 뒤 30마리마다 10%씩 내려가 최대 -80%.
-     모든 판매(어망·통발·수족관)에 같이 적용. 저장: sellDay { d, n } */
+     어망·수족관 판매에 같이 적용. 통발로 잡은 물고기(trap: 1)는 세지도 깎지도 않고 늘 제값 (2026-12-27). 저장: sellDay { d, n } */
   const SUPPLY_FULL = 300,
     BOSS_COIN_MAX = 9;
   function supplyN(v) {
@@ -29185,17 +29187,19 @@ Error generating stack: ` +
   function supplyAdd(v, k) {
     v.sellDay = { d: ms(), n: supplyN(v) + k };
   }
+  /* 하루 판매 수량에 들어가는 마릿수 (통발 물고기 제외) */
+  const supplyCnt = (fish) => fish.filter((b) => !b.trap).length;
   /* 여러 마리를 팔 때 마리별 금액: 비싼 물고기부터 제값으로 침 */
   function supplyPays(v, fish, mult) {
     let n = supplyN(v), out = new Map();
-    fish.map((b) => [b, b.price * mult(b)]).sort((a, b) => b[1] - a[1]).forEach(([b, p], i) => out.set(b, Math.round(p * supplyMul(n + i))));
+    fish.map((b) => [b, b.price * mult(b)]).sort((a, b) => b[1] - a[1]).forEach(([b, p]) => out.set(b, Math.round(p * (b.trap ? 1 : supplyMul(n++)))));
     return out;
   }
   const paySum = (m) => [...m.values()].reduce((a, x) => a + x, 0);
   /* 판매 뒤 붙이는 안내: 방금 300마리를 넘겼으면 많이 풀렸다고, 그 뒤로는 지금 몇 % 깎였는지 */
   function supplyMsg(n0, k) {
     let n1 = n0 + k;
-    if (n1 < SUPPLY_FULL) return "";
+    if (k <= 0 || n1 < SUPPLY_FULL) return "";
     return `\n${n0 < SUPPLY_FULL ? "물고기가 많이 풀렸어요! " : ""}판매가 -${supplyOff(n1)}%`;
   }
   /* 보스 코인은 하루 9번 이길 때까지. 저장: bossDay { d, n } */
@@ -30509,7 +30513,7 @@ Error generating stack: ` +
                               daily = aquaDailyCoin(it.fishId, it.price),
                               accrued = aquaFishAccrued(it, nowTs),
                               mult = typeof sm === "function" ? sm(it) : Number(sm) || 1,
-                              sellCoin = Math.round((it.price ?? f?.price ?? 0) * mult * supplyMul(supplyN(t))),
+                              sellCoin = Math.round((it.price ?? f?.price ?? 0) * mult * (it.trap ? 1 : supplyMul(supplyN(t)))),
                               totalPay = sellCoin + accrued;
                             return r.jsxs(
                               "div",
@@ -30544,10 +30548,10 @@ Error generating stack: ` +
                                           arr.splice(idx, 1);
                                           v.aquarium = arr;
                                           v.coins = (v.coins ?? 0) + totalPay;
-                                          supplyAdd(v, 1);
+                                          supplyAdd(v, it.trap ? 0 : 1);
                                           return v;
                                         });
-                                        a(`${f?.name ?? "물고기"} 풀어주기 완료! (+${Rt(totalPay)}코인${accrued > 0 ? `, 누적 ${Rt(accrued)} 포함` : ""})${supplyMsg(supplyN(t), 1).replace("\n", " ")}`);
+                                        a(`${f?.name ?? "물고기"} 풀어주기 완료! (+${Rt(totalPay)}코인${accrued > 0 ? `, 누적 ${Rt(accrued)} 포함` : ""})${supplyMsg(supplyN(t), it.trap ? 0 : 1).replace("\n", " ")}`);
                                       },
                                       style: {
                                         padding: "5px 10px",
@@ -30629,7 +30633,7 @@ Error generating stack: ` +
                                           if (curIdx >= 0) {
                                             let oldAq = nextAq[curIdx];
                                             nextAq[curIdx] = { ...moved, placedAt: Date.now() };
-                                            b.splice(realIdx, 0, { fishId: oldAq.fishId, cm: oldAq.cm, price: oldAq.price, by: oldAq.by, ...(oldAq.lk ? { lk: 1 } : {}) });
+                                            b.splice(realIdx, 0, { fishId: oldAq.fishId, cm: oldAq.cm, price: oldAq.price, by: oldAq.by, ...(oldAq.lk ? { lk: 1 } : {}), ...(oldAq.trap ? { trap: 1 } : {}) });
                                           } else {
                                             nextAq.push({ ...moved, placedAt: Date.now() });
                                           }
@@ -31903,10 +31907,8 @@ Error generating stack: ` +
     let tr = t.trap,
       ready = trapReady(t),
       caught = tr?.caught ?? [],
-      sellN0 = supplyN(t),
-      /* 어망처럼 비싼 물고기부터 제값으로 침 */
       trapSort = (l) => { let w = (it) => (it.f ? it.p * sellFn({ fishId: it.f }) : 0); return [...l].sort((a, b) => w(b) - w(a)); },
-      sellSum = trapSort(caught.filter((it) => it.f)).reduce((a, it, i) => a + Math.round(it.p * sellFn({ fishId: it.f }) * supplyMul(sellN0 + i)), 0),
+      sellSum = trapSort(caught.filter((it) => it.f)).reduce((a, it) => a + Math.round(it.p * sellFn({ fishId: it.f })), 0),
       /* 받을 경험치 합 (물고기 경험치 / 잡동사니는 연 가장 높은 마을 일반 물고기 경험치의 50%) — 수확할 때와 같은 계산 */
       junkExp = Math.round(rs.filter((f) => f.zone === topZone(t.lv) && f.grade === "일반").reduce((a, f, _, arr) => a + f.exp / arr.length, 0) * 0.5),
       expSum = caught.reduce((a, it) => a + expOf(it.f ? (rs.find((x) => x.id === it.f)?.exp ?? 0) : junkExp), 0),
@@ -31996,8 +31998,7 @@ Error generating stack: ` +
               if (!f) { done++; continue; }
               let item = { fishId: f.id, cm: it.cm, price: it.p, by: v.char, trap: 1 };
               if (sell) {
-                let c = Math.round(it.p * sellFn(item) * supplyMul(supplyN(v)));
-                supplyAdd(v, 1);
+                let c = Math.round(it.p * sellFn(item));
                 v.coins += c;
                 v.quest.sold += c;
                 if (v.perChar[v.char]) v.perChar[v.char].coins += c;
@@ -33840,7 +33841,7 @@ Error generating stack: ` +
           role: "status",
           style: { display: "flex", justifyContent: "space-between", gap: 8, marginBottom: 8, padding: "6px 10px", borderRadius: 12, background: supplyN(t) < SUPPLY_FULL ? "#e3f0fa" : "#fff1d6", fontSize: 12, fontWeight: 800, color: supplyN(t) < SUPPLY_FULL ? "#1e5a8a" : "#9a4a12", lineHeight: 1.4 },
           children: supplyN(t) < SUPPLY_FULL
-            ? [r.jsx("span", { children: "오늘 제값에 판 물고기" }, "a"), r.jsx("span", { children: `${supplyN(t)}/${SUPPLY_FULL}` }, "b")]
+            ? [r.jsx("span", { children: "오늘 제값에 판 물고기 (통발 제외)" }, "a"), r.jsx("span", { children: `${supplyN(t)}/${SUPPLY_FULL}` }, "b")]
             : [r.jsx("span", { children: "물고기가 많이 풀렸어요! 밤 12시에 다시 제값" }, "a"), r.jsx("span", { style: { whiteSpace: "nowrap" }, children: `판매가 -${supplyOff(supplyN(t))}%` }, "b")],
         }),
         r.jsx("div", {
@@ -34037,7 +34038,7 @@ Error generating stack: ` +
                           if (curIdx >= 0) {
                             let oldAq = nextAq[curIdx];
                             nextAq[curIdx] = { ...moved, placedAt: Date.now() };
-                            b.splice(realIdx, 0, { fishId: oldAq.fishId, cm: oldAq.cm, price: oldAq.price, by: oldAq.by, ...(oldAq.lk ? { lk: 1 } : {}) });
+                            b.splice(realIdx, 0, { fishId: oldAq.fishId, cm: oldAq.cm, price: oldAq.price, by: oldAq.by, ...(oldAq.lk ? { lk: 1 } : {}), ...(oldAq.trap ? { trap: 1 } : {}) });
                           } else {
                             nextAq.push({ ...moved, placedAt: Date.now() });
                           }
