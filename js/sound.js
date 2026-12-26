@@ -272,7 +272,7 @@
       tone(o, 920, t, 0.045, "triangle", 0.13, 760, 0.001);
       noise(o, t, 0.014, "bandpass", 2400, null, 0.04, 3.5);
     },
-    // 시간마을 시곗바늘: 째 · 깍 · 다 돌면 댕
+    // 시간마을 시곗바늘: 째 · 깍 · 다 돌면 댕댕댕
     eraTick: function (o, t) {
       tone(o, 2300, t, 0.035, "sine", 0.16, null, 0.001);
       noise(o, t, 0.012, "bandpass", 3800, null, 0.08, 3);
@@ -282,10 +282,14 @@
       noise(o, t, 0.012, "bandpass", 3000, null, 0.08, 3);
     },
     eraDong: function (o, t) {
-      tone(o, 261.6, t, 1.5, "sine", 0.12, null, 0.004);
-      tone(o, 523.3, t, 1.3, "sine", 0.2, null, 0.004);
-      tone(o, 622.5, t, 0.9, "sine", 0.06, null, 0.004);
-      tone(o, 1046.5, t, 0.6, "sine", 0.06, null, 0.004);
+      /* 시계탑 종: 댕, 댕, 댕 (0.8초 간격, 마지막은 길게 울림). 배음 비율은 실제 종과 비슷하게 */
+      [1.5, 1.5, 2.6].forEach(function (d, i) {
+        var s = t + i * 0.8;
+        [[0.5, 0.09, 1], [1, 0.17, 0.85], [1.2, 0.06, 0.6], [1.5, 0.035, 0.5], [2, 0.08, 0.45], [2.67, 0.03, 0.25], [4.1, 0.02, 0.12]].forEach(function (p) {
+          tone(o, 523.3 * p[0], s, d * p[2], "sine", p[1], null, 0.004);
+        });
+        noise(o, s, 0.02, "bandpass", 2600, null, 0.04, 2);
+      });
     },
     tickLast: function (o, t) {
       tone(o, 1240, t, 0.065, "triangle", 0.18, 1060, 0.001);
