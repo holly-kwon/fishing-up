@@ -618,18 +618,102 @@
     boss: "assets/bgm/boss.mp3?v=4", // 보스전 (Suno "Golden Snail Showdown" 하이라이트 25초)
   };
   var BGM_FILE_VOLUME = 0.55;
-  var fileAudio = null; // Web Audio AudioBufferSourceNode (iOS 잠금화면 미디어 위젯 미표시)
+  var fileAudio = null; // 지금 트는 곡 (Web Audio. iOS 잠금화면 미디어 위젯 미표시)
   var fileFailed = {};
   var bgmBuffers = {};
   var bgmLoadToken = 0;
   var bgmLoading = {};
   var bgmFileGain = null;
+  /* 곡을 통째로 풀지 않고 약 10초씩 풀어 이어 붙인다 (2026-12-26).
+     3분짜리 곡을 한 번에 풀면 60MB 넘게 쓰고, 보스전이 끝날 때마다 다시 풀어서 아이폰에서 버벅일 수 있음.
+     mp3 를 프레임 단위로 잘라 앞뒤를 조금 겹쳐 풀고, 겹친 곳에서 12ms 동안 부드럽게 넘긴다. */
+  var SEG_SEC = 10, SEG_XF = 0.012;
+  function mp3Track(ab) {
+    var b = new Uint8Array(ab), p = 0, off = [], sr = 0, spf = 0, skip = 0, trim = 0;
+    if (b[0] === 0x49 && b[1] === 0x44 && b[2] === 0x33) p = 10 + ((b[6] << 21) | (b[7] << 14) | (b[8] << 7) | b[9]);
+    while (p + 4 <= b.length) {
+      if (b[p] !== 0xff || (b[p + 1] & 0xe6) !== 0xe2) { if (off.length && b.length - p < 4096) break; p++; continue; }
+      var v1 = ((b[p + 1] >> 3) & 3) === 3, bi = b[p + 2] >> 4, si = (b[p + 2] >> 2) & 3;
+      if (!bi || bi === 15 || si === 3) { p++; continue; }
+      var br = (v1 ? [0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320] : [0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160])[bi] * 1000,
+        rate = [44100, 48000, 32000][si] / (v1 ? 1 : ((b[p + 1] >> 3) & 3) === 2 ? 2 : 4),
+        n = v1 ? 1152 : 576, size = Math.floor((n / 8) * br / rate) + ((b[p + 2] >> 1) & 1);
+      if (p + size > b.length) break;
+      if (!off.length && !sr) {
+        sr = rate;
+        spf = n;
+        var x = p + 4 + (v1 ? (b[p + 3] >> 6 === 3 ? 17 : 32) : b[p + 3] >> 6 === 3 ? 9 : 17), tag = String.fromCharCode(b[x], b[x + 1], b[x + 2], b[x + 3]);
+        if (tag === "Info" || tag === "Xing") {
+          // 곡 앞뒤에 붙은 빈 부분 길이(LAME). 빼고 이어야 반복할 때 틈이 없다
+          var d = (b[x + 141] << 4) | (b[x + 142] >> 4), e = ((b[x + 142] & 15) << 8) | b[x + 143];
+          if (b[x + 120] === 0x4c) ((skip = (d + 529) / sr), (trim = (d + e) / sr));
+          p += size;
+          continue;
+        }
+      }
+      off.push(p);
+      p += size;
+    }
+    if (off.length < 20) return null;
+    off.push(p);
+    var len = ((off.length - 1) * spf) / sr - trim;
+    return { ab: ab, off: off, fs: spf / sr, skip: skip, len: len, segs: Math.max(1, Math.round(len / SEG_SEC)) };
+  }
+  function mp3Seg(c, T, i) {
+    var d = T.len / T.segs, t0 = T.skip + i * d, last = T.off.length - 1,
+      f0 = Math.floor(Math.max(0, Math.floor(t0 / T.fs) - 8) / 49) * 49 /* 49프레임마다 44.1kHz 와 48kHz 샘플 자리가 딱 맞음 */, f1 = Math.min(last, Math.ceil((t0 + d + SEG_XF) / T.fs) + 4);
+    return c.decodeAudioData(T.ab.slice(T.off[f0], T.off[f1])).then(function (buf) {
+      // 풀 때 앞을 조금 잘라 내는 브라우저가 있어, 모자란 길이만큼 당겨 맞춘다
+      // 샘플 자리에 맞춰야 고음이 안 깎인다 (자리가 어긋나면 브라우저가 두 샘플을 섞음)
+      var r = c.sampleRate, a = Math.round(t0 * r) / r, z = Math.round((t0 + d) * r) / r;
+      return { buf: buf, at: Math.max(0, Math.round((a - f0 * T.fs + Math.min(0, buf.duration - (f1 - f0) * T.fs)) * r) / r), dur: z - a };
+    });
+  }
+  function putSeg(c, out, s, when, fadeIn) {
+    var n = c.createBufferSource(), g = c.createGain();
+    n.buffer = s.buf;
+    n.connect(g);
+    g.connect(out);
+    if (fadeIn) (g.gain.setValueAtTime(0, when), g.gain.linearRampToValueAtTime(1, when + SEG_XF));
+    g.gain.setValueAtTime(1, when + s.dur);
+    g.gain.linearRampToValueAtTime(0, when + s.dur + SEG_XF);
+    n.start(when, s.at, s.dur + SEG_XF);
+    n.onended = function () { try { n.disconnect(); g.disconnect(); n.buffer = null; } catch (e) {} };
+    return n;
+  }
+  function playTrack(T) {
+    var on = true, nodes = [], i = 0, next = 0, busy = false, timer = null;
+    function more() {
+      if (!on || busy || (next && next - ctx.currentTime > 5)) return;
+      busy = true;
+      var k = i;
+      mp3Seg(ctx, T, k).then(function (s) {
+        busy = false;
+        if (!on) return;
+        var late = !next || next < ctx.currentTime + 0.02;
+        if (late) next = Math.round((ctx.currentTime + 0.05) * ctx.sampleRate) / ctx.sampleRate;
+        nodes = nodes.slice(-1).concat(putSeg(ctx, bgmFileGain, s, next, k > 0 || late));
+        next += s.dur;
+        i = (k + 1) % T.segs;
+      }).catch(function () { busy = false; });
+    }
+    more();
+    timer = setInterval(more, 500);
+    return {
+      stop: function () { on = false; clearInterval(timer); nodes.forEach(function (n) { try { n.stop(); } catch (e) {} }); },
+      disconnect: function () { nodes.forEach(function (n) { n.disconnect(); }); nodes = []; },
+    };
+  }
   function playBgmBuffer(buf) {
     if (!ensureContext() || !settings.bgm) return;
     if (!bgmFileGain) {
       bgmFileGain = ctx.createGain();
       bgmFileGain.gain.value = BGM_FILE_VOLUME;
       bgmFileGain.connect(ctx.destination);
+    }
+    if (buf.off) {
+      fileAudio = playTrack(buf);
+      return;
     }
     var srcNode = ctx.createBufferSource();
     srcNode.buffer = buf;
@@ -745,15 +829,14 @@
             return fetch(src);
           })
           .then(function (r) { return r.ok ? r.arrayBuffer() : null; })
-          .then(function (ab) { return ab ? ctx.decodeAudioData(ab) : null; })
+          .then(function (ab) { return ab ? mp3Track(ab) || ctx.decodeAudioData(ab) : null; })
           .then(function (buf) {
             delete bgmLoading[src];
             if (!buf) { fileFailed[src] = Date.now(); return null; }
             delete fileFailed[src];
-            // 풀어 둔 곡은 곡당 수십 MB라, 지금 곡과 보스곡(25초)만 남기고 버린다(아이폰 탭 꺼짐 방지)
-            Object.keys(bgmBuffers).forEach(function (k) {
-              if (k !== src && k !== BGM_FILES.boss) delete bgmBuffers[k];
-            });
+            // 풀지 않은 파일(곡당 1~4MB)만 들고 있는다. 보스전이 끝나면 다시 받지 않게 직전 곡 하나와 보스곡도 남김
+            var keep = Object.keys(bgmBuffers).filter(function (k) { return k !== BGM_FILES.boss; });
+            keep.slice(0, -1).forEach(function (k) { delete bgmBuffers[k]; });
             bgmBuffers[src] = buf;
             return buf;
           })
