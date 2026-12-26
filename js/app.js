@@ -31185,7 +31185,7 @@ Error generating stack: ` +
       eraSeen.v = to;
       window.dispatchEvent(new Event("eraseen"));
       el.style.clipPath = eraClip(el, 0, back);
-      let turn = (a) => { if (hand) hand.style.transform = `translateY(3.57%) rotate(${back ? -a : a}deg)`; };
+      let turn = (a) => { if (hand) hand.style.transform = `translateY(3.1%) rotate(${back ? -a : a}deg)`; };
       turn(0);
       let frame = (now) => {
         t0 = t0 || now;
@@ -31236,13 +31236,13 @@ Error generating stack: ` +
   function EraHand() {
     return r.jsx("img", {
       ref: (el) => { eraHand.el = el; },
-      src: "assets/time-hand.webp",
+      src: "assets/time-hand.webp?v=2",
       alt: "",
       "aria-hidden": !0,
       className: "pointer-events-none absolute",
       style: {
-        width: "12.4%", maxWidth: "none", aspectRatio: "240 / 1400", left: `${ERA_CX * 100 - 6.2}%`, bottom: `${(1 - ERA_CY) * 100}%`,
-        transformOrigin: "50% 96.43%", transform: "translateY(3.57%)", opacity: 0, zIndex: 0,
+        width: "10.9%", maxWidth: "none", aspectRatio: "280 / 1858", left: `${ERA_CX * 100 - 5.45}%`, bottom: `${(1 - ERA_CY) * 100}%`,
+        transformOrigin: "50% 96.9%", transform: "translateY(3.1%)", opacity: 0, zIndex: 0,
       },
     });
   }
