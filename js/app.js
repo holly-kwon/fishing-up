@@ -23544,7 +23544,7 @@ Error generating stack: ` +
         return;
       }
       /* "오늘 하루 열지 않기"를 누른 날이 아니면 접속할 때마다 띄움. 이벤트를 완료한 사람에게는 안 띄움 (모든 이벤트 공통) */
-      if (si.on && e.santaPopDay !== si.day && !evDone(e, si)) setSantaPop(!0);
+      if (si.on && evOpen(e, si.kind) && e.santaPopDay !== si.day && !evDone(e, si)) setSantaPop(!0);
     }, [!!e]);
     /* 생일 버프 안내: 그날 처음 접속할 때 한 번 */
     H.useEffect(() => {
@@ -23647,6 +23647,7 @@ Error generating stack: ` +
     function goSanta(kind) {
       if (n !== "idle" && n !== "result") return Se("낚시가 끝난 뒤에 이동할 수 있어요");
       let k = kind ?? santaInfo().kind;
+      if (!evOpen(e, k)) return Se(`${EV_CONF[k].zone}은 Lv.${EV_LV}부터 갈 수 있어요`);
       Dt((o) => ((o.zone = EV_Z[k]), o));
       setSantaPop(!1);
       Se(`${EV_CONF[k].zone} 도착! 해금된 마을의 모든 물고기가 나와요`);
@@ -23990,6 +23991,8 @@ Error generating stack: ` +
     /* 사운드: 저장 값 변화로 레벨업·구매·미션 보상 소리 */
     let sndPrev = H.useRef(null),
       [lvPop, setLvPop] = H.useState(null),
+      /* Lv.5가 되면 "산타마을이 열렸어요!" 한 번. 레벨업 창이 닫힌 뒤에 뜸 (값 = 이벤트 종류) */
+      [evOpenPop, setEvOpenPop] = H.useState(null),
       [storyPop, setStoryPop] = H.useState(null) /* 스토리 보상 받은 뒤 팝업 */,
       [storyOkPop, setStoryOkPop] = H.useState(null) /* 스토리 조건을 채운 순간 뜨는 완료 알림 */,
       /* 수락 팝업에 띄울 스토리: 지금 레벨 차례, 다 했으면 아래 레벨에 남은 것 중 가장 낮은 것 */
@@ -24017,7 +24020,7 @@ Error generating stack: ` +
       if (!p) return;
       if (cur.lv > p.lv)
         (window.setTimeout(() => Snd("levelup"), Math.max(700, leapEnd.current - performance.now() + 450)),
-          window.setTimeout(() => setLvPop({ lv: cur.lv, from: p.lv, nonce: Date.now() }), Math.max(650, leapEnd.current - performance.now() + 400)));
+          window.setTimeout(() => { setLvPop({ lv: cur.lv, from: p.lv, nonce: Date.now() }); if (p.lv < EV_LV && cur.lv >= EV_LV) { let k = evKindsOn().find((x) => e.zone !== EV_Z[x]); if (k) setEvOpenPop(k); } }, Math.max(650, leapEnd.current - performance.now() + 400)));
       else if (cur.claimed > p.claimed || (cur.allClaimed && !p.allClaimed))
         Snd("reward");
       else if (cur.coins < p.coins) Snd("buy");
@@ -24956,6 +24959,11 @@ Error generating stack: ` +
         i("reel"),
         m("초록 칸에서 터치!"));
     }
+    /* 재도전 창은 2만 코인이 있을 때만. 모자라면 짧은 안내만 (2026-12-26) */
+    function askRetry(v) {
+      if (e.coins >= 20000) setRetryFish({ fish: v, special: Mr.current.special, combo: e.combo });
+      else Se(`아깝다! ${v.grade} 물고기였어요`);
+    }
     function Od(ev) {
       if (n === "boss") return rb(ev);
       if (n !== "reel") return;
@@ -24973,7 +24981,7 @@ Error generating stack: ` +
           vib([25, 30, 25]),
           window.setTimeout(() => Snd("escape"), 250),
           /* 스토리 보장으로 다음에 또 걸리는 물고기면 유료 재도전 창을 안 띄우고 알려 줌 */
-          v && (v.grade === "전설" || v.grade === "신화") && (storyPitySure(e, v) ? Se("괜찮아요! 다음에 던지면 또 걸려요") : setRetryFish({ fish: v, special: Mr.current.special, combo: e.combo })),
+          v && (v.grade === "전설" || v.grade === "신화") && (storyPitySure(e, v) ? Se("괜찮아요! 다음에 던지면 또 걸려요") : askRetry(v)),
           Vi(),
           i("idle"),
           Dt((Z) => ((Z.combo = 0), storyMissTick(Z), Z)));
@@ -24989,7 +24997,7 @@ Error generating stack: ` +
       if (v.id === "h16" && !K) {
         (Snd("escape"),
           bs("놓쳤어요!", "miss", "달려용은 Perfect로만 잡혀요"),
-          setRetryFish({ fish: v, special: Mr.current.special, combo: e.combo }),
+          askRetry(v),
           Vi(),
           i("idle"),
           Dt((Z) => ((Z.combo = 0), storyMissTick(Z), Z)));
@@ -26219,20 +26227,22 @@ Error generating stack: ` +
                         /* 둘째부터(마스터 미리보기 새해)는 첫 이벤트 원 바로 밑에 같은 모양으로 */
                         ...evKindsOn().map((k, ki) => {
                           let ec = EV_CONF[k],
-                            here = e.zone === EV_Z[k];
+                            here = e.zone === EV_Z[k],
+                            lock = !evOpen(e, k);
                           return r.jsxs("button", {
                             type: "button",
-                            "aria-label": here ? `${ec.zone} 이벤트` : `${ec.zone}로 가기`,
+                            "aria-label": here ? `${ec.zone} 이벤트` : lock ? `${ec.zone} (Lv.${EV_LV}부터)` : `${ec.zone}로 가기`,
                             /* 그 마을 밖: 바로 이동 / 안: 이벤트 창 */
                             onClick: () => (setTopMenu(!1), here ? setSantaPop(!0) : goSanta(k)),
                             className: "relative flex min-h-0 items-center justify-center rounded-full",
-                            style: { ...ln, width: 36, height: 36, ...(ki > 0 ? { position: "absolute", right: 0, top: ki * 60 } : {}), animation: e[ec.flag] ? "none" : "evBlink 1.1s ease-in-out infinite" },
+                            style: { ...ln, width: 36, height: 36, ...(ki > 0 ? { position: "absolute", right: 0, top: ki * 60 } : {}), animation: e[ec.flag] || lock ? "none" : "evBlink 1.1s ease-in-out infinite" },
                             children: [
-                              r.jsx("img", { src: ec.icon, alt: "", style: { width: 25, height: 25, objectFit: "contain", pointerEvents: "none" } }),
+                              r.jsx("img", { src: ec.icon, alt: "", style: { width: 25, height: 25, objectFit: "contain", pointerEvents: "none", ...(lock ? { opacity: 0.45, filter: "grayscale(1)" } : {}) } }),
+                              lock && r.jsx(LockMark, { style: { right: 0, bottom: 2 } }),
                               r.jsx("span", {
                                 className: "absolute left-1/2 rounded-full font-sans",
                                 style: { transform: "translateX(-50%)", top: 33, height: 15, display: "flex", alignItems: "center", paddingTop: 1, padding: "1px 6px 0", background: ec.th.main, color: "#fff", fontSize: 10, fontWeight: 900, lineHeight: 1, whiteSpace: "nowrap", pointerEvents: "none" },
-                                children: e[ec.flag] ? `${ec.tag} 완료` : here ? `${santaBoxes(e)}/${XMAS_GOAL}` /* 개수만, 이모지 없음 */ : `${ec.zone.replace("마을", "")} GO` /* 알약 짧게: 산타 GO */,
+                                children: e[ec.flag] ? `${ec.tag} 완료` : here ? `${santaBoxes(e)}/${XMAS_GOAL}` /* 개수만, 이모지 없음 */ : lock ? `Lv.${EV_LV}` : `${ec.zone.replace("마을", "")} GO` /* 알약 짧게: 산타 GO */,
                               }),
                             ],
                           }, "ev-" + k);
@@ -27916,7 +27926,40 @@ Error generating stack: ` +
               }),
             trapPop &&
               r.jsx(TrapPop, { s: e, update: Dt, say: Se, close: () => setTrapPop(!1), cap: ws, addExp: Yr, expOf: (M) => expGain(e, M), sellFn: sellMult() }),
+            evOpenPop &&
+              !lvPop &&
+              !l &&
+              !titlePop /* Lv.5 칭호 창과 겹치지 않게 */ &&
+              !retryFish &&
+              !(leap && !leap.out) &&
+              !(!e.storyIntro && introStory) &&
+              (n === "idle" || n === "result") &&
+              r.jsx("div", {
+                className: "fixed inset-0 flex items-center justify-center p-6 font-sans",
+                style: { zIndex: 41, background: "rgba(5,15,35,.5)" },
+                children: ((ec) =>
+                  r.jsxs("div", {
+                    role: "dialog",
+                    "aria-label": `${ec.zone} 열림`,
+                    className: "relative w-full animate-[pop_.35s_ease-out] rounded-[26px] text-center",
+                    style: { maxWidth: 290, padding: "20px 16px 16px", background: `linear-gradient(180deg, ${ec.th.bg1} 0%, ${ec.th.bg2} 100%)`, border: `3px solid ${ec.th.main}`, boxShadow: `inset 0 2px 0 rgba(255,255,255,.9), 0 0 0 2px ${ec.th.deep}, 0 10px 26px rgba(10,20,50,.45)` },
+                    children: [
+                      r.jsx("img", { src: ec.icon, alt: "", style: { width: 64, height: 64, objectFit: "contain", margin: "0 auto" } }),
+                      r.jsx("div", { className: "mt-1 font-black", style: { fontSize: 19, color: ec.th.title, wordBreak: "keep-all" }, children: `${ec.zone}이 열렸어요!` }),
+                      r.jsx("div", { className: "mt-1.5 text-[13px] font-bold", style: { color: "#475569", lineHeight: 1.45, wordBreak: "keep-all" }, children: `${ec.itemLong} ${XMAS_GOAL}개를 모으면 ${ec.frameName}을 받을 수 있어요` }),
+                      r.jsx("div", { className: "mt-1.5 text-[11px] font-bold text-slate-500", children: ec.period }),
+                      r.jsxs("div", {
+                        className: "mt-3.5 flex gap-2",
+                        children: [
+                          r.jsx("button", { type: "button", onClick: () => (Snd("tap"), setEvOpenPop(null)), className: "flex-1 rounded-2xl py-2.5 text-[14px] font-black", style: { background: "#fff", color: "#64748b", border: "1.5px solid #e2e8f0" }, children: "나중에" }),
+                          r.jsx("button", { type: "button", onClick: () => { let k = evOpenPop; Snd("tap"); setEvOpenPop(null); goSanta(k); }, className: "rounded-2xl py-2.5 text-[14px] font-black text-white", style: { flex: 1.6, background: `linear-gradient(180deg,${ec.th.rib1},${ec.th.main})`, boxShadow: `0 3px 0 ${ec.th.shadow}` }, children: `${ec.zone}로 가기` }),
+                        ],
+                      }),
+                    ],
+                  }))(EV_CONF[evOpenPop]),
+              }),
             santaPop &&
+              !(!e.storyIntro && introStory) &&
               r.jsx(SantaEvent, {
                 s: e,
                 update: Dt,
@@ -31002,6 +31045,12 @@ Error generating stack: ` +
   function evKindsOn() {
     return ["xmas", "ny"].filter((k) => santaInfo(k).on);
   }
+  /* 이벤트 마을은 Lv.5부터 (2026-12-26: 첫 화면에서 이벤트 창과 첫 스토리 창이 겹쳐서).
+     그 전에 이미 선물상자를 모았거나 프레임을 받았거나 그 마을에 서 있으면 그대로 열어 둠 */
+  const EV_LV = 5;
+  function evOpen(t, k) {
+    return !!t && ((t.lv ?? 1) >= EV_LV || t.zone === EV_Z[k] || santaBoxes(t, k) > 0 || !!t[EV_CONF[k].flag]);
+  }
   /* 지금(또는 다음) 이벤트의 이름·그림·프레임 */
   function evConf() {
     return EV_CONF[santaInfo().kind];
@@ -33123,7 +33172,7 @@ Error generating stack: ` +
                   };
                 return [
                   /* 낚시미끼 + 지금 열려 있는 이벤트 미끼(어느 마을에서든 보임, 이벤트가 끝나면 사라짐). 지금 마을에서 쓰는 미끼가 맨 위 */
-                  ...[1, ...evKindsOn().map((k) => EV_Z[k])].sort((a, b) => (b === baitKey(t.zone)) - (a === baitKey(t.zone))).map(renderBaitCard),
+                  ...[1, ...evKindsOn().filter((k) => evOpen(t, k)).map((k) => EV_Z[k])].sort((a, b) => (b === baitKey(t.zone)) - (a === baitKey(t.zone))).map(renderBaitCard),
                 ];
               })(),
               /* 상점 무료 미끼는 뺌: 출석 미션(초보 미끼 +5)와 겹침 */
@@ -34586,7 +34635,7 @@ Error generating stack: ` +
     return 0;
   }
   /* 튜토리얼 순서대로 기능 열기 (2026-12-23): 값 = 그 기능이 열리는 스토리. 잠겨 있으면 안내 글, 열렸으면 null.
-     story.tut 이 있고 story.free 가 없는 저장(새로 시작한 사람)만 잠김. 낚시터·채팅·우편함·설정·이벤트 마을은 안 잠금 */
+     story.tut 이 있고 story.free 가 없는 저장(새로 시작한 사람)만 잠김. 낚시터·채팅·우편함·설정은 안 잠금. 이벤트 마을은 Lv.5부터(evOpen) */
   const FEAT_AT = { dex: "2-n1", pet: "2-n4", aquarium: "2-n4", shop: "2-n2", gear: "3-1", boss: "3-n3", coordi: "4-n1", quest: "4-n5", rank: "4-n6" };
   function featLock(v, k) {
     if (!v?.story?.tut || v.story.free) return null;
