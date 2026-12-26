@@ -23269,7 +23269,10 @@ Error generating stack: ` +
       [o, c] = H.useState("bait") /* 상점 첫 탭 = 미끼 */,
       [u, d] = H.useState("angry"),
       [bossFlash, setBossFlash] = H.useState(null),
-      [titlePop, setTitlePop] = H.useState(null),
+      /* 칭호·프레임 창은 여러 개면 줄을 세워 하나씩 (닫으면 다음 것) */
+      [titleQ, setTitleQ] = H.useState([]),
+      titlePop = titleQ[0] ?? null,
+      setTitlePop = (x) => setTitleQ((q) => (x ? [...q, x] : q.slice(1))),
       [baitAsk, setBaitAsk] = H.useState(!1),
       [guestAsk, setGuestAsk] = H.useState(!1),
       [retryFish, setRetryFish] = H.useState(null),
@@ -24003,11 +24006,6 @@ Error generating stack: ` +
         return null;
       })() : null;
     H.useEffect(() => {
-      if (!lvPop) return;
-      let v = window.setTimeout(() => setLvPop(null), 3200);
-      return () => window.clearTimeout(v);
-    }, [lvPop]);
-    H.useEffect(() => {
       if (!e) return;
       let p = sndPrev.current,
         cur = {
@@ -24020,7 +24018,7 @@ Error generating stack: ` +
       if (!p) return;
       if (cur.lv > p.lv)
         (window.setTimeout(() => Snd("levelup"), Math.max(700, leapEnd.current - performance.now() + 450)),
-          window.setTimeout(() => { setLvPop({ lv: cur.lv, from: p.lv, nonce: Date.now() }); if (p.lv < EV_LV && cur.lv >= EV_LV) { let k = evKindsOn().find((x) => e.zone !== EV_Z[x]); if (k) setEvOpenPop(k); } }, Math.max(650, leapEnd.current - performance.now() + 400)));
+          window.setTimeout(() => { setLvPop((o) => ({ lv: cur.lv, from: o?.from ?? p.lv, nonce: Date.now() })); if (p.lv < EV_LV && cur.lv >= EV_LV) { let k = evKindsOn().find((x) => !evOpen({ ...e, lv: p.lv }, x)) /* 이미 갈 수 있던 사람에게는 안 띄움 */; if (k) setEvOpenPop(k); } }, Math.max(650, leapEnd.current - performance.now() + 400)));
       else if (cur.claimed > p.claimed || (cur.allClaimed && !p.allClaimed))
         Snd("reward");
       else if (cur.coins < p.coins) Snd("buy");
@@ -24391,6 +24389,27 @@ Error generating stack: ` +
       resCardBox = H.useRef(null),
       /* 물고기 튀어 오르기 연출: 끝날 때까지 결과 카드는 자리만 잡고 안 보임 */
       [leap, setLeap] = H.useState(null),
+      /* 저절로 뜨는 창은 한 번에 하나씩 (2026-12-26): 지금 뜬 창을 닫아야 다음 창이 뜸. 순서는 아래 목록 순서.
+         내가 연 창(상점·스토리·통발·보스 고르기·미끼 사기·보물상자)이나 재도전 창이 떠 있으면 닫을 때까지 기다림.
+         새 창을 만들면 여기에도 한 줄 넣고, 그릴 때 popNow === "이름" 으로 확인 */
+      popShown = H.useRef(null),
+      popNow = (() => {
+        if (!e) return null;
+        let calm = n === "idle" || n === "result",
+          busy = l || trapPop || bossPick || baitAsk || chestGame || (retryFish && n === "idle") || (!e.onboarded && !window.FOnline?.profile),
+          list = [
+            ["story", storyPop],
+            ["intro", !busy && !e.storyIntro && introStory],
+            ["lv", !busy && lvPop],
+            ["title", !busy && calm && titlePop],
+            ["gift", !busy && calm && giftPop],
+            ["ev", !busy && calm && !(leap && !leap.out) && evOpenPop],
+            ["santa", !busy && santaPop],
+            ["bday", !busy && bdayPop],
+            ["guest", !busy && calm && guestAsk],
+          ].filter((x) => x[1]).map((x) => x[0]);
+        return (popShown.current = list.includes(popShown.current) ? popShown.current : (list[0] ?? null));
+      })(),
       leapEnd = H.useRef(0),
       leapUsed = H.useRef(!1),
       leapFree = H.useRef(null) /* 물고기가 카드에 닿은 순간의 찌 자리: 거기서 마저 흐려진 뒤 낚싯대 끝에 다시 나타남 */,
@@ -24411,6 +24430,12 @@ Error generating stack: ` +
         ms && window.setTimeout(() => Snd("splash"), 40);
         return ms;
       };
+    /* 레벨업 창은 화면에 보인 때부터 3.2초 뒤 저절로 닫힘 */
+    H.useEffect(() => {
+      if (!lvPop || popNow !== "lv") return;
+      let v = window.setTimeout(() => setLvPop(null), 3200);
+      return () => window.clearTimeout(v);
+    }, [lvPop, popNow]);
     H.useEffect(() => {
       n !== "result" && setLeap(null);
       n === "casting" && pull.current.an?.cancel();
@@ -27842,8 +27867,7 @@ Error generating stack: ` +
                 }),
               }),
             /* 산타 선물상자 획득 팝업 */
-            giftPop &&
-              (n === "idle" || n === "result") &&
+            popNow === "gift" &&
               r.jsx("div", {
                 className: "fixed inset-0 flex items-center justify-center p-6 font-sans",
                 style: { zIndex: 41, background: "rgba(5,15,35,.5)" },
@@ -27926,14 +27950,7 @@ Error generating stack: ` +
               }),
             trapPop &&
               r.jsx(TrapPop, { s: e, update: Dt, say: Se, close: () => setTrapPop(!1), cap: ws, addExp: Yr, expOf: (M) => expGain(e, M), sellFn: sellMult() }),
-            evOpenPop &&
-              !lvPop &&
-              !l &&
-              !titlePop /* Lv.5 칭호 창과 겹치지 않게 */ &&
-              !retryFish &&
-              !(leap && !leap.out) &&
-              !(!e.storyIntro && introStory) &&
-              (n === "idle" || n === "result") &&
+            popNow === "ev" &&
               r.jsx("div", {
                 className: "fixed inset-0 flex items-center justify-center p-6 font-sans",
                 style: { zIndex: 41, background: "rgba(5,15,35,.5)" },
@@ -27958,8 +27975,7 @@ Error generating stack: ` +
                     ],
                   }))(EV_CONF[evOpenPop]),
               }),
-            santaPop &&
-              !(!e.storyIntro && introStory) &&
+            popNow === "santa" &&
               r.jsx(SantaEvent, {
                 s: e,
                 update: Dt,
@@ -27971,7 +27987,7 @@ Error generating stack: ` +
                 },
                 go: goSanta,
               }),
-            bdayPop &&
+            popNow === "bday" &&
               r.jsx("div", {
                 className: "fixed inset-0 flex items-center justify-center p-6 font-sans",
                 style: { zIndex: 41, background: "rgba(5,15,35,.5)" },
@@ -28010,8 +28026,7 @@ Error generating stack: ` +
                   ],
                 }),
               }),
-            titlePop &&
-              (n === "idle" || n === "result") &&
+            popNow === "title" &&
               r.jsx("div", {
                 className: "fixed inset-0 flex items-center justify-center p-6 font-sans",
                 style: { zIndex: 40, background: "rgba(5,15,35,.5)" },
@@ -28090,7 +28105,7 @@ Error generating stack: ` +
                   ],
                 }),
               }),
-            guestAsk &&
+            popNow === "guest" &&
               r.jsx("div", {
                 className:
                   "fixed inset-0 flex items-center justify-center bg-black/45 p-5 font-sans",
@@ -28223,7 +28238,7 @@ Error generating stack: ` +
               }),
             /* 스토리 수락 팝업 (2026-12-23): 새 유저는 등대지기 할아버지의 첫 스토리, 기존 유저는 지금 진행할 스토리를
                그 마을 사람이 건넴. 바깥을 눌러도 안 닫히고 버튼으로만 닫힘. 한 번 수락하면 storyIntro=1 */
-            e && !e.storyIntro && introStory &&
+            popNow === "intro" &&
               r.jsx("div", {
                 style: { position: "fixed", inset: 0, zIndex: 9000, background: "rgba(8,12,35,.6)", display: "flex", alignItems: "center", justifyContent: "center" },
                 children: r.jsxs("div", {
@@ -28264,7 +28279,7 @@ Error generating stack: ` +
                   ],
                 }),
               }),
-            storyPop &&
+            popNow === "story" &&
               r.jsx("div", {
                 className: "absolute inset-0 flex items-center justify-center",
                 /* 스토리 창(창 z 20)보다 위, 화면 전체를 어둡게 */
@@ -28291,7 +28306,7 @@ Error generating stack: ` +
                   ],
                 }),
               }),
-            lvPop &&
+            popNow === "lv" &&
               r.jsx(
                 "button",
                 {
