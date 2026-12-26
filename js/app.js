@@ -15693,9 +15693,12 @@ Error generating stack: ` +
     ERA_ICON = ["🌅", "☀️", "🌙"] /* 배경 그림의 하늘과 같음: 노을 · 낮 · 밤 */,
     ERA_MS = 600000 /* 10분마다 다음 시간대. 모두에게 같은 시각에 바뀜 */,
     eraNow = () => Math.floor(Date.now() / ERA_MS) % 3,
+    /* 지금 화면에 보이는 시간대. 낚시 중에 시간이 바뀌면 낚시가 끝나고 배경이 돌 때까지 앞 시간대 그대로 → 물고기도 보이는 배경을 따름 */
+    eraSeen = { v: null },
+    eraShown = () => eraSeen.v ?? eraNow(),
     /* 지금 시간대 물고기만 낚임 (빅뱅어는 늘). 세 시간대 모두 일반~전설이 다 있어 등급 확률·코인·경험치는 그대로.
        스토리·일일 미션에서 찾는 물고기와 통발은 시간대와 상관없음 */
-    eraOn = (id) => !(FISH_ERA[id] < 3) || FISH_ERA[id] === eraNow(),
+    eraOn = (id) => !(FISH_ERA[id] < 3) || FISH_ERA[id] === eraShown(),
     SOON_ZONE = {
       id: 11,
       name: "천국마을",
@@ -23283,6 +23286,7 @@ Error generating stack: ` +
       [g, S] = H.useState(!1),
       [k, j] = H.useState(0),
       [h, f] = H.useState(3000),
+      nowN = H.useRef(n),
       m = (v, M = 3000) => {
         (p(v), S(!0), f(M), j((O) => O + 1));
       },
@@ -23898,6 +23902,7 @@ Error generating stack: ` +
       stHintI = H.useRef(0),
       stSaveRef = H.useRef(null);
     hasPetRef.current = !!e?.activePet;
+    nowN.current = n;
     stSaveRef.current = e;
     /* 스토리 진행이 바뀌면(미션 물고기·카운트 미션 갱신, 보상 생김) 다음 대사로 바로 알려 줌 (2026-12-23).
        결과 카드가 떠 있으면 말풍선이 숨으니, 대기 상태로 돌아오면 0.6초 뒤 먼저 보여 줌 */
@@ -25565,7 +25570,15 @@ Error generating stack: ` +
                 "absolute inset-0 h-full w-full object-cover object-bottom saturate-[0.8] brightness-[1.03]",
               style: void 0,
             }),
-            e.zone === 12 && r.jsx(EraBgFade, {}, "era-bg"),
+            e.zone === 12 && r.jsx(EraWipe, {
+              hold: n !== "idle" || !!popNow || !!(l || trapPop || bossPick || baitAsk || chestGame || retryFish),
+              /* 다 돌면 한마디: 펫이 있으면 플래티가, 없으면 캐릭터가 */
+              onDone: (era) => {
+                if (nowN.current !== "idle") return;
+                let line = (Hr ? ["과거로 돌아왔나 봐, 뻐끔!", "뻐끔! 현재로 왔어!", "뻐끔뻐끔! 미래다!"] : ["어라? 과거로 돌아왔다!", "어? 현재다!", "우와, 미래다!"])[era];
+                (xs.current = line), m(line, 3000);
+              },
+            }, "era-bg"),
             r.jsx("div", {
               "aria-hidden": !0,
               className: "pointer-events-none absolute inset-0",
@@ -25577,6 +25590,7 @@ Error generating stack: ` +
                 zd && PT_SRC[zd.scene] && r.jsx(AmbScene, { item: zd, night: e.zone >= 3 && !isEvZ(e.zone), dark: DARK_SKY.includes(e.zone), part: "light" }),
               ],
             }),
+            e.zone === 12 && r.jsx(EraHand, {}, "era-hand"),
             n === "boss" &&
               r.jsx("div", {
                 "aria-hidden": !0,
@@ -28624,7 +28638,6 @@ Error generating stack: ` +
         @keyframes bobDip { 0%,100%{transform:translateY(0)} 35%{transform:translateY(7px)} 60%{transform:translateY(1px)} 82%{transform:translateY(8px)} }
         @keyframes ripplePulse { 0%{transform:translateX(-50%) scale(.72);opacity:.9} 100%{transform:translateX(-50%) scale(1.25);opacity:0} }
         @keyframes evBlink { 0%,100%{opacity:1} 50%{opacity:.5} }
-        @keyframes eraFade { from{opacity:0} to{opacity:1} }
         @keyframes santaBlink { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.55;transform:scale(1.1)} }
         @keyframes hotPulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.22;transform:scale(.97)} }
         @keyframes reelPopBoss { 0%{transform:translateY(8px) scale(.7);opacity:0} 25%{transform:translateY(0) scale(1.1);opacity:1} 45%{transform:translateY(-3px) scale(1);opacity:1} 70%{transform:translateY(-3px) scale(1);opacity:1} 100%{transform:translateY(-8px) scale(1);opacity:0} }
@@ -31114,7 +31127,13 @@ Error generating stack: ` +
   const ERA_TAG = ["#b45309", "#047857", "#6d28d9"];
   /* 마을 이름 앞 위치 핀 자리: 시간마을에서는 지금 시간대 이모지 (노을·낮·밤). 줄이 늘지 않아 핫타임·채팅과 안 겹침 */
   function EraIcon() {
-    let { era } = useEra();
+    useEra();
+    let [, tick] = H.useState(0), era = eraShown();
+    H.useEffect(() => {
+      let go = () => tick((n) => n + 1);
+      window.addEventListener("eraseen", go);
+      return () => window.removeEventListener("eraseen", go);
+    }, []);
     return r.jsx("span", { role: "img", "aria-label": `지금은 ${ERA_NAME[era]}`, style: { width: 16, fontSize: 15, lineHeight: 1, textAlign: "center", flexShrink: 0 }, children: ERA_ICON[era] });
   }
   /* 낚시터 목록의 시간마을 설명: 지금 시간대와 남은 시간 */
@@ -31122,23 +31141,110 @@ Error generating stack: ` +
     let { era, left } = useEra();
     return `${ERA_ICON[era]} 지금은 ${ERA_NAME[era]} · ${left}분 뒤 ${ERA_NAME[(era + 1) % 3]}`;
   }
-  /* 시간대가 바뀌면 새 배경이 1.2초 동안 서서히 덮음 (다른 효과 없음). 다음 배경은 2분 전부터 미리 받아 둠 */
-  function EraBgFade() {
+  /* 시간대가 바뀌면 시곗바늘이 캐릭터 뒤에서 한 바퀴 돌며 새 배경을 연다 (2026-12-26).
+     12칸을 째깍째깍 끊어 돌고(1.8초), 과거로 돌아갈 때만 반대로 감긴다(1.1초). 다 돌면 "댕".
+     hold(낚시 중·창이 떠 있음)면 기다렸다가 돈다. 다음 배경은 2분 전부터 미리 받아 둠.
+     화면 섞기가 걸린 배경 묶음 안이라 CSS 애니메이션 대신 clip-path 를 직접 바꾼다 (움직이는 층이 따로 생기지 않게) */
+  const ERA_CX = 0.282, ERA_CY = 0.65 /* 바늘 축: 화면 가로·세로 비율 (캐릭터 몸 가운데) */,
+    ERA_STEP = 150, ERA_BACK = 1100,
+    eraHand = { el: null };
+  function eraClip(box, a, back) {
+    let w = box.clientWidth, h = box.clientHeight, cx = w * ERA_CX, cy = h * ERA_CY, far = 2 * (w + h),
+      pts = [`${cx}px ${cy}px`], cuts = Math.max(1, Math.ceil(a / 60));
+    for (let i = 0; i <= cuts; i++) {
+      let t = (((back ? -1 : 1) * a * i) / cuts) * (Math.PI / 180);
+      pts.push(`${(cx + far * Math.sin(t)).toFixed(1)}px ${(cy - far * Math.cos(t)).toFixed(1)}px`);
+    }
+    return `polygon(${pts.join(",")})`;
+  }
+  function EraWipe({ hold, onDone }) {
     let { era, left } = useEra(),
-      last = H.useRef([era, era]);
-    if (last.current[1] !== era) last.current = [last.current[1], era];
+      [seen, setSeen] = H.useState(eraNow),
+      [to, setTo] = H.useState(null),
+      box = H.useRef(null),
+      done = H.useRef(null);
+    done.current = onDone;
+    H.useEffect(() => {
+      eraSeen.v = seen;
+      return () => { eraSeen.v = null; };
+    }, []);
     H.useEffect(() => {
       if (left <= 2) new Image().src = bgTime[(era + 1) % 3];
     }, [era, left]);
-    let [was, now] = last.current;
-    return (was === now ? [now] : [was, now]).map((k) =>
-      r.jsx("img", {
-        src: bgTime[k],
-        alt: "",
-        className: "absolute inset-0 h-full w-full object-cover object-bottom saturate-[0.8] brightness-[1.03]",
-        style: k !== was ? { animation: "eraFade 1.2s ease-out" } : void 0,
+    H.useEffect(() => {
+      if (to !== null || era === seen || hold || document.hidden) return;
+      let on = !0, im = new Image(), go = () => on && setTo(era);
+      im.src = bgTime[era];
+      im.decode().then(go, go);
+      return () => { on = !1; };
+    }, [era, seen, to, hold]);
+    H.useLayoutEffect(() => {
+      if (to === null) return;
+      let el = box.current, hand = eraHand.el, back = to < seen, all = back ? ERA_BACK : ERA_STEP * 12,
+        t0 = 0, last = 0, raf = 0;
+      eraSeen.v = to;
+      window.dispatchEvent(new Event("eraseen"));
+      el.style.clipPath = eraClip(el, 0, back);
+      let turn = (a) => { if (hand) hand.style.transform = `translateY(3.57%) rotate(${back ? -a : a}deg)`; };
+      turn(0);
+      let frame = (now) => {
+        t0 = t0 || now;
+        let t = now - t0;
+        if (t >= all) {
+          el.style.clipPath = "";
+          turn(0);
+          if (hand) hand.style.opacity = "0";
+          Snd("eraDong");
+          setSeen(to);
+          setTo(null);
+          done.current?.(to);
+          return;
+        }
+        let a, step;
+        if (back) (a = 360 * (t / all) ** 2), (step = Math.floor(16 * (t / all) ** 2));
+        else {
+          /* 칸마다 앞 절반에 움직이고(끝에서 살짝 지나쳤다 돌아옴) 뒤 절반은 멈춤 */
+          step = Math.floor(t / ERA_STEP);
+          let u = Math.min(1, (t / ERA_STEP - step) * 2) - 1;
+          a = Math.min(360, 30 * (step + 1 + 2.9 * u ** 3 + 1.9 * u * u));
+        }
+        if (step + 1 > last) (last = step + 1), Snd(step % 2 ? "eraTock" : "eraTick");
+        el.style.clipPath = a >= 360 ? "" : eraClip(el, a, back);
+        turn(a);
+        if (hand) hand.style.opacity = String(Math.min(1, t / 120));
+        raf = window.requestAnimationFrame(frame);
+      };
+      raf = window.requestAnimationFrame(frame);
+      return () => {
+        window.cancelAnimationFrame(raf);
+        if (hand) hand.style.opacity = "0";
+      };
+    }, [to]);
+    return (to === null ? [seen] : [seen, to]).map((k) =>
+      r.jsx("div", {
+        ref: k === to ? box : void 0,
+        className: "absolute inset-0",
+        children: r.jsx("img", {
+          src: bgTime[k],
+          alt: "",
+          className: "absolute inset-0 h-full w-full object-cover object-bottom saturate-[0.8] brightness-[1.03]",
+        }),
       }, k),
     );
+  }
+  /* 도는 시곗바늘: 배경 묶음 바로 위, 캐릭터·펫·버튼 뒤. 움직이는 건 EraWipe 가 맡음 */
+  function EraHand() {
+    return r.jsx("img", {
+      ref: (el) => { eraHand.el = el; },
+      src: "assets/time-hand.webp",
+      alt: "",
+      "aria-hidden": !0,
+      className: "pointer-events-none absolute",
+      style: {
+        width: "12.4%", maxWidth: "none", aspectRatio: "240 / 1400", left: `${ERA_CX * 100 - 6.2}%`, bottom: `${(1 - ERA_CY) * 100}%`,
+        transformOrigin: "50% 96.43%", transform: "translateY(3.57%)", opacity: 0, zIndex: 0,
+      },
+    });
   }
   function zoneInfo(z) {
     return isEvZ(z) ? evZoneOf(evKindAt(z)) : (os.find((v) => v.id === z) ?? os[0]);

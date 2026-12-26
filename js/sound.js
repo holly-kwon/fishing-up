@@ -272,6 +272,21 @@
       tone(o, 920, t, 0.045, "triangle", 0.13, 760, 0.001);
       noise(o, t, 0.014, "bandpass", 2400, null, 0.04, 3.5);
     },
+    // 시간마을 시곗바늘: 째 · 깍 · 다 돌면 댕
+    eraTick: function (o, t) {
+      tone(o, 2300, t, 0.035, "sine", 0.16, null, 0.001);
+      noise(o, t, 0.012, "bandpass", 3800, null, 0.08, 3);
+    },
+    eraTock: function (o, t) {
+      tone(o, 1750, t, 0.04, "sine", 0.16, null, 0.001);
+      noise(o, t, 0.012, "bandpass", 3000, null, 0.08, 3);
+    },
+    eraDong: function (o, t) {
+      tone(o, 261.6, t, 1.5, "sine", 0.12, null, 0.004);
+      tone(o, 523.3, t, 1.3, "sine", 0.2, null, 0.004);
+      tone(o, 622.5, t, 0.9, "sine", 0.06, null, 0.004);
+      tone(o, 1046.5, t, 0.6, "sine", 0.06, null, 0.004);
+    },
     tickLast: function (o, t) {
       tone(o, 1240, t, 0.065, "triangle", 0.18, 1060, 0.001);
       noise(o, t, 0.018, "bandpass", 2900, null, 0.06, 3.5);
