@@ -15623,7 +15623,7 @@ Error generating stack: ` +
     HEAVEN_OPEN = !0,
     /* 시간마을 정식 오픈 스위치 (2026-12-26). false = 마스터 미리보기만, 다른 사람은 그대로.
        true 로 바꾸면 한꺼번에 열림: 만렙 60, 시간마을 기록, 12장 스토리, 칭호, 천국 도감 속도. HEAVEN_OPEN 이 켜져 있어야 함.
-       열 때 같이 할 일: supabase 랭킹 SQL(만렙 60 · 520종 · 바퀴 경험치 gr(59)), 라이브와 앱을 같은 날, assets/story/jjaekkak.webp */
+       열 때 같이 할 일: supabase 랭킹 SQL(만렙 60 · 520종 · 바퀴 경험치 gr(59)), 라이브와 앱을 같은 날 */
     TIME_OPEN = !1,
     MAX_LV = TIME_OPEN ? 60 : HEAVEN_OPEN ? 55 : 50,
     TIME_ZONE = {
@@ -28304,6 +28304,7 @@ Error generating stack: ` +
                   onClick: (ev) => ev.stopPropagation(),
                   style: { width: 276, padding: "30px 16px 16px", borderRadius: 24, background: "linear-gradient(180deg,#fffaf0 0%,#f3e6cc 100%)", border: "2.5px solid #e8c88a", boxShadow: "0 0 0 1px rgba(120,80,20,.3), 0 10px 24px rgba(0,0,0,.45)" },
                   children: [
+                    npFace(storyPop.s, 42, { left: "calc(50% + 24px)", top: -10 }),
                     r.jsx("div", { style: { position: "absolute", top: -38, left: "50%", transform: "translateX(-50%)", width: 76, height: 76, borderRadius: 999, overflow: "hidden", background: "#fff7e6", border: "2.5px solid #e8c88a" }, children:
                       r.jsx("img", { src: `assets/story/${STORY_NPC[storyPop.s.ch - 1]}.webp`, alt: "", style: { position: "absolute", left: 0, top: 0, width: "100%", height: "100%", objectFit: "cover" } }),
                     }),
@@ -32291,6 +32292,8 @@ Error generating stack: ` +
       { id: "frame_hell", name: "불꽃 링", cond: "지옥마을 신화 지옥돔 낚기", ok: adm || (t?.dex ?? []).includes("d50"), prog: [(t?.dex ?? []).includes("d50") ? 1 : 0, 1] },
       /* 천국마을 프레임: 마을을 열기 전에는 마스터 목록에만 잠긴 채로 보임 */
       ...(isAdmin() || HEAVEN_OPEN ? [{ id: "frame_heaven", name: "천국의 문", cond: "천국마을 신화 천상어 낚기", ok: adm || (t?.dex ?? []).includes("x50"), prog: [(t?.dex ?? []).includes("x50") ? 1 : 0, 1] }] : []),
+      /* 시간마을 프레임: 마을을 열기 전에는 마스터 목록에만 보임 */
+      ...(isAdmin() || TIME_OPEN ? [{ id: "frame_time", name: "시계판", cond: "시간마을 신화 빅뱅어 낚기", ok: adm || (t?.dex ?? []).includes("m50"), prog: [(t?.dex ?? []).includes("m50") ? 1 : 0, 1] }] : []),
       { id: "frame_crown", name: "랭킹 왕관", cond: "주간 보스 1위 · 매주 월 9시 우편 지급", ok: adm || (!!t?.rankCrown && t?.rankCrownWeek === currentRankWeek()) },
       (() => {
         let x = santaInfo("xmas"),
@@ -32379,6 +32382,7 @@ Error generating stack: ` +
     frame_jewel: { src: "assets/frame/frame_jewel.webp", cx: 50, cy: 50, scale: 1.42, glow: "drop-shadow(0 1px 2px rgba(0,0,0,.28))" },
     frame_hell: { src: "assets/frame/frame_hell.webp", cx: 50, cy: 50, scale: 1.422, glow: "drop-shadow(0 1px 2px rgba(0,0,0,.28))" },
     frame_heaven: { src: "assets/frame/frame_heaven.webp", cx: 50, cy: 50.7, scale: 1.422, glow: "drop-shadow(0 1px 2px rgba(0,0,0,.28))" },
+    frame_time: { src: "assets/frame/frame_time.webp", cx: 50, cy: 50.9, scale: 1.422, glow: "drop-shadow(0 1px 2px rgba(0,0,0,.28))" },
     frame_crown: { src: "assets/frame/frame_crown_v2.webp", cx: 49.9, cy: 50.48, scale: 1.415, glow: "drop-shadow(0 1px 2px rgba(0,0,0,.28))" },
     frame_ny: { src: "assets/frame/frame_ny.webp", cx: 49.9, cy: 48.54, scale: 1.422, glow: "drop-shadow(0 1px 2px rgba(0,0,0,.28))" },
     frame_xmas: { src: "assets/frame/frame_xmas.webp?v=117", cx: 49.9, cy: 50.87, scale: 1.422, glow: "drop-shadow(0 1px 2px rgba(0,0,0,.28))" },
@@ -34497,11 +34501,11 @@ Error generating stack: ` +
       {"lv": 56, "i": 3, "id": "t3", "ch": 12, "c": "티라노래미 1마리", "d": {"t": "fcnt", "f": ["티라노래미"], "n": 1}, "l": "\"앞발이 짧아서 낚싯줄을 못 끊어. 다행이지?\""},
       {"lv": 56, "i": 4, "id": "t4", "ch": 12, "c": "통발 수확 3번", "d": {"t": "tr", "n": 3, "s": 1}, "l": "\"통발은 기다릴 줄 알아. 나는 그게 제일 어렵더라.\""},
       {"lv": 56, "i": 5, "id": "t5", "ch": 12, "c": "해시계 가오리 100cm 이상", "d": {"t": "fcm", "f": ["해시계 가오리"], "n": 100}, "l": "\"큰 해시계일수록 시간이 잘 맞아. 흐린 날만 빼고.\""},
-      {"lv": 56, "i": 6, "id": "t6", "ch": 12, "c": "💬 겁 많은 소년과 이야기하기", "d": {"t": "say", "n": 1}, "l": "\"저기 등대 앞에 꼬마가 있어. \"어두운 바다가 무서워요. 불을 어떻게 켜요?\"래.\""},
-      {"lv": 56, "i": 7, "id": "t7", "ch": 12, "c": "물고기 4번 놓치기", "d": {"t": "miss", "n": 4}, "l": "\"꼬마가 웃었어. \"어른도 놓치네요?\"래. 조금 덜 무서워 보여.\""},
+      {"lv": 56, "i": 6, "id": "t6", "ch": 12, "np": "deungi", "c": "💬 겁 많은 소년과 이야기하기", "d": {"t": "say", "n": 1}, "l": "\"저기 등대 앞에 꼬마가 있어. \"어두운 바다가 무서워요. 불을 어떻게 켜요?\"래.\""},
+      {"lv": 56, "i": 7, "id": "t7", "ch": 12, "np": "deungi", "c": "물고기 4번 놓치기", "d": {"t": "miss", "n": 4}, "l": "\"꼬마가 웃었어. \"어른도 놓치네요?\"래. 조금 덜 무서워 보여.\""},
       {"lv": 56, "i": 8, "id": "t8", "ch": 12, "c": "시간마을 잡동사니 3개 낚기", "d": {"t": "junk", "n": 3, "cap": 15}, "l": "\"등대에 불을 켜려면 심지랑 기름통이 필요해. 바다에 있을 거야!\""},
       {"lv": 56, "i": 9, "id": "t9", "ch": 12, "c": "공룡갑옷 철갑상어 (전설)", "d": {"t": "fcnt", "f": ["공룡갑옷 철갑상어"], "n": 1}, "l": "\"저 녀석이 등대 앞을 막고 있었어. 이제 배가 지나갈 수 있어!\""},
-      {"lv": 56, "i": 10, "id": "t10", "ch": 12, "c": "물고기 30마리", "d": {"t": "catch", "n": 30}, "l": "\"불이 켜졌다! 꼬마가 그러는데 커서 등대지기가 될 거래. 어디서 들어 본 얘긴데?\""},
+      {"lv": 56, "i": 10, "id": "t10", "ch": 12, "np": "deungi", "c": "물고기 30마리", "d": {"t": "catch", "n": 30}, "l": "\"불이 켜졌다! 꼬마가 그러는데 커서 등대지기가 될 거래. 어디서 들어 본 얘긴데?\""},
       {"lv": 57, "i": 1, "id": "t1", "ch": 12, "c": "💬 어제와 똑같은 오늘 맞이하기", "d": {"t": "say", "n": 1}, "l": "\"헉, 헉… 안 늦었지? 어, 나 이 말 어제도 했나?\""},
       {"lv": 57, "i": 2, "id": "t2", "ch": 12, "c": "반복어 1마리", "d": {"t": "fcnt", "f": ["반복어"], "n": 1}, "l": "\"반복어다! 반복어다! …어라, 내가 두 번 말했어?\""},
       {"lv": 57, "i": 3, "id": "t3", "ch": 12, "c": "물고기 30마리", "d": {"t": "catch", "n": 30}, "l": "\"오늘이 또 오늘이야. 낚시는 매일 해도 좋지만.\""},
@@ -34550,6 +34554,8 @@ Error generating stack: ` +
     return !!last && (v?.story?.done ?? []).includes(storyKey(last));
   }
   const zoneBg = (z) => `assets/bg-${["chobo", "jaeyong", "hayoung", "yeri", "space", "ghost", "toy", "food", "jewel", "hell", "heaven", "time-now"][z - 1] ?? "chobo"}.webp`,
+    /* 스토리에 같이 나오는 사람(np): 마을 사람 얼굴 옆에 작은 얼굴로 */
+    npFace = (s, size, pos) => s?.np && r.jsx("img", { src: `assets/story/${s.np}.webp`, alt: "겁 많은 소년", style: { position: "absolute", zIndex: 2, width: size, height: size, maxWidth: "none", borderRadius: 999, objectFit: "cover", background: "#fff7e6", border: "2px solid #e8c88a", ...pos } }),
     STORY_NPC = ["lighthouse", "yeoul", "starpost", "captain", "luna", "kkambak", "toto", "chef", "banjjak", "yeomra", "mongsil", "jjaekkak"],
     STORY_WHO = ["등대지기 할아버지", "여울", "별배달부", "고래수염 선장", "루나", "깜빡이", "토토 아저씨", "냄비 셰프", "반짝 할머니", "염라대왕", "몽실이", "째깍이"],
     STORY_SHARE = { 2: [0.4, 0.6], 3: [0.25, 0.3, 0.45], 4: [0.15, 0.2, 0.25, 0.4] },
@@ -35250,8 +35256,9 @@ Error generating stack: ` +
           children: [
             r.jsxs("div", {
               className: "flex shrink-0 flex-col items-center",
-              style: { width: 64 },
+              style: { width: 64, position: "relative" },
               children: [
+                npFace(lineS, 30, { right: -7, top: 24 }),
                 /* 얼굴: 원 배경 위에 그림을 자르지 않고 올림 (몸이 원에 잘리지 않게) */
                 r.jsx("div", { style: { position: "relative", width: 60, height: 60, borderRadius: 999, overflow: "hidden", background: "#fff7e6", border: "2px solid #e8c88a" }, children:
                   /* 원 모양으로 자름: 그림은 얼굴이 가운데 오게 잘라 둠(assets/story) */
@@ -35282,7 +35289,7 @@ Error generating stack: ` +
         !TIME_OPEN && isAdmin() && r.jsxs("details", { className: "rounded-2xl bg-white", style: { padding: "10px 12px", border: "1px solid #eadfc8" }, children: [
           r.jsx("summary", { style: { fontWeight: 900, fontSize: 13, color: "#6b5a3c", cursor: "pointer" }, children: `👀 ${TM_CH.n}장 ${TM_CH.zone} 「${TM_CH.title}」 미리보기` }),
           r.jsxs("div", { className: "flex items-center gap-2", style: { marginTop: 10, fontSize: 13, fontWeight: 900, color: "#2a3c5e" }, children: [
-            r.jsx("span", { style: { fontSize: 34, lineHeight: 1 }, children: "🐰" }) /* 째깍이 그림이 오면 바꿈 */,
+            r.jsx("img", { src: "assets/story/jjaekkak.webp", alt: "", style: { width: 44, height: 44, borderRadius: 999, objectFit: "cover", background: "#fff7e6", border: "1.5px solid #e8c88a" } }),
             `꼬마 시계공 ${TM_CH.who}`,
           ] }),
           TM_STORY.map((x) => r.jsxs("div", { style: { marginTop: 8 }, children: [
