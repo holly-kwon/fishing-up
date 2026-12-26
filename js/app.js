@@ -22752,6 +22752,13 @@ Error generating stack: ` +
     bgJewel = "assets/bg-jewel.webp?v=4",
     bgHell = "assets/bg-hell.webp?v=7",
     bgHeaven = "assets/bg-heaven.webp",
+    /* 그림마다 다리(선착장) 길이가 달라, 긴 그림은 위쪽을 기준으로 조금 키워 아래로 내림 (2026-12-26).
+       다리 시작이 모두 화면 위에서 74.7% 에 옴. 원래 짧은 마을(2·6·8·91·92)은 그대로. 캐릭터 발(가로 28%)을 기준으로 키움 */
+    BG_ZOOM = { 1: 1.107, 3: 1.107, 4: 1.107, 5: 1.107, 7: 1.107, 9: 1.107, 10: 1.06, 11: 1.06, 12: 1.107 },
+    bgFit = (z) => {
+      let k = BG_ZOOM[z];
+      return k ? { top: 0, left: `${(28 * (1 - k)).toFixed(3)}%`, right: "auto", bottom: "auto", width: `${k * 100}%`, height: `${k * 100}%`, maxWidth: "none" } : void 0;
+    },
     bgTime = ["assets/bg-time-past.webp", "assets/bg-time-now.webp", "assets/bg-time-future.webp"],
     bgSanta = "assets/bg-santa.webp",
     bgNewYear = "assets/bg-newyear.webp?v=2",
@@ -25568,7 +25575,7 @@ Error generating stack: ` +
               alt: `${qr.name} 낚시터 배경`,
               className:
                 "absolute inset-0 h-full w-full object-cover object-bottom saturate-[0.8] brightness-[1.03]",
-              style: void 0,
+              style: bgFit(e.zone),
             }),
             e.zone === 12 && r.jsx(EraWipe, {
               hold: n !== "idle" || !!popNow || !!(l || trapPop || bossPick || baitAsk || chestGame || retryFish),
@@ -31229,6 +31236,7 @@ Error generating stack: ` +
           src: bgTime[k],
           alt: "",
           className: "absolute inset-0 h-full w-full object-cover object-bottom saturate-[0.8] brightness-[1.03]",
+          style: bgFit(12),
         }),
       }, k),
     );
