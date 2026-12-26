@@ -15634,7 +15634,7 @@ Error generating stack: ` +
       emoji: "\uD83D\uDD70\uFE0F",
       soon: !TIME_OPEN,
     },
-    /* 경험치·기본값은 천국마을 같은 칸 × 1.2. 판매 배율 0.13 · 희귀종 0.013 은 시뮬레이션으로 정함 (2026-12-26) */
+    /* 경험치·기본값은 천국마을 같은 칸 × 1.2. 판매 배율 0.13 · 희귀종 0.008 은 시뮬레이션으로 정함 (2026-12-26) */
     TIME_FISH = [
       ["m01", 12, "옛날치", "일반", 25, 45, 1085, 179, 21],
       ["m02", 12, "고생대구", "일반", 50, 110, 1090, 180, 21],
@@ -15693,8 +15693,9 @@ Error generating stack: ` +
     ERA_ICON = ["🌅", "☀️", "🌙"] /* 배경 그림의 하늘과 같음: 노을 · 낮 · 밤 */,
     ERA_MS = 600000 /* 10분마다 다음 시간대. 모두에게 같은 시각에 바뀜 */,
     eraNow = () => Math.floor(Date.now() / ERA_MS) % 3,
-    /* 지금 시간대 물고기는 같은 등급 안에서만 1.5배 (등급 확률은 그대로라 코인·경험치는 거의 안 변함) */
-    eraK = (id) => (FISH_ERA[id] === eraNow() ? 1.5 : 1),
+    /* 지금 시간대 물고기만 낚임 (빅뱅어는 늘). 세 시간대 모두 일반~전설이 다 있어 등급 확률·코인·경험치는 그대로.
+       스토리·일일 미션에서 찾는 물고기와 통발은 시간대와 상관없음 */
+    eraOn = (id) => !(FISH_ERA[id] < 3) || FISH_ERA[id] === eraNow(),
     SOON_ZONE = {
       id: 11,
       name: "천국마을",
@@ -15761,7 +15762,7 @@ Error generating stack: ` +
         RARE_FISH["x" + k] = 0.0135;
         if (HEAVEN_OPEN) RARE_FISH["d" + k] = 0.02;
         /* 시간마을이 열리면 마지막 마을 몫은 시간마을로 넘기고 천국은 약 1.3배로 당김 */
-        RARE_FISH["m" + k] = 0.013;
+        RARE_FISH["m" + k] = 0.008 /* 지금 시간대 물고기만 나오는 것에 맞춘 값 */;
         if (TIME_OPEN) RARE_FISH["x" + k] = 0.018;
       }
       if (HEAVEN_OPEN) os.push(SOON_ZONE);
@@ -24795,7 +24796,7 @@ Error generating stack: ` +
         if (qf) return qf;
       }
       /* 산타마을: 해금된 모든 마을의 물고기가 섞여 나옴 (신화 조건 보너스는 없음) */
-      let O = isEvZ(v.zone) ? rs.filter((K) => K.zone <= topZone(v.lv)) : rs.filter((K) => K.zone === v.zone),
+      let O = isEvZ(v.zone) ? rs.filter((K) => K.zone <= topZone(v.lv)) : rs.filter((K) => K.zone === v.zone && eraOn(K.id)),
         myth = isEvZ(v.zone) ? null : O.find((K) => K.grade === "신화"),
         cond = myth ? mythCond(myth.id, v, M) : !1,
         odds = (cond && M ? GRADE_ODDS.condSpecial : M ? GRADE_ODDS.special : v.combo >= 5 ? GRADE_ODDS.combo : GRADE_ODDS.base).slice();
@@ -24840,7 +24841,7 @@ Error generating stack: ` +
       }
       let L = pick.list,
         /* 도감 미끼: 안 잡은 물고기 가중치 ×3 (신화는 조건 그대로) */
-        wOf = (K) => K.w * eraK(K.id) * (dexB && K.grade !== "신화" && !v.dex.includes(K.id) ? 3 : 1),
+        wOf = (K) => K.w * (dexB && K.grade !== "신화" && !v.dex.includes(K.id) ? 3 : 1),
         C = Math.random() * L.reduce((a, K) => a + wOf(K), 0);
       for (let K of L) if (((C -= wOf(K)), C <= 0)) return K;
       return L[0];
@@ -28917,7 +28918,7 @@ Error generating stack: ` +
                                     style: { color: ss[s.grade] },
                                     children: o ? s.grade : `??? · ${s.grade}`,
                                   }),
-                                  /* 시간마을: 어느 시간대에 잘 나오는지 (못 잡은 것도 보임) */
+                                  /* 시간마을: 어느 시간대에 나오는지 (못 잡은 것도 보임) */
                                   FISH_ERA[s.id] < 3 &&
                                     r.jsx("div", { className: "text-[10px] font-bold", style: { color: ERA_TAG[FISH_ERA[s.id]] }, children: `${ERA_ICON[FISH_ERA[s.id]]} ${ERA_NAME[FISH_ERA[s.id]]}` }),
                                   o &&
