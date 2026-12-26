@@ -35530,7 +35530,7 @@ Error generating stack: ` +
       { id: "pf", name: "Perfect 판정", unit: "회", steps: [80, 240, 480], pts: 10, get: (w) => w.pf ?? 0 },
       { id: "bs", name: "보스 처치", unit: "번", steps: [2, 6, 10], pts: 15, get: (w) => w.bs ?? 0 },
       { id: "tr", name: "통발 수확", unit: "번", steps: [8, 24, 48], pts: 10, get: (w) => w.tr ?? 0 },
-      { id: "dq", name: "일일 미션 전부 완료", unit: "일", steps: [2, 3, 5], pts: 15, get: (w) => (w.dq ?? []).length },
+      { id: "dq", name: "일일 미션 전부 완료", unit: "일", steps: [1, 2, 4], pts: 15, get: (w) => (w.dq ?? []).length },
     ],
     WQ_BOX = [
       { at: 40, label: (v) => `${BAIT[topZone(v.lv)]?.name ?? "미끼"} 100개`, give: (v) => (v.baits = { ...v.baits, 1: baitOf(v, 1) + 100 }) },
