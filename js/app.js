@@ -29807,26 +29807,25 @@ Error generating stack: ` +
       swimRef = H.useRef([]),
       cmtListRef = H.useRef(null),
       cmtBoxRef = H.useRef(null),
-      [cmtTop, setCmtTop] = H.useState(!1) /* 휴대폰에서 방명록을 쓰는 중: 창을 화면 맨 위로 */,
+      [cmtUp, setCmtUp] = H.useState(!1) /* 아이폰 홈 화면 앱에서 방명록을 쓰는 중 */,
       [tick, setTick] = H.useState(0);
 
-    /* 방명록 입력창은 화면 맨 아래라 키보드에 가려 잘렸음 → 쓰는 동안만 창을 맨 위로 옮긴다 (2026-12-26).
-       키보드 높이를 재서 그 위로 올렸더니 아이폰 홈 화면 앱은 높이를 틀리게 알려 줘서 그대로 가렸음. 전체채팅처럼 늘 보이는 맨 위에 붙이고,
-       입력창의 data-keep-viewport 로 화면이 위로 밀리지 않게 함 (index.html 의 unshift) */
+    /* 방명록을 쓰면 아이폰이 화면을 알아서 밀어 올려 입력창이 키보드 바로 위에 온다. 그런데 홈 화면 앱은 화면을 상태바 높이만큼
+       늘려 둬서(html.app-tall, 2026-12-23) 딱 그만큼 덜 올라와 입력창이 잘렸음 → 쓰는 동안만 창을 상태바 높이만큼 올려 둠 (2026-12-26) */
     H.useEffect(() => {
       let box = cmtBoxRef.current;
-      if (!box || !("ontouchstart" in window || navigator.maxTouchPoints > 0 || window.matchMedia?.("(pointer: coarse)")?.matches)) return;
+      if (!box) return;
       let tid = 0,
         isIn = () => document.activeElement?.tagName === "INPUT" && box.contains(document.activeElement),
         on = (ev) => {
-          if (ev.target?.tagName !== "INPUT") return;
+          if (ev.target?.tagName !== "INPUT" || !document.documentElement.classList.contains("app-tall")) return;
           clearTimeout(tid);
-          setCmtTop(!0);
+          setCmtUp(!0);
         },
         /* 빠질 때는 조금 늦게: '등록'을 누르는 순간 창이 먼저 내려가면 빗나감 */
         off = () => {
           clearTimeout(tid);
-          tid = setTimeout(() => !isIn() && setCmtTop(!1), 250);
+          tid = setTimeout(() => !isIn() && setCmtUp(!1), 250);
         };
       box.addEventListener("focusin", on);
       box.addEventListener("focusout", off);
@@ -29839,11 +29838,11 @@ Error generating stack: ` +
     H.useLayoutEffect(() => {
       let L = cmtListRef.current,
         a2 = document.activeElement;
-      if (!cmtTop || !L) return;
+      if (!cmtUp || !L) return;
       /* 내 댓글을 고치는 중이면 그 줄이, 새로 쓰는 중이면 마지막 댓글이 보이게 */
       if (a2 && L.contains(a2)) L.scrollTop += a2.getBoundingClientRect().top - L.getBoundingClientRect().top - L.clientHeight / 2;
       else L.scrollTop = L.scrollHeight;
-    }, [cmtTop, editCmtId]);
+    }, [cmtUp, editCmtId]);
 
     H.useEffect(() => {
       if (cmtExpanded && cmtListRef.current) {
@@ -30667,12 +30666,13 @@ Error generating stack: ` +
               position: "absolute",
               left: 12,
               right: 12,
-              ...(cmtTop ? { top: "calc(env(safe-area-inset-top) + 8px)", zIndex: 30 } : { bottom: "max(10px, calc(env(safe-area-inset-bottom) - 16px))", zIndex: 6 }),
+              bottom: cmtUp ? "calc(env(safe-area-inset-top) + 8px)" : "max(10px, calc(env(safe-area-inset-bottom) - 16px))",
+              zIndex: 6,
             },
             children: r.jsxs("div", {
               style: {
                 borderRadius: 16,
-                background: cmtTop ? "#f8f0df" : "rgba(248,240,223,.93)",
+                background: "rgba(248,240,223,.93)",
                 border: "1.5px solid #e8c88a",
                 padding: "8px 10px",
                 display: "flex",
@@ -30757,7 +30757,7 @@ Error generating stack: ` +
                 r.jsx("div", {
                   ref: cmtListRef,
                   className: "aqua-scroll",
-                  style: { maxHeight: cmtTop ? "clamp(60px, calc(calc(var(--vh) * 48) - env(safe-area-inset-top) - 110px), 270px)" : cmtExpanded ? 270 : "none", overflowY: cmtExpanded || cmtTop ? "auto" : "visible", display: "flex", flexDirection: "column", gap: 6, paddingRight: cmtExpanded ? 8 : 0 },
+                  style: { maxHeight: cmtUp ? "clamp(60px, calc(calc(var(--vh) * 53) - env(safe-area-inset-top) - 110px), 270px)" : cmtExpanded ? 270 : "none", overflowY: cmtExpanded || cmtUp ? "auto" : "visible", display: "flex", flexDirection: "column", gap: 6, paddingRight: cmtExpanded ? 8 : 0 },
                   children: (cmtExpanded ? social.comments : social.comments.slice(0, 2)).length
                     ? [...(cmtExpanded ? social.comments : social.comments.slice(0, 2))].reverse().map((c2) => {
                         let isMine = c2.author_id && c2.author_id === myId,
@@ -30797,7 +30797,6 @@ Error generating stack: ` +
                                     children: [
                                       r.jsx("input", {
                                         type: "text",
-                                        "data-keep-viewport": "1",
                                         maxLength: 80,
                                         value: editCmtText,
                                         onChange: (ev) => setEditCmtText(ev.target.value),
@@ -30891,7 +30890,6 @@ Error generating stack: ` +
                     children: [
                       r.jsx("input", {
                         type: "text",
-                        "data-keep-viewport": "1",
                         maxLength: 80,
                         value: cmtText,
                         onChange: (ev) => setCmtText(ev.target.value),
