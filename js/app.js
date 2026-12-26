@@ -19519,6 +19519,36 @@ Error generating stack: ` +
           [{ transform: "scale(.3)", opacity: 0 }, { transform: "scale(1.15)", opacity: 0.95, offset: 0.45 }, { transform: "scale(1)", opacity: big ? 0 : 0.2 }],
           { duration: big ? ms * (1 - fly) : ms * 0.6, delay: big ? ms * fly * 0.85 : ms * 0.45, fill: "forwards" },
         );
+      /* 보스 처치 (2026-12-26): 어지러운 보스가 있던 자리에서 카드 자리로 커지며 옴. 빛줄기는 전설과 같고 색만 난이도 색 */
+      if (fx.boss) {
+        let f = document.createElement("img"),
+          k = fx.w / 126,
+          at = (x, y, sc, rot, offset) => ({ transform: `translate(${(x - 66).toFixed(1)}px,${(y - 63).toFixed(1)}px) rotate(${rot}deg) scale(${(-sc).toFixed(3)},${sc.toFixed(3)})`, offset });
+        f.src = fx.src;
+        f.alt = "";
+        f.style.cssText = "position:absolute;left:0;top:0;width:132px;height:126px;max-width:none;object-fit:contain;pointer-events:none;filter:drop-shadow(0 5px 6px rgba(10,25,55,.3))";
+        host.appendChild(f);
+        f.animate(
+          [
+            at(x0, y0, k, 0, 0),
+            at(x0, y0 - 6, k * 1.08, -6, 0.1),
+            { ...at(x0, y0, k, 5, 0.2), easing: "cubic-bezier(.3,.1,.2,1)" },
+            at(x1, y1, 1.6, 0, 0.46),
+            at(x1, y1 + 3, 1.66, 3, 0.6),
+            at(x1, y1 - 2, 1.66, -3, 0.76),
+            at(x1, y1, 0.97, 0, 0.93),
+            at(x1, y1, 1, 0, 1),
+          ],
+          { duration: ms, fill: "forwards" },
+        );
+        let sh = scene.current?.animate([[0, 0], [-4, 2.4], [4, -2], [-2.8, -1.6], [1.6, 1.2], [0, 0]].map(([a, b]) => ({ transform: `translate(${a}px,${b}px) scale(${a || b ? 1.03 : 1})` })), { duration: 260 }),
+          tm = window.setTimeout(onEnd, ms);
+        return () => {
+          window.clearTimeout(tm);
+          sh?.cancel();
+          host.replaceChildren();
+        };
+      }
       /* 물고기: 수면 아래는 잘려서 물을 뚫고 나오는 것처럼 보임 */
       let sea = add(`left:0;right:0;top:0;height:${y0 + 3}px;overflow:hidden`),
         f = document.createElement("img");
@@ -24436,7 +24466,7 @@ Error generating stack: ` +
             ["story", storyPop],
             ["intro", !busy && !e.storyIntro && introStory],
             ["lv", !busy && lvPop],
-            ["title", !busy && calm && titlePop],
+            ["title", !busy && calm && !(leap && !leap.out) && titlePop],
             ["gift", !busy && calm && giftPop],
             ["ev", !busy && calm && !(leap && !leap.out) && evOpenPop],
             ["santa", !busy && santaPop],
@@ -24464,7 +24494,28 @@ Error generating stack: ` +
         setLeap(ms ? { src, size, tier, color, tall, mouth, from: b.x != null && L ? { x: (b.x / L.w) * 100, y: (b.y / L.h) * 100 } : Nd.current, zone: e.zone, nonce: Date.now() } : null);
         ms && window.setTimeout(() => Snd("splash"), 40);
         return ms;
-      };
+      },
+      /* 보스 처치 빛 효과: 세 보스 모두 전설과 같은 빛, 색만 난이도 색 */
+      startBossLeap = (bt) => {
+        let ms = leapMs(4),
+          box = N.current?.getBoundingClientRect(),
+          im = [...(N.current?.querySelectorAll(`img[alt="${bt.name}"]`) ?? [])].map((x) => x.getBoundingClientRect()).sort((a, b) => b.width - a.width)[0];
+        if (!box?.width || !im?.width) ms = 0;
+        leapEnd.current = performance.now() + ms;
+        leapUsed.current = ms > 0;
+        setLeap(
+          ms
+            ? { boss: 1, src: bt.dizzy, tier: 4, color: bt.badgeBg, w: (im.width * N.current.offsetWidth) / box.width, from: { x: ((im.left + im.width / 2 - box.left) / box.width) * 100, y: ((im.top + im.height / 2 - box.top) / box.height) * 100 }, zone: e.zone, nonce: Date.now() }
+            : null,
+        );
+      },
+      /* 보스 보물상자: 빛 효과가 끝나고 카드가 뜬 뒤에 */
+      chestWait = H.useRef(!1);
+    H.useEffect(() => {
+      if (!chestWait.current || n === "boss" || (leap && !leap.out)) return;
+      chestWait.current = !1;
+      window.setTimeout(startChestGame, 450);
+    }, [n, leap]);
     /* 레벨업 창은 화면에 보인 때부터 3.2초 뒤 저절로 닫힘 */
     H.useEffect(() => {
       if (!lvPop || popNow !== "lv") return;
@@ -25385,6 +25436,7 @@ Error generating stack: ` +
     }
     function startBoss(tier) {
       let bt = tier ?? BOSS_TIERS[1];
+      new Image().src = bt.dizzy /* 처치 순간 바로 보이게 */;
       setBossTier(bt);
       setBossPick(!1);
       (ud(100),
@@ -25519,7 +25571,8 @@ Error generating stack: ` +
           ].filter(Boolean),
         }),
         gotEmperor && setTitlePop({ kind: "frame", id: "frame_emperor", name: "대마왕 프레임", cond: "상급 보스 1% 확률 드랍" }),
-        gotChest && window.setTimeout(startChestGame, 450),
+        gotChest && (chestWait.current = !0),
+        startBossLeap(bt),
         Snd("bossDefeat"),
         S(!1),
         i("result"));
