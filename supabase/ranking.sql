@@ -36,9 +36,9 @@ as $$
       p.is_admin,
       left(nullif(s.data->>'titleOverride', ''), 14) as title,
       coalesce((s.data->>'lv')::int, 1) as lv,
-      -- 만렙(Lv.55) 뒤로는 피싱상자 바퀴(maxLaps) × 560380(Lv.54→55 필요량)를 더해 누적 경험치로 순위 (2026-12-21)
+      -- 만렙(Lv.60) 뒤로는 피싱상자 바퀴(maxLaps) × 715202(Lv.59→60 필요량)를 더해 누적 경험치로 순위 (2026-12-21)
       (coalesce((s.data->>'exp')::bigint, 0)
-        + case when jsonb_typeof(s.data->'maxLaps') = 'number' then least((s.data->>'maxLaps')::bigint, 100000) * 560380 else 0 end) as exp,
+        + case when jsonb_typeof(s.data->'maxLaps') = 'number' then least((s.data->>'maxLaps')::bigint, 100000) * 715202 else 0 end) as exp,
       coalesce((
         select sum((e.value->>'catches')::int)
         from jsonb_each(case when jsonb_typeof(s.data->'perChar') = 'object' then s.data->'perChar' else '{}'::jsonb end) e
@@ -81,15 +81,15 @@ as $$
     left join saves s on s.user_id = p.id
   ),
   -- 이상 수치 걸러내기: 저장은 게임 화면이 쓰므로 조작할 수 있다. 잡은 수로는 도달할 수 없는 레벨,
-  -- 470종을 넘는 도감(초보~예리 30종씩 + 우주·유령·토이·요리·보석·지옥·천국 50종씩 = 470종), 잡은 수보다 많은 도감·콤보는 랭킹에서 뺀다(본인 화면에는 그대로 보임, 마스터는 제외 안 함).
+  -- 520종을 넘는 도감(초보~예리 30종씩 + 우주·유령·토이·요리·보석·지옥·천국·시간 50종씩 = 520종), 잡은 수보다 많은 도감·콤보는 랭킹에서 뺀다(본인 화면에는 그대로 보임, 마스터는 제외 안 함).
   -- 레벨 lv 까지 필요한 누적 경험치 = 레벨 1칸 경험치(app.js LV_EXP 와 같은 표, 2026-12-21 레벨 곡선)를 1 ~ lv-1 까지 더한 값, 한 마리당 넉넉히 3000 까지 인정
   r2 as (
     select r.* from r
     where r.is_admin
       or r.id = auth.uid()
       or (
-        r.lv between 1 and 55 /* 만렙 Lv.55 */
-        and r.dex <= 470
+        r.lv between 1 and 60 /* 만렙 Lv.60 */
+        and r.dex <= 520
         and r.dex <= r.catches
         and r.best_combo <= r.catches
         and (

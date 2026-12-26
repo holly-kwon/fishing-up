@@ -15624,7 +15624,7 @@ Error generating stack: ` +
     /* 시간마을 정식 오픈 스위치 (2026-12-26). false = 마스터 미리보기만, 다른 사람은 그대로.
        true 로 바꾸면 한꺼번에 열림: 만렙 60, 시간마을 기록, 12장 스토리, 칭호, 천국 도감 속도. HEAVEN_OPEN 이 켜져 있어야 함.
        열 때 같이 할 일: supabase 랭킹 SQL(만렙 60 · 520종 · 바퀴 경험치 gr(59)), 라이브와 앱을 같은 날 */
-    TIME_OPEN = !1,
+    TIME_OPEN = !0,
     MAX_LV = TIME_OPEN ? 60 : HEAVEN_OPEN ? 55 : 50,
     TIME_ZONE = {
       id: 12,
@@ -31135,12 +31135,12 @@ Error generating stack: ` +
       window.addEventListener("eraseen", go);
       return () => window.removeEventListener("eraseen", go);
     }, []);
-    return r.jsx("span", { role: "img", "aria-label": `지금은 ${ERA_NAME[era]}`, style: { width: 16, fontSize: 15, lineHeight: 1, textAlign: "center", flexShrink: 0 }, children: ERA_ICON[era] });
+    return r.jsx("span", { role: "img", "aria-label": `지금은 ${ERA_NAME[era]}`, style: { width: 18, fontSize: era ? 14 : 11.5 /* 노을은 네모를 꽉 채운 그림이라 더 작게 */, lineHeight: 1, textAlign: "center", flexShrink: 0 }, children: ERA_ICON[era] });
   }
   /* 낚시터 목록의 시간마을 설명: 지금 시간대와 남은 시간 */
   function EraDesc() {
     let { era, left } = useEra();
-    return `${ERA_ICON[era]} 지금은 ${ERA_NAME[era]} · ${left}분 뒤 ${ERA_NAME[(era + 1) % 3]}`;
+    return r.jsxs("span", { children: [r.jsx("span", { style: { fontSize: era ? "1em" : "0.85em", marginRight: 4 }, children: ERA_ICON[era] }), `지금은 ${ERA_NAME[era]} · ${left}분 뒤 ${ERA_NAME[(era + 1) % 3]}`] });
   }
   /* 시간대가 바뀌면 시곗바늘이 캐릭터 뒤에서 한 바퀴 돌며 새 배경을 연다 (2026-12-26).
      12칸을 째깍째깍 끊어 돌고(1.8초), 과거로 돌아갈 때만 반대로 감긴다(1.1초). 다 돌면 "댕".
