@@ -606,6 +606,7 @@
     9: "assets/bgm/village-9.mp3?v=3", // 보석마을 (Suno: Treasure Cave Sparkle, 2026-12-21)
     10: "assets/bgm/village-10.mp3", // 지옥마을 (Suno: Haunted Arcade, 2026-12-21)
     11: "assets/bgm/village-11.mp3", // 천국마을 (Suno: Stardust Sky-Village, 2026-12-24, 마스터 미리보기)
+    12: "assets/bgm/village-12.mp3", // 시간마을 (Suno: Clockwork Town, 2026-12-26, 마스터 미리보기)
     // 이벤트 마을 (2026-12-21 번호 분리): 91 산타마을 (Sleigh Bells and Bouncy Toys) · 92 새해마을
     91: "assets/bgm/santa.mp3",
     92: "assets/bgm/newyear.mp3",
