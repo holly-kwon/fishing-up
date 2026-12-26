@@ -16878,6 +16878,7 @@ Error generating stack: ` +
      낚시는 게이지가 바로 사라지므로 복제한 게이지를 0.42초 남겨 보여 줌. 보스전은 게이지가 그대로 멈추므로(holdBoss) 바늘만 떨리는 것으로 잠깐 바꿔 보여 줌 */
   /* 보스 게이지가 움찔 멈추는 시간, 그 뒤 연달아 누른 것을 안 세는 시간(누른 때부터) */
   const BOSS_HOLD = 120, BOSS_LOCK = 200;
+  const LAST_MISS_MS = 1200 /* 보스 마지막 미스: 0.4초씩 3번 깜빡 (1초에 3번을 넘기지 말 것: 광과민) */;
   const HIT_MS = 420, HIT_TXT = 0.16 /* 판정 글씨가 뜨기까지(초) */;
   const calmMotion = () => !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
   /* 바늘 자리: 칸은 테두리(2.5px) 안쪽 기준이라 바늘도 같은 기준으로 */
@@ -25195,15 +25196,18 @@ Error generating stack: ` +
         setBossHearts(left);
         bs("Miss", "miss");
         vib([25, 30, 25]);
-        setBossFlash("miss");
-        window.setTimeout(() => setBossFlash(null), 420);
+        /* 마지막 미스는 멈춘 채 경고등처럼 화면 전체가 3번 깜빡 (동작 줄이기면 한 번만) */
+        let blink = left <= 0 && !calmMotion(),
+          stay = blink ? LAST_MISS_MS : HIT_MS;
+        setBossFlash(blink ? "last" : "miss");
+        window.setTimeout(() => setBossFlash(null), stay);
         if (left <= 0) {
           Dt((yt) => ((yt.bossGauge = isLocalTest || bossTier?.easy ? 20 : 0), stInc(yt, "bt"), yt));
           /* 마지막 기회도 어디서 눌렀는지 보이게, 멈춘 게이지를 보여 준 다음 결과 카드 (2026-12-25) */
-          bossEndRef.current = Math.max(bossEndRef.current, performance.now() + HIT_MS + 400);
-          bossHold.current.until += 400;
+          bossEndRef.current = Math.max(bossEndRef.current, performance.now() + stay + 400);
+          bossHold.current.until += stay - HIT_MS + 400;
           Snd("miss");
-          window.setTimeout(() => (Snd("escape"), bossLoseCard("기회를 다 썼어요", cd)), HIT_MS + 60);
+          window.setTimeout(() => (Snd("escape"), bossLoseCard("기회를 다 썼어요", cd)), stay + 60);
           return;
         }
         (Snd("miss"), m(`빗나감! 남은 기회 ${left}번`));
@@ -25394,8 +25398,11 @@ Error generating stack: ` +
                 style: {
                   zIndex: 7,
                   transition: "background 0.12s ease-out",
+                  animation: bossFlash === "last" ? `bossLastBlink ${LAST_MISS_MS / 3}ms ease-in-out 3 both` : void 0,
                   background:
-                    bossFlash === "miss"
+                    bossFlash === "last"
+                      ? "radial-gradient(ellipse 85% 75% at 50% 50%, rgba(230,30,30,0.34) 0%, rgba(210,0,0,0.5) 70%, rgba(170,0,0,0.66) 100%)"
+                      : bossFlash === "miss"
                       ? "radial-gradient(ellipse 85% 75% at 50% 50%, rgba(230,30,30,0.18) 0%, rgba(210,0,0,0.42) 70%, rgba(170,0,0,0.6) 100%)"
                       : bossFlash === "crit"
                       ? "radial-gradient(circle at 60% 42%, rgba(255,245,175,0.42) 0%, rgba(255,195,60,0.22) 38%, rgba(255,140,30,0) 72%)"
@@ -26217,7 +26224,7 @@ Error generating stack: ` +
                                 ...Array.from({ length: bossTier?.hearts ?? BOSS_HEARTS }, (_, k) =>
                                   r.jsx(
                                     BossHeart,
-                                    { on: k < bossHearts, size: 15, lose: k === bossHearts && bossFlash === "miss" },
+                                    { on: k < bossHearts, size: 15, lose: k === bossHearts && (bossFlash === "miss" || bossFlash === "last") },
                                     k,
                                   ),
                                 ),
@@ -28391,6 +28398,7 @@ Error generating stack: ` +
         @keyframes petGiftShake { 0%,55%,100%{transform:translateX(0) rotate(0)} 61%{transform:translateX(-3px) rotate(-14deg)} 68%{transform:translateX(3px) rotate(12deg)} 75%{transform:translateX(-3px) rotate(-10deg)} 82%{transform:translateX(2px) rotate(8deg)} 89%{transform:translateX(-1px) rotate(-4deg)} }
         @keyframes heartLose { 0%{transform:scale(1.35)} 40%{transform:scale(.8) rotate(-12deg)} 100%{transform:scale(1)} }
         @keyframes biteShake { 0%,100%{transform:translate(0,0) rotate(0)} 25%{transform:translate(-3px,1px) rotate(-6deg)} 50%{transform:translate(3px,-1px) rotate(6deg)} 75%{transform:translate(-2px,0) rotate(-3deg)} }
+        @keyframes bossLastBlink { 0%,100%{opacity:0} 35%,60%{opacity:1} }
         @keyframes bossShake { 0%,100%{transform:translate(0,0)} 20%{transform:translate(-5px,3px)} 45%{transform:translate(5px,-3px)} 70%{transform:translate(-3px,-2px)} }
         @keyframes petFloat { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-4px)} }
         @keyframes petTilt { 0%,100%{transform:rotate(-4deg)} 50%{transform:rotate(4deg)} }
