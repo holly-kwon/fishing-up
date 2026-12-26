@@ -18118,7 +18118,7 @@ Error generating stack: ` +
     FACES = [["smile","활짝 웃음",0],["soft","눈웃음",70000],["neutral","무표정",70000],["yum","냠냠",70000,2974],["fidget","우물쭈물",70000,2974],["cat","고양이",90000],["tongue","윙크 메롱",90000],["surprise","깜짝",90000],["grin","씨익",90000],["kiss","뽀뽀",90000],["rabbit","토끼",90000],["drool","멍때리기",90000,2974],["yawn","하품",90000,2974],["doubt","의심",90000,2974],["pout","삐짐",90000,2974],["fluster","당황",90000,2974],["puppy","강아지",110000],["pig","돼지",110000],["sad","시무룩",110000],["angry","화남",110000],["lol","빵 터짐",110000,2974],["dizzy","어질어질",110000,2974],["sparkle","초롱초롱",110000,2974],["cry","엉엉",110000,2974],["heart","하트눈",130000,2974]],
     faceOk = (id) => (FACES.some((x) => "face_" + x[0] === id) ? id.slice(5) : "smile"),
     faceKey = (src) => (src ?? "").split("?")[0],
-    nfSrc = (src) => (FACE_POS[faceKey(src)] ? faceKey(src).replace("assets/", "assets/nf/") + (/coordi\/pro_|\/suit\/(?!mermaid)/.test(src) ? "?v=2" : "?v=1") : src);
+    nfSrc = (src) => (FACE_POS[faceKey(src)] ? faceKey(src).replace("assets/", "assets/nf/") + "?v=3" : src);
   /* 슈트 그림 폭이 기본보다 넓은 것: 상어 꼬리가 옆으로 나와서 양옆 60px 넓힘 (캐릭터 크기는 그대로) */
   var SUIT_PAD = {
       "assets/suit/shark_jaeyong.webp": { left: 60 / 745, right: 60 / 745 },
@@ -25659,9 +25659,10 @@ Error generating stack: ` +
               hold: n !== "idle" || !!popNow || !!(l || trapPop || bossPick || baitAsk || chestGame || retryFish),
               /* 다 돌면 한마디: 펫이 있으면 플래티가, 없으면 캐릭터가 */
               onDone: (era) => {
-                if (nowN.current !== "idle") return;
                 let line = (Hr ? ["과거로 돌아왔나 봐, 뻐끔!", "뻐끔! 현재로 왔어!", "뻐끔뻐끔! 미래다!"] : ["어라? 과거로 돌아왔다!", "어? 현재다!", "우와, 미래다!"])[era];
-                (xs.current = line), m(line, 3000);
+                /* 도는 동안 낚시를 시작했으면: 던지기·기다리기 중엔 바로, 입질 뒤면 끝나고 (2026-12-26, 낚시를 이어 하면 못 보던 것) */
+                if (["idle", "casting", "waiting"].includes(nowN.current)) (xs.current = line), m(line, 3000);
+                else (stHintPend.current = line), (wd.current = !0);
               },
             }, "era-bg"),
             r.jsx("div", {
