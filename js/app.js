@@ -19498,6 +19498,7 @@ Error generating stack: ` +
         x1 = ic ? (ic.left + ic.width / 2 - hb.left) / zf : W / 2,
         y1 = ic ? (ic.top + ic.height / 2 - hb.top) / zf : host.offsetHeight * 0.5,
         ms = LEAP_MS[fx.tier],
+        nudge = fx.boss ? 4 : 0 /* 보스는 빛 중심을 왼쪽 위로 살짝: 얼굴 쪽에서 퍼지게 */,
         big = fx.tier >= 4,
         fly = big ? 0.42 : 0.88 /* 나는 시간의 몫. 나머지는 카드 자리에 자리 잡기 */,
         add = (css, to = host) => {
@@ -19509,13 +19510,13 @@ Error generating stack: ` +
       if (big) {
         add("inset:0;background:rgba(8,14,34,.5);opacity:0").animate([{ opacity: 0 }, { opacity: 1, offset: 0.25 }, { opacity: 1, offset: 0.82 }, { opacity: 0 }], { duration: ms, fill: "forwards" });
         let R = Math.round(W * 1.15);
-        add(`left:${x1}px;top:${y1}px;width:${R}px;height:${R}px;margin:${-R / 2}px 0 0 ${-R / 2}px;opacity:0;background:repeating-conic-gradient(${fx.color}cc 0deg 9deg,transparent 9deg 24deg);-webkit-mask-image:radial-gradient(circle,#000 12%,transparent 62%);mask-image:radial-gradient(circle,#000 12%,transparent 62%)`).animate(
+        add(`left:${x1 - nudge}px;top:${y1 - nudge}px;width:${R}px;height:${R}px;margin:${-R / 2}px 0 0 ${-R / 2}px;opacity:0;background:repeating-conic-gradient(${fx.color}cc 0deg 9deg,transparent 9deg 24deg);-webkit-mask-image:radial-gradient(circle,#000 12%,transparent 62%);mask-image:radial-gradient(circle,#000 12%,transparent 62%)`).animate(
           [{ transform: "scale(.4) rotate(0deg)", opacity: 0 }, { transform: "scale(1) rotate(12deg)", opacity: 0.85, offset: 0.25 }, { transform: "scale(1.05) rotate(34deg)", opacity: 0.85, offset: 0.76 }, { transform: "scale(1.1) rotate(44deg)", opacity: 0 }],
           { duration: ms * (1 - fly), delay: ms * fly * 0.85, fill: "forwards" },
         );
       }
       if (fx.tier >= 3)
-        add(`left:${x1}px;top:${y1}px;width:250px;height:250px;margin:-125px 0 0 -125px;border-radius:50%;opacity:0;background:radial-gradient(circle,rgba(255,255,255,.95) 0%,${fx.color}aa 34%,transparent 68%)`).animate(
+        add(`left:${x1 - nudge}px;top:${y1 - nudge}px;width:250px;height:250px;margin:-125px 0 0 -125px;border-radius:50%;opacity:0;background:radial-gradient(circle,rgba(255,255,255,.95) 0%,${fx.color}aa 34%,transparent 68%)`).animate(
           [{ transform: "scale(.3)", opacity: 0 }, { transform: "scale(1.15)", opacity: 0.95, offset: 0.45 }, { transform: "scale(1)", opacity: big ? 0 : 0.2 }],
           { duration: big ? ms * (1 - fly) : ms * 0.6, delay: big ? ms * fly * 0.85 : ms * 0.45, fill: "forwards" },
         );
