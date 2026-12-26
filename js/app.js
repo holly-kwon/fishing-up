@@ -16878,7 +16878,20 @@ Error generating stack: ` +
      낚시는 게이지가 바로 사라지므로 복제한 게이지를 0.42초 남겨 보여 줌. 보스전은 게이지가 그대로 멈추므로(holdBoss) 바늘만 떨리는 것으로 잠깐 바꿔 보여 줌 */
   /* 보스 게이지가 움찔 멈추는 시간, 그 뒤 연달아 누른 것을 안 세는 시간(누른 때부터) */
   const BOSS_HOLD = 120, BOSS_LOCK = 200;
-  const LAST_MISS_MS = 1200 /* 보스 마지막 미스: 0.4초씩 3번 깜빡 (1초에 3번을 넘기지 말 것: 광과민) */;
+  /* 보스 마지막 미스: 멈춘 바늘만 빨갛게 2번 깜빡 (화면은 한 번만 번쩍) */
+  const LAST_MISS_MS = 700;
+  function needleWarn(needle) {
+    let svg = needle?.querySelector("svg");
+    if (!svg?.animate) return;
+    let red = svg.cloneNode(!0);
+    red.style.filter = "drop-shadow(0 0 5px #ff2a2a) drop-shadow(0 0 2px #ff6b6b)";
+    red.querySelectorAll("path").forEach((p) => (p.getAttribute("fill") && p.setAttribute("fill", "#ff3b30"), p.getAttribute("stroke") && p.setAttribute("stroke", "#8f0d0d")));
+    red.style.opacity = 0;
+    needle.appendChild(red);
+    /* 앞 0.12초는 바늘이 움찔하는 때(gaugeHit)라 그다음부터 */
+    red.animate([{ opacity: 0 }, { opacity: 1, offset: 0.25 }, { opacity: 1, offset: 0.65 }, { opacity: 0 }], { duration: (LAST_MISS_MS - BOSS_HOLD) / 2, iterations: 2, delay: BOSS_HOLD });
+    window.setTimeout(() => red.remove(), LAST_MISS_MS + 60);
+  }
   const HIT_MS = 420, HIT_TXT = 0.16 /* 판정 글씨가 뜨기까지(초) */;
   const calmMotion = () => !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
   /* 바늘 자리: 칸은 테두리(2.5px) 안쪽 기준이라 바늘도 같은 기준으로 */
@@ -22796,7 +22809,7 @@ Error generating stack: ` +
           let now = shopNow(x.key, x.cost), own = has(x);
           return r.jsxs("button", {
             type: "button",
-            "aria-label": `${x.name} ${own ? "보유 중" : `${Rt(now)}코인`} 보러 가기`,
+            "aria-label": `${x.name} ${`${Rt(now)}코인`}${own ? " 보유 중" : ""} 보러 가기`,
             onClick: () => go(x),
             style: { border: 0, background: "none", padding: 0, minWidth: 0, display: "flex", flexDirection: "column", alignItems: "center", gap: 3 },
             children: [
@@ -22805,10 +22818,11 @@ Error generating stack: ` +
                   x.kind === "wear" ? r.jsx(ShopThumb, { src: Ta(x.id, t.char, !!x.it.hatName), w: 66, h: 66, body: !0, label: x.name })
                   : x.kind === "face" ? r.jsx("div", { style: { position: "relative", width: 66, height: 66 }, children: r.jsx(FaceThumb, { char: t.char, face: "face_" + x.id, size: 66 }) })
                   : r.jsx("div", { style: { width: 76, transform: "scale(.87)", transformOrigin: "0 0" }, children: r.jsx(Sg, { item: x.it }) }) }),
-                !own && r.jsx("div", { style: { position: "absolute", left: -3, top: -4, zIndex: 2, display: "flex" }, children: r.jsx(CutTag, { was: x.cost, now, part: "badge" }) }),
+                r.jsx("div", { style: { position: "absolute", left: -3, top: -4, zIndex: 2, display: "flex" }, children: r.jsx(CutTag, { was: x.cost, now, part: "badge" }) }),
               ] }),
               r.jsx("div", { style: { fontSize: 11, fontWeight: 900, color: "#1e293b", lineHeight: 1.2, wordBreak: "keep-all", textAlign: "center" }, children: x.name }),
-              own ? r.jsx("span", { style: { fontSize: 11, fontWeight: 900, color: "#047857" }, children: "보유" }) : r.jsx("span", { style: { fontSize: 11.5, fontWeight: 900, color: "#8a5a10" }, children: Rt(now) }),
+              r.jsx("span", { style: { fontSize: 11.5, fontWeight: 900, color: "#8a5a10" }, children: Rt(now) }),
+              own && r.jsx("span", { style: { fontSize: 11, fontWeight: 900, color: "#047857" }, children: "보유" }),
             ],
           }, x.key);
         }) }),
@@ -22863,17 +22877,18 @@ Error generating stack: ` +
           style: { display: "flex", gap: 8, alignItems: "flex-start", minWidth: 0 },
           children: [
             /* 카드가 좁아서 -90% 는 그림 왼쪽 위에, 줄 그은 원래 값은 값 위에 */
-            r.jsxs("div", { style: { flexShrink: 0, position: "relative" }, children: [thumb, !soon && !own && r.jsx("div", { style: { position: "absolute", left: -2, top: -3, zIndex: 2, display: "flex" }, children: r.jsx(CutTag, { was, now, part: "badge" }) })] }),
+            r.jsxs("div", { style: { flexShrink: 0, position: "relative" }, children: [thumb, !soon && r.jsx("div", { style: { position: "absolute", left: -2, top: -3, zIndex: 2, display: "flex" }, children: r.jsx(CutTag, { was, now, part: "badge" }) })] }),
             r.jsxs("div", {
               style: { flex: 1, minWidth: 0, display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 5 },
               children: [
                 r.jsx("div", { style: { fontSize: 13, fontWeight: 900, color: "#1e293b", lineHeight: 1.2, wordBreak: "keep-all" }, children: name }),
                 chip && tag(chip, "#ede9fe", "#6d28d9"),
-                !soon && !own && r.jsx(CutTag, { was, now, unit: wasUnit, part: "was" }),
+                !soon && r.jsx(CutTag, { was, now, unit: wasUnit, part: "was" }),
+                /* 보유한 상품도 값과 할인은 그대로 보임 (기본 표정처럼 값이 없는 것만 빼고) (2026-12-26) */
                 !soon &&
-                  (own
-                    ? tag("보유", "#d1fae5", "#047857")
-                    : r.jsxs("span", { style: { display: "inline-flex", alignItems: "center", gap: 2, fontSize: 12, fontWeight: 900, color: "#8a5a10", whiteSpace: "nowrap" }, children: [r.jsx("img", { src: icon ?? Ot.coin, alt: "", style: { width: 14, height: 14 } }), price] })),
+                  (!own || was > 0) &&
+                  (r.jsxs("span", { style: { display: "inline-flex", alignItems: "center", gap: 2, fontSize: 12, fontWeight: 900, color: "#8a5a10", whiteSpace: "nowrap" }, children: [r.jsx("img", { src: icon ?? Ot.coin, alt: "", style: { width: 14, height: 14 } }), price] })),
+                !soon && own && tag("보유", "#d1fae5", "#047857"),
               ],
             }),
           ],
@@ -25196,11 +25211,12 @@ Error generating stack: ` +
         setBossHearts(left);
         bs("Miss", "miss");
         vib([25, 30, 25]);
-        /* 마지막 미스는 멈춘 채 경고등처럼 화면 전체가 3번 깜빡 (동작 줄이기면 한 번만) */
+        /* 마지막 미스는 놓친 자리가 보이게 멈춘 바늘이 2번 깜빡 (동작 줄이기면 안 깜빡임) */
         let blink = left <= 0 && !calmMotion(),
           stay = blink ? LAST_MISS_MS : HIT_MS;
-        setBossFlash(blink ? "last" : "miss");
-        window.setTimeout(() => setBossFlash(null), stay);
+        blink && needleWarn(gaugeNeedleRef.current);
+        setBossFlash("miss");
+        window.setTimeout(() => setBossFlash(null), 420);
         if (left <= 0) {
           Dt((yt) => ((yt.bossGauge = isLocalTest || bossTier?.easy ? 20 : 0), stInc(yt, "bt"), yt));
           /* 마지막 기회도 어디서 눌렀는지 보이게, 멈춘 게이지를 보여 준 다음 결과 카드 (2026-12-25) */
@@ -25398,11 +25414,8 @@ Error generating stack: ` +
                 style: {
                   zIndex: 7,
                   transition: "background 0.12s ease-out",
-                  animation: bossFlash === "last" ? `bossLastBlink ${LAST_MISS_MS / 3}ms ease-in-out 3 both` : void 0,
                   background:
-                    bossFlash === "last"
-                      ? "radial-gradient(ellipse 85% 75% at 50% 50%, rgba(230,30,30,0.34) 0%, rgba(210,0,0,0.5) 70%, rgba(170,0,0,0.66) 100%)"
-                      : bossFlash === "miss"
+                    bossFlash === "miss"
                       ? "radial-gradient(ellipse 85% 75% at 50% 50%, rgba(230,30,30,0.18) 0%, rgba(210,0,0,0.42) 70%, rgba(170,0,0,0.6) 100%)"
                       : bossFlash === "crit"
                       ? "radial-gradient(circle at 60% 42%, rgba(255,245,175,0.42) 0%, rgba(255,195,60,0.22) 38%, rgba(255,140,30,0) 72%)"
@@ -26224,7 +26237,7 @@ Error generating stack: ` +
                                 ...Array.from({ length: bossTier?.hearts ?? BOSS_HEARTS }, (_, k) =>
                                   r.jsx(
                                     BossHeart,
-                                    { on: k < bossHearts, size: 15, lose: k === bossHearts && (bossFlash === "miss" || bossFlash === "last") },
+                                    { on: k < bossHearts, size: 15, lose: k === bossHearts && bossFlash === "miss" },
                                     k,
                                   ),
                                 ),
@@ -28398,7 +28411,6 @@ Error generating stack: ` +
         @keyframes petGiftShake { 0%,55%,100%{transform:translateX(0) rotate(0)} 61%{transform:translateX(-3px) rotate(-14deg)} 68%{transform:translateX(3px) rotate(12deg)} 75%{transform:translateX(-3px) rotate(-10deg)} 82%{transform:translateX(2px) rotate(8deg)} 89%{transform:translateX(-1px) rotate(-4deg)} }
         @keyframes heartLose { 0%{transform:scale(1.35)} 40%{transform:scale(.8) rotate(-12deg)} 100%{transform:scale(1)} }
         @keyframes biteShake { 0%,100%{transform:translate(0,0) rotate(0)} 25%{transform:translate(-3px,1px) rotate(-6deg)} 50%{transform:translate(3px,-1px) rotate(6deg)} 75%{transform:translate(-2px,0) rotate(-3deg)} }
-        @keyframes bossLastBlink { 0%,100%{opacity:0} 35%,60%{opacity:1} }
         @keyframes bossShake { 0%,100%{transform:translate(0,0)} 20%{transform:translate(-5px,3px)} 45%{transform:translate(5px,-3px)} 70%{transform:translate(-3px,-2px)} }
         @keyframes petFloat { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-4px)} }
         @keyframes petTilt { 0%,100%{transform:rotate(-4deg)} 50%{transform:rotate(4deg)} }
@@ -33165,7 +33177,7 @@ Error generating stack: ` +
                                 }),
                             ],
                           }),
-                          !z &&
+                          y.pieces > 0 &&
                             r.jsxs("div", {
                               className: "mt-1 text-[14px] font-black",
                               style: { color: "#8a5a10" },
