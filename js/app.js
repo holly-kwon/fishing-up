@@ -23733,6 +23733,14 @@ Error generating stack: ` +
       /* 물고기가 물에서 나오는 순간 캐릭터가 낚싯대째 뒤로 휙 젖혔다 돌아옴 (2026-12-26). an 움직임, on 줄 시작점을 따라가는 중 */
       bodyRef = H.useRef(null),
       pull = H.useRef({ an: null, on: !1 }),
+      /* 입질 때 몸 흔들림: 줄·찌와 같은 프레임에 움직이게 CSS 애니메이션 대신 줄 그리는 곳에서 돌린다 (따로 놀던 것, 2026-12-26) */
+      biteBody = H.useRef(!1),
+      biteT0 = H.useRef(0),
+      biteRest = () => {
+        let el = bodyRef.current;
+        biteBody.current = !1;
+        if (el) ((el.style.transform = ""), (el.style.transformOrigin = ""));
+      },
       pullBack = (tier) => {
         let el = bodyRef.current,
           deg = [4, 4, 6, 6, 9, 9][tier] ?? 4,
@@ -23816,6 +23824,11 @@ Error generating stack: ` +
         let O = N.current,
           X = C.current;
         if (!O || !X || !e) return;
+        /* 입질 흔들림 중에는 줄 그리는 쪽이 낚싯대 끝을 직접 잼. 입질이 끝났으면 몸을 바로 세우고 잰다 */
+        if (biteBody.current) {
+          if (n === "bite") return;
+          biteRest();
+        }
         placeTip();
         let B = O.getBoundingClientRect(),
           K = X.getBoundingClientRect(),
@@ -23841,11 +23854,11 @@ Error generating stack: ` +
         y({ x1: nx, y1: ny, w: bw, h: bh });
       };
       v();
-      /* 던지기·입질 흔들림 동안만 낚싯대 끝을 매 프레임 따라간다(배터리 절약).
+      /* 던지는 동안만 낚싯대 끝을 매 프레임 따라간다(배터리 절약). 입질 때는 줄 그리는 곳이 직접 잰다.
          그 밖에는 그림이 다 뜰 때까지 1.5초만 따라가고 멈춘다 */
       let raf = 0,
         t0 = performance.now(),
-        always = n === "casting" || n === "bite",
+        always = n === "casting",
         loop = () => {
           v();
           if (always || performance.now() - t0 < 1500)
@@ -24055,8 +24068,17 @@ Error generating stack: ` +
               yt = hd.current,
               Ji = pd.current;
             if (!K || !yt || !Ji) return;
-            let ce = performance.now(),
-              ue = { x: K.x1, y: K.y1 },
+            let ce = performance.now();
+            if (O === "bite" && bodyRef.current && rodTipRef.current && N.current) {
+              /* 몸을 돌리고 그 자리에서 낚싯대 끝을 재서, 몸과 줄이 같은 프레임에 그려지게 */
+              let el = bodyRef.current, st = N.current;
+              if (!biteBody.current) ((biteBody.current = !0), (biteT0.current = ce), (el.style.transformOrigin = "50% 100%"));
+              el.style.transform = `rotate(${(-Math.cos(((ce - biteT0.current) / 300) * Math.PI * 2)).toFixed(3)}deg)`;
+              let sb = st.getBoundingClientRect(), tb = rodTipRef.current.getBoundingClientRect(), zf = st.offsetWidth > 0 ? sb.width / st.offsetWidth || 1 : 1;
+              K = { ...K, x1: (tb.left - sb.left) / zf, y1: (tb.top - sb.top) / zf };
+            } else if (biteBody.current) biteRest();
+            let ue = { x: K.x1, y: K.y1 },
+              rot = 0 /* 찌 기울기(도) */,
               Z = {
                 x: ue.x + 2 + Math.sin(ce / 900) * 3,
                 y: ue.y + 16 + Math.sin(ce / 720) * 1.2,
@@ -24119,6 +24141,12 @@ Error generating stack: ` +
                 ((kt.y += 9 + Math.sin(ce / 55) * 2.6),
                   (kt.x += Math.sin(ce / 37) * 1.4),
                   (Ln = Math.min(14, mt * 0.06)));
+                /* 처음 0.6초는 찌와 "!"가 좌우로 크게 두 번 흔들림 */
+                let q = (ce - biteT0.current) / 300;
+                if (q < 2) {
+                  let k = -Math.sin(q * Math.PI * 2) * (1 - q * 0.25);
+                  ((kt.x += k * 3), (rot = k * 6));
+                }
               }
               else
                 {
@@ -24146,10 +24174,12 @@ Error generating stack: ` +
               ((kt.x += bb.ox * m), (kt.y += bb.oy * m), (Ln += bb.ol * m));
             }
             ((bb.x = kt.x), (bb.y = kt.y), (bb.l = Ln));
-            yt.style.transform = `translate(${kt.x}px, ${kt.y}px) translate(-50%, -62%) scale(${Qn})`;
+            yt.style.transform = `translate(${kt.x}px, ${kt.y}px) translate(-50%, -62%) scale(${Qn})${rot ? ` rotate(${rot.toFixed(2)}deg)` : ""}`;
+            /* 줄 끝 = 찌 꼭지. 찌가 기울면 꼭지도 같이 옮겨 감 (상자 가운데에서 위로 7.8px 안팎) */
+            let ra = (rot * Math.PI) / 180, ar = 10 * Qn - 2.16, ex = kt.x + Math.sin(ra) * ar, ey = kt.y - 2.16 - Math.cos(ra) * ar;
             let qd = (ue.x + kt.x) / 2,
               Ad = (ue.y + kt.y) / 2 + Ln,
-              Rd = `M ${ue.x} ${ue.y} Q ${qd} ${Ad} ${kt.x} ${kt.y - 10 * Qn}`;
+              Rd = `M ${ue.x} ${ue.y} Q ${qd} ${Ad} ${ex} ${ey}`;
             (Ji.setAttribute("d", Rd), md.current?.setAttribute("d", Rd));
             if (bb.s !== seen) {
               bb.s = seen;
@@ -24203,7 +24233,7 @@ Error generating stack: ` +
             let Hd = jr.current.line,
               Ms = bd.current;
             if (Hd && Ms) {
-              let mt = { x: kt.x, y: kt.y - 10 * Qn },
+              let mt = { x: ex, y: ey },
                 lineLen = Math.hypot(mt.x - ue.x, mt.y - ue.y),
                 showLineFx =
                   (O === "casting" || O === "waiting" || O === "bite" || O === "reel") &&
@@ -26724,7 +26754,7 @@ Error generating stack: ` +
                 }),
                 r.jsx("div", {
                 ref: bodyRef,
-                className: `relative h-full ${n === "casting" ? "origin-bottom animate-[cast_.5s_ease-in-out]" : n === "bite" ? "origin-bottom animate-[wiggle_.3s_ease-in-out_infinite]" : ""}`,
+                className: `relative h-full ${n === "casting" ? "origin-bottom animate-[cast_.5s_ease-in-out]" : ""}`,
                 children: [
                 /* 낚싯대 끝 표시점 — 캐릭터 애니메이션과 같이 움직임 */
                 r.jsx("div", {
@@ -26960,9 +26990,8 @@ Error generating stack: ` +
                   "pointer-events-none absolute top-0 left-0 h-[18px] w-[18px] will-change-transform",
                 style: { transform: "translate(-100px, -100px)", zIndex: 6 },
                 children: r.jsx("div", {
-                  /* 입질 "!" 때는 화면 전체 대신 찌와 "!"만 살짝 흔듦 (바깥 상자는 위치 이동에 transform을 써서 안쪽 상자를 흔듦) */
+                  /* 입질 때 찌와 "!" 흔들림은 줄 그리는 곳에서 바깥 상자째 움직인다 (줄 끝이 찌에서 떨어지지 않게) */
                   className: "absolute inset-0",
-                  style: n === "bite" ? { animation: "biteShake 0.3s ease-in-out 2" } : void 0,
                   children: [
                   n === "bite" &&
                     r.jsx("div", {
