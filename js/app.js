@@ -21472,7 +21472,7 @@ Error generating stack: ` +
   }
   var hs = P(ee());
   var x = P(_t()),
-    K5 = "assets/bg-jaeyong.webp",
+    K5 = "assets/bg-jaeyong.webp?v=2",
     V5 = "assets/jaeyong.webp",
     $5 = "assets/hayoung.webp",
     J5 = "assets/yeri.webp",
@@ -22351,7 +22351,7 @@ Error generating stack: ` +
   }
   var qg = P(ee());
   var F = P(_t()),
-    d3 = "assets/bg-jaeyong.webp",
+    d3 = "assets/bg-jaeyong.webp?v=2",
     h3 = 18,
     Ag = { jaeyong: 1, hayoung: 0.96, yeri: 0.86 },
     zg = { background: "#ffffff", boxShadow: "0 2px 8px rgba(10,30,60,.12)" },
@@ -22740,19 +22740,19 @@ Error generating stack: ` +
       junk_lantern: "assets/junk_lantern.webp",
       junk_propeller: "assets/junk_propeller.webp",
     },
-    M3 = "assets/bg-chobo.webp?v=4",
+    M3 = "assets/bg-chobo.webp?v=5",
     E3 = "assets/design/bobber_outline.webp",
-    T3 = "assets/bg-jaeyong.webp",
-    C3 = "assets/bg-hayoung.webp?v=2",
-    z3 = "assets/bg-yeri.webp?v=2",
-    bgSpace = "assets/bg-space.webp",
-    bgGhost = "assets/bg-ghost.webp",
-    bgToy = "assets/bg-toy.webp?v=3",
-    bgFood = "assets/bg-food.webp?v=4",
-    bgJewel = "assets/bg-jewel.webp?v=4",
-    bgHell = "assets/bg-hell.webp?v=7",
-    bgHeaven = "assets/bg-heaven.webp",
-    bgTime = ["assets/bg-time-past.webp", "assets/bg-time-now.webp", "assets/bg-time-future.webp"],
+    T3 = "assets/bg-jaeyong.webp?v=2",
+    C3 = "assets/bg-hayoung.webp?v=3",
+    z3 = "assets/bg-yeri.webp?v=3",
+    bgSpace = "assets/bg-space.webp?v=2",
+    bgGhost = "assets/bg-ghost.webp?v=2",
+    bgToy = "assets/bg-toy.webp?v=4",
+    bgFood = "assets/bg-food.webp?v=5",
+    bgJewel = "assets/bg-jewel.webp?v=5",
+    bgHell = "assets/bg-hell.webp?v=8",
+    bgHeaven = "assets/bg-heaven.webp?v=2",
+    bgTime = ["assets/bg-time-past.webp?v=2", "assets/bg-time-now.webp?v=2", "assets/bg-time-future.webp?v=2"],
     bgSanta = "assets/bg-santa.webp",
     bgNewYear = "assets/bg-newyear.webp?v=2",
     O3 = "assets/jaeyong-face.webp",
@@ -34553,7 +34553,7 @@ Error generating stack: ` +
     let last = STORY.filter((x) => x.ch === ch).pop();
     return !!last && (v?.story?.done ?? []).includes(storyKey(last));
   }
-  const zoneBg = (z) => `assets/bg-${["chobo", "jaeyong", "hayoung", "yeri", "space", "ghost", "toy", "food", "jewel", "hell", "heaven", "time-now"][z - 1] ?? "chobo"}.webp`,
+  const zoneBg = (z) => (z === 12 ? bgTime[1] : od[z] ?? od[1]),
     /* 스토리에 같이 나오는 사람(np): 마을 사람 얼굴 옆에 작은 얼굴로 */
     npFace = (s, size, pos) => s?.np && r.jsx("img", { src: `assets/story/${s.np}.webp`, alt: "겁 많은 소년", style: { position: "absolute", zIndex: 2, width: size, height: size, maxWidth: "none", borderRadius: 999, objectFit: "cover", background: "#fff7e6", border: "2px solid #e8c88a", ...pos } }),
     STORY_NPC = ["lighthouse", "yeoul", "starpost", "captain", "luna", "kkambak", "toto", "chef", "banjjak", "yeomra", "mongsil", "jjaekkak"],
@@ -36400,7 +36400,7 @@ Error generating stack: ` +
                   width: 470,
                   height: 836,
                   /* 그 사람이 지금 있는 낚시터 그림 (정보 없으면 캐릭터네 배경) */
-                  backgroundImage: `url(${od[lk.zone] ?? `assets/bg-${ch}.webp`})`,
+                  backgroundImage: `url(${od[lk.zone] ?? `assets/bg-${ch}.webp?v=5`})`,
                   backgroundSize: "100% 100%",
                 },
               }),
