@@ -707,6 +707,23 @@
     fileAudio = null;
   }
 
+  // 음악은 화면 그림이 다 뜬 뒤에 받는다: 처음 켤 때 음악과 그림을 같이 받아 버벅이던 것 (2026-12-26).
+  // 화면 그림이 0.4초 동안 모두 떠 있으면 시작, 늦어도 4초 뒤에는 시작. 보스전 곡은 바로 받는다
+  function afterScreen(key) {
+    if (key === "boss") return Promise.resolve();
+    return new Promise(function (ok) {
+      var t0 = Date.now(), calm = 0;
+      (function look() {
+        var busy = document.readyState !== "complete" || [].some.call(document.images, function (im) {
+          return !im.complete && im.loading !== "lazy" && im.offsetWidth > 0;
+        });
+        calm = busy ? 0 : calm + 1;
+        if (calm > 2 || Date.now() - t0 > 4000) ok();
+        else setTimeout(look, 200);
+      })();
+    });
+  }
+
   function startBgm(key) {
     stopBgm();
     bgmState.key = key;
@@ -721,7 +738,12 @@
       }
       // 이미 받는 중이면 다시 받지 않고 그 결과를 기다린다(받는 동안 화면을 눌러도 중복 다운로드 없음)
       if (!bgmLoading[src]) {
-        bgmLoading[src] = fetch(src)
+        bgmLoading[src] = afterScreen(key)
+          .then(function () {
+            // 기다리는 사이 다른 곡으로 바뀌었으면 받지 않는다
+            if (bgmState.key !== key || !settings.bgm) { var e = new Error("skip"); e.skip = true; throw e; }
+            return fetch(src);
+          })
           .then(function (r) { return r.ok ? r.arrayBuffer() : null; })
           .then(function (ab) { return ab ? ctx.decodeAudioData(ab) : null; })
           .then(function (buf) {
@@ -735,7 +757,13 @@
             bgmBuffers[src] = buf;
             return buf;
           })
-          .catch(function () { delete bgmLoading[src]; fileFailed[src] = Date.now(); return null; });
+          .catch(function (e) {
+            delete bgmLoading[src];
+            if (!(e && e.skip)) fileFailed[src] = Date.now();
+            // 건너뛴 사이 다시 이 곡으로 돌아왔으면 새로 받는다
+            else if (bgmState.key === key && !fileAudio && settings.bgm) startBgm(key);
+            return null;
+          });
       }
       bgmLoading[src].then(function (buf) {
         if (buf && bgmState.key === key && !fileAudio && settings.bgm) playBgmBuffer(buf);
