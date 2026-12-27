@@ -24675,8 +24675,8 @@ Error generating stack: ` +
       bossHold = H.useRef({ until: 0, p: null, off: 0, band: 0 }),
       BOSS_SWING = [0, 14, 22],
       /* 칸이 한 번 왔다 갔다 하는 시간(ms) */
-      /* 게이지 난이도를 볼 마을. 산타·새해마을 물고기는 내 마을과 같은 난이도(2026-12-27 사용자가 정함), 보스전만 예전 그대로 */
-      gzNow = () => (n === "boss" ? gaugeZone(e) : effZone(e)),
+      /* 게이지 난이도를 볼 마을. 산타·새해마을은 물고기도 보스전도 내 마을과 같은 난이도 (2026-12-27 사용자가 정함) */
+      gzNow = () => effZone(e),
       swingMs = () => (gzNow() >= 8 ? 1550 : gzNow() === 7 ? 1650 : gzNow() === 6 ? 1800 : gzNow() === 5 ? 2000 : 2400) /* 우주·유령·토이 단계별 빠르게 */,
       bossStage = (hp) => (hp > 66 ? 0 : hp > 33 ? 1 : 2),
       gaugeHalf = (g) =>
@@ -29246,10 +29246,6 @@ Error generating stack: ` +
   const UPG_MAX = { rod: 20, bobberLv: 20, bagLv: 30, house: 8, sinkLv: 10 };
   /* 느림보 추 (2026-12-23, Lv.30부터): 에픽 이상이 걸리면 바늘과 칸이 단계당 2%씩 느려짐(최대 20%). 보스전은 그대로. 0강에서 시작 */
   const SINK_LV = 30;
-  /* 보스전 게이지 난이도용 마을 번호(물고기는 gzNow). 이벤트 마을(산타 91·새해 92)은 초보마을 난이도: 번호가 커서 천국마을 난이도로 걸리던 것 (2026-12-25) */
-  function gaugeZone(v) {
-    return isEvZ(v?.zone) ? 1 : (v?.zone ?? 1);
-  }
   function sinkSlow(v, g) {
     return g === "에픽" || g === "전설" || g === "신화" ? 1 - 0.02 * Math.max(0, Math.min(UPG_MAX.sinkLv, v?.sinkLv ?? 0)) : 1;
   }
