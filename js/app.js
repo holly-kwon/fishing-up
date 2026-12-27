@@ -27725,7 +27725,7 @@ Error generating stack: ` +
               r.jsx("div", {
                 className: "flex flex-col items-center justify-center animate-[fadeIn_.2s_ease-out]",
                 /* 보물상자 창: 미끼 팝업처럼 맨 위 층(캐릭터·펫·말풍선 위) */
-                style: { position: "absolute", inset: 0, zIndex: 30, background: "rgba(8,20,45,.62)", padding: "calc(var(--vh, 1dvh) * 50 - 87px) 14px 0", justifyContent: "flex-start" /* 화면 정가운데(고르기 전 창 높이 174 의 절반 = 87). 위 기준이라 상자를 열어 창이 길어져도 상자 자리는 그대로 (2026-12-27) */ },
+                style: { position: "absolute", inset: 0, zIndex: 30, background: "rgba(8,20,45,.62)", padding: `0 14px calc(clamp(96px, calc(var(--vh, 1dvh) * 100 - 563px), 126px) + ${chestGame.pick === null ? 48 : 0}px)`, justifyContent: "flex-end" /* 상자를 연 뒤 창 아랫선 = 물고기 결과 카드 아랫선(resCardBox 와 같은 식). 고르기 전에는 받기 버튼 높이만큼 올려 상자 자리가 안 움직임 (2026-12-27) */ },
                 children: r.jsxs("div", {
                   style: {
                     width: "100%",
