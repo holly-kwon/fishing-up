@@ -25652,7 +25652,7 @@ Error generating stack: ` +
             (yt.bossGauge = isLocalTest ? 20 : 0),
             (yt.bossKills = (yt.bossKills ?? 0) + 1),
             stInc(yt, "bk"),
-            bt.tier >= 2 && stInc(yt, "bk2"),
+            (bt.tier >= 2 || autoAssist()) && stInc(yt, "bk2") /* AI 계정은 초급만 하므로 초급도 "중급 이상" 스토리로 셈 */,
             bt.tier >= 3 && stInc(yt, "bk3"),
             (wqFix(yt).bs += 1),
             (yt.bossScore = (yt.bossScore ?? 0) + bt.pts),
@@ -27982,7 +27982,8 @@ Error generating stack: ` +
                     }),
                     r.jsx("div", {
                       style: { display: "flex", flexDirection: "column", gap: 8 },
-                      children: BOSS_TIERS.map(storyTier).map((bt) =>
+                      /* AI 계정(AUTO_IDS)은 초급만 (2026-12-27): 중급·상급은 거의 져서 주간 보스 점수가 안 오름 */
+                      children: BOSS_TIERS.filter((b) => !autoAssist() || b.tier === 1).map(storyTier).map((bt) =>
                         r.jsxs(
                           "button",
                           {
