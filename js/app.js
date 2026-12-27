@@ -23616,6 +23616,8 @@ Error generating stack: ` +
         } catch {}
       storyFixBase(v);
       if (v.quest.date !== ms()) v.quest = Ug();
+      /* 마스터 계정 일일 미션 한 번 초기화 (2026-12-28 요청). 이날이 지나면 지워도 됨 */
+      if (isAdmin() && ms() === "2026-12-28" && !v.dq1228) ((v.dq1228 = 1), (v.quest = Ug()));
       /* 오늘의 목표 물고기 미션: 열린 마을의 에픽 이하 어종 중 하나, 하루 동안 고정 (전설·신화가 뽑혀 있던 예전 목표는 다시 뽑음) */
       if (!["일반", "고급", "레어", "에픽"].includes(rs.find((f) => f.id === v.quest.target)?.grade) && !v.quest.targetCaught)
         v.quest.target = pickQuestFish(v.lv);
@@ -36178,7 +36180,7 @@ Error generating stack: ` +
   }
 
   /* ============================================================
-   * 주간 미션 (2026-12-22): 월요일 오전 9시 초기화 (주간 랭킹과 같은 주). 미션 8개 × 3단계 → 포인트 → 보상판 6칸
+   * 주간 미션 (2026-12-22): 월요일 00시 초기화 (2026-12-28 일일 미션과 맞춤. 주간 랭킹·주간 할인은 월요일 9시 그대로). 미션 8개 × 3단계 → 포인트 → 보상판 6칸
    * 2026-12-27: 레어·에픽·보스·통발 말고 나머지 목표를 20% 낮춤, 일일 미션 완료는 1·2·4일 (포인트·보상은 그대로)
    * 2026-12-27: 등급 확률을 낮춘 만큼 레어 20·50·100 → 10·20·40, 에픽 3·8·15 → 1·3·5. 스토리의 레어 이상 N마리도 2·3→1, 4→2, 6→3. 확률을 바꾸면 여기도 같이 볼 것
    * ============================================================ */
@@ -36202,13 +36204,14 @@ Error generating stack: ` +
     ];
   const wqDay = () => new Date(Date.now() + 32400000).toISOString().slice(0, 10);
   /* 이번 주 기록 (주가 바뀌면 새로) — 저장값을 고치는 곳(update 안)에서만 부름 */
+  const wqWeek = () => Math.floor((Date.now() + 3 * 86400000 + 32400000) / 604800000) /* 월요일 00시(한국)에 바뀜. 9시 이후 값은 currentRankWeek 과 같음 */;
   function wqFix(v) {
-    let wk = currentRankWeek();
+    let wk = wqWeek();
     if (!v.wq || v.wq.wk !== wk) v.wq = { wk, days: [], c: 0, r: 0, ep: 0, pf: 0, bs: 0, tr: 0, dq: [], got: [] };
     return v.wq;
   }
   /* 읽기 전용: 이번 주가 아니면 빈 기록 */
-  const wqOf = (t) => (t?.wq && t.wq.wk === currentRankWeek() ? t.wq : { days: [], dq: [], got: [] });
+  const wqOf = (t) => (t?.wq && t.wq.wk === wqWeek() ? t.wq : { days: [], dq: [], got: [] });
   const wqLevel = (m, w) => m.steps.filter((x) => m.get(w) >= x).length;
   const wqPts = (w) => WQ.reduce((a, m) => a + wqLevel(m, w) * m.pts, 0);
   function wqClaimN(t) { let w = wqOf(t), p = wqPts(w); return WQ_BOX.filter((b) => p >= b.at && !(w.got ?? []).includes(b.at)).length; }
@@ -36217,7 +36220,7 @@ Error generating stack: ` +
     let w = wqOf(t),
       pts = wqPts(w),
       max = WQ_BOX[WQ_BOX.length - 1].at,
-      nextReset = (currentRankWeek() + 1) * 604800000 - 3 * 86400000,
+      nextReset = (wqWeek() + 1) * 604800000 - 3 * 86400000 - 32400000,
       left = Math.max(0, nextReset - Date.now()),
       dd = Math.floor(left / 86400000),
       hh = Math.floor((left % 86400000) / 3600000),
