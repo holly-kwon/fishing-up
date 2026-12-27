@@ -24480,6 +24480,20 @@ Error generating stack: ` +
         Snd("reward");
       }
     }, [stOkKey, l]);
+    /* 다른 창으로 옮겨 가면 그 위에 떠 있던 창은 닫음 (2026-12-27): 통발 창에서 스토리 알림을 눌러 스토리로 가도 통발 창이 남던 것.
+       재도전 창·안 고른 보물상자는 닫으면 손해라서 여기서 안 닫고, 대신 그동안 스토리 알림을 미룸(okWait).
+       화면 위에 뜨는 창을 새로 만들면 여기에도 한 줄 */
+    H.useLayoutEffect(() => {
+      if (l == null) return;
+      setTrapPop(!1);
+      setBossPick(!1);
+      setBaitAsk(!1);
+      setSantaPop(!1);
+      setTopMenu(!1);
+      setBaitMenu(!1);
+      setChatPick(null);
+      setChestGame((g) => (g && g.pick !== null ? null : g));
+    }, [l]);
     /* 튜토리얼 '도감 열어 보기' */
     H.useEffect(() => {
       if (l === "dex" && storyOpenNeed(e, "dex")) Dt((v) => stInc(v, "op_dex"));
@@ -24622,11 +24636,12 @@ Error generating stack: ` +
       let y = cd.getBoundingClientRect().top - (bx.offsetParent?.getBoundingClientRect().top ?? 0) - 21 - bx.offsetHeight;
       bx.style.top = Math.max(8, Math.round(y)) + "px";
     }, [storyOkPop, n, R, leap]);
+    let okWait = !!retryFish || (!!chestGame && chestGame.pick === null);
     H.useEffect(() => {
-      if (!storyOkPop) return;
+      if (!storyOkPop || okWait) return;
       let tm = window.setTimeout(() => setStoryOkPop(null), 5000);
       return () => window.clearTimeout(tm);
-    }, [storyOkPop]);
+    }, [storyOkPop, okWait]);
     /* 피싱상자(만렙 뒤 1바퀴마다) 받으면 알림 */
     const boxSeen = H.useRef(null);
     H.useEffect(() => {
@@ -28508,6 +28523,7 @@ Error generating stack: ` +
               r.jsx("style", { children: `@keyframes tutRing{0%,100%{opacity:.35;transform:scale(.95)}50%{opacity:1;transform:scale(1)}}@keyframes tutGlow{0%,100%{box-shadow:0 0 0 0 rgba(255,59,48,0)}50%{box-shadow:0 0 0 3px #ff3b30,0 0 0 4.5px #fff,0 0 14px 6px rgba(255,59,48,.75)}}@keyframes tutDimIn{from{opacity:0}}${tutBtn}:not(.game-nav *){${tutDim ? "" : "animation:tutGlow 1.1s ease-in-out infinite;"}z-index:2}.game-nav ${tutBtn}{isolation:isolate}.game-nav ${tutBtn}::after{content:"";position:absolute;z-index:-1;left:50%;top:1px;width:56px;height:56px;margin-left:-28px;box-sizing:border-box;border:3px solid #ff3b30;border-radius:50%;box-shadow:0 0 0 1.5px #fff,0 0 12px 3px rgba(255,59,48,.8);pointer-events:none;animation:tutRing 1.1s ease-in-out infinite}` }),
             tutDim && r.jsx(TutDim, { sel: tutBtn, onClose: () => (Snd("tap"), Dt((v) => ((v.story = { ...v.story, dim: [...new Set([...(v.story?.dim ?? []), dimKey])] }), v))) }, "dim" + dimKey),
             storyOkPop &&
+              !okWait &&
               !(leap && !leap.out) &&
               r.jsx("div", {
                 key: "stok" + storyOkPop.at,
