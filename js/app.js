@@ -29855,18 +29855,18 @@ Error generating stack: ` +
    *   새 그림: assets/aqua/skin-번호.webp(864x1536) · thumb-번호.webp(255x240) 를 넣고 아래에 한 줄 추가. 그 마을 도감 보상이 저절로 스킨으로 바뀜
    * ============================================================ */
   const AQUA_SKINS = [
-      { z: 1, name: "기본 바다" },
-      { z: 2, name: "숲속 냇물" },
-      { z: 3, name: "달빛 호수" },
-      { z: 4, name: "빛나는 심해" },
-      { z: 5, name: "우주 바다" },
-      { z: 6, name: "유령선" },
-      { z: 7, name: "장난감 욕조" },
-      { z: 8, name: "라면 냄비" },
-      { z: 9, name: "자수정 동굴" },
-      { z: 10, name: "지옥 온천" },
-      { z: 11, name: "구름 정원" },
-      { z: 12, name: "멈춘 시계 바다" },
+      { z: 1, name: "기본 바다", floor: "#886c4a,#ebd09b,#ecd39f,#c89188" },
+      { z: 2, name: "숲속 냇물", floor: "#51624c,#75835d,#677752,#59694f" },
+      { z: 3, name: "달빛 호수", floor: "#56779c,#5d7ea1,#5a7ca1,#507096" },
+      { z: 4, name: "빛나는 심해", floor: "#2d3a46,#3d4c53,#36454d,#2a3846" },
+      { z: 5, name: "우주 바다", floor: "#957cb0,#a497c0,#a79ac4,#686b91" },
+      { z: 6, name: "유령선", floor: "#7c797d,#8a8588,#817b82,#767379" },
+      { z: 7, name: "장난감 욕조", floor: "#c8e5ec,#c8e5ed,#c8e6ed,#c8e5ed" },
+      { z: 8, name: "라면 냄비", floor: "#f4cf90,#f6d99f,#f5d79a,#f3d395" },
+      { z: 9, name: "자수정 동굴", floor: "#a29cbc,#b5abc3,#b4afc6,#a09bbc" },
+      { z: 10, name: "지옥 온천", floor: "#27110f,#432220,#3e211f,#301b19" },
+      { z: 11, name: "구름 정원", floor: "#f6d1d0,#f5d7d3,#fadfdb,#f6cfd0" },
+      { z: 12, name: "멈춘 시계 바다", floor: "#b48d56,#c59d5f,#c39c62,#b28a57" },
     ],
     DEX_COIN = 2000 /* 스킨이 없는 마을(초보 등)의 도감 100% 보상: 코인 + 교환조각 2 (500 → 2000, 2026-12-27) */,
     aquaSkinAt = (z) => AQUA_SKINS.find((x) => x.z === z),
@@ -29892,13 +29892,18 @@ Error generating stack: ` +
     };
 
   /* 배경 그림: 아래 장식이 방명록 칸에 가려지지 않게 그 높이(up)만큼 위로 올림 (그림 크기는 그대로).
-     방명록 뒤에 비는 자리는 그림 맨 밑 바닥만 뒤집고 3배로 늘려 채움 (장식이 뒤집혀 보이지 않게) (2026-12-27) */
+     방명록 뒤에 비는 자리는 그림 맨 밑 바닥색(floor)으로 채우고 경계는 흐리게 이음.
+     그림을 뒤집거나 늘려 채우면 상자·산호가 이상하게 비치므로 쓰지 않음 (2026-12-27) */
   function AquaBg({ z, up }) {
     let gap = `calc(env(safe-area-inset-bottom) + ${up}px)`,
-      img = (style, alt) => r.jsx("img", { src: aquaSkinSrc(z), alt, style: { position: "absolute", left: 0, width: "100%", height: "100%", maxWidth: "none", objectFit: "cover", ...style } });
-    return r.jsxs("div", {
-      style: { position: "absolute", inset: 0, overflow: "hidden", pointerEvents: "none" },
-      children: [img({ top: `calc(-1px - ${gap})`, transformOrigin: "50% 100%", transform: "scaleY(-3)" }, ""), img({ top: `calc(0px - ${gap})` }, "수족관 배경")],
+      fade = "linear-gradient(to top, transparent 0, #000 22px)";
+    return r.jsx("div", {
+      style: { position: "absolute", inset: 0, overflow: "hidden", pointerEvents: "none", background: `linear-gradient(to right, ${AQUA_SKINS.find((k) => k.z === z).floor})` },
+      children: r.jsx("img", {
+        src: aquaSkinSrc(z),
+        alt: "수족관 배경",
+        style: { position: "absolute", left: 0, top: `calc(0px - ${gap})`, width: "100%", height: "100%", maxWidth: "none", objectFit: "cover", maskImage: fade, WebkitMaskImage: fade },
+      }),
     });
   }
 
