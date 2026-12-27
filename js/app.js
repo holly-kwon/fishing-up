@@ -28765,9 +28765,9 @@ Error generating stack: ` +
                       (B) => ((B.dexSeen = B.dex.length + B.junkDex.length), B),
                     );
                 },
-                /* 하단 메뉴 (2026-12-27): 아이콘 32px, 글씨 12px, 위 0(둥근 금테 10px 바로 아래) · 아래 12px. 전체 높이 58px 은 그대로라 배경 위치가 안 바뀜 */
+                /* 하단 메뉴 (2026-12-27): 아이콘 28px, 글씨 12px, 위 2(그 위에 둥근 금테 10px) · 아래 14px. 전체 높이 58px 은 그대로라 배경 위치가 안 바뀜 */
                 className: "relative flex flex-col items-center",
-                style: { gap: 2, paddingTop: 0, paddingBottom: 12 },
+                style: { gap: 2, paddingTop: 2, paddingBottom: 14 },
                 children: [
                   navI > 0 && r.jsx("i", { "aria-hidden": !0, style: { position: "absolute", left: 0, top: 4, bottom: 13, width: 1, background: "rgba(232,200,138,.28)" } }),
                   l === v && r.jsx("i", { "aria-hidden": !0, style: { position: "absolute", left: 4, right: 4, top: -3, bottom: 6, zIndex: 5, borderRadius: 12, background: "#1f7fc4" } }) /* 열린 메뉴 */,
@@ -28779,7 +28779,7 @@ Error generating stack: ` +
                         src: O,
                         alt: "",
                         className: "object-contain",
-                        style: { width: 32, height: 32, ...(featLock(e, v) ? { opacity: 0.4, filter: "grayscale(1)" } : {}) },
+                        style: { width: 28, height: 28, ...(featLock(e, v) ? { opacity: 0.4, filter: "grayscale(1)" } : {}) },
                       }),
                       featLock(e, v) ? r.jsx(LockMark, {}) : r.jsx(ld, { count: Ig[v] ?? 0 }),
                     ],
