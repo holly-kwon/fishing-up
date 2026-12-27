@@ -23252,6 +23252,7 @@ Error generating stack: ` +
       },
       freeBaitDate: "",
       dexRewards: [],
+      dexFullLater: [] /* 도감 완성 창에서 나중에를 누른 마을 */,
       aquarium: [],
       aquariumClaimDate: "",
       aquariumCommentSeenAt: 0,
@@ -24500,6 +24501,8 @@ Error generating stack: ` +
          내가 연 창(상점·스토리·통발·보스 고르기·미끼 사기·보물상자)이나 재도전 창이 떠 있으면 닫을 때까지 기다림.
          새 창을 만들면 여기에도 한 줄 넣고, 그릴 때 popNow === "이름" 으로 확인 */
       popShown = H.useRef(null),
+      /* 도감을 다 채웠는데 보상을 안 받은 마을 (AI 계정은 창이 자동 낚시를 막으므로 제외) */
+      dexFullZ = e && !autoAssist() ? (os.find((o) => !isEvZ(o.id) && rs.some((f) => f.zone === o.id) && !(e.dexRewards ?? []).includes(o.id) && !(e.dexFullLater ?? []).includes(o.id) && zoneDexDone(e, o.id))?.id ?? null) : null,
       popNow = (() => {
         if (!e) return null;
         let calm = n === "idle" || n === "result",
@@ -24511,6 +24514,7 @@ Error generating stack: ` +
             ["title", !busy && calm && !(leap && !leap.out) && titlePop],
             ["gift", !busy && calm && giftPop],
             ["ev", !busy && calm && !(leap && !leap.out) && evOpenPop],
+            ["dexfull", !busy && calm && !skinGot && !(leap && !leap.out) && dexFullZ],
             ["santa", !busy && santaPop],
             ["bday", !busy && bdayPop],
             ["guest", !busy && calm && guestAsk],
@@ -25011,9 +25015,9 @@ Error generating stack: ` +
       let aiMythToday = autoAssist() ? (v.aiMythDate === ms() ? (v.aiMythCnt ?? 0) : 0) : 0,
         userMyth = odds[5];
       odds = odds.map((x, gi) => (gi === 4 && autoAssist() ? userMyth : gi === 5 && autoAssist() ? (aiMythToday >= 1 ? 0 : x * 0.35) : x * (1 + gradeUp[gi])));
-      /* 특수 미끼는 뽑기 표를 따로 씀 (2026-12-27): 강화·콤보·신화 조건은 전설·신화를 더 올려 줌. AI 계정은 제외 */
+      /* 특수 미끼는 뽑기 표를 따로 씀 (2026-12-27): 강화·콤보·신화 조건은 전설·신화를 더 올려 줌(대어 핫타임은 안 붙음). AI 계정은 제외 */
       if (M && !autoAssist())
-        odds = SP_ODDS.map((x, gi) => (gi < 4 ? x : x * (1 + hot + Math.min(ODDS_MAX, gear + (combo5 ? (gi === 4 ? 0.18 : 0.1) : 0) + (gi === 5 && cond ? 0.28 : 0)))));
+        odds = SP_ODDS.map((x, gi) => (gi < 4 ? x : x * (1 + Math.min(ODDS_MAX, gear + (combo5 ? (gi === 4 ? 0.18 : 0.1) : 0) + (gi === 5 && cond ? 0.28 : 0)))));
       /* 도감 미끼 뽑기 (2026-12-27): DEX_HIT 확률로 안 잡은 물고기가 바로 걸림. 신화만 남았으면 DEX_MYTH */
       if (dexB && !sure && !isEvZ(v.zone)) {
         let left = O.filter((K) => !v.dex.includes(K.id)),
@@ -25038,6 +25042,24 @@ Error generating stack: ` +
         C = Math.random() * L.reduce((a, K) => a + wOf(K), 0);
       for (let K of L) if (((C -= wOf(K)), C <= 0)) return K;
       return L[0];
+    }
+    /* 마을 도감 100% 보상 받기 (도감 창 · 도감 완성 창에서 같이 씀) */
+    function claimDex(zoneId) {
+      if ((e.dexRewards ?? []).includes(zoneId)) return;
+      Snd("reward");
+      /* 빠르게 두 번 눌러도 한 번만: 지급하는 순간의 최신 상태로 다시 확인 */
+      Dt((v) =>
+        (v.dexRewards ?? []).includes(zoneId)
+          ? v
+          : {
+              ...v,
+              /* 스킨이 있는 마을은 스킨이 보상 (dexRewards 에 들어가면 가진 것) */
+              ...(zoneId > 1 && aquaSkinAt(zoneId) ? {} : { coins: v.coins + DEX_COIN, pieces: v.pieces + 2 }),
+              dexRewards: [...(v.dexRewards ?? []), zoneId],
+            },
+      );
+      if (zoneId > 1 && aquaSkinAt(zoneId)) setSkinGot(zoneId);
+      else Se(`도감 100% 완성 보상! +${Rt(DEX_COIN)}코인 · 교환조각 +2`);
     }
     function nb() {
       if (n !== "idle" && n !== "result") return;
@@ -28147,6 +28169,34 @@ Error generating stack: ` +
               }),
             trapPop &&
               r.jsx(TrapPop, { s: e, update: Dt, say: Se, close: () => setTrapPop(!1), cap: ws, addExp: Yr, expOf: (M) => expGain(e, M), sellFn: sellMult() }),
+            /* 마을 도감 완성 창 (2026-12-27): 다 채웠는데 아직 안 받은 마을이 있으면 뜸. '나중에'를 누르면 다시 안 뜨고 도감에서 받음 */
+            popNow === "dexfull" &&
+              r.jsx("div", {
+                className: "fixed inset-0 flex items-center justify-center p-6 font-sans",
+                style: { zIndex: 41, background: "rgba(5,15,35,.5)" },
+                children: ((z, sk) =>
+                  r.jsxs("div", {
+                    role: "dialog",
+                    "aria-label": "도감 완성",
+                    className: "relative w-full animate-[pop_.35s_ease-out] text-center",
+                    style: { maxWidth: 290, padding: 16, borderRadius: 24, background: "#f8f0df", border: "3px solid #e8b04a", boxShadow: "0 10px 26px rgba(10,20,50,.45)" },
+                    children: [
+                      r.jsx("div", { className: "font-display", style: { fontSize: 21, color: "#2a3c5e", wordBreak: "keep-all" }, children: `${os.find((o) => o.id === z)?.name ?? ""} 도감 완성!` }),
+                      r.jsx("div", { style: { margin: "4px 0 10px", fontSize: 13, fontWeight: 700, color: "#64748b" }, children: `물고기 ${rs.filter((f) => f.zone === z).length}종을 모두 모았어요 🎉` }),
+                      sk
+                        ? r.jsx("img", { src: `assets/aqua/thumb-${z}.webp`, alt: "", style: { display: "block", width: "100%", height: 150, objectFit: "cover", borderRadius: 14 } })
+                        : r.jsx("img", { src: od[z], alt: "", style: { display: "block", width: 110, height: 110, margin: "0 auto", objectFit: "cover", borderRadius: 999 } }),
+                      r.jsx("div", { style: { margin: "9px 0 12px", fontSize: 14, fontWeight: 800, color: "#1e293b", wordBreak: "keep-all" }, children: sk ? `보상: 수족관 스킨 ${sk.name}` : `보상: ${Rt(DEX_COIN)}코인 · 교환조각 2개` }),
+                      r.jsxs("div", {
+                        style: { display: "flex", gap: 8 },
+                        children: [
+                          r.jsx("button", { type: "button", onClick: () => (Snd("tap"), Dt((v) => ((v.dexFullLater = [...(v.dexFullLater ?? []).filter((x) => x !== z), z]), v))), style: { flex: 1, minHeight: 0, padding: "10px 0", borderRadius: 999, background: "#fff", border: "1.5px solid #e2cba0", color: "#475569", fontSize: 14, fontWeight: 800 }, children: "나중에" }),
+                          r.jsx("button", { type: "button", onClick: () => claimDex(z), style: { flex: 1.6, minHeight: 0, padding: "10px 0", borderRadius: 999, background: "#0ea5e9", color: "#fff", fontSize: 14, fontWeight: 900 }, children: "보상 받기" }),
+                        ],
+                      }),
+                    ],
+                  }))(dexFullZ, dexFullZ > 1 ? aquaSkinAt(dexFullZ) : null),
+              }),
             popNow === "ev" &&
               r.jsx("div", {
                 className: "fixed inset-0 flex items-center justify-center p-6 font-sans",
@@ -28722,23 +28772,7 @@ Error generating stack: ` +
                   s: e,
                   update: Dt,
                   say: Se,
-                  onClaimZone: (zoneId) => {
-                    if ((e.dexRewards ?? []).includes(zoneId)) return;
-                    Snd("reward");
-                    /* 빠르게 두 번 눌러도 한 번만: 지급하는 순간의 최신 상태로 다시 확인 */
-                    Dt((v) =>
-                      (v.dexRewards ?? []).includes(zoneId)
-                        ? v
-                        : {
-                            ...v,
-                            /* 스킨이 있는 마을은 스킨이 보상 (dexRewards 에 들어가면 가진 것) */
-                            ...(zoneId > 1 && aquaSkinAt(zoneId) ? {} : { coins: v.coins + DEX_COIN, pieces: v.pieces + 2 }),
-                            dexRewards: [...(v.dexRewards ?? []), zoneId],
-                          },
-                    );
-                    if (zoneId > 1 && aquaSkinAt(zoneId)) setSkinGot(zoneId);
-                    else Se(`도감 100% 완성 보상! +${Rt(DEX_COIN)}코인 · 교환조각 +2`);
-                  },
+                  onClaimZone: claimDex,
                 }),
               l === "gear" && r.jsx(U3, { s: e, update: Dt, say: Se }),
               l === "pet" && r.jsx(B3, { s: e, update: Dt, say: Se, aquaNewCmt: aquaNewCmt || dmNew > 0, openAquarium: () => { Dt((v) => ((v.aquariumSeen = !0), (v.aquariumCommentSeenAt = Date.now()), v)); setAquaNewCmt(!1); s("aquarium"); } }),
@@ -29396,7 +29430,7 @@ Error generating stack: ` +
   const EARLY_DEX = { 1: 3, 2: 1.35 };
   const ODDS_BASE = [61.847, 30.236, 5, 1.667, 0.833, 0.417],
     SP_SURE = 10 /* 특수 미끼 전설 확정 개수 */,
-    SP_ODDS = [10, 15, 38, 22, 12, 3] /* 특수 미끼 뽑기 표 (%): 일반·고급·레어·에픽·전설·신화 */,
+    SP_ODDS = [13, 19.5, 38, 22, 6, 1.5] /* 특수 미끼 뽑기 표 (%): 일반·고급·레어·에픽·전설·신화 (전설 12·신화 3 은 너무 한 번에 나와서 절반으로, 2026-12-27) */,
     DEX_HIT = 0.3 /* 도감 미끼: 안 잡은 물고기가 바로 걸릴 확률 */,
     DEX_MYTH = 0.02 /* 도감 미끼: 신화만 남았을 때 신화가 걸릴 확률 */,
     DEX_W = 20 /* 도감 미끼: 같은 등급에서 안 잡은 물고기 먼저 (3 → 20) */,
