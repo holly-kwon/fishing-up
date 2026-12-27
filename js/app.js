@@ -29866,6 +29866,7 @@ Error generating stack: ` +
       { z: 9, name: "자수정 동굴" },
       { z: 10, name: "지옥 온천" },
       { z: 11, name: "구름 정원" },
+      { z: 12, name: "멈춘 시계 바다" },
     ],
     DEX_COIN = 2000 /* 스킨이 없는 마을(초보 등)의 도감 100% 보상: 코인 + 교환조각 2 (500 → 2000, 2026-12-27) */,
     aquaSkinAt = (z) => AQUA_SKINS.find((x) => x.z === z),
