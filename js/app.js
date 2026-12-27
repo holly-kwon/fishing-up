@@ -15621,7 +15621,8 @@ Error generating stack: ` +
        기준은 강화 O · 미끼 X 유저. 한 등급을 전부 희귀종으로 넣지 말 것(배율이 서로 지워짐).
        시간마을 희귀종은 과거·현재·미래에 고르게 나눔.
        냇가~심해는 희귀종 목록을 바꾸지 말 것(이번 주 큰 물고기 BIG_POOL 이 바뀜) */
-    RARE_FISH = { j19: 0.73, j20: 0.73, j21: 0.73, j24: 0.47, j25: 0.47, j27: 0.42, j28: 0.42, j29: 0.33, j30: 0.29, h19: 0.63, h20: 0.63, h21: 0.63, h24: 0.27, h25: 0.27, h27: 0.23, h28: 0.23, h29: 0.19, h30: 0.16, y18: 0.49, y19: 0.49, y20: 0.49, y21: 0.49, y23: 0.12, y24: 0.12, y25: 0.12, y27: 0.12, y28: 0.12, y29: 0.093, y30: 0.077, s32: 0.44, s33: 0.44, s34: 0.44, s35: 0.44, s36: 0.44, s13: 0.17, s14: 0.17, s15: 0.17, s16: 0.17, s19: 0.17, s20: 0.17, s42: 0.17, s26: 0.16, s46: 0.16, s28: 0.19, g31: 0.38, g32: 0.38, g33: 0.38, g34: 0.38, g35: 0.38, g36: 0.38, g11: 0.11, g12: 0.11, g15: 0.11, g17: 0.11, g20: 0.11, g24: 0.11, g42: 0.11, g27: 0.1, g46: 0.1, g29: 0.12, t31: 0.35, t32: 0.35, t33: 0.35, t34: 0.35, t35: 0.35, t36: 0.35, t14: 0.084, t15: 0.084, t16: 0.084, t17: 0.084, t19: 0.083, t21: 0.083, t23: 0.083, t25: 0.077, t26: 0.077, t28: 0.092, k11: 0.33, k12: 0.33, k13: 0.33, k14: 0.33, k15: 0.33, k16: 0.33, k20: 0.066, k21: 0.066, k22: 0.066, k24: 0.066, k33: 0.065, k34: 0.065, k35: 0.065, k40: 0.061, k43: 0.061, k47: 0.072, w11: 0.31, w12: 0.31, w13: 0.31, w14: 0.31, w15: 0.31, w16: 0.31, w18: 0.055, w19: 0.055, w20: 0.055, w21: 0.055, w30: 0.054, w32: 0.054, w35: 0.054, w40: 0.05, w43: 0.05, w46: 0.06, d11: 0.29, d12: 0.29, d13: 0.29, d14: 0.29, d15: 0.29, d16: 0.29, d19: 0.048, d20: 0.048, d21: 0.048, d22: 0.048, d31: 0.047, d32: 0.047, d38: 0.047, d40: 0.044, d42: 0.044, d46: 0.052, x11: 0.27, x12: 0.27, x13: 0.27, x14: 0.27, x15: 0.27, x16: 0.27, x17: 0.042, x18: 0.042, x19: 0.042, x20: 0.042, x30: 0.041, x31: 0.041, x34: 0.041, x42: 0.038, x45: 0.038, x47: 0.046, m04: 0.23, m05: 0.23, m08: 0.31, m10: 0.31, m15: 0.23, m16: 0.23, m17: 0.038, m18: 0.038, m22: 0.037, m26: 0.037, m31: 0.047, m35: 0.032, m37: 0.032, m42: 0.026, m45: 0.026, m46: 0.042 },
+    /* 2026-12-27: 레어 이상 확률을 크게 낮추면서(ODDS_BASE) 희귀종 배율을 올려 한 마리당 나오는 횟수는 전과 비슷하게 맞춤 */
+    RARE_FISH = { j19: 0.73, j20: 0.73, j21: 0.73, j24: 0.47, j25: 0.47, j27: 1, j28: 1, j29: 1, j30: 1, h19: 0.63, h20: 0.63, h21: 0.63, h24: 0.27, h25: 0.27, h27: 0.848, h28: 0.848, h29: 1, h30: 1, y18: 0.49, y19: 0.49, y20: 0.49, y21: 0.49, y23: 0.12, y24: 0.12, y25: 0.12, y27: 0.391, y28: 0.391, y29: 0.456, y30: 0.426, s32: 0.44, s33: 0.44, s34: 0.44, s35: 0.44, s36: 0.44, s13: 0.17, s14: 0.17, s15: 0.17, s16: 0.17, s19: 0.569, s20: 0.569, s42: 0.569, s26: 0.897, s46: 0.897, s28: 0.995, g31: 0.38, g32: 0.38, g33: 0.38, g34: 0.38, g35: 0.38, g36: 0.38, g11: 0.11, g12: 0.11, g15: 0.11, g17: 0.11, g20: 0.349, g24: 0.349, g42: 0.349, g27: 0.497, g46: 0.497, g29: 0.575, t31: 0.35, t32: 0.35, t33: 0.35, t34: 0.35, t35: 0.35, t36: 0.35, t14: 0.084, t15: 0.084, t16: 0.084, t17: 0.084, t19: 0.257, t21: 0.257, t23: 0.257, t25: 0.367, t26: 0.367, t28: 0.426, k11: 0.33, k12: 0.33, k13: 0.33, k14: 0.33, k15: 0.33, k16: 0.33, k20: 0.066, k21: 0.066, k22: 0.066, k24: 0.066, k33: 0.198, k34: 0.198, k35: 0.198, k40: 0.282, k43: 0.282, k47: 0.326, w11: 0.31, w12: 0.31, w13: 0.31, w14: 0.31, w15: 0.31, w16: 0.31, w18: 0.055, w19: 0.055, w20: 0.055, w21: 0.055, w30: 0.163, w32: 0.163, w35: 0.163, w40: 0.227, w43: 0.227, w46: 0.268, d11: 0.29, d12: 0.29, d13: 0.29, d14: 0.29, d15: 0.29, d16: 0.29, d19: 0.048, d20: 0.048, d21: 0.048, d22: 0.048, d31: 0.141, d32: 0.141, d38: 0.141, d40: 0.198, d42: 0.198, d46: 0.23, x11: 0.27, x12: 0.27, x13: 0.27, x14: 0.27, x15: 0.27, x16: 0.27, x17: 0.042, x18: 0.042, x19: 0.042, x20: 0.042, x30: 0.122, x31: 0.122, x34: 0.122, x42: 0.169, x45: 0.169, x47: 0.202, m04: 0.23, m05: 0.23, m08: 0.31, m10: 0.31, m15: 0.23, m16: 0.23, m17: 0.038, m18: 0.038, m22: 0.037, m26: 0.037, m31: 0.14, m35: 0.095, m37: 0.095, m42: 0.113, m45: 0.113, m46: 0.184 },
     /* 천국마을 (zone 11, 2026-12-24): 만렙이 풀릴 때 열 마을을 미리 만들어 둔 것. 마스터 계정에서만 보임.
        아래 목록은 게임 시작 때 마스터일 때만 os·rs 에 끼워 넣음(openSoonZones) → 다른 사람 화면·도감 수·핫타임에는 없음.
        경험치·기본값은 지옥마을 같은 칸 × 1.2. 판매 배율 0.15 · 희귀종 0.0135 는 시뮬레이션으로 정함 (2026-12-24) */
@@ -24983,36 +24984,23 @@ Error generating stack: ` +
       let O = isEvZ(v.zone) ? rs.filter((K) => K.zone <= topZone(v.lv)) : rs.filter((K) => K.zone === v.zone && eraOn(K.id)),
         myth = isEvZ(v.zone) ? null : O.find((K) => K.grade === "신화"),
         cond = myth ? mythCond(myth.id, v, M) : !1,
-        odds = (cond && M ? GRADE_ODDS.condSpecial : M ? GRADE_ODDS.special : v.combo >= 5 ? GRADE_ODDS.combo : GRADE_ODDS.base).slice();
-      /* 조건만 맞추고 특수 미끼는 없을 때: 신화 1.2%, 나머지는 비율대로 줄임 */
-      if (cond && !M) {
-        let rest = odds.slice(0, 5).reduce((a, b) => a + b, 0),
-          total = rest + odds[5];
-        odds = odds.slice(0, 5).map((x) => (x * (total - 1.2)) / rest).concat(1.2);
-      }
-      /* 도감 미끼: 이 마을에 안 잡은 전설·신화가 남아 있으면 그 등급도 올림 (2026-12-20)
-         전설 ×1.2 · 신화: 특수+도감 = 조건+특수와 같은 표(신화 4.5%), 조건+특수+도감 = 신화 5.5%, 도감만 = ×1.5 (최대 5%) */
-      if (dexB && !isEvZ(v.zone)) {
-        let mythLeft = myth && !v.dex.includes(myth.id),
-          legLeft = O.some((K) => K.grade === "전설" && !v.dex.includes(K.id));
-        if (mythLeft) {
-          if (M && cond) odds[5] = 5.6 /* 약 5.5% (표 합계가 100이 돼서 예전 비율 유지) */;
-          else if (M) odds = GRADE_ODDS.condSpecial.slice();
-          else odds[5] = Math.min(5, odds[5] * 1.5);
-        }
-        if (legLeft) odds[4] *= 1.2;
-      }
-      /* 펫·칭호·찌 강화·핫타임 보너스는 레어·에픽만 더 키움. 전설은 뺌: 다 붙으면 21마리에 1번이라 너무 자주 나왔음 (2026-12-27) */
-      let bonus =
-        _s.rare +
-        titleBonus.rare +
-        bobberRare(v.bobberLv) +
-        (v.zone === hotZone.zone && hotZone.type === "rare" ? 1.0 : 0);
-      /* 전설(gi 4)·신화(gi 5)에는 보너스를 곱하지 않음; AI 계정은 0.35배 + 하루 1마리 상한.
+        odds = ODDS_BASE.slice();
+      /* 등급 확률 (2026-12-27 사용자가 정함): 아무것도 없으면 레어 20 · 에픽 60 · 전설 120 · 신화 240마리에 1번,
+         다 갖추면(펫·칭호·찌 강화 + 콤보 + 특수 미끼, 신화는 신화 조건까지) 10 · 30 · 60 · 120마리에 1번.
+         보너스를 모두 더해 ODDS_MAX 에서 멈춤. 대어 핫타임만 그 위에 더 붙음 */
+      let gear = _s.rare + titleBonus.rare + bobberRare(v.bobberLv),
+        hot = v.zone === hotZone.zone && hotZone.type === "rare" ? 1 : 0,
+        combo5 = v.combo >= 5,
+        dexLeft = (g) => dexB && !isEvZ(v.zone) && O.some((K) => K.grade === g && !v.dex.includes(K.id)),
+        up = Math.min(ODDS_MAX, gear + (combo5 ? 0.18 : 0) + (M ? 0.4 : 0)),
+        upLeg = Math.min(ODDS_MAX, gear + (combo5 ? 0.18 : 0) + (M ? 0.4 : 0) + (dexLeft("전설") ? 0.2 : 0)),
+        upMyth = Math.min(ODDS_MAX, gear + (combo5 ? 0.1 : 0) + (M ? 0.2 : 0) + (cond ? (M ? 0.28 : 0.1) : 0) + (dexLeft("신화") ? 0.3 : 0)),
+        gradeUp = [0, 0, up + hot, up + hot, upLeg + hot, upMyth + hot];
+      /* AI 계정은 보너스 없이 신화 0.35배 + 하루 1마리 상한.
          AI 계정 전설(gi 4)은 같은 상황의 유저 신화 확률과 같게(보너스 없음), 하루 상한 없음 (2026-12-23) */
       let aiMythToday = autoAssist() ? (v.aiMythDate === ms() ? (v.aiMythCnt ?? 0) : 0) : 0,
         userMyth = odds[5];
-      odds = odds.map((x, gi) => (gi === 4 && autoAssist() ? userMyth : gi === 2 || gi === 3 ? x * (1 + bonus) : gi === 5 && autoAssist() ? (aiMythToday >= 1 ? 0 : x * 0.35) : x));
+      odds = odds.map((x, gi) => (gi === 4 && autoAssist() ? userMyth : gi === 5 && autoAssist() ? (aiMythToday >= 1 ? 0 : x * 0.35) : x * (1 + gradeUp[gi])));
       /* 이 낚시터에 없는 등급은 빼고 다시 나눔 */
       let G = Xf.map((g, gi) => ({ list: O.filter((K) => K.grade === g), w: odds[gi] })).filter((x) => x.list.length),
         B = Math.random() * G.reduce((a, x) => a + x.w, 0),
@@ -25195,7 +25183,7 @@ Error generating stack: ` +
         Ji = 0.7 + 0.6 * ((yt - v.minCm) / Math.max(1, v.maxCm - v.minCm)),
         /* 판매가 등급 계수: 일반 1 · 고급 0.65 · 레어 0.45 · 에픽 0.35 · 전설·신화 0.3
            (예전엔 레어 이상만 0.35배라 고급이 레어보다 비쌌음 → 등급 순서대로 비싸게) */
-        ce = Math.round(v.price * 0.7 * ({ 고급: 0.65, 레어: 0.45, 에픽: 0.35, 전설: 0.3, 신화: 0.3 }[v.grade] ?? 1) * Ji * (K ? perfSell(e) : 1) * zoneSell(e, v.zone) * evPay.sell) /* 퍼펙트 판매가 Lv.10부터 ×1.3 → ×1.2 (2026-12-20) */,
+        ce = Math.round(v.price * 0.7 * ({ 고급: 0.65, 레어: 0.45, 에픽: 0.35, 전설: 0.3, 신화: 0.3 }[v.grade] ?? 1) * Ji * (K ? perfSell(e) : 1) * zoneSell(e, v.zone) * evPay.sell * FISH_PAY.sell) /* 퍼펙트 판매가 Lv.10부터 ×1.3 → ×1.2 (2026-12-20) */,
         visit = visitOnly(e),
         ue = !visit && !e.dex.includes(v.id),
         /* 크기 기록: 이 물고기 내 최고 길이를 넘으면 신기록, 크기 범위 상위 10%면 월척 */
@@ -25267,7 +25255,7 @@ Error generating stack: ` +
           if (gotBox) ((Z.santaBoxes = (Z.santaBoxes ?? 0) + 1), (Z.santaPity = 0));
           else Z.santaPity = (Z.santaPity ?? 0) + 1;
         }
-        return (Yr(Z, v.exp * evPay.exp), Z);
+        return (Yr(Z, v.exp * evPay.exp * FISH_PAY.exp), Z);
       }),
         /* 전체채팅 공지: 신화는 매번, 전설은 그 종류를 처음 잡았을 때만 (채팅 도배 방지, 2026-12-24). 전설 노랑 · 신화 빨강, 색은 채팅 화면에서 '신화 [' 로 구분 */
         !visit && (v.grade === "신화" || (v.grade === "전설" && !(e.dex ?? []).includes(v.id))) &&
@@ -25310,7 +25298,7 @@ Error generating stack: ` +
             Mr.current.special && "✨ 특수 미끼 효과 (레어 확률↑ · 신화 등장↑)",
             Mr.current.dexBait && "🔮 도감 미끼 효과 (안 잡은 물고기↑)",
             gotBox && `${evConf().tag} ${evConf().itemLong} +1 (${boxN}/${XMAS_GOAL})`,
-            !storyLvOnly(e) && `경험치 +${expGain(e, v.exp * evPay.exp)}`,
+            !storyLvOnly(e) && `경험치 +${expGain(e, v.exp * evPay.exp * FISH_PAY.exp)}`,
           ].filter(Boolean),
         }),
         Vi(),
@@ -29370,26 +29358,24 @@ Error generating stack: ` +
   function rodGaugePct(rod) {
     return (rodGauge(rod) * FISH_YELLOW_K * 2).toFixed(1);
   }
-  /* 황금 찌: 레어·에픽 가중치 보너스. 10단계까지 +3%씩, 그 뒤 +1.5%씩 (20단계 최대 +42%) */
+  /* 황금 찌: 레어 이상(신화 포함) 가중치 보너스. 10단계까지 +3%씩, 그 뒤 +1.5%씩 (20단계 최대 +42%) */
   function bobberRare(lv) {
     let b = upgLv("bobberLv", lv);
     return b <= 10 ? (b - 1) * 0.03 : 0.27 + (b - 10) * 0.015;
   }
-  /* 등급 확률표 [일반, 고급, 레어, 에픽, 전설, 신화] — 낚시와 강화 설명이 같이 씀 */
-  const GRADE_ODDS = {
-    /* 신화 살짝 하향: 기본 0.2 · 콤보 0.35 · 특수 2 · 조건+특수 4.5 (조건만은 아래에서 1.2) */
-    base: [45, 22, 13, 6, 3, 0.2],
-    combo: [40, 21, 16, 8, 4, 0.35],
-    special: [19, 18, 34, 18, 9, 2],
-    condSpecial: [17.5, 17, 34, 18, 9, 4.5] /* 2026-12-25: 조건을 채우면 일반이 늘던 것 고침 (신화 비율은 그대로, 레어~전설은 특수 미끼와 같게) */,
-  };
-  /* 강화 설명용: 황금 찌로 레어·에픽이 실제로 몇 % 더 나오나. 일반 미끼 기본 확률표 기준.
+  /* 등급 확률표 [일반, 고급, 레어, 에픽, 전설, 신화], 합계 100. 아무 보너스 없을 때 레어 20 · 에픽 60 · 전설 120 · 신화 240마리에 1번 (2026-12-27).
+     콤보·특수 미끼는 표를 바꾸지 않고 보너스로 더함(ab 함수). ODDS_MAX = 보너스 합계 상한: 다 갖추면 정확히 두 배로 잘 나옴 */
+  /* 직접 낚은 물고기 경험치·판매가 배수: 레어 이상이 귀해진 만큼 올려서 레벨업·코인 속도를 전과 비슷하게 (2026-12-27 시뮬레이션, 강화 O·미끼 X 기준).
+     통발은 확률이 따로라 붙이지 않음 */
+  const FISH_PAY = { exp: 1.55, sell: 1.4 };
+  const ODDS_BASE = [61.847, 30.236, 5, 1.667, 0.833, 0.417],
+    ODDS_MAX = 1.19;
+  /* 강화 설명용: 황금 찌로 레어 이상(레어~신화)이 실제로 몇 % 더 나오나. 일반 미끼 기본 확률표 기준.
      가중치 +42% 로 적으면 42% 확률로 나오는 줄 알아서, 실제로 더해지는 만큼만 적음 (2026-12-23) */
   function bobberRarePct(lv) {
-    let o = GRADE_ODDS.base,
-      big = o[2] + o[3],
-      rest = o[0] + o[1] + o[4] + o[5],
-      p = (b) => (big * (1 + b)) / (rest + big * (1 + b));
+    let o = ODDS_BASE,
+      rest = o[0] + o[1],
+      p = (b) => { let big = (o[2] + o[3] + o[4] + o[5]) * (1 + b); return big / (rest + big); };
     return ((p(bobberRare(lv)) - p(0)) * 100).toFixed(1);
   }
   /* 수족관 하우스: 판매가 20단계 최대 +7% (판매 버프 최대: 칭호 5%(Lv.10 미만 15%) + 펫 8% + 집 7%, 핫타임 별도) */
@@ -29422,7 +29408,7 @@ Error generating stack: ` +
         }),
         lv: t.bobberLv,
         cost: storyFree(t, "upg") ? 0 : upgCost(t.bobberLv, "bobberLv"),
-        desc: `레어·에픽 확률 +${bobberRarePct(t.bobberLv)}%${t.bobberLv < UPG_MAX.bobberLv ? ` → +${bobberRarePct(t.bobberLv + 1)}%` : ""}`,
+        desc: `레어 이상 확률 +${bobberRarePct(t.bobberLv)}%${t.bobberLv < UPG_MAX.bobberLv ? ` → +${bobberRarePct(t.bobberLv + 1)}%` : ""}`,
       },
       {
         key: "bagLv",
@@ -35297,20 +35283,20 @@ Error generating stack: ` +
       return String(t ?? "").replace(/^"|"$/g, "").replace(/" "/g, " ");
     };
   /* 스토리 물고기 잘 걸리게 (2026-12-23 밸런스): 지금 할 차례인 물고기 미션은 그 레벨 낚시의 30%(최대 60번 던지기) 안에 끝나도록
-     그 물고기가 따로 더 걸린다(크기 미션은 그 크기 이상으로). 기본 확률(GRADE_ODDS.base)로 계산, 시뮬레이션 기준 낚시 성공 85% · 잡동사니 10% */
+     그 물고기가 따로 더 걸린다(크기 미션은 그 크기 이상으로). 기본 확률(ODDS_BASE)로 계산, 시뮬레이션 기준 낚시 성공 85% · 잡동사니 10% */
   var _stP = null;
   function storyFishP() {
     if (_stP) return _stP;
     _stP = { p: {}, e: {} };
     for (let z = 1; z <= zoneMax(); z++) {
       let L = rs.filter((f) => f.zone === z),
-        gs = Xf.map((g, i) => ({ w: [45, 22, 13, 6, 3, 0.2][i] /* = GRADE_ODDS.base */, l: L.filter((f) => f.grade === g) })).filter((x) => x.l.length),
+        gs = Xf.map((g, i) => ({ w: ODDS_BASE[i], l: L.filter((f) => f.grade === g) })).filter((x) => x.l.length),
         tw = gs.reduce((a, x) => a + x.w, 0);
       for (let x of gs) {
         let sw = x.l.reduce((a, f) => a + f.w, 0);
         for (let f of x.l) _stP.p[f.id] = (x.w / tw) * (f.w / sw);
       }
-      _stP.e[z] = L.reduce((a, f) => a + (_stP.p[f.id] ?? 0) * f.exp, 0);
+      _stP.e[z] = L.reduce((a, f) => a + (_stP.p[f.id] ?? 0) * f.exp * FISH_PAY.exp, 0);
     }
     return _stP;
   }
