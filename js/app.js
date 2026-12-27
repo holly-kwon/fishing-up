@@ -26331,12 +26331,20 @@ Error generating stack: ` +
                       children: [
                         /* 통발: 어망 왼쪽. 수확할 게 있으면 개수 표시 */
                         r.jsxs("button", {
-                          "aria-label": "통발",
+                          "aria-label": (e.lv ?? 1) < TRAP_LV && !e.trap ? `통발 (Lv.${TRAP_LV}부터)` : "통발",
                           onClick: () => (setTopMenu(!1), setTrapPop(!0)),
                           className: "relative flex min-h-0 items-center justify-center rounded-full",
                           style: { ...ln, width: 36, height: 36 },
                           children: [
                             r.jsx("img", { src: Ot.trap, alt: "", className: "object-contain", style: { width: 22, height: 22, ...((e.lv ?? 1) < TRAP_LV && !e.trap ? { opacity: 0.45, filter: "grayscale(1)" } : {}) } }),
+                            /* 아직 안 열렸으면 산타마을 버튼처럼 자물쇠 + 빨간 'Lv.5' */
+                            (e.lv ?? 1) < TRAP_LV && !e.trap && r.jsx(LockMark, { style: { right: 0, bottom: 2 } }),
+                            (e.lv ?? 1) < TRAP_LV && !e.trap &&
+                              r.jsx("span", {
+                                className: "absolute left-1/2 rounded-full font-sans",
+                                style: { transform: "translateX(-50%)", top: 33, height: 15, display: "flex", alignItems: "center", padding: "1px 6px 0", background: "#e0283a", color: "#fff", fontSize: 10, fontWeight: 900, lineHeight: 1, whiteSpace: "nowrap", pointerEvents: "none" },
+                                children: `Lv.${TRAP_LV}`,
+                              }),
                             e.trap &&
                               r.jsx("span", {
                                 className: "absolute left-1/2 rounded-full bg-[#0d2a50] px-1.5 font-sans text-[10px] font-bold whitespace-nowrap text-white", style: { transform: "translateX(-50%)" /* 옛 삼성 브라우저는 translate 속성을 몰라서 클래스 대신 transform */, top: 33, height: 15, lineHeight: 1, display: "flex", alignItems: "center", paddingTop: 1 } /* 글씨 세로 가운데 (줌 걸린 폰에서 어긋나던 것) */,
