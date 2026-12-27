@@ -29871,13 +29871,17 @@ Error generating stack: ` +
     DEX_COIN = 2000 /* 스킨이 없는 마을(초보 등)의 도감 100% 보상: 코인 + 교환조각 2 (500 → 2000, 2026-12-27) */,
     aquaSkinAt = (z) => AQUA_SKINS.find((x) => x.z === z),
     aquaSkinSrc = (z) => (z > 1 && aquaSkinAt(z) ? `assets/aqua/skin-${z}.webp` : "assets/bg-aquarium.webp"),
-    aquaSkinOwn = (s, z) => z === 1 || isAdmin() || (s?.dexRewards ?? []).includes(z),
+    /* 마스터는 설정의 '상점템 전부'를 켠 동안만 전부 가진 것처럼. 끄면 도감 보상으로 받은 스킨만 (2026-12-27) */
+    aquaSkinAll = (s) => isAdmin() && !!s?.mstAll,
+    aquaSkinOwn = (s, z) => z === 1 || aquaSkinAll(s) || (s?.dexRewards ?? []).includes(z),
+    /* 꾸미기 창 목록: 마스터가 스위치를 껐을 때는 받은 스킨만, 다른 사람은 못 받은 것도 잠긴 채로 보임 */
+    aquaSkinList = (s) => AQUA_SKINS.filter((x) => !isAdmin() || aquaSkinOwn(s, x.z)),
     /* 지금 쓰는 스킨. 남의 수족관은 물고기에 적힌 번호로 */
     aquaSkinOf = (s, visit) => {
       let z = visit ? (s?.aquaSkin ?? (Array.isArray(s?.aquarium) ? s.aquarium : []).find((x) => x?.skin)?.skin) : s?.aquaSkin;
       return aquaSkinAt(z) && (visit || aquaSkinOwn(s, z)) ? z : 1;
     },
-    aquaSkinNew = (s) => !isAdmin() && AQUA_SKINS.some((x) => x.z > 1 && aquaSkinOwn(s, x.z) && !(s?.aquaSkinSeen ?? []).includes(x.z)),
+    aquaSkinNew = (s) => !aquaSkinAll(s) && AQUA_SKINS.some((x) => x.z > 1 && aquaSkinOwn(s, x.z) && !(s?.aquaSkinSeen ?? []).includes(x.z)),
     aquaStamp = (raw) => {
       try {
         let v = JSON.parse(raw);
@@ -29891,11 +29895,11 @@ Error generating stack: ` +
       }
     };
 
-  /* 배경 그림: 아래 장식이 방명록 칸에 가려지지 않게 그 높이(up)만큼 위로 올림 (그림 크기는 그대로).
+  /* 배경 그림: 아래 장식이 방명록 칸에 가려지지 않게 up(40px)만큼 위로 올림 (그림 크기는 그대로. 내 수족관·이웃 같은 높이, 사용자가 정함).
      방명록 뒤에 비는 자리는 그림 맨 밑 바닥색(floor)으로 채우고 경계는 흐리게 이음.
      그림을 뒤집거나 늘려 채우면 상자·산호가 이상하게 비치므로 쓰지 않음 (2026-12-27) */
   function AquaBg({ z, up }) {
-    let gap = `calc(env(safe-area-inset-bottom) + ${up}px)`,
+    let gap = `calc(env(safe-area-inset-bottom) / 2 + ${up}px)`,
       fade = "linear-gradient(to top, transparent 0, #000 22px)";
     return r.jsx("div", {
       style: { position: "absolute", inset: 0, overflow: "hidden", pointerEvents: "none", background: `linear-gradient(to right, ${AQUA_SKINS.find((k) => k.z === z).floor})` },
@@ -29931,7 +29935,7 @@ Error generating stack: ` +
           r.jsx("div", {
             className: "aqua-scroll",
             style: { flex: 1, minHeight: 0, overflowY: "auto", display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gridAutoRows: "max-content", gap: 8, padding: 2 },
-            children: AQUA_SKINS.map((x) => {
+            children: aquaSkinList(s).map((x) => {
               let has = aquaSkinOwn(s, x.z),
                 on = x.z === pick;
               return r.jsxs("button", {
@@ -30345,8 +30349,8 @@ Error generating stack: ` +
         style: { background: "#063b5c" },
         children: [
           /* 수족관 전체 배경 */
-          r.jsx(AquaBg, { z: skinNow, up: readOnly ? 118 : 82 }, `bg${skinNow}`),
-          skinPick > 0 && skinPick !== skinNow && r.jsx(AquaBg, { z: skinPick, up: 82 }, `pv${skinPick}`),
+          r.jsx(AquaBg, { z: skinNow, up: 40 }, `bg${skinNow}`),
+          skinPick > 0 && skinPick !== skinNow && r.jsx(AquaBg, { z: skinPick, up: 40 }, `pv${skinPick}`),
           /* 수족관 물방울 상승 효과 (항시 재생) */
           r.jsx("div", {
             style: { position: "absolute", inset: 0, pointerEvents: "none", overflow: "hidden", zIndex: 1 },
@@ -37299,12 +37303,13 @@ Error generating stack: ` +
   function mstAllSet(v, on) {
     let cp = (o) => JSON.parse(JSON.stringify(o ?? {}));
     if (on) {
-      if (!v.mstAll) v.mstAll = { equip: cp(v.equip), coordi: cp(v.coordiEquip), suit: cp(v.suitEquip), fx: cp(v.fxEquip) };
+      if (!v.mstAll) v.mstAll = { equip: cp(v.equip), coordi: cp(v.coordiEquip), suit: cp(v.suitEquip), fx: cp(v.fxEquip), aqua: v.aquaSkin ?? 1 };
       return v;
     }
     let old = v.mstAll;
     v.mstAll = null;
     if (!old) return v;
+    if (!aquaSkinOwn(v, v.aquaSkin)) v.aquaSkin = aquaSkinOwn(v, old.aqua) ? old.aqua : 1;
     for (let k of ["jaeyong", "hayoung", "yeri"]) {
       let mine = v.ownedBy?.[k] ?? [],
         co = v.coordiEquip?.[k]?.id,
