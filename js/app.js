@@ -24994,7 +24994,7 @@ Error generating stack: ` +
       /* 등급 확률 (2026-12-27 사용자가 정함): 아무것도 없으면 레어 20 · 에픽 60 · 전설 120 · 신화 240마리에 1번,
          다 갖추면(펫·칭호·찌 강화 + 콤보 + 특수 미끼, 신화는 신화 조건까지) 10 · 30 · 60 · 120마리에 1번.
          보너스를 모두 더해 ODDS_MAX 에서 멈춤. 대어 핫타임만 그 위에 더 붙음.
-         미끼는 그 뒤에 곱함 (2026-12-27): 특수 미끼 = 전설·신화 ×SP_LUCK, 도감 미끼 = 안 잡은 물고기가 남은 레어 이상 등급 ×DEX_LUCK */
+         특수 미끼는 SP_ODDS 표를 따로 쓰고, 도감 미끼는 DEX_HIT 로 안 잡은 물고기를 바로 뽑음 (아래) */
       let gear = _s.rare + titleBonus.rare + bobberRare(v.bobberLv),
         hot = v.zone === hotZone.zone && hotZone.type === "rare" ? 1 : 0,
         combo5 = v.combo >= 5,
@@ -25010,7 +25010,17 @@ Error generating stack: ` +
          AI 계정 전설(gi 4)은 같은 상황의 유저 신화 확률과 같게(보너스 없음), 하루 상한 없음 (2026-12-23) */
       let aiMythToday = autoAssist() ? (v.aiMythDate === ms() ? (v.aiMythCnt ?? 0) : 0) : 0,
         userMyth = odds[5];
-      odds = odds.map((x, gi) => (gi === 4 && autoAssist() ? userMyth : gi === 5 && autoAssist() ? (aiMythToday >= 1 ? 0 : x * 0.35) : x * (1 + gradeUp[gi]) * (M && gi >= 4 ? SP_LUCK : 1) * (gi >= 2 && dexLeft(Xf[gi]) ? DEX_LUCK : 1)));
+      odds = odds.map((x, gi) => (gi === 4 && autoAssist() ? userMyth : gi === 5 && autoAssist() ? (aiMythToday >= 1 ? 0 : x * 0.35) : x * (1 + gradeUp[gi])));
+      /* 특수 미끼는 뽑기 표를 따로 씀 (2026-12-27): 강화·콤보·신화 조건은 전설·신화를 더 올려 줌. AI 계정은 제외 */
+      if (M && !autoAssist())
+        odds = SP_ODDS.map((x, gi) => (gi < 4 ? x : x * (1 + hot + Math.min(ODDS_MAX, gear + (combo5 ? (gi === 4 ? 0.18 : 0.1) : 0) + (gi === 5 && cond ? 0.28 : 0)))));
+      /* 도감 미끼 뽑기 (2026-12-27): DEX_HIT 확률로 안 잡은 물고기가 바로 걸림. 신화만 남았으면 DEX_MYTH */
+      if (dexB && !sure && !isEvZ(v.zone)) {
+        let left = O.filter((K) => !v.dex.includes(K.id)),
+          low = left.filter((K) => K.grade !== "신화"),
+          hit = low.length ? low : left;
+        if (hit.length && Math.random() < (low.length ? DEX_HIT : DEX_MYTH)) return hit[Math.floor(Math.random() * hit.length)];
+      }
       /* 이 낚시터에 없는 등급은 빼고 다시 나눔 */
       let G = Xf.map((g, gi) => ({ list: O.filter((K) => K.grade === g), w: odds[gi] })).filter((x) => x.list.length),
         B = Math.random() * G.reduce((a, x) => a + x.w, 0),
@@ -29386,8 +29396,9 @@ Error generating stack: ` +
   const EARLY_DEX = { 1: 3, 2: 1.35 };
   const ODDS_BASE = [61.847, 30.236, 5, 1.667, 0.833, 0.417],
     SP_SURE = 10 /* 특수 미끼 전설 확정 개수 */,
-    SP_LUCK = 3 /* 특수 미끼: 전설·신화 확률 배수 */,
-    DEX_LUCK = 3 /* 도감 미끼: 안 잡은 물고기가 남은 레어 이상 등급 확률 배수 */,
+    SP_ODDS = [10, 15, 38, 22, 12, 3] /* 특수 미끼 뽑기 표 (%): 일반·고급·레어·에픽·전설·신화 */,
+    DEX_HIT = 0.3 /* 도감 미끼: 안 잡은 물고기가 바로 걸릴 확률 */,
+    DEX_MYTH = 0.02 /* 도감 미끼: 신화만 남았을 때 신화가 걸릴 확률 */,
     DEX_W = 20 /* 도감 미끼: 같은 등급에서 안 잡은 물고기 먼저 (3 → 20) */,
     ODDS_MAX = 1.19;
   /* 강화 설명용: 황금 찌로 레어 이상(레어~신화)이 실제로 몇 % 더 나오나. 일반 미끼 기본 확률표 기준.
