@@ -24649,7 +24649,7 @@ Error generating stack: ` +
       /* 튜토리얼 딤드: 스토리 차례마다 한 번(본 것은 story.dim 에 적음), 보상 받는 책 버튼은 처음 한 번만.
          낚시 중이거나 다른 창·메뉴·채팅·알림이 떠 있으면 기다렸다가 0.7초 뒤에 */
       dimKey = (() => {
-        if (!tutBtn || n !== "idle" || popNow || trapPop || bossPick || baitAsk || chestGame || retryFish || topMenu || baitMenu || storyOkPop || chatMode || jt || !e.storyIntro || (!e.onboarded && !window.FOnline?.profile)) return null;
+        if (!tutBtn || n !== "idle" || popNow || trapPop || bossPick || baitAsk || chestGame || retryFish || topMenu || baitMenu || storyOkPop || misQ.length || chatMode || jt || !e.storyIntro || (!e.onboarded && !window.FOnline?.profile)) return null;
         let c = storyCur(e, storyMainLv(e)), k = !c ? null : storyOk(e, c) ? "book" : storyKey(c);
         return k && !(e.story.dim ?? []).includes(k) ? k : null;
       })(),
@@ -24740,8 +24740,8 @@ Error generating stack: ` +
       let iv = window.setInterval(() => vib(10 + tr * 5), 520);
       return () => window.clearInterval(iv);
     }, [n]);
-    /* 미션 알림은 스토리 알림이 끝난 뒤, 다른 창이 없을 때 */
-    let misPop = misQ[0] && !storyOkPop && !l && !popNow && !trapPop && !bossPick && !baitAsk ? misQ[0] : null,
+    /* 미션 알림은 스토리 알림이 끝난 뒤, 다른 창이 없을 때. 게이지를 맞추는 중(입질·당기기·보스)에는 기다림 */
+    let misPop = misQ[0] && !storyOkPop && !l && !popNow && !trapPop && !bossPick && !baitAsk && !["bite", "reel", "boss"].includes(n) ? misQ[0] : null,
       okPop = storyOkPop ?? misPop;
     H.useLayoutEffect(() => {
       let bx = stOkBox.current,
@@ -24757,10 +24757,11 @@ Error generating stack: ` +
       return () => window.clearTimeout(tm);
     }, [storyOkPop, okWait]);
     H.useEffect(() => {
-      if (!misPop || okWait) return;
-      let tm = window.setTimeout(() => setMisQ((q) => q.slice(1)), 4000);
+      /* 물고기가 튀어 오르는 동안은 알림이 안 보이므로 그 뒤부터 6초 */
+      if (!misPop || okWait || (leap && !leap.out)) return;
+      let tm = window.setTimeout(() => setMisQ((q) => q.slice(1)), 6000);
       return () => window.clearTimeout(tm);
-    }, [misPop, okWait]);
+    }, [misPop, okWait, !!leap && !leap.out]);
     /* 피싱상자(만렙 뒤 1바퀴마다) 받으면 알림 */
     const boxSeen = H.useRef(null);
     H.useEffect(() => {
@@ -30651,6 +30652,9 @@ Error generating stack: ` +
             f.x += f.dir * f.baseSpd * surge * (dt / 16);
             if (f.minY > f.ty) f.ty = f.minY; /* 대표 물고기: 위쪽 버튼 뒤로 안 올라감 */
             f.y += (f.ty - f.y) * 0.018 * (dt / 16);
+            /* 대표 물고기가 말풍선 자리 밖에 있으면 안쪽으로 부드럽게 돌아옴 */
+            if (f.minX && f.x < f.minX) f.dir = 1;
+            if (f.minX && f.x > 100 - f.minX) f.dir = -1;
             if (f.x < 9) { f.x = 9; f.dir = 1; f.ty = 22 + Math.random() * 54; }
             if (f.x > 91) { f.x = 91; f.dir = -1; f.ty = 22 + Math.random() * 54; }
             if (now >= f.turnAt) {
@@ -30757,7 +30761,7 @@ Error generating stack: ` +
               it = aq[idx],
               f = it && rs.find((x) => x.id === it.fishId),
               sw = swimRef.current[idx];
-            swimRef.current.forEach((o, k) => k !== idx && (o.minY = 0));
+            swimRef.current.forEach((o, k) => k !== idx && (o.minY = o.minX = 0));
             if (!f || !sw || fishTip?.fishId === it.fishId) return null;
             let bx = FISH_BOX[it.fishId] ?? [0.5, 0.5, 0.84, 0.6],
               cmVal = Math.max(5, Number(it.cm ?? f.minCm ?? 20)),
@@ -30769,15 +30773,20 @@ Error generating stack: ` +
               line = FISH_SAY[it.fishId],
               cyc = tick % 10000,
               sayOp = line ? Math.max(0, Math.min(1, cyc / 250, (5000 - cyc) / 250)) : 0,
-              half = Math.ceil((line ?? "").length * 5.9) + 14 /* 글자 수로 어림한 말풍선 반 너비: 매 프레임 재지 않으려고 */,
+              /* 글자 수로 어림한 말풍선 반 너비(매 프레임 재지 않으려고). 이름표보다 좁으면 이름표 너비 */
+              half = Math.max(76, Math.ceil([...(line ?? "")].reduce((w, ch) => w + (/[가-힣]/.test(ch) ? 10.6 : 6), 0) / 2) + 18),
+              /* 말풍선·꼬리·이름표가 한 덩어리로 물고기 가운데를 따라다님 (2026-12-28) */
+              tagLeft = `clamp(${half}px, ${sw.x}%, calc(100% - ${half}px))`,
               tagTop = `max(${hdrH + 66}px, calc(${sw.y}% - ${up.toFixed(1)}px))`;
             /* 말풍선·이름표가 물고기 바로 위에 들어갈 만큼 아래에서만 헤엄침 (이름표만 떨어져 옆 물고기 것처럼 보이던 것) */
+            /* 옆으로도 말풍선이 벽에 닿기 전에 돌아섬: 말풍선은 멈추고 물고기만 가는 일이 없게 */
+            sw.minX = Math.min(40, (half / (hdrRef.current?.parentElement?.clientWidth || window.innerWidth)) * 100);
             sw.minY = Math.min(70, ((hdrH + 72 + up) / (hdrRef.current?.parentElement?.clientHeight || window.innerHeight)) * 100);
             return r.jsxs(r.Fragment, { children: [
               sayOp > 0 && r.jsx("div", {
                 style: {
                   position: "absolute",
-                  left: `clamp(${half}px, ${sw.x}%, calc(100% - ${half}px))`,
+                  left: tagLeft,
                   top: tagTop,
                   transform: "translate(-50%, calc(-100% - 30px))",
                   zIndex: 3,
@@ -30798,7 +30807,7 @@ Error generating stack: ` +
               r.jsxs("div", {
               style: {
                 position: "absolute",
-                left: `clamp(76px, ${sw.x}%, calc(100% - 76px))`,
+                left: tagLeft,
                 top: tagTop,
                 transform: "translate(-50%, -100%)",
                 zIndex: 3,
