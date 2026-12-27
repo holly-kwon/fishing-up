@@ -23199,6 +23199,7 @@ Error generating stack: ` +
       starterBait: 0,
       starterGift: 1,
       specialBait: 0,
+      spPity: 0 /* 전설·신화 없이 쓴 특수 미끼 수. SP_SURE 개째 특수 미끼는 전설 확정 */,
       pieces: 0,
       zone: 1,
       rod: 1,
@@ -24972,9 +24973,14 @@ Error generating stack: ` +
       if (id === "g30" || id === "t30" || id === "k50" || id === "w50" || id === "d50" || id === "x50" || id === "m50") return M && v.combo >= 15;
       return !1;
     }
-    function ab(v, M, dexB) {
+    /* 특수 미끼 전설 확정 (2026-12-27 사용자가 20개로 정함): 특수 미끼를 SP_SURE 개 쓰는 동안 전설·신화를 못 잡으면 마지막 1개(20개째)는 전설(신화가 걸리면 신화 그대로).
+       특수 미끼로 전설·신화를 잡으면 0부터(일반 미끼로 잡은 건 상관없음). 확정 전설을 놓치면 잡을 때까지 계속 걸림. AI 계정은 제외 */
+    function spSure(v, M) {
+      return !!M && !visitOnly(v) && !autoAssist() && (v.spPity ?? 0) >= SP_SURE - 1;
+    }
+    function ab(v, M, dexB, sure) {
       /* 스토리 물고기 미션: 그 물고기가 따로 더 걸림 (AI 계정도 똑같이, 2026-12-24) */
-      if (!isEvZ(v.zone)) {
+      if (!sure && !isEvZ(v.zone)) {
         let sb = storyBoostPick(v);
         if (sb) return sb;
         let qf = questFishPick(v);
@@ -25009,6 +25015,7 @@ Error generating stack: ` +
         B = Math.random() * G.reduce((a, x) => a + x.w, 0),
         pick = G[G.length - 1];
       for (let x of G) if (((B -= x.w), B <= 0)) { pick = x; break; }
+      if (sure && pick.list[0].grade !== "신화") pick = G.find((x) => x.list[0].grade === "전설") ?? pick;
       /* 전설 스토리 차례면 전설이 걸릴 때 그 스토리 전설로 (다른 전설만 계속 나오던 것, 2026-12-25). 전설이 나올 확률은 그대로 */
       if (pick.list[0].grade === "전설") {
         let sl = storyLegNow(v);
@@ -25049,7 +25056,7 @@ Error generating stack: ` +
         if (v && rbOn) stInc(M, "xb");
         if (rbOn && !v) return M;
         /* 특수 미끼를 쓰면 특수 미끼만 1개 (일반 미끼는 그대로) */
-        if (v) M.specialBait -= 1;
+        if (v) ((M.specialBait -= 1), (M.spPity = (M.spPity ?? 0) + 1));
         /* 초보마을 Lv.4 이하는 새싹 미끼부터 씀 */
         else if (starterOk(M) && (M.starterBait ?? 0) > 0) M.starterBait -= 1;
         else M.baits[baitKey(M.zone)] = baitOf(M, M.zone) - 1;
@@ -25089,13 +25096,15 @@ Error generating stack: ` +
               /* 특수 미끼를 쓰면 잡동사니가 안 걸림 */
               /* 스토리 전설·신화 미션: 정한 횟수를 채우면 반드시 그 물고기 (잡동사니도 안 걸림) */
               let sp = visitOnly(e) ? null : storyPityPick(e),
-                sj = visitOnly(e) || sp ? null : storyJunkPick(e, v),
-                qs = visitOnly(e) || sp || sj ? null : questFishSure(e),
+                sure = !sp && spSure(e, v),
+                sj = visitOnly(e) || sp || sure ? null : storyJunkPick(e, v),
+                qs = visitOnly(e) || sp || sj || sure ? null : questFishSure(e),
                 M = !sp && !qs && (!!sj || (!v && Math.random() < 0.1));
               ((Mr.current = {
-                fish: M ? null : (sp ?? qs ?? ab(e, v, rbOn)),
+                fish: M ? null : (sp ?? qs ?? ab(e, v, rbOn, sure)),
                 junkId: M ? (sj && sj !== "any" ? sj : ib()) : null,
                 special: v,
+                sure,
                 dexBait: rbOn,
               }),
                 /* 튀어 오를 때 그림이 바로 보이게 미리 받아 둠 */
@@ -25153,7 +25162,7 @@ Error generating stack: ` +
           vib([25, 30, 25]),
           window.setTimeout(() => Snd("escape"), 250),
           /* 스토리 보장으로 다음에 또 걸리는 물고기면 유료 재도전 창을 안 띄우고 알려 줌 */
-          v && (v.grade === "전설" || v.grade === "신화") && (storyPitySure(e, v) ? Se("괜찮아요! 다음에 던지면 또 걸려요") : askRetry(v)),
+          v && (v.grade === "전설" || v.grade === "신화") && (storyPitySure(e, v) ? Se("괜찮아요! 다음에 던지면 또 걸려요") : Mr.current.sure ? Se("괜찮아요! 다음 특수 미끼에 전설이 또 걸려요") : askRetry(v)),
           Vi(),
           i("idle"),
           Dt((Z) => ((Z.combo = 0), storyMissTick(Z), Z)));
@@ -25229,6 +25238,7 @@ Error generating stack: ` +
           Z.aiMythDate = td;
         }
         let hn = Xf.indexOf(v.grade);
+        if (hn >= 4 && Mr.current.special) Z.spPity = 0; /* 특수 미끼 전설 확정: 특수 미끼로 전설·신화를 잡으면 다시 셈 */
         if (
           (/* 보스가 잠겨 있는 동안은 게이지가 안 오름 (잠금이 풀릴 때 가득 채워 줌) */
           (Z.bossGauge = featLock(Z, "boss") ? 0 : Math.min(20, Z.bossGauge + 1)),
@@ -27613,6 +27623,7 @@ Error generating stack: ` +
                                   r.jsxs("span", { style: { flex: 1, minWidth: 0, whiteSpace: "nowrap" }, children: [
                                     r.jsx("span", { style: { fontSize: 12, fontWeight: 700, color: "#fff" }, children: it.name }),
                                     it.need.length === 1 && r.jsxs("span", { style: { marginLeft: 4, fontSize: 10.5, fontWeight: 600, color: "#93c5fd" }, children: [it.need[0][1], "개"] }),
+                                    it.key === "special" && r.jsx("span", { style: { display: "block", marginTop: 1, fontSize: 10, letterSpacing: -0.5, fontWeight: 700, color: "#fde68a" }, children: (e.spPity ?? 0) >= SP_SURE - 1 ? "다음은 전설 확정!" : `전설 확정까지 ${SP_SURE - (e.spPity ?? 0)}개` }),
                                   ] }),
                                   r.jsxs("span", { style: { flexShrink: 0, display: "flex", alignItems: "center", gap: 3, fontSize: 10.5, fontWeight: 700, color: on ? "#fff" : "#cbd5e1" }, children: [
                                     r.jsx("span", { style: { width: 13, height: 13, borderRadius: 999, border: `1.5px solid ${on ? it.color : "#94a3b8"}`, background: on ? it.color : "transparent", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 8, color: "#fff", lineHeight: 1 }, children: on ? "✓" : "" }),
@@ -29373,6 +29384,7 @@ Error generating stack: ` +
   const FISH_PAY = { exp: 1.55, sell: 1.4 };
   const EARLY_DEX = { 1: 3, 2: 1.35 };
   const ODDS_BASE = [61.847, 30.236, 5, 1.667, 0.833, 0.417],
+    SP_SURE = 20 /* 특수 미끼 전설 확정 개수 */,
     ODDS_MAX = 1.19;
   /* 강화 설명용: 황금 찌로 레어 이상(레어~신화)이 실제로 몇 % 더 나오나. 일반 미끼 기본 확률표 기준.
      가중치 +42% 로 적으면 42% 확률로 나오는 줄 알아서, 실제로 더해지는 만큼만 적음 (2026-12-23) */
