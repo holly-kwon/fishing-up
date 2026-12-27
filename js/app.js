@@ -23328,10 +23328,8 @@ Error generating stack: ` +
   /* ============================================================
    * 메인 화면 — 낚시 동작(던지기·입질·멈추기), 보스전, 펫 말풍선, HUD, 하단 메뉴
    * ============================================================ */
-  /* 하단 메뉴 바탕 (2026-12-27 사용자가 고른 시안): 남색 + 위쪽 둥근 금테. 금테 부분(NAV_LIP)은 배경 그림 위로 10px 겹침.
-     둥글기를 10px 보다 높게 하면 모서리 뒤가 비어 보이므로 세로는 10px 까지만 */
-  const NAV_BG = "linear-gradient(#1f4d85 0, #143a6b 24px, #0a2447 100%)",
-    NAV_LIP = { position: "absolute", left: 0, right: 0, top: -10, height: 10.5, zIndex: 5, pointerEvents: "none", boxSizing: "border-box", borderRadius: "18px 18px 0 0 / 10px 10px 0 0", background: "linear-gradient(#265a95, #1f4d85)", borderTop: "2.5px solid #e8c88a", boxShadow: "inset 0 1.5px 0 rgba(255,255,255,.22), 0 -4px 10px rgba(5,18,40,.3)" };
+  /* 하단 메뉴 바탕: 남색 그라데이션만 (2026-12-27 사용자가 정함. 금테·둥근 모서리는 뺌, 배경 위로 겹치지 않음) */
+  const NAV_BG = "linear-gradient(#1f4d85 0, #143a6b 24px, #0a2447 100%)";
   function Bg() {
     let t = Ys({ queryKey: ["save"], queryFn: () => pr.getSave({}) }),
       [e, a] = H.useState(null),
@@ -28746,7 +28744,7 @@ Error generating stack: ` +
               ? { paddingBottom: "max(6px, calc(env(safe-area-inset-bottom) - 12px))" } /* 화면 끝까지 채우니 홈 막대(34px)와 안 겹치게 */
               : {}),
           },
-          children: [r.jsx("i", { "aria-hidden": !0, style: NAV_LIP }, "lip"), ...[
+          children: [
             ["dex", "도감", Ot.dex],
             ["gear", "강화", Ot.gear],
             ["pet", "펫·수족관", Ot.pet],
@@ -28765,12 +28763,12 @@ Error generating stack: ` +
                       (B) => ((B.dexSeen = B.dex.length + B.junkDex.length), B),
                     );
                 },
-                /* 하단 메뉴 (2026-12-27): 아이콘 28px, 글씨 12px, 위 2(그 위에 둥근 금테 10px) · 아래 14px. 전체 높이 58px 은 그대로라 배경 위치가 안 바뀜 */
+                /* 하단 메뉴 (2026-12-27): 아이콘 28px, 글씨 12px, 위 12 · 아래 4px */
                 className: "relative flex flex-col items-center",
-                style: { gap: 2, paddingTop: 2, paddingBottom: 14 },
+                style: { gap: 2, paddingTop: 12, paddingBottom: 4 },
                 children: [
-                  navI > 0 && r.jsx("i", { "aria-hidden": !0, style: { position: "absolute", left: 0, top: 4, bottom: 13, width: 1, background: "rgba(232,200,138,.28)" } }),
-                  l === v && r.jsx("i", { "aria-hidden": !0, style: { position: "absolute", left: 4, right: 4, top: -3, bottom: 6, zIndex: 5, borderRadius: 12, background: "#1f7fc4" } }) /* 열린 메뉴 */,
+                  navI > 0 && r.jsx("i", { "aria-hidden": !0, style: { position: "absolute", left: 0, top: 21, height: 24, width: 1, background: "rgba(255,255,255,.2)" } }) /* 칸 사이 선: 아이콘+글씨(12~54px)의 가운데 */,
+                  l === v && r.jsx("i", { "aria-hidden": !0, style: { position: "absolute", left: 0, right: 0, top: 0, bottom: 0, zIndex: 5, background: "#1f7fc4" } }) /* 열린 메뉴 */,
                   r.jsxs("span", {
                     className: "relative",
                     style: { zIndex: 6 },
@@ -28793,7 +28791,7 @@ Error generating stack: ` +
               },
               M,
             ),
-          )],
+          ),
         }),
         l &&
           l !== "design" &&
