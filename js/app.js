@@ -25002,17 +25002,17 @@ Error generating stack: ` +
         }
         if (legLeft) odds[4] *= 1.2;
       }
-      /* 펫·칭호·찌 강화·핫타임 보너스는 레어 이상 등급을 더 키움 */
+      /* 펫·칭호·찌 강화·핫타임 보너스는 레어·에픽만 더 키움. 전설은 뺌: 다 붙으면 21마리에 1번이라 너무 자주 나왔음 (2026-12-27) */
       let bonus =
         _s.rare +
         titleBonus.rare +
         bobberRare(v.bobberLv) +
         (v.zone === hotZone.zone && hotZone.type === "rare" ? 1.0 : 0);
-      /* 신화(gi 5)에는 보너스를 곱하지 않음; AI 계정은 0.35배 + 하루 1마리 상한.
+      /* 전설(gi 4)·신화(gi 5)에는 보너스를 곱하지 않음; AI 계정은 0.35배 + 하루 1마리 상한.
          AI 계정 전설(gi 4)은 같은 상황의 유저 신화 확률과 같게(보너스 없음), 하루 상한 없음 (2026-12-23) */
       let aiMythToday = autoAssist() ? (v.aiMythDate === ms() ? (v.aiMythCnt ?? 0) : 0) : 0,
         userMyth = odds[5];
-      odds = odds.map((x, gi) => (gi === 4 && autoAssist() ? userMyth : gi >= 2 && gi < 5 ? x * (1 + bonus) : gi === 5 && autoAssist() ? (aiMythToday >= 1 ? 0 : x * 0.35) : x));
+      odds = odds.map((x, gi) => (gi === 4 && autoAssist() ? userMyth : gi === 2 || gi === 3 ? x * (1 + bonus) : gi === 5 && autoAssist() ? (aiMythToday >= 1 ? 0 : x * 0.35) : x));
       /* 이 낚시터에 없는 등급은 빼고 다시 나눔 */
       let G = Xf.map((g, gi) => ({ list: O.filter((K) => K.grade === g), w: odds[gi] })).filter((x) => x.list.length),
         B = Math.random() * G.reduce((a, x) => a + x.w, 0),
@@ -29370,7 +29370,7 @@ Error generating stack: ` +
   function rodGaugePct(rod) {
     return (rodGauge(rod) * FISH_YELLOW_K * 2).toFixed(1);
   }
-  /* 황금 찌: 레어 이상 가중치 보너스. 10단계까지 +3%씩, 그 뒤 +1.5%씩 (20단계 최대 +42%) */
+  /* 황금 찌: 레어·에픽 가중치 보너스. 10단계까지 +3%씩, 그 뒤 +1.5%씩 (20단계 최대 +42%) */
   function bobberRare(lv) {
     let b = upgLv("bobberLv", lv);
     return b <= 10 ? (b - 1) * 0.03 : 0.27 + (b - 10) * 0.015;
@@ -29383,12 +29383,12 @@ Error generating stack: ` +
     special: [19, 18, 34, 18, 9, 2],
     condSpecial: [17.5, 17, 34, 18, 9, 4.5] /* 2026-12-25: 조건을 채우면 일반이 늘던 것 고침 (신화 비율은 그대로, 레어~전설은 특수 미끼와 같게) */,
   };
-  /* 강화 설명용: 황금 찌로 레어 이상(레어·에픽·전설)이 실제로 몇 % 더 나오나. 일반 미끼 기본 확률표 기준.
+  /* 강화 설명용: 황금 찌로 레어·에픽이 실제로 몇 % 더 나오나. 일반 미끼 기본 확률표 기준.
      가중치 +42% 로 적으면 42% 확률로 나오는 줄 알아서, 실제로 더해지는 만큼만 적음 (2026-12-23) */
   function bobberRarePct(lv) {
     let o = GRADE_ODDS.base,
-      big = o[2] + o[3] + o[4],
-      rest = o[0] + o[1] + o[5],
+      big = o[2] + o[3],
+      rest = o[0] + o[1] + o[4] + o[5],
       p = (b) => (big * (1 + b)) / (rest + big * (1 + b));
     return ((p(bobberRare(lv)) - p(0)) * 100).toFixed(1);
   }
@@ -29422,7 +29422,7 @@ Error generating stack: ` +
         }),
         lv: t.bobberLv,
         cost: storyFree(t, "upg") ? 0 : upgCost(t.bobberLv, "bobberLv"),
-        desc: `레어 이상 확률 +${bobberRarePct(t.bobberLv)}%${t.bobberLv < UPG_MAX.bobberLv ? ` → +${bobberRarePct(t.bobberLv + 1)}%` : ""}`,
+        desc: `레어·에픽 확률 +${bobberRarePct(t.bobberLv)}%${t.bobberLv < UPG_MAX.bobberLv ? ` → +${bobberRarePct(t.bobberLv + 1)}%` : ""}`,
       },
       {
         key: "bagLv",
