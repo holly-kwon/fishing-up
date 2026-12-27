@@ -25117,9 +25117,9 @@ Error generating stack: ` +
       let aiMythToday = autoAssist() ? (v.aiMythDate === ms() ? (v.aiMythCnt ?? 0) : 0) : 0,
         userMyth = odds[5];
       odds = odds.map((x, gi) => (gi === 4 && autoAssist() ? userMyth : gi === 5 && autoAssist() ? (aiMythToday >= 1 ? 0 : x * 0.35) : x * (1 + gradeUp[gi])));
-      /* 특수 미끼는 뽑기 표를 따로 씀 (2026-12-27): 강화·콤보·신화 조건은 전설·신화를 더 올려 줌(대어 핫타임은 안 붙음). AI 계정은 제외 */
+      /* 특수 미끼는 뽑기 표를 따로 씀 (2026-12-27): 강화·콤보·신화 조건은 전설·신화를 더 올려 줌. 대어 핫타임은 일반 미끼처럼 상한 위에 더 붙음(2026-12-28, 전설·신화만). AI 계정은 제외 */
       if (M && !autoAssist())
-        odds = SP_ODDS.map((x, gi) => (gi < 4 ? x : x * (1 + Math.min(ODDS_MAX, gear + (combo5 ? (gi === 4 ? 0.18 : 0.1) : 0) + (gi === 5 && cond ? 0.28 : 0)))));
+        odds = SP_ODDS.map((x, gi) => (gi < 4 ? x : x * (1 + Math.min(ODDS_MAX, gear + (combo5 ? (gi === 4 ? 0.18 : 0.1) : 0) + (gi === 5 && cond ? 0.28 : 0)) + hot)));
       /* 도감 미끼 뽑기 (2026-12-27): DEX_HIT 확률로 안 잡은 물고기가 바로 걸림. 신화만 남았으면 DEX_MYTH */
       if (dexB && !sure && !isEvZ(v.zone)) {
         let left = O.filter((K) => !v.dex.includes(K.id)),
@@ -27770,6 +27770,8 @@ Error generating stack: ` +
                                     r.jsx("span", { style: { fontSize: 12, fontWeight: 700, color: "#fff" }, children: it.name }),
                                     it.need.length === 1 && r.jsxs("span", { style: { marginLeft: 4, fontSize: 10.5, fontWeight: 600, color: "#93c5fd" }, children: [it.need[0][1], "개"] }),
                                     it.key === "special" && r.jsx("span", { style: { display: "block", marginTop: 1, fontSize: 10, letterSpacing: -0.5, fontWeight: 700, color: "#fde68a" }, children: (e.spPity ?? 0) >= SP_SURE - 1 ? "다음은 전설↑ 확정!" : `전설↑ 확정까지 ${SP_SURE - (e.spPity ?? 0)}개` }),
+                                    /* 도감 미끼로 지금 잡을 수 있는 안 잡은 물고기 수 (시간마을은 지금 시간대만) */
+                                    it.key === "dex" && !done && !isEvZ(e.zone) && r.jsx("span", { style: { display: "block", marginTop: 1, fontSize: 10, letterSpacing: -0.5, fontWeight: 700, color: "#bfdbfe" }, children: `안 잡은 물고기 ${rs.filter((f) => f.zone === e.zone && eraOn(f.id) && !e.dex.includes(f.id)).length}종` }),
                                   ] }),
                                   r.jsxs("span", { style: { flexShrink: 0, display: "flex", alignItems: "center", gap: 3, fontSize: 10.5, fontWeight: 700, color: on ? "#fff" : "#cbd5e1" }, children: [
                                     r.jsx("span", { style: { width: 13, height: 13, borderRadius: 999, border: `1.5px solid ${on ? it.color : "#94a3b8"}`, background: on ? it.color : "transparent", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 8, color: "#fff", lineHeight: 1 }, children: on ? "✓" : "" }),
@@ -28893,6 +28895,7 @@ Error generating stack: ` +
                   s: e,
                   update: Dt,
                   say: Se,
+                  close: () => s(null),
                   onClaimZone: claimDex,
                 }),
               l === "gear" && r.jsx(U3, { s: e, update: Dt, say: Se }),
@@ -29109,7 +29112,7 @@ Error generating stack: ` +
   /* ============================================================
    * 도감 화면
    * ============================================================ */
-  function Y3({ s: t, update: upd, onClaimZone, say }) {
+  function Y3({ s: t, update: upd, onClaimZone, say, close }) {
     /* 마스터 계정도 실제로 잡은 것만 도감에 */
     let [e, a] = H.useState("fish"),
       /* 마을별 도감 접기/펼치기: 처음엔 지금 있는 마을만 펼침 */
@@ -29266,11 +29269,26 @@ Error generating stack: ` +
                                     style: { marginLeft: "auto" },
                                     children: n.id > 1 && aquaSkinAt(n.id) ? "보상 받기 (수족관 스킨)" : `보상 받기 (+${Rt(DEX_COIN)}코인 · 교환조각 +2)`,
                                   })),
+                            /* 덜 채운 마을로 바로 이동 (2026-12-28): 갈 수 있는 마을만, 지금 있는 마을은 빼고 */
+                            l < i.length && t.zone !== n.id && zoneOpen(t, n.id) &&
+                              r.jsx("button", {
+                                type: "button",
+                                "aria-label": `${jo(n.name, "으로", "로")} 이동`,
+                                onClick: (ev) => {
+                                  ev.stopPropagation();
+                                  Snd("tap");
+                                  upd((v) => ((v.zone = n.id), v));
+                                  say(`${n.name} 도착!`);
+                                  close?.();
+                                },
+                                style: { marginLeft: "auto", minHeight: 0, flexShrink: 0, padding: "4px 11px", borderRadius: 999, background: "#1f7fc4", color: "#fff", fontSize: 11, fontWeight: 900, lineHeight: "16px" },
+                                children: "이동",
+                              }),
                             r.jsx("span", {
                               "aria-hidden": !0,
                               className: "shrink-0 text-[14px] text-slate-500",
                               style: {
-                                marginLeft: l >= i.length ? 4 : "auto",
+                                marginLeft: l >= i.length || (t.zone !== n.id && zoneOpen(t, n.id)) ? 4 : "auto",
                                 transform: openZ[n.id] ? "rotate(180deg)" : "none",
                                 transition: "transform .2s",
                               },
@@ -29564,7 +29582,7 @@ Error generating stack: ` +
   const EARLY_DEX = { 1: 3, 2: 1.35 };
   const ODDS_BASE = [61.847, 30.236, 5, 1.667, 0.833, 0.417],
     SP_SURE = 10 /* 특수 미끼 전설 확정 개수 */,
-    SP_ODDS = [13, 19.5, 38, 22, 6, 1.5] /* 특수 미끼 뽑기 표 (%): 일반·고급·레어·에픽·전설·신화 (전설 12·신화 3 은 너무 한 번에 나와서 절반으로, 2026-12-27) */,
+    SP_ODDS = [13.3, 20, 38.9, 22.55, 4.2, 1.05] /* 특수 미끼 뽑기 표 (%): 일반·고급·레어·에픽·전설·신화 (2026-12-28: 대어 핫타임을 다시 붙이면서 전설 6·신화 1.5 에서 30% 낮춤 = 다 갖춘 사람의 핫타임이 예전 평소 15%와 같게) */,
     DEX_HIT = 0.1 /* 도감 미끼: 안 잡은 물고기가 바로 걸릴 확률 (30%는 너무 잘 나와서 10개에 한 마리쯤으로, 2026-12-27) */,
     DEX_MYTH = 0.025 /* 도감 미끼: 신화만 남았을 때 신화가 걸릴 확률. 원래 나오는 0.4%와 합쳐 3%쯤 = 신화 한 마리 약 5만 코인, 특수 미끼로 전설 이상 잡는 값과 비슷하게 (2026-12-27) */,
     DEX_W = 3 /* 도감 미끼: 같은 등급에서 안 잡은 물고기 먼저 */,
@@ -30592,6 +30610,7 @@ Error generating stack: ` +
             let boost = f.boostUntil && now < f.boostUntil ? 2.4 : 1,
               surge = (0.65 + 0.55 * Math.sin(now / 700 + f.phase)) * boost;
             f.x += f.dir * f.baseSpd * surge * (dt / 16);
+            if (f.minY > f.ty) f.ty = f.minY; /* 대표 물고기: 위쪽 버튼 뒤로 안 올라감 */
             f.y += (f.ty - f.y) * 0.018 * (dt / 16);
             if (f.x < 9) { f.x = 9; f.dir = 1; f.ty = 22 + Math.random() * 54; }
             if (f.x > 91) { f.x = 91; f.dir = -1; f.ty = 22 + Math.random() * 54; }
@@ -30699,17 +30718,49 @@ Error generating stack: ` +
               it = aq[idx],
               f = it && rs.find((x) => x.id === it.fishId),
               sw = swimRef.current[idx];
+            swimRef.current.forEach((o, k) => k !== idx && (o.minY = 0));
             if (!f || !sw || fishTip?.fishId === it.fishId) return null;
             let bx = FISH_BOX[it.fishId] ?? [0.5, 0.5, 0.84, 0.6],
               cmVal = Math.max(5, Number(it.cm ?? f.minCm ?? 20)),
               norm = Math.min(1, Math.max(0, (Math.pow(cmVal, 0.44) - Math.pow(5, 0.44)) / (Math.pow(1500, 0.44) - Math.pow(5, 0.44)))),
               sz = (64 + norm * 246) / Math.max(0.5, Math.max(bx[2], bx[3])),
-              up = (0.5 - bx[1] + bx[3] / 2) * sz - Math.sin(tick / 420 + sw.phase) * 5 + 6;
-            return r.jsxs("div", {
+              up = (0.5 - bx[1] + bx[3] / 2) * sz - Math.sin(tick / 420 + sw.phase) * 5 + 6,
+              /* 이름표 위 한마디(FISH_SAY) 말풍선 (2026-12-28): 5초 보이고 5초 쉼. 내 수족관·이웃 수족관 같음.
+                 말풍선이 뜰 때 이름표가 튀지 않게 위쪽 여유(+66)는 늘 둠 */
+              line = FISH_SAY[it.fishId],
+              cyc = tick % 10000,
+              sayOp = line ? Math.max(0, Math.min(1, cyc / 250, (5000 - cyc) / 250)) : 0,
+              half = Math.ceil((line ?? "").length * 5.9) + 14 /* 글자 수로 어림한 말풍선 반 너비: 매 프레임 재지 않으려고 */,
+              tagTop = `max(${hdrH + 66}px, calc(${sw.y}% - ${up.toFixed(1)}px))`;
+            /* 말풍선·이름표가 물고기 바로 위에 들어갈 만큼 아래에서만 헤엄침 (이름표만 떨어져 옆 물고기 것처럼 보이던 것) */
+            sw.minY = Math.min(70, ((hdrH + 72 + up) / (hdrRef.current?.parentElement?.clientHeight || window.innerHeight)) * 100);
+            return r.jsxs(r.Fragment, { children: [
+              sayOp > 0 && r.jsx("div", {
+                style: {
+                  position: "absolute",
+                  left: `clamp(${half}px, ${sw.x}%, calc(100% - ${half}px))`,
+                  top: tagTop,
+                  transform: "translate(-50%, calc(-100% - 30px))",
+                  zIndex: 3,
+                  opacity: sayOp,
+                  pointerEvents: "none",
+                  borderRadius: 14,
+                  background: "rgb(15,23,42)",
+                  border: "1.5px solid #f0cb78",
+                  padding: "5px 11px",
+                  fontSize: 11.5,
+                  fontWeight: 700,
+                  lineHeight: 1.35,
+                  color: "#fff",
+                  whiteSpace: "nowrap",
+                },
+                children: line,
+              }, "say"),
+              r.jsxs("div", {
               style: {
                 position: "absolute",
                 left: `clamp(76px, ${sw.x}%, calc(100% - 76px))`,
-                top: `max(${hdrH + 34}px, calc(${sw.y}% - ${up.toFixed(1)}px))`,
+                top: tagTop,
                 transform: "translate(-50%, -100%)",
                 zIndex: 3,
                 pointerEvents: "none",
@@ -30722,8 +30773,14 @@ Error generating stack: ` +
                 color: ss[f.grade],
                 whiteSpace: "nowrap",
               },
-              children: ["👑 ", f.name],
-            });
+              children: [
+                "👑 ",
+                f.name,
+                /* 말풍선 꼬리: 이름표에 붙여서 늘 대표 물고기를 가리킴 */
+                sayOp > 0 && r.jsx("i", { "aria-hidden": !0, style: { position: "absolute", left: "50%", top: -12, marginLeft: -4.5, width: 8, height: 8, opacity: sayOp, transform: "rotate(45deg)", background: "rgb(15,23,42)", border: "solid #f0cb78", borderWidth: "0 1.5px 1.5px 0", borderRadius: 2 } }, "tail"),
+              ],
+            }, "tag"),
+            ] });
           })(),
           fishTip &&
             r.jsx("div", {
