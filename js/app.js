@@ -35397,6 +35397,7 @@ Error generating stack: ` +
       it = storyItem(s),
       showNum = storyGoal(s) > 1 && !["bobberLv", "rod", "house", "fcm"].includes(s.d.t);
     return r.jsxs("div", {
+      "data-story-ok": ok ? 1 : void 0,
       className: "flex items-center gap-2.5 rounded-2xl p-3",
       style: { background: done ? "#f1ece0" : "#fff", border: ok ? "2px solid #ef7d55" : "1px solid #eadfc8", opacity: done ? 0.6 : 1, boxShadow: ok ? "0 0 0 3px rgba(239,125,85,.15)" : "0 1px 0 rgba(120,90,40,.12)" },
       children: [
@@ -35427,9 +35428,15 @@ Error generating stack: ` +
   }
   function StoryModal({ s: t, update: e, say: a, onDone, onGo }) {
     let lv = storyMainLv(t),
-      [openOld, setOpenOld] = H.useState(!1),
+      /* 받을 보상이 접힌 목록(앞 마을·다음 레벨)에만 있으면 그 목록을 펼친 채로 엶 */
+      okIn = (a, b) => { for (let L = a; L <= b; L++) { let c = storyCur(t, L); if (c && storyOk(t, c)) return !0; } return !1; },
+      mainOk = storyOfLv(lv).find((x) => !storyDone(t, x)),
+      okKey = mainOk && storyOk(t, mainOk) ? storyKey(mainOk) : "",
+      [openOld, setOpenOld] = H.useState(() => !okKey && okIn(1, lv - 1)),
       [openPast, setOpenPast] = H.useState(!1),
-      [openUp, setOpenUp] = H.useState(!1),
+      [openUp, setOpenUp] = H.useState(() => !okKey && !okIn(1, lv - 1) && okIn(lv + 1, Math.min(MAX_LV, t.lv ?? 1))),
+      wrap = H.useRef(null),
+      shown = H.useRef(!1),
       ch = STORY.find((x) => x.lv === lv)?.ch ?? 1,
       chi = STORY_CH[ch - 1],
       cur = storyCur(t, lv),
@@ -35464,11 +35471,22 @@ Error generating stack: ` +
       Snd("reward");
       onDone?.({ s, xp, coin: cn, item: it?.label, line: storyLine(t, s), chEnd: s.lv === Math.max(...STORY.filter((x) => x.ch === s.ch).map((x) => x.lv)) && storyLast(s) });
     };
+    /* 보상 받을 스토리가 화면 가운데 오게 스크롤 (2026-12-27): 창을 열 때는 바로, 받은 뒤 다음 보상이 또 있으면 부드럽게. 보상이 없으면 맨 위 그대로 */
+    H.useLayoutEffect(() => {
+      let row = wrap.current?.querySelector("[data-story-ok]"),
+        box = wrap.current?.closest(".overflow-y-auto"),
+        first = !shown.current;
+      shown.current = !0;
+      if (!row || !box || (!first && !okKey)) return;
+      let a = row.getBoundingClientRect(), b = box.getBoundingClientRect(), z = box.offsetHeight / (b.height || 1);
+      box.scrollTo({ top: Math.max(0, box.scrollTop + (a.top + a.height / 2 - b.top - b.height / 2) * z), behavior: first ? "auto" : "smooth" });
+    }, [okKey]);
     let list = storyOfLv(lv),
       firstOpen = list.findIndex((x) => !storyDone(t, x)),
       nextLv = lv < MAX_LV ? lv + 1 : null,
       pastCh = STORY_CH.filter((c) => c.n < ch);
     return r.jsxs("div", {
+      ref: wrap,
       className: "flex flex-col gap-2.5",
       children: [
         /* 마을 머리 카드: 그 마을 배경 띠 + 장 제목 */
