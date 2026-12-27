@@ -29867,7 +29867,7 @@ Error generating stack: ` +
       cur = visit ? visit.list[visit.i] : null,
       note = (txt) => r.jsx("p", { style: { padding: "28px 8px", textAlign: "center", fontSize: 13, fontWeight: 700, color: "#8a7a5c", lineHeight: 1.5, wordBreak: "keep-all" }, children: txt }),
       row = (p, i) => {
-        let fish = [...(p.look?.aquarium ?? [])].filter((x) => xr[x?.fishId]).sort((x, y) => (y.pin ? 1 : 0) - (x.pin ? 1 : 0) || (y.price ?? 0) - (x.price ?? 0)).slice(0, 3) /* 대표 물고기 먼저 */,
+        let fish = [...(p.look?.aquarium ?? [])].filter((x) => xr[x?.fishId]).sort((x, y) => (y.pin ? 1 : 0) - (x.pin ? 1 : 0) || (y.price ?? 0) - (x.price ?? 0)).slice(0, 1) /* 대표 한 마리만. 안 정했으면 제일 비싼 물고기 */,
           mutual = !!dmList?.some((x) => x.id === p.id);
         return r.jsxs("div", {
           style: { display: "flex", alignItems: "center", gap: 9, padding: "8px 10px", borderRadius: 16, background: "#fff", border: "1px solid #eadfc8", flexShrink: 0 },
@@ -29883,10 +29883,10 @@ Error generating stack: ` +
             }),
             r.jsx("div", { style: { display: "flex", flexShrink: 0 }, children: fish.length ? fish.map((x, k) =>
               r.jsxs("span", {
-                style: { position: "relative", flexShrink: 0, width: x.pin ? 36 : 28, height: x.pin ? 36 : 28, alignSelf: "center", marginLeft: k ? -6 : 0 },
+                style: { position: "relative", flexShrink: 0, width: 42, height: 42, marginRight: 4 },
                 children: [
                   r.jsx("img", { src: xr[x.fishId], alt: "", style: { ...fishThumb(x.fishId), width: "100%", height: "100%", objectFit: "contain" } }),
-                  x.pin && r.jsx("span", { "aria-label": "대표 물고기", style: { position: "absolute", left: 0, right: 0, top: -9, textAlign: "center", fontSize: 12, lineHeight: 1 }, children: "👑" }),
+                  x.pin && r.jsx("span", { "aria-label": "대표 물고기", style: { position: "absolute", left: 0, right: 0, top: -5, textAlign: "center", fontSize: 13, lineHeight: 1 }, children: "👑" }),
                 ],
               }, k)) : r.jsx("span", { style: { fontSize: 11, fontWeight: 700, color: "#94a3b8" }, children: "비었어요" }) }),
             r.jsx("button", { type: "button", "aria-label": `${p.nickname}님 수족관 구경`, onClick: () => setVisit({ list, i }), style: { padding: "6px 11px", borderRadius: 999, background: "#0ea5e9", color: "#fff", fontSize: 12, fontWeight: 800, flexShrink: 0, whiteSpace: "nowrap" }, children: "구경" }),
