@@ -24993,7 +24993,8 @@ Error generating stack: ` +
         odds = ODDS_BASE.slice();
       /* 등급 확률 (2026-12-27 사용자가 정함): 아무것도 없으면 레어 20 · 에픽 60 · 전설 120 · 신화 240마리에 1번,
          다 갖추면(펫·칭호·찌 강화 + 콤보 + 특수 미끼, 신화는 신화 조건까지) 10 · 30 · 60 · 120마리에 1번.
-         보너스를 모두 더해 ODDS_MAX 에서 멈춤. 대어 핫타임만 그 위에 더 붙음 */
+         보너스를 모두 더해 ODDS_MAX 에서 멈춤. 대어 핫타임만 그 위에 더 붙음.
+         미끼는 그 뒤에 곱함 (2026-12-27): 특수 미끼 = 전설·신화 ×SP_LUCK, 도감 미끼 = 안 잡은 물고기가 남은 레어 이상 등급 ×DEX_LUCK */
       let gear = _s.rare + titleBonus.rare + bobberRare(v.bobberLv),
         hot = v.zone === hotZone.zone && hotZone.type === "rare" ? 1 : 0,
         combo5 = v.combo >= 5,
@@ -25009,7 +25010,7 @@ Error generating stack: ` +
          AI 계정 전설(gi 4)은 같은 상황의 유저 신화 확률과 같게(보너스 없음), 하루 상한 없음 (2026-12-23) */
       let aiMythToday = autoAssist() ? (v.aiMythDate === ms() ? (v.aiMythCnt ?? 0) : 0) : 0,
         userMyth = odds[5];
-      odds = odds.map((x, gi) => (gi === 4 && autoAssist() ? userMyth : gi === 5 && autoAssist() ? (aiMythToday >= 1 ? 0 : x * 0.35) : x * (1 + gradeUp[gi])));
+      odds = odds.map((x, gi) => (gi === 4 && autoAssist() ? userMyth : gi === 5 && autoAssist() ? (aiMythToday >= 1 ? 0 : x * 0.35) : x * (1 + gradeUp[gi]) * (M && gi >= 4 ? SP_LUCK : 1) * (gi >= 2 && dexLeft(Xf[gi]) ? DEX_LUCK : 1)));
       /* 이 낚시터에 없는 등급은 빼고 다시 나눔 */
       let G = Xf.map((g, gi) => ({ list: O.filter((K) => K.grade === g), w: odds[gi] })).filter((x) => x.list.length),
         B = Math.random() * G.reduce((a, x) => a + x.w, 0),
@@ -25022,8 +25023,8 @@ Error generating stack: ` +
         if (sl) return sl;
       }
       let L = pick.list,
-        /* 도감 미끼: 안 잡은 물고기 가중치 ×3, 냇가마을은 ×4 (×3 이면 도감이 1.7배만 빨라짐). 신화는 조건 그대로 */
-        wOf = (K) => K.w * (early && !v.dex.includes(K.id) ? 20 /* 초보·냇가: 같은 등급에서는 안 잡은 물고기 먼저 */ : dexB && K.grade !== "신화" && !v.dex.includes(K.id) ? (v.zone === 2 ? 4 : 3) : 1),
+        /* 도감 미끼: 같은 등급에서 안 잡은 물고기 가중치 ×DEX_W */
+        wOf = (K) => K.w * (early && !v.dex.includes(K.id) ? 20 /* 초보·냇가: 같은 등급에서는 안 잡은 물고기 먼저 */ : dexB && K.grade !== "신화" && !v.dex.includes(K.id) ? DEX_W : 1),
         C = Math.random() * L.reduce((a, K) => a + wOf(K), 0);
       for (let K of L) if (((C -= wOf(K)), C <= 0)) return K;
       return L[0];
@@ -25308,7 +25309,7 @@ Error generating stack: ` +
             K &&
               e.combo + 1 >= 2 &&
               `콤보 ${e.combo + 1}연속!${(e.combo + 1) % 5 === 0 ? ` 보너스 +${comboCoin(e, e.combo + 1)}코인` : ""}`,
-            Mr.current.special && "✨ 특수 미끼 효과 (레어 확률↑ · 신화 등장↑)",
+            Mr.current.special && "✨ 특수 미끼 효과 (전설·신화 확률↑)",
             Mr.current.dexBait && "🔮 도감 미끼 효과 (안 잡은 물고기↑)",
             gotBox && `${evConf().tag} ${evConf().itemLong} +1 (${boxN}/${XMAS_GOAL})`,
             !storyLvOnly(e) && `경험치 +${expGain(e, v.exp * evPay.exp * FISH_PAY.exp)}`,
@@ -29385,6 +29386,9 @@ Error generating stack: ` +
   const EARLY_DEX = { 1: 3, 2: 1.35 };
   const ODDS_BASE = [61.847, 30.236, 5, 1.667, 0.833, 0.417],
     SP_SURE = 10 /* 특수 미끼 전설 확정 개수 */,
+    SP_LUCK = 3 /* 특수 미끼: 전설·신화 확률 배수 */,
+    DEX_LUCK = 3 /* 도감 미끼: 안 잡은 물고기가 남은 레어 이상 등급 확률 배수 */,
+    DEX_W = 20 /* 도감 미끼: 같은 등급에서 안 잡은 물고기 먼저 (3 → 20) */,
     ODDS_MAX = 1.19;
   /* 강화 설명용: 황금 찌로 레어 이상(레어~신화)이 실제로 몇 % 더 나오나. 일반 미끼 기본 확률표 기준.
      가중치 +42% 로 적으면 42% 확률로 나오는 줄 알아서, 실제로 더해지는 만큼만 적음 (2026-12-23) */
@@ -33702,7 +33706,7 @@ Error generating stack: ` +
                     className: "flex flex-col rounded-2xl bg-white p-3 ds-card",
                     children: [
                       r.jsxs("div", { className: "flex items-center gap-1.5 font-black text-slate-800 text-[14px]", children: [r.jsx(rg, { size: 30, purple: !0 }), "특수 미끼"] }),
-                      r.jsx("div", { className: "mt-1 text-[11.5px] font-bold text-slate-500", style: { wordBreak: "keep-all" }, children: "레어 확률↑ · 신화 물고기 등장↑" }),
+                      r.jsx("div", { className: "mt-1 text-[11.5px] font-bold text-slate-500", style: { wordBreak: "keep-all" }, children: "전설·신화 확률↑ · 10개째 전설↑ 확정" }),
                       r.jsxs("div", { className: "mt-1 text-[11px] font-bold text-slate-400", children: ["보유 ", t.specialBait ?? 0, "개"] }),
                       r.jsx(CutTag, { was: 15000, now: shopCut(15000) }),
                       r.jsx("div", { style: { flex: 1 } }),
