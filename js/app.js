@@ -27725,7 +27725,7 @@ Error generating stack: ` +
               r.jsx("div", {
                 className: "flex flex-col items-center justify-center animate-[fadeIn_.2s_ease-out]",
                 /* 보물상자 창: 미끼 팝업처럼 맨 위 층(캐릭터·펫·말풍선 위) */
-                style: { position: "absolute", inset: 0, zIndex: 30, background: "rgba(8,20,45,.62)", padding: "calc(var(--vh, 1dvh) * 44) 14px 0", justifyContent: "flex-start" /* 물고기 결과 카드 윗선쯤(화면 44%)에 맞춤. 아래 기준이면 창이 작아 너무 밑에 떴음. 위 기준이라 상자를 열어 창이 길어져도 상자 자리는 그대로 (2026-12-27) */ },
+                style: { position: "absolute", inset: 0, zIndex: 30, background: "rgba(8,20,45,.62)", padding: "calc(var(--vh, 1dvh) * 50 - 87px) 14px 0", justifyContent: "flex-start" /* 화면 정가운데(고르기 전 창 높이 174 의 절반 = 87). 위 기준이라 상자를 열어 창이 길어져도 상자 자리는 그대로 (2026-12-27) */ },
                 children: r.jsxs("div", {
                   style: {
                     width: "100%",
@@ -28434,7 +28434,7 @@ Error generating stack: ` +
                 ref: stOkBox,
                 className: "absolute flex justify-center",
                 /* 물고기 카드가 있으면 카드 바로 위로 옮김(아래 stOkBox 효과), 없으면 이 자리 */
-                style: { left: 0, right: 0, top: "30%", zIndex: 60, pointerEvents: "none", padding: "0 16px" },
+                style: { left: 0, right: 0, top: chestGame ? "22%" : "30%" /* 보물상자 창 제목과 안 겹치게 */, zIndex: 60, pointerEvents: "none", padding: "0 16px" },
                 children: r.jsxs("button", {
                   "aria-label": "스토리 완료! 보상 받으러 가기",
                   onClick: () => (setStoryOkPop(null), s("story")),
