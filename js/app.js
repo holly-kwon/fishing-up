@@ -24562,6 +24562,10 @@ Error generating stack: ` +
       let v = window.setTimeout(() => setLvPop(null), 3200);
       return () => window.clearTimeout(v);
     }, [lvPop, popNow]);
+    /* 스토리 바로가기로 연 마실가기 창 표시: 수족관을 어떻게 나가든(스토리 달성 알림 등) 지움 → 다음엔 내 수족관부터 (2026-12-27) */
+    H.useEffect(() => {
+      if (l !== "aquarium") setAquaVisit(!1);
+    }, [l]);
     /* 결과 카드(물고기·보스)가 떠 있을 때 다른 창(스토리·상점·통발·보스 고르기 등)을 열면 카드를 닫음 (2026-12-27).
        다녀온 뒤 지난 카드가 남아 있지 않게. 튀어 오르는 연출 중이면 끝난 다음에 닫음 */
     H.useEffect(() => {
@@ -29878,8 +29882,6 @@ Error generating stack: ` +
     /* 마스터는 설정의 '상점템 전부'를 켠 동안만 전부 가진 것처럼. 끄면 도감 보상으로 받은 스킨만 (2026-12-27) */
     aquaSkinAll = (s) => isAdmin() && !!s?.mstAll,
     aquaSkinOwn = (s, z) => z === 1 || aquaSkinAll(s) || (s?.dexRewards ?? []).includes(z),
-    /* 꾸미기 창 목록: 마스터가 스위치를 껐을 때는 받은 스킨만, 다른 사람은 못 받은 것도 잠긴 채로 보임 */
-    aquaSkinList = (s) => AQUA_SKINS.filter((x) => !isAdmin() || aquaSkinOwn(s, x.z)),
     /* 지금 쓰는 스킨. 남의 수족관은 물고기에 적힌 번호로 */
     aquaSkinOf = (s, visit) => {
       let z = visit ? (s?.aquaSkin ?? (Array.isArray(s?.aquarium) ? s.aquarium : []).find((x) => x?.skin)?.skin) : s?.aquaSkin;
@@ -29939,7 +29941,7 @@ Error generating stack: ` +
           r.jsx("div", {
             className: "aqua-scroll",
             style: { flex: 1, minHeight: 0, overflowY: "auto", display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gridAutoRows: "max-content", gap: 8, padding: 2 },
-            children: aquaSkinList(s).map((x) => {
+            children: AQUA_SKINS.map((x) => {
               let has = aquaSkinOwn(s, x.z),
                 on = x.z === pick;
               return r.jsxs("button", {
@@ -29949,10 +29951,11 @@ Error generating stack: ` +
                 onClick: () => (Snd("tap"), onPick(x.z)),
                 style: { position: "relative", minWidth: 0, minHeight: 0, padding: 0, borderRadius: 14, overflow: "hidden", background: "#fff", border: `2px solid ${on ? "#0ea5e9" : "#e2cba0"}`, textAlign: "center" },
                 children: [
-                  r.jsx("img", { src: `assets/aqua/thumb-${x.z}.webp`, alt: "", style: { display: "block", width: "100%", height: 78, objectFit: "cover", opacity: has ? 1 : 0.6 } }),
+                  r.jsx("img", { src: `assets/aqua/thumb-${x.z}.webp`, alt: "", style: { display: "block", width: "100%", height: 78, objectFit: "cover", filter: has ? "none" : "grayscale(1)", opacity: has ? 1 : 0.55 } }),
                   !has && r.jsx("span", { "aria-hidden": !0, style: { position: "absolute", left: 0, right: 0, top: 26, fontSize: 20, lineHeight: "26px" }, children: "🔒" }),
                   x.z === now && r.jsx("span", { style: { position: "absolute", left: 5, top: 5, padding: "1px 7px", borderRadius: 999, background: "#0ea5e9", color: "#fff", fontSize: 10.5, fontWeight: 800 }, children: "사용 중" }),
-                  r.jsx("div", { style: { padding: "4px 2px 5px", fontSize: 12, fontWeight: 800, color: "#1e293b", whiteSpace: "nowrap" }, children: x.name }),
+                  r.jsx("div", { style: { padding: "4px 2px 5px", fontSize: 12, fontWeight: 800, color: has ? "#1e293b" : "#6b7280", whiteSpace: "nowrap" }, children: x.name }),
+                  r.jsx("div", { style: { padding: "0 2px 6px", marginTop: -3, fontSize: 10.5, fontWeight: 700, color: has ? "#0b7285" : "#b45309", whiteSpace: "nowrap" }, children: has ? "보유" : `${zn(x.z)} 도감 100%` }),
                 ],
               }, x.z);
             }),
