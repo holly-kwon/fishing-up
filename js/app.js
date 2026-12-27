@@ -26254,7 +26254,9 @@ Error generating stack: ` +
                                   onClick: () => {
                                     let hz = os.find((z) => z.id === hotZone.zone);
                                     if (!hz) return;
-                                    if (n !== "idle") return Se("낚시가 끝나면 이동할 수 있어요");
+                                    let cardUp = n === "result" && !(leap && !leap.out); /* 결과 카드가 떠 있으면 카드를 닫고 이동 (2026-12-27) */
+                                    if (n !== "idle" && !cardUp) return Se("낚시가 끝나면 이동할 수 있어요");
+                                    if (cardUp) (T(null), i("idle"));
                                     if (!zoneOpen(e, hz.id)) {
                                       if (!visitNext(e, hz.id)) return Se(`${hz.name}은 Lv.${hz.minLv}부터 갈 수 있어요`);
                                       Dt((o) => ((o.zone = hz.id), o));
