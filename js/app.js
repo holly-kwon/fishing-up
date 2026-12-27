@@ -24175,6 +24175,8 @@ Error generating stack: ` +
       [evOpenPop, setEvOpenPop] = H.useState(null),
       [storyPop, setStoryPop] = H.useState(null) /* 스토리 보상 받은 뒤 팝업 */,
       [storyOkPop, setStoryOkPop] = H.useState(null) /* 스토리 조건을 채운 순간 뜨는 완료 알림 */,
+      [misQ, setMisQ] = H.useState([]) /* 일일·주간 미션 완료 알림 줄 (2026-12-28): 하나씩 차례로 */,
+      misTab = H.useRef(null) /* 알림을 눌러 미션 창을 열 때 처음 보일 탭 */,
       /* 수락 팝업에 띄울 스토리: 지금 레벨 차례, 다 했으면 아래 레벨에 남은 것 중 가장 낮은 것 */
       introStory = e && !e.storyIntro && e.story ? (() => {
         let top = Math.min(MAX_LV, e.lv ?? 1), c = storyCur(e, storyMainLv(e));
@@ -24566,6 +24568,29 @@ Error generating stack: ` +
         Snd("reward");
       }
     }, [stOkKey, l]);
+    /* 일일·주간 미션 완료 알림 (2026-12-28): 목표를 채운 순간 스토리 알림과 같은 모양으로. 주간은 단계(3단계)마다.
+       미션 창을 보고 있을 때와 늘 채워져 있는 '오늘 접속하기'는 안 띄움 */
+    const misSeen = H.useRef(null);
+    let misNow = e && !featLock(e, "quest") ? missionDoneList(e) : null,
+      misKey = misNow ? misNow.map((x) => x.k).join(",") : null;
+    H.useEffect(() => {
+      if (misKey == null) return void (misSeen.current = null);
+      let prev = misSeen.current,
+        fresh = prev ? misNow.filter((x) => !prev.includes(x.k)) : [];
+      misSeen.current = misNow.map((x) => x.k);
+      if (l === "quest") return void setMisQ([]);
+      misTab.current = null;
+      if (fresh.length) {
+        let at = Date.now();
+        setMisQ((q) => [...q, ...fresh.map((x, i) => ({ ...x, at: at + i }))]);
+        Snd("reward");
+      }
+    }, [misKey, l]);
+    /* 켜 둔 채 밤 12시를 넘겨도 일일 미션이 새로 시작되게 (2026-12-28). 전에는 새로고침해야 바뀌었음 */
+    H.useEffect(() => {
+      if (!e?.quest || e.quest.date === ms()) return;
+      Dt((v) => (v.quest?.date === ms() ? v : ((v.quest = Ug()), (v.quest.target = pickQuestFish(v.lv)), v)));
+    });
     /* 다른 창으로 옮겨 가면 그 위에 떠 있던 창은 닫음 (2026-12-27): 통발 창에서 스토리 알림을 눌러 스토리로 가도 통발 창이 남던 것.
        재도전 창·안 고른 보물상자는 닫으면 손해라서 여기서 안 닫고, 대신 그동안 스토리 알림을 미룸(okWait).
        화면 위에 뜨는 창을 새로 만들면 여기에도 한 줄 */
@@ -24715,19 +24740,27 @@ Error generating stack: ` +
       let iv = window.setInterval(() => vib(10 + tr * 5), 520);
       return () => window.clearInterval(iv);
     }, [n]);
+    /* 미션 알림은 스토리 알림이 끝난 뒤, 다른 창이 없을 때 */
+    let misPop = misQ[0] && !storyOkPop && !l && !popNow && !trapPop && !bossPick && !baitAsk ? misQ[0] : null,
+      okPop = storyOkPop ?? misPop;
     H.useLayoutEffect(() => {
       let bx = stOkBox.current,
         cd = resCardBox.current;
-      if (!storyOkPop || !bx || !cd) return;
+      if (!okPop || !bx || !cd) return;
       let y = cd.getBoundingClientRect().top - (bx.offsetParent?.getBoundingClientRect().top ?? 0) - 21 - bx.offsetHeight;
       bx.style.top = Math.max(8, Math.round(y)) + "px";
-    }, [storyOkPop, n, R, leap]);
+    }, [okPop, n, R, leap]);
     let okWait = !!retryFish || (!!chestGame && chestGame.pick === null);
     H.useEffect(() => {
       if (!storyOkPop || okWait) return;
       let tm = window.setTimeout(() => setStoryOkPop(null), 5000);
       return () => window.clearTimeout(tm);
     }, [storyOkPop, okWait]);
+    H.useEffect(() => {
+      if (!misPop || okWait) return;
+      let tm = window.setTimeout(() => setMisQ((q) => q.slice(1)), 4000);
+      return () => window.clearTimeout(tm);
+    }, [misPop, okWait]);
     /* 피싱상자(만렙 뒤 1바퀴마다) 받으면 알림 */
     const boxSeen = H.useRef(null);
     H.useEffect(() => {
@@ -28623,24 +28656,30 @@ Error generating stack: ` +
             tutBtn &&
               r.jsx("style", { children: `@keyframes tutRing{0%,100%{opacity:.35;transform:scale(.95)}50%{opacity:1;transform:scale(1)}}@keyframes tutGlow{0%,100%{box-shadow:0 0 0 0 rgba(255,59,48,0)}50%{box-shadow:0 0 0 3px #ff3b30,0 0 0 4.5px #fff,0 0 14px 6px rgba(255,59,48,.75)}}@keyframes tutDimIn{from{opacity:0}}${tutBtn}:not(.game-nav *){${tutDim ? "" : "animation:tutGlow 1.1s ease-in-out infinite;"}z-index:2}.game-nav ${tutBtn}{isolation:isolate}.game-nav ${tutBtn}::after{content:"";position:absolute;z-index:-1;left:50%;top:1px;width:56px;height:56px;margin-left:-28px;box-sizing:border-box;border:3px solid #ff3b30;border-radius:50%;box-shadow:0 0 0 1.5px #fff,0 0 12px 3px rgba(255,59,48,.8);pointer-events:none;animation:tutRing 1.1s ease-in-out infinite}` }),
             tutDim && r.jsx(TutDim, { sel: tutBtn, onClose: () => (Snd("tap"), Dt((v) => ((v.story = { ...v.story, dim: [...new Set([...(v.story?.dim ?? []), dimKey])] }), v))) }, "dim" + dimKey),
-            storyOkPop &&
+            okPop &&
               !okWait &&
               !(leap && !leap.out) &&
               r.jsx("div", {
-                key: "stok" + storyOkPop.at,
+                key: "stok" + okPop.at,
                 role: "status",
                 ref: stOkBox,
                 className: "absolute flex justify-center",
                 /* 물고기 카드가 있으면 카드 바로 위로 옮김(아래 stOkBox 효과), 없으면 이 자리 */
                 style: { left: 0, right: 0, top: chestGame ? "22%" : "30%" /* 보물상자 창 제목과 안 겹치게 */, zIndex: 60, pointerEvents: "none", padding: "0 16px" },
                 children: r.jsxs("button", {
-                  "aria-label": "스토리 완료! 보상 받으러 가기",
-                  onClick: () => (setStoryOkPop(null), s("story")),
+                  "aria-label": misPop ? "미션 완료! 미션 창 열기" : "스토리 완료! 보상 받으러 가기",
+                  onClick: () => (misPop ? ((misTab.current = misPop.tab), setMisQ([]), s("quest")) : (setStoryOkPop(null), s("story"))),
                   className: "flex items-center animate-[pop_.35s_ease-out] text-left",
                   style: { pointerEvents: "auto", gap: 10, maxWidth: 320, padding: "9px 14px 9px 10px", borderRadius: 18, background: "linear-gradient(180deg,#fffaf0 0%,#ffe9b0 100%)", border: "2.5px solid #e6b422", boxShadow: "0 0 0 1px rgba(120,80,20,.3), 0 8px 20px rgba(0,0,0,.4)" },
                   children: [
-                    r.jsx("img", { src: "assets/story/book.webp", alt: "", style: { width: 36, height: 36, objectFit: "contain", flexShrink: 0, animation: "storyHop 1.4s ease-in-out infinite" } }),
-                    r.jsx(StoryDoneTxt, { s: storyOkPop.s, size: 15.5, sub: "눌러서 보상 받기" }),
+                    r.jsx("img", { src: misPop ? Ot.quest : "assets/story/book.webp", alt: "", style: { width: 36, height: 36, objectFit: "contain", flexShrink: 0, animation: "storyHop 1.4s ease-in-out infinite" } }),
+                    misPop
+                      ? r.jsxs("span", { style: { minWidth: 0, fontSize: 15.5, fontWeight: 900, color: "#4a3414", lineHeight: "21px", wordBreak: "keep-all" }, children: [
+                          misPop.name + " ",
+                          r.jsx("span", { style: { color: "#b4462a", whiteSpace: "nowrap" }, children: "완료!" }),
+                          r.jsx("span", { style: { display: "block", fontSize: 11.5, fontWeight: 800, color: "#1e5a8a", lineHeight: 1.4 }, children: misPop.sub }),
+                        ] })
+                      : r.jsx(StoryDoneTxt, { s: storyOkPop.s, size: 15.5, sub: "눌러서 보상 받기" }),
                   ],
                 }),
               }),
@@ -28908,7 +28947,7 @@ Error generating stack: ` +
                 r.jsx(L3, { s: e, update: Dt, say: Se, tab: o, setTab: c }),
               l === "bag" && r.jsx(G3, { s: e, update: Dt, say: Se, bagCap: ws, sellAll: (mx) => cb(!0, mx), sellOne: sellOne, quoteOf: (mx) => paySum(supplyPays(e, e.bag.filter((B) => canSell(B, mx)), sellMult())) }),
               l === "mail" && r.jsx(MailModal, { s: e, update: Dt, say: Se }),
-              l === "quest" && r.jsx(X3, { s: e, update: Dt, say: Se }),
+              l === "quest" && r.jsx(X3, { s: e, update: Dt, say: Se, tab: misTab.current }),
               l === "story" && r.jsx(StoryModal, { s: e, update: Dt, say: Se, onDone: (p) => setStoryPop(p), onGo: storyGo }),
               l === "rank" && r.jsx(Z3, { s: e, openMyAquarium: () => { if (featLock(e, "aquarium")) return Se(featLock(e, "aquarium")); Dt((v) => ((v.aquariumSeen = !0), (v.aquariumCommentSeenAt = Date.now()), v)); setAquaNewCmt(!1); s("aquarium"); } }),
               l === "settings" &&
@@ -36273,6 +36312,19 @@ Error generating stack: ` +
   const wqPts = (w) => WQ.reduce((a, m) => a + wqLevel(m, w) * m.pts, 0);
   function wqClaimN(t) { let w = wqOf(t), p = wqPts(w); return WQ_BOX.filter((b) => p >= b.at && !(w.got ?? []).includes(b.at)).length; }
   const wqCanClaim = (t) => { let w = wqOf(t), p = wqPts(w); return WQ_BOX.some((b) => p >= b.at && !(w.got ?? []).includes(b.at)); };
+  /* 지금 채운 일일 미션과 주간 미션 단계 (완료 알림용). k 가 새로 생기면 그때 채운 것 */
+  function missionDoneList(t) {
+    let q = t.quest,
+      w = wqOf(t),
+      day = q?.date === ms() ? ps.filter((m) => m.id !== "login" && (q.claimed.includes(m.id) || m.get(q, t) >= m.goal)) : [],
+      list = day.map((m) => ({ k: `d${q.date}${m.id}`, tab: "day", name: typeof m.name === "function" ? m.name(t) : m.name, sub: "일일 미션 · 눌러서 보상 받기" })),
+      box = wqCanClaim(t);
+    for (let m of WQ) {
+      let n = wqLevel(m, w);
+      if (n > 0) list.push({ k: `w${wqWeek()}${m.id}${n}`, tab: "week", name: `${m.name.replace(/ 완료$/, "하기")} ${Rt(m.steps[n - 1])}${m.unit}`, sub: `주간 미션 · ${box ? "눌러서 보상 받기" : `포인트 +${m.pts}`}` });
+    }
+    return list;
+  }
   function WeeklyQuest({ s: t, update, say }) {
     let w = wqOf(t),
       pts = wqPts(w),
@@ -36370,8 +36422,8 @@ Error generating stack: ` +
       ],
     });
   }
-  function X3({ s: t, update: e, say: a }) {
-    let [qTab0, setQTab] = H.useState(() => (growDone(t) ? "day" : "grow")),
+  function X3({ s: t, update: e, say: a, tab: tab0 }) {
+    let [qTab0, setQTab] = H.useState(() => tab0 ?? (growDone(t) ? "day" : "grow")),
       qTab = qTab0 === "grow" && growDone(t) ? "day" : qTab0;
     let n = t.quest,
       i = ps.filter((s) => n.claimed.includes(s.id)).length;
