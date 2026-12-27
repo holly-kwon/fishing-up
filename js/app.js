@@ -29955,7 +29955,7 @@ Error generating stack: ` +
                   !has && r.jsx("span", { "aria-hidden": !0, style: { position: "absolute", left: 0, right: 0, top: 26, fontSize: 20, lineHeight: "26px" }, children: "🔒" }),
                   x.z === now && r.jsx("span", { style: { position: "absolute", left: 5, top: 5, padding: "1px 7px", borderRadius: 999, background: "#0ea5e9", color: "#fff", fontSize: 10.5, fontWeight: 800 }, children: "사용 중" }),
                   r.jsx("div", { style: { padding: "4px 2px 5px", fontSize: 12, fontWeight: 800, color: has ? "#1e293b" : "#6b7280", whiteSpace: "nowrap" }, children: x.name }),
-                  r.jsx("div", { style: { padding: "0 2px 6px", marginTop: -3, fontSize: 10.5, fontWeight: 700, color: has ? "#0b7285" : "#b45309", whiteSpace: "nowrap" }, children: has ? "보유" : `${zn(x.z)} 도감 100%` }),
+                  r.jsx("div", { style: { padding: "0 2px 6px", marginTop: -3, fontSize: 10.5, fontWeight: 700, color: has ? "#0b7285" : "#b45309", whiteSpace: "nowrap" }, children: has ? "보유" : `${zn(x.z)} 도감보상` }),
                 ],
               }, x.z);
             }),
