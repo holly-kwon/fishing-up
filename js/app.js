@@ -28656,7 +28656,7 @@ Error generating stack: ` +
                 className:
                   "absolute inset-x-0 top-[45%] z-[12] flex justify-center px-6",
                 /* 알림은 미션·상점 같은 창 위에도 보이게 (창 z 20 아래에 숨던 문제, 2026-12-21). 클릭은 통과. 보물상자·칭호·프레임 창이 떠 있으면 덮지 않게 위로 */
-                style: { zIndex: 10000, pointerEvents: "none", top: chestGame ? "24%" : popNow === "title" ? "18%" : void 0 },
+                style: { zIndex: 10000, pointerEvents: "none", top: chestGame ? "24%" : popNow === "title" ? "18%" : void 0, /* 게이지가 떠 있으면(멈추기·보스전) 안 가리게 아래 버튼 바로 위로 (2026-12-27) */ ...((n === "reel" || n === "boss") && !chestGame && popNow !== "title" ? { top: "auto", bottom: 84 } : {}) },
                 children: r.jsx("div", {
                   className:
                     "rounded-2xl px-4 py-2 text-center font-sans text-[14px] font-bold text-white",
