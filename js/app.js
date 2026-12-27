@@ -24752,14 +24752,14 @@ Error generating stack: ` +
     }, [okPop, n, R, leap]);
     let okWait = !!retryFish || (!!chestGame && chestGame.pick === null);
     H.useEffect(() => {
-      if (!storyOkPop || okWait) return;
-      let tm = window.setTimeout(() => setStoryOkPop(null), 5000);
+      if (!storyOkPop || okWait || (leap && !leap.out)) return;
+      let tm = window.setTimeout(() => setStoryOkPop(null), 8000);
       return () => window.clearTimeout(tm);
-    }, [storyOkPop, okWait]);
+    }, [storyOkPop, okWait, !!leap && !leap.out]);
     H.useEffect(() => {
-      /* 물고기가 튀어 오르는 동안은 알림이 안 보이므로 그 뒤부터 6초 */
+      /* 물고기가 튀어 오르는 동안은 알림이 안 보이므로 그 뒤부터 8초 (누르기 전에 사라져서 늘림, 스토리 알림도 같음) */
       if (!misPop || okWait || (leap && !leap.out)) return;
-      let tm = window.setTimeout(() => setMisQ((q) => q.slice(1)), 6000);
+      let tm = window.setTimeout(() => setMisQ((q) => q.slice(1)), 8000);
       return () => window.clearTimeout(tm);
     }, [misPop, okWait, !!leap && !leap.out]);
     /* 피싱상자(만렙 뒤 1바퀴마다) 받으면 알림 */
