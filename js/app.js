@@ -29142,17 +29142,17 @@ Error generating stack: ` +
       children: [
         mythToast &&
           r.jsxs("div", {
-            /* 실제 말풍선 크기를 재서 누른 칸 가운데에 맞추고, 창 밖으로 나갈 때만 옆으로 밂. 꼬리는 늘 그 물고기를 가리킴 */
+            /* 누른 카드 안, 그림 바로 아래에 한 줄로 뜸(옆 카드로 나가도 됨). 크기를 재서 카드 가운데에 맞추고 창 밖으로 나갈 때만 옆으로 밂 */
             ref: (el) => {
               if (!el) return;
               el.style.left = el.style.top = "0px";
               let b = el.getBoundingClientRect(),
                 k = b.width / el.offsetWidth || 1,
                 x = Math.max(mythToast.x0 + 6, Math.min(mythToast.x1 - 6 - b.width, mythToast.cx - b.width / 2)),
-                y = mythToast.below ? mythToast.bottom + 7 : mythToast.top - 7 - b.height;
+                y = mythToast.y;
               el.style.left = (x - b.left) / k + "px";
               el.style.top = (y - b.top) / k + "px";
-              el.lastChild.style.left = (mythToast.cx - x) / k - 6.5 + "px";
+              el.lastChild.style.left = (mythToast.cx - x) / k - 5.5 + "px";
             },
             style: {
               position: "fixed",
@@ -29163,7 +29163,7 @@ Error generating stack: ` +
               width: "max-content",
               maxWidth: "min(86vw, 320px)",
               borderRadius: 14,
-              background: "rgba(15,23,42,.94)",
+              background: "rgb(15,23,42)",
               border: "1.5px solid #f0cb78",
               padding: "7px 12px",
               fontSize: 12,
@@ -29176,7 +29176,7 @@ Error generating stack: ` +
             },
             children: [
               mythToast.msg,
-              r.jsx("i", { "aria-hidden": !0, style: { position: "absolute", [mythToast.below ? "top" : "bottom"]: -5.5, width: 10, height: 10, transform: "rotate(45deg)", background: "rgb(15,23,42)", border: "solid #f0cb78", borderWidth: mythToast.below ? "1.5px 0 0 1.5px" : "0 1.5px 1.5px 0", borderRadius: 2 } }, "tail"),
+              r.jsx("i", { "aria-hidden": !0, style: { position: "absolute", top: -4.5, width: 8, height: 8, transform: "rotate(45deg)", background: "rgb(15,23,42)", border: "solid #f0cb78", borderWidth: "1.5px 0 0 1.5px", borderRadius: 2 } }, "tail"),
             ],
           }),
         r.jsxs("div", {
@@ -29294,10 +29294,8 @@ Error generating stack: ` +
                                         Snd("tap");
                                         let rect = ev.currentTarget.getBoundingClientRect(),
                                           grid = ev.currentTarget.parentElement.getBoundingClientRect(),
-                                          box = (ev.currentTarget.closest(".overflow-y-auto") ?? document.documentElement).getBoundingClientRect(),
                                           msg = [FISH_SAY[s.id] && `“${FISH_SAY[s.id]}”`, s.hint && `✨ ${s.name} 획득 조건: ${s.hint}`].filter(Boolean).join("\n");
-                                        /* 위에 자리가 없으면(창 맨 윗줄) 아래로 */
-                                        setMythToast({ msg, cx: rect.left + rect.width / 2, top: rect.top, bottom: rect.bottom, below: rect.top - Math.max(0, box.top) < 56, x0: grid.left - 6, x1: grid.right + 6 });
+                                        setMythToast({ msg, cx: rect.left + rect.width / 2, y: ev.currentTarget.querySelector("img").getBoundingClientRect().bottom + 3, x0: grid.left - 6, x1: grid.right + 6 });
                                         window.clearTimeout(mythTimerRef.current);
                                         mythTimerRef.current = window.setTimeout(() => setMythToast(null), 2600);
                                       }
