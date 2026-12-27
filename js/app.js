@@ -15003,6 +15003,7 @@ Error generating stack: ` +
         return { data: data ?? Bv, isOwner: !0 };
       },
       async putSave(t) {
+        t = { ...t, data: aquaStamp(t.data) } /* 이웃에게 보일 수족관 스킨 */;
         Bv = t.data;
         if (window.FOnline?.user) {
           await window.FOnline.putSave(t.data);
@@ -23247,6 +23248,8 @@ Error generating stack: ` +
       aquariumClaimDate: "",
       aquariumCommentSeenAt: 0,
       aquariumSeen: !1,
+      aquaSkin: 1 /* 수족관 스킨 번호 (AQUA_SKINS) */,
+      aquaSkinSeen: [],
       /* 성장 미션: 받은 단계 수 (새 게임은 0부터) */
       grow: { n: 0 },
       /* 스토리: 끝낸 스토리 키·레벨별 열린 순간 기록 / st: 누적 기록 (스토리 조건용) */
@@ -23395,6 +23398,7 @@ Error generating stack: ` +
       [santaPop, setSantaPop] = H.useState(!1),
       [trapPop, setTrapPop] = H.useState(!1),
       [aquaVisit, setAquaVisit] = H.useState(!1) /* 스토리 바로가기: 수족관을 열 때 마실가기 창까지 바로 엶 */,
+      [skinGot, setSkinGot] = H.useState(0) /* 방금 도감 보상으로 받은 수족관 스킨 */,
       [bdayPop, setBdayPop] = H.useState(!1),
       /* 생일 버프: 지정한 유저만, 한국 시간 그날 하루 판매가 +20% · 경험치 +30% */
       bdayBuff = window.FOnline?.user?.id === "3b92fe58-64e6-4824-9da0-e87389dc545f" && new Date(Date.now() + 32400000).toISOString().slice(5, 10) === "12-20",
@@ -26457,7 +26461,7 @@ Error generating stack: ` +
                               dex: 0,
                               is_admin: isMe ? isAdmin() : !1,
                               look: isMe
-                                ? { frame: e.frame ?? "frame_basic", title: myTitle, zone: e.zone ?? 1, house: e.house ?? 1, aquarium: e.aquarium ?? [], fx: e.fxEquip?.[e.char], coordiEquip: e.coordiEquip, rod: e.rod ?? 1 }
+                                ? { frame: e.frame ?? "frame_basic", title: myTitle, zone: e.zone ?? 1, house: e.house ?? 1, aquarium: e.aquarium ?? [], aquaSkin: aquaSkinOf(e), fx: e.fxEquip?.[e.char], coordiEquip: e.coordiEquip, rod: e.rod ?? 1 }
                                 : { frame: "frame_basic", title: c2.author_title ?? null, zone: 1, house: 1, aquarium: [] },
                             };
                           }
@@ -28688,12 +28692,13 @@ Error generating stack: ` +
                         ? v
                         : {
                             ...v,
-                            coins: v.coins + 500,
-                            pieces: v.pieces + 2,
+                            /* 스킨이 있는 마을은 스킨이 보상 (dexRewards 에 들어가면 가진 것) */
+                            ...(zoneId > 1 && aquaSkinAt(zoneId) ? {} : { coins: v.coins + DEX_COIN, pieces: v.pieces + 2 }),
                             dexRewards: [...(v.dexRewards ?? []), zoneId],
                           },
                     );
-                    Se("도감 100% 완성 보상! +500코인 · 교환조각 +2");
+                    if (zoneId > 1 && aquaSkinAt(zoneId)) setSkinGot(zoneId);
+                    else Se(`도감 100% 완성 보상! +${Rt(DEX_COIN)}코인 · 교환조각 +2`);
                   },
                 }),
               l === "gear" && r.jsx(U3, { s: e, update: Dt, say: Se }),
@@ -28720,6 +28725,16 @@ Error generating stack: ` +
                   openCoordi: () => s("coordi"),
                 }),
             ],
+          }),
+        skinGot > 0 &&
+          r.jsx(AquaSkinGot, {
+            z: skinGot,
+            onApply: () => {
+              Dt((v) => ((v.aquaSkin = skinGot), (v.aquaSkinSeen = [...new Set([...(v.aquaSkinSeen ?? []), skinGot])]), v));
+              Se("수족관 배경을 바꿨어요");
+              setSkinGot(0);
+            },
+            onClose: () => setSkinGot(0),
           }),
         l === "aquarium" &&
           r.jsx(AquariumModal, {
@@ -29033,7 +29048,7 @@ Error generating stack: ` +
                                     className:
                                       "rounded-full bg-amber-400 px-2.5 py-0.5 text-[11px] font-black text-amber-950 shadow-sm",
                                     style: { marginLeft: "auto" },
-                                    children: "보상 받기 (+500코인 · 교환조각 +2)",
+                                    children: n.id > 1 && aquaSkinAt(n.id) ? "보상 받기 (수족관 스킨)" : `보상 받기 (+${Rt(DEX_COIN)}코인 · 교환조각 +2)`,
                                   })),
                             r.jsx("span", {
                               "aria-hidden": !0,
@@ -29833,6 +29848,125 @@ Error generating stack: ` +
   }
 
   /* ============================================================
+   * 수족관 스킨 (2026-12-27): 마을 도감 100% 보상으로 받음 (코인으로 안 팖, 능력치 없음).
+   *   번호 = 마을 번호. 1번은 기본 배경이라 누구나 가짐. 보상을 받은 마을(dexRewards)이면 가진 것
+   *   저장: aquaSkin(쓰는 스킨) · aquaSkinSeen(꾸미기 창에서 본 스킨, 빨간 점용)
+   *   이웃 화면: 서버 함수가 aquarium 만 넘겨줘서, 저장할 때 첫 물고기에 skin 번호를 같이 적음(aquaStamp) → SQL 을 다시 실행하지 않아도 됨
+   *   새 그림: assets/aqua/skin-번호.webp(864x1536) · thumb-번호.webp(255x240) 를 넣고 아래에 한 줄 추가. 그 마을 도감 보상이 저절로 스킨으로 바뀜
+   * ============================================================ */
+  const AQUA_SKINS = [
+      { z: 1, name: "기본 바다" },
+      { z: 2, name: "숲속 냇물" },
+      { z: 3, name: "달빛 호수" },
+      { z: 4, name: "빛나는 심해" },
+      { z: 5, name: "우주 바다" },
+      { z: 6, name: "유령선" },
+      { z: 7, name: "장난감 욕조" },
+      { z: 8, name: "라면 냄비" },
+      { z: 9, name: "자수정 동굴" },
+    ],
+    DEX_COIN = 2000 /* 스킨이 없는 마을(초보 등)의 도감 100% 보상: 코인 + 교환조각 2 (500 → 2000, 2026-12-27) */,
+    aquaSkinAt = (z) => AQUA_SKINS.find((x) => x.z === z),
+    aquaSkinSrc = (z) => (z > 1 && aquaSkinAt(z) ? `assets/aqua/skin-${z}.webp` : "assets/bg-aquarium.webp"),
+    aquaSkinOwn = (s, z) => z === 1 || isAdmin() || (s?.dexRewards ?? []).includes(z),
+    /* 지금 쓰는 스킨. 남의 수족관은 물고기에 적힌 번호로 */
+    aquaSkinOf = (s, visit) => {
+      let z = visit ? (s?.aquaSkin ?? (Array.isArray(s?.aquarium) ? s.aquarium : []).find((x) => x?.skin)?.skin) : s?.aquaSkin;
+      return aquaSkinAt(z) && (visit || aquaSkinOwn(s, z)) ? z : 1;
+    },
+    aquaSkinNew = (s) => !isAdmin() && AQUA_SKINS.some((x) => x.z > 1 && aquaSkinOwn(s, x.z) && !(s?.aquaSkinSeen ?? []).includes(x.z)),
+    aquaStamp = (raw) => {
+      try {
+        let v = JSON.parse(raw);
+        if (!Array.isArray(v.aquarium) || !v.aquarium.length) return raw;
+        let z = aquaSkinOf(v);
+        if (z === 1 && !v.aquarium.some((x) => x?.skin)) return raw;
+        v.aquarium = v.aquarium.map(({ skin, ...x }, i) => (i === 0 && z > 1 ? { ...x, skin: z } : x));
+        return JSON.stringify(v);
+      } catch {
+        return raw;
+      }
+    };
+
+  /* 꾸미기 창: 그림을 누르면 뒤 배경이 바로 바뀜(미리보기), '적용'을 눌러야 저장 */
+  function AquaSkinSheet({ s, pick, onPick, onApply, onClose }) {
+    let now = aquaSkinOf(s),
+      own = aquaSkinOwn(s, pick),
+      zn = (z) => os.find((x) => x.id === z)?.name ?? "";
+    return r.jsx("div", {
+      onClick: onClose,
+      style: { position: "absolute", inset: 0, zIndex: 12, display: "flex", alignItems: "flex-end", padding: "0 12px calc(env(safe-area-inset-bottom) + 14px)" },
+      children: r.jsxs("div", {
+        role: "dialog",
+        "aria-label": "수족관 꾸미기",
+        onClick: (ev) => ev.stopPropagation(),
+        style: { width: "100%", maxHeight: 340, display: "flex", flexDirection: "column", gap: 8, padding: 12, borderRadius: 20, background: "#f8f0df", border: "2px solid #e8c88a", boxShadow: "0 10px 28px rgba(0,0,0,.45)" },
+        children: [
+          r.jsxs("div", {
+            style: { display: "flex", alignItems: "center", justifyContent: "space-between", flexShrink: 0 },
+            children: [
+              r.jsx("div", { className: "font-display", style: { fontSize: 18, color: "#2a3c5e" }, children: "🎨 수족관 꾸미기" }),
+              r.jsx("button", { type: "button", "aria-label": "닫기", onClick: onClose, style: { width: 32, height: 32, minHeight: 0, borderRadius: 999, background: "#fff", border: "1.5px solid #e2cba0", color: "#475569", fontSize: 14, fontWeight: 900 }, children: "✕" }),
+            ],
+          }),
+          r.jsx("div", {
+            className: "aqua-scroll",
+            style: { flex: 1, minHeight: 0, overflowY: "auto", display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gridAutoRows: "max-content", gap: 8, padding: 2 },
+            children: AQUA_SKINS.map((x) => {
+              let has = aquaSkinOwn(s, x.z),
+                on = x.z === pick;
+              return r.jsxs("button", {
+                type: "button",
+                "aria-pressed": on,
+                "aria-label": `${x.name} 미리보기`,
+                onClick: () => (Snd("tap"), onPick(x.z)),
+                style: { position: "relative", minWidth: 0, minHeight: 0, padding: 0, borderRadius: 14, overflow: "hidden", background: "#fff", border: `2px solid ${on ? "#0ea5e9" : "#e2cba0"}`, textAlign: "center" },
+                children: [
+                  r.jsx("img", { src: `assets/aqua/thumb-${x.z}.webp`, alt: "", style: { display: "block", width: "100%", height: 78, objectFit: "cover", opacity: has ? 1 : 0.6 } }),
+                  !has && r.jsx("span", { "aria-hidden": !0, style: { position: "absolute", left: 0, right: 0, top: 26, fontSize: 20, lineHeight: "26px" }, children: "🔒" }),
+                  x.z === now && r.jsx("span", { style: { position: "absolute", left: 5, top: 5, padding: "1px 7px", borderRadius: 999, background: "#0ea5e9", color: "#fff", fontSize: 10.5, fontWeight: 800 }, children: "사용 중" }),
+                  r.jsx("div", { style: { padding: "4px 2px 5px", fontSize: 12, fontWeight: 800, color: "#1e293b", whiteSpace: "nowrap" }, children: x.name }),
+                ],
+              }, x.z);
+            }),
+          }),
+          r.jsx("button", {
+            type: "button",
+            disabled: !own || pick === now,
+            onClick: () => onApply(pick),
+            style: { flexShrink: 0, minHeight: 0, padding: "10px 0", borderRadius: 999, background: own && pick !== now ? "#0ea5e9" : "#d9d2c3", color: own && pick !== now ? "#fff" : "#5b5344", fontSize: 14, fontWeight: 900 },
+            children: !own ? `🔒 ${zn(pick)} 도감 100%를 채우면 받아요` : pick === now ? "지금 쓰는 스킨이에요" : "적용",
+          }),
+        ],
+      }),
+    });
+  }
+
+  /* 도감 100% 보상으로 스킨을 받았을 때 */
+  function AquaSkinGot({ z, onApply, onClose }) {
+    return r.jsx("div", {
+      style: { position: "fixed", inset: 0, zIndex: 60, display: "flex", alignItems: "center", justifyContent: "center", padding: 24, background: "rgba(4,24,44,.65)" },
+      children: r.jsxs("div", {
+        role: "dialog",
+        "aria-label": "수족관 스킨 획득",
+        style: { width: "100%", maxWidth: 290, padding: 14, borderRadius: 22, background: "#f8f0df", border: "2px solid #e8c88a", boxShadow: "0 10px 28px rgba(0,0,0,.45)", textAlign: "center" },
+        children: [
+          r.jsx("div", { className: "font-display", style: { fontSize: 18, color: "#2a3c5e", marginBottom: 8 }, children: "도감 100% 보상!" }),
+          r.jsx("img", { src: `assets/aqua/thumb-${z}.webp`, alt: "", style: { display: "block", width: "100%", height: 200, objectFit: "cover", borderRadius: 14 } }),
+          r.jsx("div", { style: { margin: "9px 0 11px", fontSize: 14, fontWeight: 800, color: "#1e293b", wordBreak: "keep-all" }, children: `수족관 스킨 ${jo(aquaSkinAt(z)?.name ?? "", "을", "를")} 받았어요` }),
+          r.jsxs("div", {
+            style: { display: "flex", gap: 8 },
+            children: [
+              r.jsx("button", { type: "button", onClick: onClose, style: { flex: 1, minHeight: 0, padding: "10px 0", borderRadius: 999, background: "#fff", border: "1.5px solid #e2cba0", color: "#475569", fontSize: 14, fontWeight: 800 }, children: "나중에" }),
+              r.jsx("button", { type: "button", onClick: onApply, style: { flex: 1, minHeight: 0, padding: "10px 0", borderRadius: 999, background: "#0ea5e9", color: "#fff", fontSize: 14, fontWeight: 900 }, children: "바로 적용" }),
+            ],
+          }),
+        ],
+      }),
+    });
+  }
+
+  /* ============================================================
    * 수족관 하우스 내부 화면 (전체 화면 씬: 헤엄·일일 코인·증축·어망·좋아요·댓글)
    * ============================================================ */
   function AquariumModal({ openVisit = !1, s: t, update: e, say: a, sellMult: sm = 1, readOnly = !1, ownerId = "local", ownerName = "", viewerTitle = null, onReadComments, onOpenBag, onClose, onExitAll, onNext, onLiked }) {
@@ -29850,6 +29984,8 @@ Error generating stack: ` +
       myTitle = viewerTitle ?? t?.titleOverride ?? t?.title ?? null,
       [rankTitles, setRankTitles] = H.useState({}),
       [drawer, setDrawer] = H.useState(null), /* null | 'list' | 'bag' */
+      [skinPick, setSkinPick] = H.useState(0) /* 꾸미기 창에서 미리 보는 스킨, 0 = 창 닫힘 */,
+      skinNow = aquaSkinOf(t, readOnly),
       [cmtExpanded, setCmtExpanded] = H.useState(!1),
       [pickPlayer, setPickPlayer] = H.useState(null),
       [visitOpen, setVisitOpen] = H.useState(openVisit) /* 마실가기 창 */,
@@ -30127,6 +30263,7 @@ Error generating stack: ` +
                 zone: t?.zone ?? 1,
                 house: t?.house ?? 1,
                 aquarium: Array.isArray(t?.aquarium) ? t.aquarium : [],
+                aquaSkin: aquaSkinOf(t),
                 fx: t?.fxEquip?.[t?.char],
                 coordiEquip: t?.coordiEquip,
                 rod: t?.rod ?? 1,
@@ -30190,10 +30327,12 @@ Error generating stack: ` +
         children: [
           /* 수족관 전체 배경 */
           r.jsx("img", {
-            src: "assets/bg-aquarium.webp",
+            src: aquaSkinSrc(skinNow),
             alt: "수족관 배경",
             style: { position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" },
-          }),
+          }, `bg${skinNow}`),
+          skinPick > 0 && skinPick !== skinNow &&
+            r.jsx("img", { src: aquaSkinSrc(skinPick), alt: "", style: { position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" } }, `pv${skinPick}`),
           /* 수족관 물방울 상승 효과 (항시 재생) */
           r.jsx("div", {
             style: { position: "absolute", inset: 0, pointerEvents: "none", overflow: "hidden", zIndex: 1 },
@@ -30417,7 +30556,16 @@ Error generating stack: ` +
                     onClick: () => (setDrawer(null), setDmListOpen(!0)),
                     style: { position: "relative", minHeight: 0, padding: "7px 13px", borderRadius: 999, background: "rgba(13,42,80,.82)", border: "1px solid rgba(253,186,116,.75)", boxShadow: "0 0 10px rgba(251,146,60,.55)", color: "#fed7aa", fontSize: 12.5, fontWeight: 900, lineHeight: 1 },
                     children: ["💬 1:1 대화", r.jsx(ld, { count: dmN }, "n")],
-                  }, "d")],
+                  }, "d"),
+                  r.jsxs("button", {
+                    type: "button",
+                    onClick: () => (setDrawer(null), setSkinPick(skinNow), aquaSkinNew(t) && e?.((v) => ((v.aquaSkinSeen = AQUA_SKINS.filter((x) => aquaSkinOwn(v, x.z)).map((x) => x.z)), v))),
+                    style: { position: "relative", minHeight: 0, marginLeft: "auto", padding: "7px 13px", borderRadius: 999, background: "rgba(13,42,80,.82)", border: "1px solid rgba(186,230,253,.6)", color: "#e0f2fe", fontSize: 12, fontWeight: 800, whiteSpace: "nowrap" },
+                    children: [
+                      "🎨 꾸미기",
+                      aquaSkinNew(t) && r.jsx("span", { "aria-label": "새 스킨", style: { position: "absolute", top: -3, right: -2, width: 12, height: 12, borderRadius: 999, background: "#ef4444", border: "2px solid #fff" } }),
+                    ],
+                  }, "s")],
                 }),
               /* 설명글 바로 아래: 일일 수족관 코인 정산하기 + 목록/어망 버튼 (본인 수족관만 노출) */
               !readOnly &&
@@ -30985,6 +31133,19 @@ Error generating stack: ` +
           pickPlayer && r.jsx(PlayerCard, { p: pickPlayer, viewerTitle: myTitle, onClose: () => setPickPlayer(null), exitAll: onExitAll }),
           dmOpen && r.jsx(DmSheet, { id: ownerId, name: ownerName, say: a, onClose: () => setDmOpen(!1) }),
           dmListOpen && r.jsx(DmListSheet, { say: a, onClose: () => setDmListOpen(!1) }),
+          skinPick > 0 &&
+            r.jsx(AquaSkinSheet, {
+              s: t,
+              pick: skinPick,
+              onPick: setSkinPick,
+              onApply: (z) => {
+                e?.((v) => ((v.aquaSkin = z), v));
+                setSkinPick(0);
+                Snd("reward");
+                a?.(`수족관을 ${jo(aquaSkinAt(z).name, "으로", "로")} 꾸몄어요`);
+              },
+              onClose: () => setSkinPick(0),
+            }),
           visitOpen && r.jsx(AquaVisitSheet, { say: a, viewerTitle: myTitle, onClose: () => setVisitOpen(!1) }),
           modCmt &&
             r.jsx(ChatModSheet, {
@@ -36834,7 +36995,7 @@ Error generating stack: ` +
           }),
           visitAq &&
             r.jsx(AquariumModal, {
-              s: { aquarium: p.look?.aquarium ?? [], house: p.look?.house ?? 1 },
+              s: { aquarium: p.look?.aquarium ?? [], house: p.look?.house ?? 1, aquaSkin: p.look?.aquaSkin },
               readOnly: !0,
               ownerId: p.id,
               ownerName: p.nickname,
