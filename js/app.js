@@ -33706,7 +33706,7 @@ Error generating stack: ` +
                     className: "flex flex-col rounded-2xl bg-white p-3 ds-card",
                     children: [
                       r.jsxs("div", { className: "flex items-center gap-1.5 font-black text-slate-800 text-[14px]", children: [r.jsx(rg, { size: 30, purple: !0 }), "특수 미끼"] }),
-                      r.jsx("div", { className: "mt-1 text-[11.5px] font-bold text-slate-500", style: { wordBreak: "keep-all" }, children: "전설·신화 확률↑ · 10개째 전설↑ 확정" }),
+                      r.jsx("div", { className: "mt-1 text-[11.5px] font-bold text-slate-500", style: { wordBreak: "keep-all" }, children: ["전설·신화 확률↑", r.jsx("br", {}), "10개째 전설↑ 확정"] }),
                       r.jsxs("div", { className: "mt-1 text-[11px] font-bold text-slate-400", children: ["보유 ", t.specialBait ?? 0, "개"] }),
                       r.jsx(CutTag, { was: 15000, now: shopCut(15000) }),
                       r.jsx("div", { style: { flex: 1 } }),
