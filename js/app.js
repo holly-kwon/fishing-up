@@ -24605,8 +24605,8 @@ Error generating stack: ` +
       Jg = e && (isLocalTest || e.bossGauge >= 20) ? 1 : 0,
       Wg = e && baitHere(e) <= 0 ? 1 : 0,
       Fg = e && e.bag.length >= ws ? 1 : 0,
-      aquaBadge = e ? dmNew + (!e.aquariumSeen || aquaAllFull(e.aquarium) || aquaNewCmt ? 1 : 0) : 0,
-      /* 빨간 배지는 꼭 봐야 할 때만: 도감 새로 등록(숫자, 도감을 열면 사라짐), 미끼가 떨어졌을 때 상점, 수족관 만충·새 댓글. */
+      aquaBadge = e ? dmNew + (!e.aquariumSeen || aquaAllFull(e.aquarium) || aquaNewCmt || aquaCanSwap(e) ? 1 : 0) : 0,
+      /* 빨간 배지는 꼭 봐야 할 때만: 도감 새로 등록(숫자, 도감을 열면 사라짐), 미끼가 떨어졌을 때 상점, 수족관 만충·새 댓글·교체할 물고기. */
       Ig = { dex: Kg, shop: Wg, pet: aquaBadge },
       _s = H.useMemo(() => {
         let v = Li.filter(
@@ -29245,6 +29245,16 @@ Error generating stack: ` +
     let arr = Array.isArray(aq) ? aq : [];
     return arr.length > 0 && arr.every((it) => now - (it.placedAt ?? now) >= 86400000);
   }
+  /* 어망에 수족관 것보다 좋은 같은 물고기가 있는지 (어망 목록의 '교체' 버튼과 같은 기준: 전설·신화는 크기, 나머지는 가격) */
+  function aquaCanSwap(v) {
+    let aq = Array.isArray(v?.aquarium) ? v.aquarium : [];
+    return (v?.bag ?? []).some((it) => {
+      let q = aq.find((x) => x.fishId === it.fishId);
+      if (!q) return !1;
+      let g = rs.find((x) => x.id === it.fishId)?.grade;
+      return g === "전설" || g === "신화" ? +(Number(it.cm ?? 0) - Number(q.cm ?? 0)).toFixed(1) > 0 : (it.price ?? 0) > (q.price ?? 0);
+    });
+  }
   function upgLv(key, lv) {
     return Math.max(1, Math.min(UPG_MAX[key] ?? 99, lv ?? 1));
   }
@@ -30425,6 +30435,7 @@ Error generating stack: ` +
                           type: "button",
                           onClick: () => setDrawer((d) => (d === "bag" ? null : "bag")),
                           style: {
+                            position: "relative",
                             padding: "5px 9px",
                             borderRadius: 999,
                             background: drawer === "bag" ? "#1e293b" : "#fff",
@@ -30433,7 +30444,8 @@ Error generating stack: ` +
                             fontSize: 11,
                             fontWeight: 700,
                           },
-                          children: "🎣 어망",
+                          /* 교체할 물고기가 있으면 빨간 원 */
+                          children: ["🎣 어망", aquaCanSwap(t) && r.jsx("span", { "aria-hidden": !0, style: { position: "absolute", top: -4, right: -3, width: 12, height: 12, borderRadius: 999, background: "#ef4444", border: "2px solid #fff", pointerEvents: "none" } }, "dot")],
                         }),
                         r.jsx("button", {
                           type: "button",
@@ -31021,7 +31033,7 @@ Error generating stack: ` +
       cap = aquariumCap(t.house),
       totalDaily = aq.reduce((sum, it) => sum + aquaDailyCoin(it.fishId, it.price), 0),
       lock = featLock(t, "aquarium"),
-      aquaNew = !lock && (!t.aquariumSeen || aquaAllFull(aq) || !!aquaNewCmt);
+      aquaNew = !lock && (!t.aquariumSeen || aquaAllFull(aq) || !!aquaNewCmt || aquaCanSwap(t));
     return r.jsxs("div", {
       className: "flex flex-col gap-2",
       children: [
