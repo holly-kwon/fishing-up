@@ -29431,9 +29431,9 @@ Error generating stack: ` +
   const ODDS_BASE = [61.847, 30.236, 5, 1.667, 0.833, 0.417],
     SP_SURE = 10 /* 특수 미끼 전설 확정 개수 */,
     SP_ODDS = [13, 19.5, 38, 22, 6, 1.5] /* 특수 미끼 뽑기 표 (%): 일반·고급·레어·에픽·전설·신화 (전설 12·신화 3 은 너무 한 번에 나와서 절반으로, 2026-12-27) */,
-    DEX_HIT = 0.3 /* 도감 미끼: 안 잡은 물고기가 바로 걸릴 확률 */,
+    DEX_HIT = 0.1 /* 도감 미끼: 안 잡은 물고기가 바로 걸릴 확률 (30%는 너무 잘 나와서 10개에 한 마리쯤으로, 2026-12-27) */,
     DEX_MYTH = 0.02 /* 도감 미끼: 신화만 남았을 때 신화가 걸릴 확률 */,
-    DEX_W = 20 /* 도감 미끼: 같은 등급에서 안 잡은 물고기 먼저 (3 → 20) */,
+    DEX_W = 3 /* 도감 미끼: 같은 등급에서 안 잡은 물고기 먼저 */,
     ODDS_MAX = 1.19;
   /* 강화 설명용: 황금 찌로 레어 이상(레어~신화)이 실제로 몇 % 더 나오나. 일반 미끼 기본 확률표 기준.
      가중치 +42% 로 적으면 42% 확률로 나오는 줄 알아서, 실제로 더해지는 만큼만 적음 (2026-12-23) */
@@ -30479,7 +30479,7 @@ Error generating stack: ` +
                     cur.boostUntil = performance.now() + 750;
                   }
                   let tipId = Date.now();
-                  setFishTip({ id: tipId, x: sw.x, y: sw.y, name: f?.name ?? it.fishId, cm: it.cm });
+                  setFishTip({ id: tipId, x: sw.x, y: sw.y, name: f?.name ?? it.fishId, cm: it.cm, grade: f?.grade });
                   setTimeout(() => setFishTip((cur) => (cur?.id === tipId ? null : cur)), 1800);
                 },
                 style: {
@@ -30505,11 +30505,11 @@ Error generating stack: ` +
                 left: `${Math.max(16, Math.min(84, fishTip.x))}%`,
                 top: `${Math.max(16, fishTip.y - 7)}%`,
                 transform: "translate(-50%, -100%)",
-                zIndex: 5,
+                zIndex: 7 /* 위쪽 버튼보다 앞 */,
                 pointerEvents: "none",
                 borderRadius: 999,
                 background: "rgba(255,255,255,.95)",
-                border: "1.5px solid #e8c88a",
+                border: `2px solid ${ss[fishTip.grade] ?? "#e8c88a"}` /* 테두리·이름 = 등급색 */,
                 padding: "3px 9px",
                 fontSize: 11,
                 fontWeight: 700,
@@ -30517,7 +30517,7 @@ Error generating stack: ` +
                 whiteSpace: "nowrap",
                 boxShadow: "0 3px 10px rgba(0,0,0,.22)",
               },
-              children: `${fishTip.name} · ${fishTip.cm}cm`,
+              children: [r.jsx("span", { style: { color: ss[fishTip.grade], fontWeight: 900 }, children: fishTip.name }), ` · ${fishTip.cm}cm`],
             }),
           !aq.length &&
             r.jsx("div", {
