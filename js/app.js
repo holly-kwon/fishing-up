@@ -26438,6 +26438,8 @@ Error generating stack: ` +
                         chatMode,
                         setChatMode,
                         forceClosed: n !== "idle" || !!l || topMenu,
+                        /* 결과 카드가 떠 있을 때 채팅 칸을 누르면 카드를 닫음 (열기를 누르면 채팅도 열림, 2026-12-27) */
+                        onCloseCard: n === "result" && !l && !topMenu && !(leap && !leap.out) ? () => (T(null), i("idle")) : null,
                         onPickAuthor: async (c2) => {
                           let myId = window.FOnline?.user?.id || "guest",
                             myTitle = e.titleOverride ?? e.title ?? null,
@@ -36379,7 +36381,7 @@ Error generating stack: ` +
       ],
     });
   }
-  function GlobalChatBox({ s: t, say, onPickAuthor, forceClosed = !1, chatMode = 1, setChatMode }) {
+  function GlobalChatBox({ s: t, say, onPickAuthor, onCloseCard = null, forceClosed = !1, chatMode = 1, setChatMode }) {
     let [rows, setRows] = H.useState(() => {
         try {
           return JSON.parse(localStorage.getItem("fup_global_chat_v1") || "[]");
@@ -36508,7 +36510,7 @@ Error generating stack: ` +
 
     let shown = [...(viewMode === 2 ? rows : rows.slice(0, 2))].reverse();
     return r.jsxs("div", {
-      onClick: (ev) => ev.stopPropagation(),
+      onClick: (ev) => (ev.stopPropagation(), onCloseCard?.()),
       onPointerDown: (ev) => ev.stopPropagation(),
       className: "font-sans",
       style: {
@@ -36558,8 +36560,8 @@ Error generating stack: ` +
                 viewMode === 0
                   ? r.jsx("button", {
                       type: "button",
-                      onClick: () => !forceClosed && setChatMode(2),
-                      style: { minHeight: 0, padding: "1px 4px", background: "transparent", border: "none", fontSize: 11.5, fontWeight: 700, color: "#cbd5e1", opacity: forceClosed ? 0.55 : 1 },
+                      onClick: () => (!forceClosed || onCloseCard) && setChatMode(2),
+                      style: { minHeight: 0, padding: "1px 4px", background: "transparent", border: "none", fontSize: 11.5, fontWeight: 700, color: "#cbd5e1", opacity: forceClosed && !onCloseCard ? 0.55 : 1 },
                       children: "열기 ▾",
                     })
                   : r.jsx("button", {
