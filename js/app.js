@@ -26337,12 +26337,12 @@ Error generating stack: ` +
                           style: { ...ln, width: 36, height: 36 },
                           children: [
                             r.jsx("img", { src: Ot.trap, alt: "", className: "object-contain", style: { width: 22, height: 22, ...((e.lv ?? 1) < TRAP_LV && !e.trap ? { opacity: 0.45, filter: "grayscale(1)" } : {}) } }),
-                            /* 아직 안 열렸으면 산타마을 버튼처럼 자물쇠 + 빨간 'Lv.5' */
+                            /* 아직 안 열렸으면 산타마을 버튼처럼 자물쇠 + 'Lv.5' (색은 통발 개수 알약과 같은 남색) */
                             (e.lv ?? 1) < TRAP_LV && !e.trap && r.jsx(LockMark, { style: { right: 0, bottom: 2 } }),
                             (e.lv ?? 1) < TRAP_LV && !e.trap &&
                               r.jsx("span", {
                                 className: "absolute left-1/2 rounded-full font-sans",
-                                style: { transform: "translateX(-50%)", top: 33, height: 15, display: "flex", alignItems: "center", padding: "1px 6px 0", background: "#e0283a", color: "#fff", fontSize: 10, fontWeight: 900, lineHeight: 1, whiteSpace: "nowrap", pointerEvents: "none" },
+                                style: { transform: "translateX(-50%)", top: 33, height: 15, display: "flex", alignItems: "center", padding: "1px 6px 0", background: "#0d2a50", color: "#fff", fontSize: 10, fontWeight: 900, lineHeight: 1, whiteSpace: "nowrap", pointerEvents: "none" },
                                 children: `Lv.${TRAP_LV}`,
                               }),
                             e.trap &&
