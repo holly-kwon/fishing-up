@@ -24497,6 +24497,15 @@ Error generating stack: ` +
           ].filter((x) => x[1]).map((x) => x[0]);
         return (popShown.current = list.includes(popShown.current) ? popShown.current : (list[0] ?? null));
       })(),
+      /* 튜토리얼 딤드: 스토리 차례마다 한 번(본 것은 story.dim 에 적음), 보상 받는 책 버튼은 처음 한 번만.
+         낚시 중이거나 다른 창·메뉴·채팅·알림이 떠 있으면 기다렸다가 0.7초 뒤에 */
+      dimKey = (() => {
+        if (!tutBtn || n !== "idle" || popNow || trapPop || bossPick || baitAsk || chestGame || retryFish || topMenu || baitMenu || storyOkPop || chatMode || jt || !e.storyIntro || (!e.onboarded && !window.FOnline?.profile)) return null;
+        let c = storyCur(e, storyMainLv(e)), k = !c ? null : storyOk(e, c) ? "book" : storyKey(c);
+        return k && !(e.story.dim ?? []).includes(k) ? k : null;
+      })(),
+      [dimOn, setDimOn] = H.useState(null),
+      tutDim = !!dimKey && dimOn === dimKey,
       leapEnd = H.useRef(0),
       leapUsed = H.useRef(!1),
       leapFree = H.useRef(null) /* 물고기가 카드에 닿은 순간의 찌 자리: 거기서 마저 흐려진 뒤 낚싯대 끝에 다시 나타남 */,
@@ -24538,6 +24547,11 @@ Error generating stack: ` +
       chestWait.current = !1;
       window.setTimeout(startChestGame, 450);
     }, [n, leap]);
+    H.useEffect(() => {
+      if (!dimKey) return void setDimOn(null);
+      let v = window.setTimeout(() => document.querySelector(tutBtn) && setDimOn(dimKey), 700);
+      return () => window.clearTimeout(v);
+    }, [dimKey]);
     /* 레벨업 창은 화면에 보인 때부터 3.2초 뒤 저절로 닫힘 */
     H.useEffect(() => {
       if (!lvPop || popNow !== "lv") return;
@@ -26808,6 +26822,7 @@ Error generating stack: ` +
               ref: C,
               className: "absolute z-[2]",
               style: {
+                ...(tutDim ? { zIndex: 8001 } : {}) /* 튜토리얼 딤드 위로 */,
                 left: `${Rr.x}%`,
                 bottom: `${Rr.bottomPct}%`,
                 height: `${we[e.char].boxH}%`,
@@ -27371,8 +27386,7 @@ Error generating stack: ` +
                   ],
                 }),
               }),
-            g &&
-              !petHush &&
+            (tutDim || (g && !petHush)) &&
               (n !== "idle" || chatMode === 0) &&
               n !== "reel" &&
               n !== "boss" &&
@@ -27382,7 +27396,7 @@ Error generating stack: ` +
                 "div",
                 {
                   className: "pet-bubble absolute z-[6]",
-                  style: Hr
+                  style: { ...(tutDim ? { zIndex: 8002 } : {}), ...(Hr
                     ? {
                         left: 12,
                         width: "max-content",
@@ -27395,7 +27409,7 @@ Error generating stack: ` +
                         width: "max-content",
                         maxWidth: 196,
                         bottom: `calc(${Rr.bottomPct}% + 22%)`,
-                      },
+                      }) },
                   children: r.jsxs("div", {
                     className: "relative animate-[pop_.25s_ease-out]",
                     /* 글씨 번짐 (2026-12-23): 반투명(opacity)·filter 그림자를 통째로 걸면 저해상도 폰에서 글씨가 흐려져서 뺌 → 상자 그림자로 */
@@ -27415,7 +27429,9 @@ Error generating stack: ` +
                         },
                         ref: fitBubble,
                         /* 스토리 안내: 앞머리 '진행 스토리:' 는 파란색 */
-                        children: String(b).startsWith("진행 스토리:") ? [r.jsx("span", { style: { color: "#1f74b8" }, children: "진행 스토리:" }, "h"), String(b).slice(7)] : b,
+                        children: ((b) => (String(b).startsWith("진행 스토리:") ? [r.jsx("span", { style: { color: "#1f74b8" }, children: "진행 스토리:" }, "h"), String(b).slice(7)] : b))(
+                          tutDim ? (storyHintLines(e)[0] ?? b) : b /* 딤드 동안은 지금 할 일을 계속 보여 줌 */,
+                        ),
                       }),
                       r.jsx("span", {
                         "aria-hidden": !0,
@@ -28382,7 +28398,8 @@ Error generating stack: ` +
               }),
             /* 튜토리얼에서 눌러야 할 버튼을 반짝이게. 하단 메뉴는 네모 칸이 화면 끝에서 잘려서 아이콘·글자만 감싸는 원으로 */
             tutBtn &&
-              r.jsx("style", { children: `@keyframes tutRing{0%,100%{opacity:.35;transform:scale(.95)}50%{opacity:1;transform:scale(1)}}@keyframes tutGlow{0%,100%{box-shadow:0 0 0 0 rgba(255,209,71,0)}50%{box-shadow:0 0 0 3px #ffd147,0 0 14px 5px rgba(255,209,71,.75)}}${tutBtn}:not(.game-nav *){animation:tutGlow 1.1s ease-in-out infinite;z-index:2}.game-nav ${tutBtn}{isolation:isolate}.game-nav ${tutBtn}::after{content:"";position:absolute;z-index:-1;left:50%;top:1px;width:56px;height:56px;margin-left:-28px;box-sizing:border-box;border:2.5px solid #ffd147;border-radius:50%;box-shadow:0 0 8px rgba(255,209,71,.7);pointer-events:none;animation:tutRing 1.1s ease-in-out infinite}` }),
+              r.jsx("style", { children: `@keyframes tutRing{0%,100%{opacity:.35;transform:scale(.95)}50%{opacity:1;transform:scale(1)}}@keyframes tutGlow{0%,100%{box-shadow:0 0 0 0 rgba(255,59,48,0)}50%{box-shadow:0 0 0 3px #ff3b30,0 0 0 4.5px #fff,0 0 14px 6px rgba(255,59,48,.75)}}@keyframes tutDimIn{from{opacity:0}}${tutBtn}:not(.game-nav *){${tutDim ? "" : "animation:tutGlow 1.1s ease-in-out infinite;"}z-index:2}.game-nav ${tutBtn}{isolation:isolate}.game-nav ${tutBtn}::after{content:"";position:absolute;z-index:-1;left:50%;top:1px;width:56px;height:56px;margin-left:-28px;box-sizing:border-box;border:3px solid #ff3b30;border-radius:50%;box-shadow:0 0 0 1.5px #fff,0 0 12px 3px rgba(255,59,48,.8);pointer-events:none;animation:tutRing 1.1s ease-in-out infinite}` }),
+            tutDim && r.jsx(TutDim, { sel: tutBtn, onClose: () => (Snd("tap"), Dt((v) => ((v.story = { ...v.story, dim: [...new Set([...(v.story?.dim ?? []), dimKey])] }), v))) }, "dim" + dimKey),
             storyOkPop &&
               !(leap && !leap.out) &&
               r.jsx("div", {
@@ -34953,6 +34970,54 @@ Error generating stack: ` +
     if (!c) return null;
     if (storyOk(v, c)) return '[aria-label="스토리 보기"]';
     return { sell1: '[aria-label^="어망 "]', buy1: '[aria-label="상점"]', upg: '[aria-label="강화"]', aq: '[aria-label="펫·수족관"]', boss: '[aria-label="보스전"]', bosstry: '[aria-label="보스전"]', dq1: '[aria-label="메뉴 더보기"]', open: { dex: '[aria-label="도감"]', rank: '[aria-label="랭킹"]' }[c.d.w] ?? '[aria-label="상점"]' }[c.d.t] ?? null;
+  }
+  /* 튜토리얼 화면 딤드 (2026-12-27): 새 버튼 차례에 처음 한 번만. 누를 버튼 자리만 뚫려 있고,
+     버튼을 누르면 그 버튼이 눌리고, 다른 데를 누르면 걷히기만 함 */
+  function TutDim({ sel, onClose }) {
+    let box = H.useRef(null),
+      [q, setQ] = H.useState(null);
+    H.useLayoutEffect(() => {
+      let fit = () => {
+        let b = document.querySelector(sel), o = box.current;
+        if (!b || !o) return;
+        let k = o.getBoundingClientRect(), z = o.offsetWidth / (k.width || 1), a = b.getBoundingClientRect(), R;
+        if (b.closest(".game-nav")) {
+          /* 하단 메뉴: 빨간 원(56px, 위 1px)과 같은 자리 */
+          let cx = a.left + a.width / 2;
+          R = { l: cx - 31 / z, r: cx + 31 / z, t: a.top - 2 / z, b: a.top + 60 / z };
+        } else {
+          /* 그 밖의 버튼: 아래 이름표까지 감쌈 */
+          R = { l: a.left, r: a.right, t: a.top, b: a.bottom };
+          b.querySelectorAll("*").forEach((x) => {
+            let c = x.getBoundingClientRect();
+            c.width && ((R.l = Math.min(R.l, c.left)), (R.r = Math.max(R.r, c.right)), (R.t = Math.min(R.t, c.top)), (R.b = Math.max(R.b, c.bottom)));
+          });
+          R = { l: R.l - 7 / z, r: R.r + 7 / z, t: R.t - 7 / z, b: R.b + 7 / z };
+        }
+        let v = [(R.l - k.left) * z, (R.t - k.top) * z, (R.r - R.l) * z, (R.b - R.t) * z].map((x) => Math.round(x)).concat(b.closest(".game-nav") ? 1 : 0);
+        setQ((o2) => (o2 && o2.join() === v.join() ? o2 : v));
+      };
+      fit();
+      let iv = window.setInterval(fit, 300);
+      window.addEventListener("resize", fit);
+      return () => (window.clearInterval(iv), window.removeEventListener("resize", fit));
+    }, [sel]);
+    return r.jsx("div", {
+      ref: box,
+      role: "button",
+      "aria-label": "안내 닫기",
+      onClick: (ev) => {
+        let h = box.current?.firstElementChild?.getBoundingClientRect(),
+          hit = h && ev.clientX >= h.left && ev.clientX <= h.right && ev.clientY >= h.top && ev.clientY <= h.bottom,
+          b = hit ? document.querySelector(sel) : null;
+        onClose();
+        b?.click();
+      },
+      style: { position: "fixed", inset: 0, zIndex: 8000, overflow: "hidden", animation: "tutDimIn .25s ease-out" },
+      children: q && r.jsx("div", { style: { position: "absolute", left: q[0], top: q[1], width: q[2], height: q[3], borderRadius: 999, boxShadow: "0 0 0 3000px rgba(0,0,0,.62)" },
+        /* 하단 메뉴는 버튼에 이미 빨간 원이 있음. 그 밖의 버튼은 이름표까지 감싸는 원을 여기에 */
+        children: !q[4] && r.jsx("div", { style: { position: "absolute", inset: 0, boxSizing: "border-box", borderRadius: 999, border: "3px solid #ff3b30", boxShadow: "0 0 0 1.5px #fff, 0 0 12px 3px rgba(255,59,48,.8)", animation: "tutRing 1.1s ease-in-out infinite" } }) }),
+    });
   }
   /* 아직 안 열린 기능 아이콘 위 자물쇠 */
   function LockMark({ size = 13, style }) {
