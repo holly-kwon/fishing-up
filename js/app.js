@@ -28767,7 +28767,7 @@ Error generating stack: ` +
                 className: "relative flex flex-col items-center",
                 style: { gap: 2, paddingTop: 12, paddingBottom: 4 },
                 children: [
-                  navI > 0 && r.jsx("i", { "aria-hidden": !0, style: { position: "absolute", left: 0, top: 21, height: 24, width: 1, background: "rgba(255,255,255,.2)" } }) /* 칸 사이 선: 아이콘+글씨(12~54px)의 가운데 */,
+                  navI > 0 && r.jsx("i", { "aria-hidden": !0, style: { position: "absolute", left: -1, top: 26, height: 14, width: 2, background: "linear-gradient(90deg, rgba(4,16,38,.5) 50%, rgba(255,255,255,.2) 50%)" } }) /* 칸 사이 선(어두운 1px + 밝은 1px, 파인 느낌): 아이콘+글씨(12~54px)의 가운데 */,
                   l === v && r.jsx("i", { "aria-hidden": !0, style: { position: "absolute", left: 0, right: 0, top: 0, bottom: 0, zIndex: 5, background: "#1f7fc4" } }) /* 열린 메뉴 */,
                   r.jsxs("span", {
                     className: "relative",
