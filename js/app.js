@@ -29867,7 +29867,7 @@ Error generating stack: ` +
       cur = visit ? visit.list[visit.i] : null,
       note = (txt) => r.jsx("p", { style: { padding: "28px 8px", textAlign: "center", fontSize: 13, fontWeight: 700, color: "#8a7a5c", lineHeight: 1.5, wordBreak: "keep-all" }, children: txt }),
       row = (p, i) => {
-        let fish = [...(p.look?.aquarium ?? [])].filter((x) => xr[x?.fishId]).sort((x, y) => (y.price ?? 0) - (x.price ?? 0)).slice(0, 3),
+        let fish = [...(p.look?.aquarium ?? [])].filter((x) => xr[x?.fishId]).sort((x, y) => (y.pin ? 1 : 0) - (x.pin ? 1 : 0) || (y.price ?? 0) - (x.price ?? 0)).slice(0, 3) /* 대표 물고기 먼저 */,
           mutual = !!dmList?.some((x) => x.id === p.id);
         return r.jsxs("div", {
           style: { display: "flex", alignItems: "center", gap: 9, padding: "8px 10px", borderRadius: 16, background: "#fff", border: "1px solid #eadfc8", flexShrink: 0 },
@@ -29881,7 +29881,14 @@ Error generating stack: ` +
                 r.jsx("div", { style: { marginTop: 1, fontSize: 11, fontWeight: 700, color: "#8a7a5c", whiteSpace: "nowrap" }, children: `${tab === "picks" && VISIT_WHY[p.why] ? VISIT_WHY[p.why] + " · " : ""}${p.liked_today ? "❤️" : "🤍"} 이번 주 ${Rt(p.week_likes ?? 0)}` }),
               ],
             }),
-            r.jsx("div", { style: { display: "flex", flexShrink: 0 }, children: fish.length ? fish.map((x, k) => r.jsx("img", { src: xr[x.fishId], alt: "", style: { ...fishThumb(x.fishId), width: 28, height: 28, objectFit: "contain", marginLeft: k ? -6 : 0 } }, k)) : r.jsx("span", { style: { fontSize: 11, fontWeight: 700, color: "#94a3b8" }, children: "비었어요" }) }),
+            r.jsx("div", { style: { display: "flex", flexShrink: 0 }, children: fish.length ? fish.map((x, k) =>
+              r.jsxs("span", {
+                style: { position: "relative", flexShrink: 0, width: x.pin ? 36 : 28, height: x.pin ? 36 : 28, alignSelf: "center", marginLeft: k ? -6 : 0 },
+                children: [
+                  r.jsx("img", { src: xr[x.fishId], alt: "", style: { ...fishThumb(x.fishId), width: "100%", height: "100%", objectFit: "contain" } }),
+                  x.pin && r.jsx("span", { "aria-label": "대표 물고기", style: { position: "absolute", left: 0, right: 0, top: -9, textAlign: "center", fontSize: 12, lineHeight: 1 }, children: "👑" }),
+                ],
+              }, k)) : r.jsx("span", { style: { fontSize: 11, fontWeight: 700, color: "#94a3b8" }, children: "비었어요" }) }),
             r.jsx("button", { type: "button", "aria-label": `${p.nickname}님 수족관 구경`, onClick: () => setVisit({ list, i }), style: { padding: "6px 11px", borderRadius: 999, background: "#0ea5e9", color: "#fff", fontSize: 12, fontWeight: 800, flexShrink: 0, whiteSpace: "nowrap" }, children: "구경" }),
           ],
         }, p.id);
@@ -30086,6 +30093,50 @@ Error generating stack: ` +
   /* ============================================================
    * 수족관 하우스 내부 화면 (전체 화면 씬: 헤엄·일일 코인·증축·어망·좋아요·댓글)
    * ============================================================ */
+  /* 내 수족관 한 줄 인사말 쓰기 (2026-12-27). 저장은 서버 함수 set_aquarium_greeting (금칙어·채금 검사 포함).
+     창은 키보드에 안 가리게 화면 위쪽에 뜸 */
+  const GREET_MAX = 20,
+    GREET_EX = ["놀러 와서 고마워요!", "방명록 남겨 주세요", "하트 누르고 가세요", "오늘도 대어를 노려요"];
+  function AquaGreetSheet({ cur, onSave, onClose }) {
+    let [txt, setTxt] = H.useState(cur),
+      [busy, setBusy] = H.useState(!1),
+      clean = [...txt.trim()].slice(0, GREET_MAX).join("").trim(),
+      save = async (body) => {
+        if (busy) return;
+        setBusy(!0);
+        (await onSave(body)) || setBusy(!1);
+      },
+      btn = (label, on, bg, color, off) =>
+        r.jsx("button", { type: "button", disabled: busy || off, onClick: on, style: { flex: 1, minHeight: 0, padding: "10px 0", borderRadius: 999, background: off ? "#cbd5e1" : bg, border: "1.5px solid #e2cba0", color, fontSize: 13.5, fontWeight: 800, opacity: busy ? 0.6 : 1 }, children: label }, label);
+    return r.jsx("div", {
+      onClick: onClose,
+      style: { position: "absolute", inset: 0, zIndex: 40, display: "flex", justifyContent: "center", alignItems: "flex-start", padding: "calc(env(safe-area-inset-top) + 84px) 14px 0", background: "rgba(4,24,44,.6)" },
+      children: r.jsxs("form", {
+        role: "dialog",
+        "aria-label": "한 줄 인사말",
+        onClick: (ev) => ev.stopPropagation(),
+        onSubmit: (ev) => (ev.preventDefault(), clean && clean !== cur && save(clean)),
+        style: { width: "100%", maxWidth: 340, display: "flex", flexDirection: "column", gap: 10, padding: 14, borderRadius: 22, background: "#f8f0df", border: "2px solid #e8c88a", boxShadow: "0 10px 28px rgba(0,0,0,.45)" },
+        children: [
+          r.jsxs("div", {
+            style: { display: "flex", alignItems: "center", justifyContent: "space-between" },
+            children: [
+              r.jsx("div", { className: "font-display", style: { fontSize: 18, color: "#2a3c5e" }, children: "한 줄 인사말" }),
+              r.jsx("button", { type: "button", "aria-label": "닫기", onClick: onClose, style: { width: 32, height: 32, minHeight: 0, borderRadius: 999, background: "#fff", border: "1.5px solid #e2cba0", color: "#475569", fontSize: 14, fontWeight: 900 }, children: "✕" }),
+            ],
+          }),
+          r.jsx("input", { type: "text", "aria-label": "인사말", maxLength: GREET_MAX, value: txt, onChange: (ev) => setTxt(ev.target.value), placeholder: "놀러 온 이웃에게 보여요", style: { width: "100%", height: 42, borderRadius: 12, border: "1.5px solid #cbd5e1", background: "#fff", padding: "0 12px", fontSize: 16, fontWeight: 600, color: "#1e293b" } }),
+          r.jsx("div", { style: { marginTop: -5, textAlign: "right", fontSize: 11, fontWeight: 700, color: "#8a7a5c" }, children: `${Math.min(GREET_MAX, [...txt].length)}/${GREET_MAX}` }),
+          r.jsx("div", {
+            style: { display: "flex", flexWrap: "wrap", gap: 6 },
+            children: GREET_EX.map((x) => r.jsx("button", { type: "button", onClick: () => setTxt(x), style: { minHeight: 0, padding: "6px 10px", borderRadius: 999, background: "#fff", border: "1.5px solid #e2cba0", color: "#475569", fontSize: 12, fontWeight: 700, whiteSpace: "nowrap" }, children: x }, x)),
+          }),
+          r.jsxs("div", { style: { display: "flex", gap: 8 }, children: [cur && btn("지우기", () => save(""), "#fff", "#475569"), btn("저장", () => save(clean), "#0ea5e9", "#fff", !clean || clean === cur)] }),
+        ],
+      }),
+    });
+  }
+
   function AquariumModal({ openVisit = !1, s: t, update: e, say: a, sellMult: sm = 1, readOnly = !1, ownerId = "local", ownerName = "", viewerTitle = null, onReadComments, onOpenBag, onClose, onExitAll, onNext, onLiked }) {
     let aq = Array.isArray(t?.aquarium) ? t.aquarium : [],
       houseLv = Math.max(1, Math.min(UPG_MAX.house, t?.house ?? 1)),
@@ -30119,6 +30170,12 @@ Error generating stack: ` +
       [delConfirmId, setDelConfirmId] = H.useState(null),
       [modCmt, setModCmt] = H.useState(null) /* 남의 댓글 신고·차단·삭제 메뉴 */,
       [fishTip, setFishTip] = H.useState(null),
+      [greetOpen, setGreetOpen] = H.useState(!1) /* 인사말 쓰기 창 */,
+      /* 서버에 SQL(aquarium_greeting.sql)이 실행돼 있을 때만 greeting 칸이 옴 → 그 전에는 인사말 자리 자체를 안 보여 줌 */
+      greetOn = socialReady && ownerId !== "local" && !window.FOnline?.isGuest && social.greeting !== void 0,
+      greet = greetOn ? social.greeting : null,
+      hdrRef = H.useRef(null),
+      [hdrH, setHdrH] = H.useState(readOnly ? 60 : 190) /* 위쪽 버튼들 높이: 대표 이름표가 그 뒤로 안 숨게 */,
       [busy, setBusy] = H.useState(!1),
       swimRef = H.useRef([]),
       cmtListRef = H.useRef(null),
@@ -30159,6 +30216,10 @@ Error generating stack: ` +
       if (a2 && L.contains(a2)) L.scrollTop += a2.getBoundingClientRect().top - L.getBoundingClientRect().top - L.clientHeight / 2;
       else L.scrollTop = L.scrollHeight;
     }, [cmtUp, editCmtId]);
+
+    H.useLayoutEffect(() => {
+      hdrRef.current && setHdrH(hdrRef.current.offsetHeight);
+    }, [greetOn, greet?.body, readOnly]);
 
     H.useEffect(() => {
       if (cmtExpanded && cmtListRef.current) {
@@ -30501,8 +30562,8 @@ Error generating stack: ` +
                     cur.boostUntil = performance.now() + 750;
                   }
                   let tipId = Date.now();
-                  setFishTip({ id: tipId, x: sw.x, y: sw.y, name: f?.name ?? it.fishId, cm: it.cm, grade: f?.grade });
-                  setTimeout(() => setFishTip((cur) => (cur?.id === tipId ? null : cur)), 1800);
+                  setFishTip({ id: tipId, fishId: it.fishId, x: sw.x, y: sw.y, name: f?.name ?? it.fishId, cm: it.cm, grade: f?.grade });
+                  setTimeout(() => setFishTip((cur) => (cur?.id === tipId ? null : cur)), readOnly ? 1800 : 3500 /* 내 수족관은 대표 버튼을 누를 시간 */);
                 },
                 style: {
                   position: "absolute",
@@ -30520,15 +30581,48 @@ Error generating stack: ` +
               `${it.fishId}_${idx}`,
             );
           }),
+          /* 대표 물고기: 왕관 달린 이름표가 늘 따라다님 (2026-12-27). 눌러서 뜬 이름표가 있으면 잠깐 숨김 */
+          (() => {
+            let idx = aq.findIndex((x) => x?.pin),
+              it = aq[idx],
+              f = it && rs.find((x) => x.id === it.fishId),
+              sw = swimRef.current[idx];
+            if (!f || !sw || fishTip?.fishId === it.fishId) return null;
+            let bx = FISH_BOX[it.fishId] ?? [0.5, 0.5, 0.84, 0.6],
+              cmVal = Math.max(5, Number(it.cm ?? f.minCm ?? 20)),
+              norm = Math.min(1, Math.max(0, (Math.pow(cmVal, 0.44) - Math.pow(5, 0.44)) / (Math.pow(1500, 0.44) - Math.pow(5, 0.44)))),
+              sz = (64 + norm * 246) / Math.max(0.5, Math.max(bx[2], bx[3])),
+              up = (0.5 - bx[1] + bx[3] / 2) * sz - Math.sin(tick / 420 + sw.phase) * 5 + 6;
+            return r.jsxs("div", {
+              style: {
+                position: "absolute",
+                left: `clamp(76px, ${sw.x}%, calc(100% - 76px))`,
+                top: `max(${hdrH + 34}px, calc(${sw.y}% - ${up.toFixed(1)}px))`,
+                transform: "translate(-50%, -100%)",
+                zIndex: 3,
+                pointerEvents: "none",
+                borderRadius: 999,
+                background: "rgba(255,255,255,.92)",
+                border: `2px solid ${ss[f.grade] ?? "#e8c88a"}`,
+                padding: "2px 9px",
+                fontSize: 11,
+                fontWeight: 900,
+                color: ss[f.grade],
+                whiteSpace: "nowrap",
+              },
+              children: ["👑 ", f.name],
+            });
+          })(),
           fishTip &&
             r.jsx("div", {
               style: {
                 position: "absolute",
-                left: `${Math.max(16, Math.min(84, fishTip.x))}%`,
-                top: `${Math.max(16, fishTip.y - 7)}%`,
+                /* 내 수족관은 '대표로' 버튼이 붙어 길어지므로 화면 밖·위쪽 버튼 뒤로 안 나가게 더 안쪽에 */
+                left: readOnly ? `${Math.max(16, Math.min(84, fishTip.x))}%` : `clamp(136px, ${fishTip.x}%, calc(100% - 136px))`,
+                top: readOnly ? `${Math.max(16, fishTip.y - 7)}%` : `max(${hdrH + 44}px, ${fishTip.y - 7}%)`,
                 transform: "translate(-50%, -100%)",
                 zIndex: 7 /* 위쪽 버튼보다 앞 */,
-                pointerEvents: "none",
+                pointerEvents: readOnly ? "none" : "auto",
                 borderRadius: 999,
                 background: "rgba(255,255,255,.95)",
                 border: `2px solid ${ss[fishTip.grade] ?? "#e8c88a"}` /* 테두리·이름 = 등급색 */,
@@ -30539,7 +30633,25 @@ Error generating stack: ` +
                 whiteSpace: "nowrap",
                 boxShadow: "0 3px 10px rgba(0,0,0,.22)",
               },
-              children: [r.jsx("span", { style: { color: ss[fishTip.grade], fontWeight: 900 }, children: fishTip.name }), ` · ${fishTip.cm}cm`],
+              children: [r.jsx("span", { style: { color: ss[fishTip.grade], fontWeight: 900 }, children: fishTip.name }),
+                ` · ${fishTip.cm}cm`,
+                !readOnly &&
+                  (() => {
+                    let on = !!aq.find((x) => x.fishId === fishTip.fishId)?.pin;
+                    return r.jsx("button", {
+                      type: "button",
+                      onClick: () => {
+                        Snd("tap");
+                        /* 저장: 물고기에 pin 1 하나. aquarium 은 서버가 이웃에게 그대로 넘겨주므로 SQL 이 필요 없음 */
+                        e?.((v) => ((v.aquarium = (v.aquarium ?? []).map(({ pin, ...x }) => (!on && x.fishId === fishTip.fishId ? { ...x, pin: 1 } : x))), v));
+                        a?.(on ? "대표 물고기를 뺐어요" : `👑 ${jo(fishTip.name, "을", "를")} 대표 물고기로 정했어요`);
+                        setFishTip(null);
+                      },
+                      style: { minHeight: 0, marginLeft: 7, marginRight: -5, padding: "5px 9px", borderRadius: 999, background: on ? "#fff" : "#facc15", border: "1.5px solid #eab308", color: "#713f12", fontSize: 11, fontWeight: 800, whiteSpace: "nowrap" },
+                      children: on ? "대표 빼기" : "👑 대표로",
+                    });
+                  })(),
+              ],
             }),
           !aq.length &&
             r.jsx("div", {
@@ -30561,6 +30673,7 @@ Error generating stack: ` +
             }),
           /* 상단 헤더 + 안내 + 일일 코인 정산하기 */
           r.jsxs("div", {
+            ref: hdrRef,
             style: {
               position: "relative",
               zIndex: 5,
@@ -30650,6 +30763,8 @@ Error generating stack: ` +
                     "💡 배치 후 24시간 동안 코인이 쌓여요 (교체 시 누적분+판매가 지급)",
                     r.jsx("br", {}),
                     "· 등급이 높고 크게 잡은 물고기일수록 많이 쌓여요",
+                    r.jsx("br", {}),
+                    "· 물고기를 누르면 👑 대표 물고기로 정할 수 있어요",
                   ],
                 }),
               !readOnly &&
@@ -30678,6 +30793,18 @@ Error generating stack: ` +
                       aquaSkinNew(t) && r.jsx("span", { "aria-label": "새 스킨", style: { position: "absolute", top: -3, right: -2, width: 12, height: 12, borderRadius: 999, background: "#ef4444", border: "2px solid #fff" } }),
                     ],
                   }, "s")],
+                }),
+              /* 한 줄 인사말: 내 수족관은 눌러서 쓰고, 이웃에게는 글이 있을 때만 보임 */
+              greetOn && (greet || !readOnly) &&
+                r.jsxs("div", {
+                  style: { order: 2, alignSelf: "center", maxWidth: "100%", display: "flex", alignItems: "center", gap: 2, borderRadius: 14, background: greet ? "rgba(255,255,255,.94)" : "rgba(13,42,80,.7)", border: greet ? "1.5px solid #e8c88a" : "1.5px dashed rgba(255,255,255,.6)", padding: "0 4px" },
+                  children: [
+                    readOnly
+                      ? r.jsx("div", { style: { padding: "7px 9px", fontSize: 13, fontWeight: 700, color: "#1e293b", lineHeight: 1.35, wordBreak: "break-word" }, children: greet.body })
+                      : r.jsx("button", { type: "button", "aria-label": "한 줄 인사말 쓰기", onClick: () => (setDrawer(null), setGreetOpen(!0)), style: { minHeight: 0, padding: "7px 9px", fontSize: greet ? 13 : 12, fontWeight: 700, color: greet ? "#1e293b" : "#e0f2fe", lineHeight: 1.35, wordBreak: "break-word" }, children: greet ? `${greet.body} ✏️` : "✏️ 한 줄 인사말 쓰기" }),
+                    readOnly && ownerId !== myId && window.FOnline?.reportChat &&
+                      r.jsx("button", { type: "button", "aria-label": "인사말 메뉴", onClick: () => setModCmt({ greet: !0, id: greet.id, author_id: ownerId, author_name: ownerName, body: greet.body }), style: { minHeight: 0, flexShrink: 0, padding: "6px 7px", color: "#94a3b8", fontSize: 14, fontWeight: 900, lineHeight: 1 }, children: "⋯" }),
+                  ],
                 }),
               /* 설명글 바로 아래: 일일 수족관 코인 정산하기 + 목록/어망 버튼 (본인 수족관만 노출) */
               !readOnly &&
@@ -30846,6 +30973,7 @@ Error generating stack: ` +
                                       r.jsxs("div", {
                                         style: { fontSize: 12, fontWeight: 700, color: "#1e293b", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" },
                                         children: [
+                                          it.pin ? "👑 " : "",
                                           f?.name ?? it.fishId,
                                           " ",
                                           r.jsx("span", { style: { fontSize: 10, fontWeight: 600, color: ss[f?.grade] }, children: f?.grade }),
@@ -30951,7 +31079,7 @@ Error generating stack: ` +
                                           if (!moved) return v;
                                           if (curIdx >= 0) {
                                             let oldAq = nextAq[curIdx];
-                                            nextAq[curIdx] = { ...moved, placedAt: Date.now() };
+                                            nextAq[curIdx] = { ...moved, placedAt: Date.now(), ...(oldAq.pin ? { pin: 1 } : {}) } /* 대표 물고기 표시는 새 물고기가 이어받음 */;
                                             b.splice(realIdx, 0, { fishId: oldAq.fishId, cm: oldAq.cm, price: oldAq.price, by: oldAq.by, ...(oldAq.lk ? { lk: 1 } : {}), ...(oldAq.trap ? { trap: 1 } : {}) });
                                           } else {
                                             nextAq.push({ ...moved, placedAt: Date.now() });
@@ -30961,7 +31089,7 @@ Error generating stack: ` +
                                           return v;
                                         });
                                         if (!dup && aq.length + 1 >= cap) setDrawer(null);
-                                        a?.(betterThanAq ? `🔄 ${f.name}을(를) 교체했어요!` : `🐠 ${f.name}을(를) 수족관에 넣었어요!`);
+                                        a?.(betterThanAq ? `🔄 ${jo(f.name, "을", "를")} 교체했어요!` : `🐠 ${jo(f.name, "을", "를")} 수족관에 넣었어요!`);
                                       },
                                       style: {
                                         padding: "5px 10px",
@@ -31258,13 +31386,31 @@ Error generating stack: ` +
               },
               onClose: () => setSkinPick(0),
             }),
+          greetOpen &&
+            r.jsx(AquaGreetSheet, {
+              cur: greet?.body ?? "",
+              onSave: async (body) => {
+                try {
+                  let res = await window.FOnline.setAquariumGreeting(body);
+                  res && setSocial(res);
+                  setGreetOpen(!1);
+                  Snd("tap");
+                  a?.(body ? "인사말을 저장했어요" : "인사말을 지웠어요");
+                  return !0;
+                } catch (err) {
+                  a?.(err?.message || "인사말을 저장하지 못했어요");
+                  return !1;
+                }
+              },
+              onClose: () => setGreetOpen(!1),
+            }),
           visitOpen && r.jsx(AquaVisitSheet, { say: a, viewerTitle: myTitle, onClose: () => setVisitOpen(!1) }),
           modCmt &&
             r.jsx(ChatModSheet, {
-              kind: "aquarium_comment",
+              kind: modCmt.greet ? "aquarium_greeting" : "aquarium_comment",
               item: modCmt,
               /* 내 수족관(readOnly 아님)이면 남의 댓글도 삭제 가능, 관리자는 어디서나 */
-              canDelete: !readOnly || !!window.FOnline?.isAdmin,
+              canDelete: !modCmt.greet && (!readOnly || !!window.FOnline?.isAdmin) /* 인사말은 신고 목록에서 지움 */,
               onDelete: async (id) => {
                 let res = await window.FOnline.deleteAquariumComment(id);
                 if (res) setSocial(res);
@@ -34369,7 +34515,7 @@ Error generating stack: ` +
                           if (!moved) return v;
                           if (curIdx >= 0) {
                             let oldAq = nextAq[curIdx];
-                            nextAq[curIdx] = { ...moved, placedAt: Date.now() };
+                            nextAq[curIdx] = { ...moved, placedAt: Date.now(), ...(oldAq.pin ? { pin: 1 } : {}) } /* 대표 물고기 표시는 새 물고기가 이어받음 */;
                             b.splice(realIdx, 0, { fishId: oldAq.fishId, cm: oldAq.cm, price: oldAq.price, by: oldAq.by, ...(oldAq.lk ? { lk: 1 } : {}), ...(oldAq.trap ? { trap: 1 } : {}) });
                           } else {
                             nextAq.push({ ...moved, placedAt: Date.now() });
@@ -34379,7 +34525,7 @@ Error generating stack: ` +
                           return v;
                         });
                         setPickedIdx(null);
-                        say?.(betterThanAq ? `🔄 수족관의 ${s.name}을(를) 교체했어요!` : `🐠 ${s.name}을(를) 수족관으로 보냈어요!`);
+                        say?.(betterThanAq ? `🔄 수족관의 ${jo(s.name, "을", "를")} 교체했어요!` : `🐠 ${jo(s.name, "을", "를")} 수족관으로 보냈어요!`);
                       },
                       children: featLock(t, "aquarium") ? "🔒 수족관" : betterThanAq
                         ? `🔄 수족관 교체 (${isSizeTier ? `+${cmDiff}cm` : `+${Rt(priceDiff)}`})`
@@ -36406,7 +36552,7 @@ Error generating stack: ` +
                             r.jsxs("div", {
                               style: { display: "flex", justifyContent: "space-between", gap: 6, fontSize: 11, fontWeight: 700, color: "#64748b" },
                               children: [
-                                r.jsx("span", { children: `${x.target_type === "global_chat" ? "전체채팅" : x.target_type === "direct" ? "1:1 대화" : "방명록"} · ${x.reason || "사유 없음"}${x.count > 1 ? ` · 신고 ${x.count}건` : ""}` }),
+                                r.jsx("span", { children: `${x.target_type === "global_chat" ? "전체채팅" : x.target_type === "direct" ? "1:1 대화" : x.target_type === "aquarium_greeting" ? "수족관 인사말" : "방명록"} · ${x.reason || "사유 없음"}${x.count > 1 ? ` · 신고 ${x.count}건` : ""}` }),
                                 r.jsx("span", { style: { flexShrink: 0 }, children: ago(x.created_at) }),
                               ],
                             }),

@@ -392,6 +392,12 @@
     if (res.error) throw new Error(res.error.message || "댓글 삭제 실패");
     return res.data;
   };
+  // 내 수족관 한 줄 인사말 저장, 빈 글이면 지움 (supabase/aquarium_greeting.sql)
+  api.setAquariumGreeting = async function (body) {
+    var res = await sb.rpc("set_aquarium_greeting", { greeting_body: body });
+    if (res.error) throw new Error(res.error.message || "인사말 저장 실패");
+    return res.data;
+  };
   api.getGlobalChat = async function () {
     try {
       var res = await sb.rpc("get_global_chat");
