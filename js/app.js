@@ -23336,6 +23336,7 @@ Error generating stack: ` +
       [retryFish, setRetryFish] = H.useState(null),
       guestAskedRef = H.useRef(!1),
       unlockedTitlesRef = H.useRef(null),
+      unlockedFramesRef = H.useRef(null),
       [, setHotTick] = H.useState(0),
       [b, p] = H.useState(""),
       [g, S] = H.useState(!1),
@@ -23581,23 +23582,30 @@ Error generating stack: ` +
       Se(`핫타임 구경이 끝나서 ${bz?.name ?? "마을"}로 돌아왔어요`);
     });
     /* 칭호 해금 감지: 조건(레벨·보스·누적 마리 등)이 무엇이든 해금 목록이 바뀌면 다시 검사 */
-    let okTitlesKey = e ? getTitles(e).filter((it) => it.ok).map((it) => it.id).join("|") : "";
+    let okTitlesKey = e ? getTitles(e).filter((it) => it.ok).map((it) => it.id).join("|") : "",
+      /* 프레임도 받는 순간 창으로 알림 (2026-12-27: 신화 프레임이 말없이 목록에만 들어갔음). 대마왕·이벤트 프레임은 받는 곳에서 따로 띄우고, 랭킹 왕관은 우편으로 알림 */
+      okFrames = e ? getFrames(e).filter((f) => f.ok && !["frame_basic", "frame_emperor", "frame_xmas", "frame_ny", "frame_crown"].includes(f.id)) : [],
+      okFramesKey = okFrames.map((f) => f.id).join("|");
     H.useEffect(() => {
       if (!e) return;
       let cur = getTitles(e).filter((it) => it.ok).map((it) => it.id);
       if (!unlockedTitlesRef.current) {
         unlockedTitlesRef.current = new Set(cur);
+        unlockedFramesRef.current = new Set(okFrames.map((f) => f.id));
         return;
       }
-      let added = cur.find((id) => !unlockedTitlesRef.current.has(id));
+      /* 한 번에 여러 개를 받으면 모두 줄 세움: 칭호 먼저, 그다음 프레임 */
+      let added = cur.filter((id) => !unlockedTitlesRef.current.has(id)),
+        addedF = okFrames.filter((f) => !unlockedFramesRef.current.has(f.id));
       unlockedTitlesRef.current = new Set(cur);
-      if (added) {
-        let info = getTitles(e).find((it) => it.id === added);
+      unlockedFramesRef.current = new Set(okFrames.map((f) => f.id));
+      if (added.length || addedF.length) {
         Snd("reward");
-        /* 새 칭호 카드: 저절로 닫히지 않음(터치해서 닫기·착용) */
-        setTitlePop(info);
+        /* 새 칭호·프레임 카드: 저절로 닫히지 않음(터치해서 닫기·착용) */
+        for (let id of added) setTitlePop(getTitles(e).find((it) => it.id === id));
+        for (let f of addedF) setTitlePop({ kind: "frame", id: f.id, name: `${f.name} 프레임`, cond: f.cond });
       }
-    }, [okTitlesKey]);
+    }, [okTitlesKey, okFramesKey]);
     /* 산타마을 이벤트: 기간 중 접속 시 안내 창(오늘 하루 열지 않기 가능). 기간이 끝났는데 산타마을에 있으면 원래 마을로 */
     H.useEffect(() => {
       if (!e) return;
@@ -28199,7 +28207,7 @@ Error generating stack: ` +
                 onClick: () => setTitlePop(null),
                 children: r.jsxs("div", {
                   role: "dialog",
-                  "aria-label": "새 칭호 획득",
+                  "aria-label": titlePop.kind === "frame" ? "새 프레임 획득" : "새 칭호 획득",
                   onClick: (ev) => ev.stopPropagation(),
                   className: "relative w-full animate-[pop_.35s_ease-out] rounded-[26px] text-center",
                   style: { maxWidth: 290,
@@ -28552,8 +28560,8 @@ Error generating stack: ` +
               r.jsx("div", {
                 className:
                   "absolute inset-x-0 top-[45%] z-[12] flex justify-center px-6",
-                /* 알림은 미션·상점 같은 창 위에도 보이게 (창 z 20 아래에 숨던 문제, 2026-12-21). 클릭은 통과. 보물상자 창이 떠 있으면 제목을 덮지 않게 위로 */
-                style: { zIndex: 10000, pointerEvents: "none", top: chestGame ? "24%" : void 0 },
+                /* 알림은 미션·상점 같은 창 위에도 보이게 (창 z 20 아래에 숨던 문제, 2026-12-21). 클릭은 통과. 보물상자·칭호·프레임 창이 떠 있으면 덮지 않게 위로 */
+                style: { zIndex: 10000, pointerEvents: "none", top: chestGame ? "24%" : popNow === "title" ? "18%" : void 0 },
                 children: r.jsx("div", {
                   className:
                     "rounded-2xl px-4 py-2 text-center font-sans text-[14px] font-bold text-white",
