@@ -24558,6 +24558,12 @@ Error generating stack: ` +
       let v = window.setTimeout(() => setLvPop(null), 3200);
       return () => window.clearTimeout(v);
     }, [lvPop, popNow]);
+    /* 결과 카드(물고기·보스)가 떠 있을 때 다른 창(스토리·상점·통발·보스 고르기 등)을 열면 카드를 닫음 (2026-12-27).
+       다녀온 뒤 지난 카드가 남아 있지 않게. 튀어 오르는 연출 중이면 끝난 다음에 닫음 */
+    H.useEffect(() => {
+      if (n !== "result" || !(l || trapPop || bossPick) || (leap && !leap.out)) return;
+      (T(null), i("idle"));
+    }, [l, trapPop, bossPick, n, leap]);
     H.useEffect(() => {
       n !== "result" && setLeap(null);
       n === "casting" && pull.current.an?.cancel();
