@@ -27725,7 +27725,7 @@ Error generating stack: ` +
               r.jsx("div", {
                 className: "flex flex-col items-center justify-center animate-[fadeIn_.2s_ease-out]",
                 /* 보물상자 창: 미끼 팝업처럼 맨 위 층(캐릭터·펫·말풍선 위) */
-                style: { position: "absolute", inset: 0, zIndex: 30, background: "rgba(8,20,45,.62)", padding: "0 14px 126px", justifyContent: "flex-end" },
+                style: { position: "absolute", inset: 0, zIndex: 30, background: "rgba(8,20,45,.62)", padding: "calc(var(--vh, 1dvh) * 44) 14px 0", justifyContent: "flex-start" /* 물고기 결과 카드 윗선쯤(화면 44%)에 맞춤. 아래 기준이면 창이 작아 너무 밑에 떴음. 위 기준이라 상자를 열어 창이 길어져도 상자 자리는 그대로 (2026-12-27) */ },
                 children: r.jsxs("div", {
                   style: {
                     width: "100%",
@@ -28552,8 +28552,8 @@ Error generating stack: ` +
               r.jsx("div", {
                 className:
                   "absolute inset-x-0 top-[45%] z-[12] flex justify-center px-6",
-                /* 알림은 미션·상점 같은 창 위에도 보이게 (창 z 20 아래에 숨던 문제, 2026-12-21). 클릭은 통과 */
-                style: { zIndex: 10000, pointerEvents: "none" },
+                /* 알림은 미션·상점 같은 창 위에도 보이게 (창 z 20 아래에 숨던 문제, 2026-12-21). 클릭은 통과. 보물상자 창이 떠 있으면 제목을 덮지 않게 위로 */
+                style: { zIndex: 10000, pointerEvents: "none", top: chestGame ? "24%" : void 0 },
                 children: r.jsx("div", {
                   className:
                     "rounded-2xl px-4 py-2 text-center font-sans text-[14px] font-bold text-white",
