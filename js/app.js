@@ -29891,6 +29891,17 @@ Error generating stack: ` +
       }
     };
 
+  /* 배경 그림: 아래 장식이 방명록 칸에 가려지지 않게 그 높이(up)만큼 위로 올림 (그림 크기는 그대로).
+     방명록 뒤에 비는 자리는 그림 맨 밑 바닥만 뒤집고 3배로 늘려 채움 (장식이 뒤집혀 보이지 않게) (2026-12-27) */
+  function AquaBg({ z, up }) {
+    let gap = `calc(env(safe-area-inset-bottom) + ${up}px)`,
+      img = (style, alt) => r.jsx("img", { src: aquaSkinSrc(z), alt, style: { position: "absolute", left: 0, width: "100%", height: "100%", maxWidth: "none", objectFit: "cover", ...style } });
+    return r.jsxs("div", {
+      style: { position: "absolute", inset: 0, overflow: "hidden", pointerEvents: "none" },
+      children: [img({ top: `calc(-1px - ${gap})`, transformOrigin: "50% 100%", transform: "scaleY(-3)" }, ""), img({ top: `calc(0px - ${gap})` }, "수족관 배경")],
+    });
+  }
+
   /* 꾸미기 창: 그림을 누르면 뒤 배경이 바로 바뀜(미리보기), '적용'을 눌러야 저장 */
   function AquaSkinSheet({ s, pick, onPick, onApply, onClose }) {
     let now = aquaSkinOf(s),
@@ -30329,13 +30340,8 @@ Error generating stack: ` +
         style: { background: "#063b5c" },
         children: [
           /* 수족관 전체 배경 */
-          r.jsx("img", {
-            src: aquaSkinSrc(skinNow),
-            alt: "수족관 배경",
-            style: { position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" },
-          }, `bg${skinNow}`),
-          skinPick > 0 && skinPick !== skinNow &&
-            r.jsx("img", { src: aquaSkinSrc(skinPick), alt: "", style: { position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" } }, `pv${skinPick}`),
+          r.jsx(AquaBg, { z: skinNow, up: readOnly ? 118 : 82 }, `bg${skinNow}`),
+          skinPick > 0 && skinPick !== skinNow && r.jsx(AquaBg, { z: skinPick, up: 82 }, `pv${skinPick}`),
           /* 수족관 물방울 상승 효과 (항시 재생) */
           r.jsx("div", {
             style: { position: "absolute", inset: 0, pointerEvents: "none", overflow: "hidden", zIndex: 1 },
