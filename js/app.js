@@ -23043,8 +23043,8 @@ Error generating stack: ` +
   /* 주간 할인 (2026-12-25): 매주 월요일 오전 9시(랭킹과 같은 때)에 코디 2(하나는 6만 이상)·표정 1·효과 1 이 10% (10만 이상은 15%) 할인. 모두에게 같음.
      섞어 둔 순서를 주차 번호대로 돌아서, 한 바퀴 다 돌기 전에는 같은 상품이 다시 안 나옴 */
   const saleOff = (p) => (p >= 100000 ? 0.15 : 0.1); /* 원래 값 10만 이상은 15%. 20%로 하면 10만짜리가 9만짜리 할인가보다 싸짐 */
-  /* 순서와 다르게 정해 둔 주의 6만 이상 코디 (2026-12-28 사용자 지정): 12/28 염라 도포, 2/1 한복(설날 주), 3/8 낚시왕 */
-  const SALE_PICK = { 2974: "yeomra", 2979: "hanbok", 2984: "king" };
+  /* 순서와 다르게 정해 둔 주의 6만 이상 코디 (2026-12-28 사용자 지정): 12/28 염라 도포, 1/25 낚시왕, 2/1 한복(설날 주), 3/8 낚시왕, 3/15 염라 도포(철 지난 산타 대신) */
+  const SALE_PICK = { 2974: "yeomra", 2978: "king", 2979: "hanbok", 2984: "king", 2985: "yeomra" };
   const weekSale = (() => {
     let memo = null;
     let mix = (k) => { let h = 2166136261; for (let i = 0; i < k.length; i++) h = Math.imul(h ^ k.charCodeAt(i), 16777619); h = Math.imul(h ^ (h >>> 15), 2246822507); return (h ^ (h >>> 13)) >>> 0; };
@@ -25378,6 +25378,8 @@ Error generating stack: ` +
         bigRec = bigHit && yt > bigOf(e),
         atHot = getHotZone().zone === e.zone,
         lms = 0 /* 튀어 오르기 연출 길이 */;
+      /* 주간 대어 기록을 새로 세우면 미션 알림과 같은 모양으로 알림 (2026-12-28). 누르면 랭킹 대어 탭 */
+      if (bigRec && !featLock(e, "rank")) (setMisQ((q) => [...q.filter((x) => !x.big), { big: v.id, name: `${v.name} ${yt}cm`, at: Date.now() }]), Snd("reward"));
       (Dt((Z) => {
         /* 구경 낚시: 아무것도 저장 안 함 (어망·도감·기록·콤보·경험치) */
         if (atHot) stInc(Z, "hot"); /* 핫타임 스토리는 구경 낚시도 셈 */
@@ -28670,17 +28672,17 @@ Error generating stack: ` +
                 /* 물고기 카드가 있으면 카드 바로 위로 옮김(아래 stOkBox 효과), 없으면 이 자리 */
                 style: { left: 0, right: 0, top: chestGame ? "22%" : "30%" /* 보물상자 창 제목과 안 겹치게 */, zIndex: 60, pointerEvents: "none", padding: "0 16px" },
                 children: r.jsxs("button", {
-                  "aria-label": misPop ? "미션 완료! 미션 창 열기" : "스토리 완료! 보상 받으러 가기",
-                  onClick: () => (misPop ? ((misTab.current = misPop.tab), setMisQ([]), s("quest")) : (setStoryOkPop(null), s("story"))),
+                  "aria-label": misPop?.big ? "주간 대어 기록! 랭킹 열기" : misPop ? "미션 완료! 미션 창 열기" : "스토리 완료! 보상 받으러 가기",
+                  onClick: () => (misPop?.big ? ((RANK_OPEN_TAB = "big"), setMisQ((q) => q.slice(1)), s("rank")) : misPop ? ((misTab.current = misPop.tab), setMisQ([]), s("quest")) : (setStoryOkPop(null), s("story"))),
                   className: "flex items-center animate-[pop_.35s_ease-out] text-left",
                   style: { pointerEvents: "auto", gap: 10, maxWidth: 320, padding: "9px 14px 9px 10px", borderRadius: 18, background: "linear-gradient(180deg,#fffaf0 0%,#ffe9b0 100%)", border: "2.5px solid #e6b422", boxShadow: "0 0 0 1px rgba(120,80,20,.3), 0 8px 20px rgba(0,0,0,.4)" },
                   children: [
-                    r.jsx("img", { src: misPop ? Ot.quest : "assets/story/book.webp", alt: "", style: { width: 36, height: 36, objectFit: "contain", flexShrink: 0, animation: "storyHop 1.4s ease-in-out infinite" } }),
+                    r.jsx("img", { src: misPop?.big ? xr[misPop.big] : misPop ? Ot.quest : "assets/story/book.webp", alt: "", style: { width: 36, height: 36, objectFit: "contain", flexShrink: 0, animation: "storyHop 1.4s ease-in-out infinite" } }),
                     misPop
                       ? r.jsxs("span", { style: { minWidth: 0, fontSize: 15.5, fontWeight: 900, color: "#4a3414", lineHeight: "21px", wordBreak: "keep-all" }, children: [
                           misPop.name + " ",
-                          r.jsx("span", { style: { color: "#b4462a", whiteSpace: "nowrap" }, children: "완료!" }),
-                          r.jsx("span", { style: { display: "block", fontSize: 11.5, fontWeight: 800, color: "#1e5a8a", lineHeight: 1.4 }, children: misPop.sub }),
+                          r.jsx("span", { style: { color: "#b4462a", whiteSpace: "nowrap" }, children: misPop.big ? "기록!" : "완료!" }),
+                          r.jsx("span", { style: { display: "block", fontSize: 11.5, fontWeight: 800, color: "#1e5a8a", lineHeight: 1.4 }, children: misPop.big ? "이번 주 대어 · 눌러서 순위 보기" : misPop.sub }),
                         ] })
                       : r.jsx(StoryDoneTxt, { s: storyOkPop.s, size: 15.5, sub: "눌러서 보상 받기" }),
                   ],
