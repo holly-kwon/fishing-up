@@ -25261,7 +25261,10 @@ Error generating stack: ` +
                그 밖의 미션·보상 안내는 대기 때만, 낚시 중엔 기다리는 중 문구 */
             /* 첫 물고기를 낚기 전에는 스토리 대신 게이지 하는 법 (2026-12-28) */
             (castHintRef.current = Object.values(stSaveRef.current?.perChar ?? {}).some((c) => (c?.catches ?? 0) > 0)
-              ? (storyHintLines(stSaveRef.current, !0)[0] ?? null)
+              ? /* 첫 "Perfect 1번" 스토리를 하는 동안: 노란 칸도 성공이라고 알려 줌 (2026-12-28) */
+                (((c) => c && c.lv === 1 && c.d.t === "pf" && !storyOk(stSaveRef.current, c))(stSaveRef.current?.story ? storyCur(stSaveRef.current, storyMainLv(stSaveRef.current)) : null)
+                  ? "노란 칸도 잡혀요. 초록\u00a0칸이면\u00a0Perfect!"
+                  : (storyHintLines(stSaveRef.current, !0)[0] ?? null))
               : "당긴 다음, 바늘이 초록 칸에 오면 멈추세요!"),
             m(castHintRef.current ?? "찌를 던졌어요… 입질을 기다리는 중…", castHintRef.current ? 20000 : 3000),
             (() => {
@@ -34565,8 +34568,8 @@ Error generating stack: ` +
               }),
           ],
         }),
-        /* 오늘 공급: 300마리까지 제값, 넘으면 지금 깎이는 % (2026-12-23) */
-        r.jsxs("div", {
+        /* 오늘 공급: 300마리까지 제값, 넘으면 지금 깎이는 % (2026-12-23). 처음엔 어려운 말이라 Lv.5부터, 값이 깎이면 레벨과 상관없이 보임 (2026-12-28) */
+        ((t.lv ?? 1) >= 5 || supplyN(t) >= SUPPLY_FULL) && r.jsxs("div", {
           role: "status",
           style: { display: "flex", justifyContent: "space-between", gap: 8, marginBottom: 8, padding: "6px 10px", borderRadius: 12, background: supplyN(t) < SUPPLY_FULL ? "#e3f0fa" : "#fff1d6", fontSize: 12, fontWeight: 800, color: supplyN(t) < SUPPLY_FULL ? "#1e5a8a" : "#9a4a12", lineHeight: 1.4 },
           children: supplyN(t) < SUPPLY_FULL
@@ -34687,8 +34690,9 @@ Error generating stack: ` +
                             /* 자리가 모자라면 cm / 수족관 두 덩어리로만 나뉨 */
                             children: [
                               r.jsxs("span", { style: { whiteSpace: "nowrap" }, children: [i.cm, "cm"] }),
-                              " · ",
-                              r.jsxs("span", { style: { whiteSpace: "nowrap" }, children: ["수족관 +", Rt(aquaDailyCoin(i.fishId, i.price)), "/일"] }),
+                              /* 수족관이 열리기 전에는 수족관 코인을 안 보여 줌 */
+                              !featLock(t, "aquarium") && " · ",
+                              !featLock(t, "aquarium") && r.jsxs("span", { style: { whiteSpace: "nowrap" }, children: ["수족관 +", Rt(aquaDailyCoin(i.fishId, i.price)), "/일"] }),
                             ],
                           }),
                         ],

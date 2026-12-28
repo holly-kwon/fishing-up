@@ -485,7 +485,13 @@
   api.ready = (async function () {
     var s = await sb.auth.getSession();
     var user = s.data.session ? s.data.session.user : null;
-    if (!user) user = await new Promise(function (res) { authScreen("login", res); });
+    // 체험하다가 새 버전 때문에 새로고침된 경우: 로그인 화면 없이 바로 이어서 체험
+    var guestBack = false;
+    try {
+      guestBack = window.sessionStorage.getItem("fu-guest") === "1";
+      window.sessionStorage.removeItem("fu-guest");
+    } catch (e) {}
+    if (!user && !guestBack) user = await new Promise(function (res) { authScreen("login", res); });
     if (!user) {
       var guestChar = "hayoung";
       try {
