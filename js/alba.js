@@ -216,8 +216,12 @@ button:focus-visible{outline:3px solid #ffd54a;outline-offset:2px}
 #sa{position:absolute;width:0;visibility:hidden;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
 header{position:absolute;z-index:10;top:calc(var(--st) + 8px);left:10px;right:10px;height:32px;display:flex;align-items:center;gap:7px}
 .pill{height:32px;padding:1px 12px 0;white-space:nowrap;border-radius:16px;background:rgba(22,53,95,.92);font-size:13px/* 홈 화면 상단 칩과 같은 크기 */;line-height:1;display:flex;align-items:center;gap:4px}
-header #x{position:relative;width:32px;flex:none;padding:0;justify-content:center}#x:after{content:"";position:absolute;left:-8px;top:-8px;right:-5px;bottom:-8px}
-#x svg{width:15px;height:15px}
+/* 수족관의 '← 나가기' 버튼과 같은 모양 */
+header #x{position:relative;flex:none;padding:6px 11px;border-radius:999px;background:rgba(10,35,68,.7);border:1px solid rgba(255,255,255,.32);color:#fff;font-family:Pretendard,ui-sans-serif,system-ui,sans-serif;font-size:12px;font-weight:700;line-height:1.5;white-space:nowrap}#x:after{content:"";position:absolute;left:-8px;top:-8px;right:-5px;bottom:-8px}
+/* 에너지가 모자라거나 다음 단계를 안 시작했을 때: 판을 어둡게 덮어 못 누르게 */
+#veil{position:absolute;left:0;top:0;right:0;bottom:0;z-index:5;background:#061528b0;display:none;align-items:center;justify-content:center;color:#fff;font-size:15px}#app.wait>#veil{display:flex}#app.lobby>#veil{display:none}
+#veil span{padding:9px 16px 8px;border-radius:18px;background:rgba(22,53,95,.95);line-height:1.1}#veil .big{flex:none}#veil .bolt{height:16px;width:auto;vertical-align:-3px;margin:0 2px}
+#app.mixing>#play,#app.mixing>#tools{pointer-events:none}
 #en{margin-left:auto;position:relative}#en:after{content:"";position:absolute;left:0;top:-8px;right:0;bottom:-8px}
 #tip{position:absolute;z-index:12;top:calc(var(--st) + 48px);left:0;padding:9px 13px 8px;border-radius:14px;white-space:nowrap;text-align:left;background:#f8f0df;border:2px solid #e8b04a;box-shadow:0 8px 20px rgba(10,20,50,.4);color:#64748b;font-size:13px;line-height:1.3}
 #tip:before{content:"";position:absolute;top:-8px;left:var(--ax);width:12px;height:12px;margin-left:-6px;background:#f8f0df;border:2px solid #e8b04a;border-right:0;border-bottom:0;transform:rotate(45deg)}
@@ -327,13 +331,14 @@ header #x{position:relative;width:32px;flex:none;padding:0;justify-content:cente
 #msg.on{opacity:1}
 @media(prefers-reduced-motion:reduce){.c{transition:none}.c.no,.c.pickme,.c.jump,.c.crack,.c.live u.bomb.hot{animation:none}}`;
 const HTML=`<style>${CSS}</style><div id="app"><div id="shade"></div><div id="sa"></div>
-<header><button class="pill" id="x" aria-label="마을알바 나가기"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button><div class="pill" id="stage"></div><button class="pill" id="en" aria-label="에너지 설명"></button><div class="pill coin" id="coin"></div></header>
+<header><button id="x" aria-label="마을알바 나가기">← 나가기</button><div class="pill" id="stage"></div><button class="pill" id="en" aria-label="에너지 설명"></button><div class="pill coin" id="coin"></div></header>
 <div id="clock" hidden><span></span><i><b></b></i></div>
 <div id="ord" hidden></div>
 <div id="hint" hidden>같은 물고기 세 마리를 모으세요</div>
 <div id="play"><div id="tray"></div></div>
 <div id="tools"><button id="undo"><i><img alt="" src="${A}undo.webp"></i><span>되돌리기</span><small></small></button><button id="mix"><i><img alt="" src="${A}mix.webp"></i><span>섞기</span><small></small></button><button id="out"><i><img alt="" src="${A}out.webp"></i><span>1장 빼기</span><small></small></button></div>
 <div id="msg" role="status"></div>
+<div id="veil"></div>
 <div id="tip" role="status" hidden></div>
 <div id="dim"><div id="box" role="dialog" aria-modal="true"></div></div></div>`;
 function mount(host,o){
@@ -341,7 +346,7 @@ function mount(host,o){
   const $=i=>root.getElementById(i),app=$("app"),play=$("play"),tray=$("tray"),COIN=o.coinImg,PIECE=o.pieceImg;
   const F=window.FSound,/* 소리는 모두 게임에 있던 것: 누르기 tap · 세 장 맞춤 catch · 성공 catchRare · 실패 miss */
     SND={hit:"catch",win:"catchRare",bad:"miss"},sfx=k=>F&&F.play(SND[k]||"tap");
-  let S,el=[],hist=[],busy=0,best=Math.max(1,o.n||1),nt=0,coin=o.coin||0,picking=false,lastP=0,dead=false,G,mt,ST_=0,SB=0;
+  let S,el=[],hist=[],busy=0,best=Math.max(1,o.n||1),nt=0,coin=o.coin||0,picking=false,short=0,lastP=0,dead=false,G,mt,ST_=0,SB=0;
   /* 열 단계마다 어느 마을 알바인지 (R: 묶음 → 마을 번호 0부터). 깬 마을(o.open 곳) 중 가장 적게 한 곳, 같으면 앞 마을부터.
      그래서 마을을 새로 깨면 하던 알바 다음에 그 마을 알바가 옴. 아직 1단계를 안 깬 묶음은 열 때마다 다시 고름 */
   const R=(o.road||[]).slice(0,bun(best)+(pos(best)?1:0));
@@ -361,7 +366,7 @@ function mount(host,o){
     build();F&&F.bgm(vil(N)+1);
   }
   function build(){
-    app.classList.remove("lobby");$("tip").hidden=true;
+    app.classList.remove("lobby","wait","mixing");short=0;
     app.style.backgroundImage=`url(${o.bg(vil(S.N)+1)})`;close();$("box").innerHTML="";
     el.forEach(e=>e.remove());
     el=S.C.map(c=>{const b=document.createElement("button");b.className="c";b.innerHTML="<i></i>";b.onclick=()=>tap(c.id);play.append(b);return b});
@@ -411,9 +416,9 @@ const BOLT=`<img class="bolt" alt="에너지" src="${A}energy.webp">`,able=()=>o
 /* 모자랄 때: 한 판을 할 수 있을 때까지 남은 시간 */
 const until=()=>{const x=o.energy(),m=Math.max(1,Math.ceil((x.at+(EN.use-x.e-1)*STEP-Date.now())/6e4)),h=Math.floor(m/60);return`${h?h+"시간 ":""}${m%60?m%60+"분 ":""}뒤에 할 수 있어요`};
 /* 에너지를 누르면 언제 어떻게 차는지 말풍선으로 */
-let tipT=0,tipH="",got=false;
+let tipT=0,tipH="",got=false;const onTake=()=>{if(short&&able())mixGo(short)};
 const gratis=()=>!!o.free&&o.free();/* free()는 카드 누르기 함수라 다른 이름으로. */
-function take(){if(!gratis())return;o.onFree();sfx("hit");got=true;enBar()}
+function take(){if(!gratis())return;o.onFree();sfx("hit");got=true;enBar();onTake&&onTake()}
 const hm=ms=>{const t=Math.max(1,Math.ceil(ms/1000)),h=Math.floor(t/3600),m=Math.floor(t/60)%60,c=t%60;return h?`${h}시간${m?` ${m}분`:""}`:m?`${m}분${c?` ${c}초`:""}`:`${c}초`};
 function enTip(){
   const x=o.energy(),n=Date.now(),t=$("tip"),a=app.getBoundingClientRect(),b=$(app.classList.contains("lobby")?"een":"en").getBoundingClientRect(),z=a.width/app.clientWidth||1;
@@ -445,9 +450,9 @@ function clock(){
 /* 창이 떠 있거나 화면을 벗어나면 시간이 멈춤 */
   let last=performance.now();
   const iv=setInterval(()=>{
-    if(++nt%10===0){enBar();const u=shown()&&$("until");/* 닫힌 창은 내용이 남아 있어도 보지 않음: 안 그러면 1초마다 판이 새로 시작됨 */if(u){if(able())enter(best);else u.textContent=until()}}
+    if(++nt%10===0){enBar();if(short){if(able())mixGo(short);else for(const k of["until","vt"])if($(k))$(k).textContent=until()}}
     const t=performance.now(),dt=Math.min(400,t-last);last=t;
-    if(!S||!S.o.sec||S.end===1||S.end>=3||(S.end===2&&!picking)||document.hidden||shown())return;
+    if(!S||!S.o.sec||S.end===1||S.end>=3||(S.end===2&&!picking)||document.hidden||shown()||app.classList.contains("wait")||app.classList.contains("mixing"))return;
     S.ms=Math.max(0,S.ms-dt);clock();
     if(!S.ms){S.end=3;picking=false;busy++;draw();timeup()}
   },100);
@@ -483,8 +488,8 @@ function box(h){$("box").innerHTML=h;$("box").scrollTop=0;$("dim").classList.add
   function spend(k){if(S.use[k]>0){S.use[k]--;return true}if(coin<price(S.N)){say("코인이 모자라요");return false}pay(price(S.N));return true}
   const again=()=>S.prac?intro(S.N,true):intro(S.N,false);
   /* 판 시작. 타임어택은 시간이 바로 가지 않게 안내부터 */
-  function intro(N,prac){
-    start(N,prac);
+  function intro(N,prac){start(N,prac);begin(N,prac)}
+  function begin(N,prac){
     if(!S.o.sec)return teach();
     box(`<h2>타임어택!</h2><p>${mmss(S.ms)} 안에 모두 치워 주세요</p>${!prac&&gift(N)?`<div class="wage b"><img alt="" src="${PIECE}">성공하면 교환조각 +1</div>`:""}<button class="big" id="go">시작</button>`);
     on("go",()=>{close()});
@@ -498,12 +503,33 @@ function box(h){$("box").innerHTML=h;$("box").scrollTop=0;$("dim").classList.add
   /* 진짜 판으로 들어가기. 에너지가 모자라면 알바 화면에서 알려 줌 */
   function enter(N){
     if(able())return intro(N,false);
-    start(N,false);const pr=best>1;
+    start(N,false);lack(N);
+  }
+  function lack(N){
+    const pr=best>1,fr=gratis();short=N;
     /* 오늘 무료 에너지를 안 받았으면 연습 대신 받기 */
-    const fr=gratis();
-    box(`<h2>에너지가 모자라요</h2><img class="hero" alt="" src="${A}energy.webp"><p>한 단계에 ${EN.use}이 필요해요<br><b id="until" style="font-weight:400;color:#1d4a7a">${until()}</b></p><div class="row"><button class="big${fr||pr?" g":""}" id="hm">나가기</button>${fr?`<button class="big" id="fre">무료 ${EN.free} 받기</button>`:pr?'<button class="big" id="pr">랜덤 연습</button>':""}</div>${pr&&!fr?'<p class="note">연습은 에너지가 안 들고 일당도 없어요</p>':""}`);
-    on("fre",()=>{take();enter(N)});
-    on("hm",o.onClose);on("pr",practice);
+    box(`<h2>에너지가 모자라요</h2><img class="hero" alt="" src="${A}energy.webp"><p>한 단계에 ${EN.use}이 필요해요<br><b id="until" style="font-weight:400;color:#1d4a7a">${until()}</b></p><div class="row"><button class="big${fr||pr?" g":""}" id="hm">닫기</button>${fr?`<button class="big" id="fre">무료 ${EN.free} 받기</button>`:pr?'<button class="big" id="pr">랜덤 연습</button>':""}</div>${pr&&!fr?'<p class="note">연습은 에너지가 안 들고 일당도 없어요</p>':""}`);
+    on("fre",take);on("hm",()=>rest(N));on("pr",practice);
+  }
+  /* 창만 닫고 판은 어둡게 덮어 둠. 에너지가 되면 시작 버튼, 모자라면 남은 시간(누르면 창이 다시 뜸) */
+  function rest(N){
+    if(!S||S.N!==N||S.prac||S.moved||S.end)start(N,false);
+    close();$("box").innerHTML="";app.classList.add("wait");const v=$("veil");
+    if(able()){short=0;v.innerHTML=`<button class="big" id="vg">${nth(N)}단계 시작 ${BOLT}${EN.use}</button>`;v.onclick=null;on("vg",()=>{sfx();app.classList.remove("wait");begin(N,false)})}
+    else{short=N;v.innerHTML=`<span id="vt">${until()}</span>`;v.onclick=()=>{sfx();lack(N)}}
+  }
+  /* 에너지가 채워지면 카드가 자리를 바꾸며 섞이고 시작 */
+  function mixGo(N){
+    short=0;close();$("box").innerHTML="";app.classList.remove("wait");app.classList.add("mixing");sfx("mix");
+    const run=++busy,ids=S.C.filter(c=>c.at==="board").map(c=>c.id);
+    const swap=()=>{const p=ids.map(i=>el[i].style.transform);for(let i=p.length-1;i>0;i--){const j=rnd(i+1);[p[i],p[j]]=[p[j],p[i]]}ids.forEach((id,i)=>el[id].style.transform=p[i])};
+    swap();for(const t of[230,460])setTimeout(()=>run===busy&&S&&swap(),t);
+    setTimeout(()=>{
+      if(run!==busy||!S)return;
+      const pool={};for(const i of ids)pool[S.C[i].t]=(pool[S.C[i].t]||0)+1;
+      for(let i=0;i<50;i++)if(deal(S.C,pool,6))break;
+      draw();setTimeout(()=>{if(run!==busy||!S)return;app.classList.remove("mixing");begin(N,false)},260);
+    },690);
   }
   function practice(){
     let N=1+rnd(best-1);if(best>2&&N===lastP)N=1+N%(best-1);
@@ -518,7 +544,7 @@ function box(h){$("box").innerHTML=h;$("box").scrollTop=0;$("dim").classList.add
     const tip=S.ord?tipOf(N,S.ord.done):0;
     if(!S.paid){S.paid=true;best=N+1;coin+=wage(N)+tip;vil(N);o.onWin(N,tip,R.slice(0,bun(N)+1));draw()}
     const g=gift(N),nv=pos(N)===9?`<p>다음은 ${job(N+1)}예요</p>`:"";
-    box(`${pic(vil(N),N%S.o.k)}<h2>${name(N)} 성공!</h2><div class="${g?"two":""}"><div class="wage"><img alt="" src="${A}pay.webp">일당 +${num(wage(N))}</div>${g?`<div class="wage b"><img alt="" src="${PIECE}">조각 +1</div>`:""}</div>${tip?`<div class="wage b">손님 주문 ${S.ord.done}번 · 팁 +${num(tip)}</div>`:""}${nv}<div class="row"><button class="big g" id="hm">나가기</button><button class="big" id="nx">다음 단계 ${BOLT}${EN.use}</button></div>`);on("hm",o.onClose);
+    box(`${pic(vil(N),N%S.o.k)}<h2>${name(N)} 성공!</h2><div class="${g?"two":""}"><div class="wage"><img alt="" src="${A}pay.webp">일당 +${num(wage(N))}</div>${g?`<div class="wage b"><img alt="" src="${PIECE}">조각 +1</div>`:""}</div>${tip?`<div class="wage b">손님 주문 ${S.ord.done}번 · 팁 +${num(tip)}</div>`:""}${nv}<div class="row"><button class="big g" id="hm">닫기</button><button class="big" id="nx">다음 단계 ${BOLT}${EN.use}</button></div>`);on("hm",()=>rest(N+1));
     on("nx",()=>enter(N+1));
   }
   function lost(){
@@ -564,7 +590,7 @@ function box(h){$("box").innerHTML=h;$("box").scrollTop=0;$("dim").classList.add
   function home(){
     const N=best,sp=pos(N)===9;
     if(S){busy++;S=null;picking=false;o.onLobby?.()}
-    app.classList.add("lobby");app.style.backgroundImage="none";
+    app.classList.add("lobby");app.classList.remove("wait","mixing");short=0;app.style.backgroundImage="none";
     const top=`<button class="een" id="een" aria-label="에너지 설명"></button><button class="ex" id="ex" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button>`;
     const jobBox=`<div class="job"><img alt="" src="${A}job.webp"><div><b>${nth(N)}단계 · 물고기 분류하기</b><span>${sp?`타임어택! ${mmss(spec(N).sec*1000)} 안에 끝내기`:"같은 물고기 세 마리씩 담기"}</span></div></div>`;
     const pr=best>1?`<button class="big g" id="pr">랜덤 연습</button>`:"";
