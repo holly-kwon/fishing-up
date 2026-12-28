@@ -84,7 +84,7 @@ grant execute on function public.get_player_card(uuid) to authenticated;
 -- ============================================================
 -- 3) 마실 목록: { picks: 추천 5곳, favs: 단골 (최대 20명, 보낸 순서대로) }
 --    추천 = 최근 7일 하트 준 사람이 많은 곳 2 + 최근 7일 나에게 하트·방명록 남긴 사람 1 + 나머지는 하트 적은 곳 위주 랜덤
---    나 · 이미 이웃(서로 이웃 포함) · 빈 수족관 · 내가 차단한 사람 · AI 계정은 빼고, 오늘 이미 하트를 준 곳은 뒤로 보낸다
+--    나 · 이미 이웃(서로 이웃 포함) · 빈 수족관 · 내가 차단한 사람은 빼고(AI 계정은 사람과 똑같이 나옴, 2026-12-28), 오늘 이미 하트를 준 곳은 뒤로 보낸다
 -- ============================================================
 create or replace function public.get_aquarium_visits(fav_ids uuid[] default '{}')
 returns jsonb
@@ -96,15 +96,6 @@ as $$
 declare
   me uuid := auth.uid();
   today_kst text := to_char(now() at time zone 'Asia/Seoul', 'YYYY-MM-DD');
-  -- AUTO_IDS (app.js) · ranking.sql 과 같은 6명. AI 계정이 늘면 여기도 추가
-  ai uuid[] := array[
-    '118e3cdd-9fda-4b45-8b70-708503b3564c',
-    '1c08629b-b8ab-44ff-8264-75f8840fe2dd',
-    'e86440a3-ee59-4106-9983-3c3dd08f9c87',
-    'b9db4655-4240-4093-a4c9-ff7e50f4dd0c',
-    '0d7ff288-9a86-4907-9b04-e86db43a8bf2',
-    '61082f36-65ec-457b-bfca-fac54e3844e8'
-  ]::uuid[];
   picks jsonb;
   favs jsonb;
 begin
@@ -124,7 +115,6 @@ begin
     from public.profiles p
     join public.saves s on s.user_id = p.id
     where p.id <> me
-      and p.id <> all (ai)
       and p.id <> all (coalesce(fav_ids, '{}'::uuid[]))
       and case when jsonb_typeof(s.data->'aquarium') = 'array' then jsonb_array_length(s.data->'aquarium') else 0 end > 0
       and not exists (select 1 from public.chat_blocks b where b.blocker_id = me and b.blocked_id = p.id)

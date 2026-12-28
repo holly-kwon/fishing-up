@@ -1,4 +1,4 @@
--- AI 계정에 한명회 추가 (2026-12-28). 서버에 있는 함수 셋의 AI 명단에만 끼워 넣는다. 여러 번 실행해도 안전.
+-- AI 계정에 한명회 추가 + 명예의 전당(콤보 빼고)·수족관 추천은 AI도 사람과 똑같이 (2026-12-28). 여러 번 실행해도 안전.
 do $fix$
 declare
   h text := '61082f36-65ec-457b-bfca-fac54e3844e8';
@@ -10,16 +10,21 @@ begin
     select pg_get_functiondef(p.oid) into strict f
     from pg_proc p
     where p.pronamespace = 'public'::regnamespace and p.proname = fn;
-    continue when position(h in f) > 0;
 
     if fn = 'get_aquarium_visits' then
-      g := regexp_replace(f, '(''' || k || ''')(\s*\]::uuid\[\])', '\1, ''' || h || '''\2');
+      continue when position('<> all (ai)' in f) = 0;
+      g := regexp_replace(f, '\s+and p\.id <> all \(ai\)', '');
+    elsif fn = 'get_hall_of_fame' then
+      continue when position('kind_in <> ''combo''' in f) > 0;
+      g := regexp_replace(f, 'and g\.id not in \([^)]*' || k || '[^)]*\)',
+        'and (kind_in <> ''combo'' or g.id not in (''118e3cdd-9fda-4b45-8b70-708503b3564c''::uuid, ''1c08629b-b8ab-44ff-8264-75f8840fe2dd''::uuid, ''e86440a3-ee59-4106-9983-3c3dd08f9c87''::uuid, ''' || b || '''::uuid, ''' || k || '''::uuid, ''' || h || '''::uuid))');
     else
+      continue when position(h in f) > 0;
       g := replace(f,
         '''' || b || '''::uuid, ''' || k || '''::uuid)',
         '''' || b || '''::uuid, ''' || k || '''::uuid, ''' || h || '''::uuid)');
     end if;
-    if g = f then raise exception '% 의 AI 명단을 못 찾았어요', fn; end if;
+    if g = f then raise exception '% 에서 고칠 자리를 못 찾았어요', fn; end if;
 
     if fn = 'get_ranking' then
       f := g;
@@ -38,7 +43,12 @@ begin
 end
 $fix$;
 
-select p.proname as "고친 곳", position('61082f36' in p.prosrc) > 0 as "한명회 들어감"
+select p.proname as "고친 곳",
+  case p.proname
+    when 'get_ranking' then position('61082f36' in p.prosrc) > 0
+    when 'get_hall_of_fame' then position('kind_in <> ''combo''' in p.prosrc) > 0
+    else position('<> all (ai)' in p.prosrc) = 0
+  end as "됨"
 from pg_proc p
 where p.pronamespace = 'public'::regnamespace
   and p.proname in ('get_ranking', 'get_hall_of_fame', 'get_aquarium_visits');
