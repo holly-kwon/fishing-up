@@ -236,7 +236,7 @@ header #x{position:relative;width:32px;flex:none;padding:0;justify-content:cente
 .c i{position:absolute;left:50%;top:calc(50% - 2px);transform:translate(-50%,-50%);width:88%;height:0;padding-top:88%;background-size:1400% 100%;pointer-events:none}
 .prog{margin:0 0 9px;font-size:13px;color:#64748b}.prog div{display:flex;justify-content:space-between;margin-bottom:5px}.prog b{font-weight:400;color:#1d4a7a}.prog i{display:flex}.prog u{flex:1;height:7px;margin:0 1.5px;border-radius:4px;background:#e4d9c0}.prog u:first-child{margin-left:0}.prog u:last-child{margin-right:0}.prog u.on{background:#0ea5e9}.prog u.now{background:#ffcb45}
 /* 의뢰창: 홈 화면 위에 창만 뜸. 카드 판은 시작을 눌러야 나옴 */
-#app.lobby{background:none}#app.lobby>#shade,#app.lobby>header,#app.lobby>#clock,#app.lobby>#ord,#app.lobby>#play,#app.lobby>#tools{display:none}
+#app.lobby{background:none}#app.lobby>#shade,#app.lobby>header,#app.lobby>#clock,#app.lobby>#ord,#app.lobby>#hint,#app.lobby>#play,#app.lobby>#tools{display:none}
 #box{position:relative}#box .ex{position:absolute;right:8px;top:8px;width:36px;height:36px;display:flex;align-items:center;justify-content:center;color:#8b7455}#box .ex svg{width:15px;height:15px}
 #box .een{position:absolute;left:12px;top:14px;height:24px;padding:1px 9px 0 6px;border-radius:12px;background:#dcebfa;color:#1d4a7a;font-size:13px;line-height:1;display:flex;align-items:center;gap:3px}#box .een .bolt{height:15px;width:auto}
 .pic{display:block;background-size:1400% 100%}
@@ -316,6 +316,8 @@ header #x{position:relative;width:32px;flex:none;padding:0;justify-content:cente
 #ord{position:absolute;z-index:3;top:calc(var(--st) + 48px);left:50%;transform:translateX(-50%);height:46px;padding:0 14px 0 54px;border-radius:14px;background:rgba(22,53,95,.92);display:flex;flex-direction:column;justify-content:center;white-space:nowrap;font-size:14px;line-height:1.25}
 #ord>div{position:absolute;left:3px;top:-3px;width:47px;height:51px;background:url(${A}note.webp) center/contain no-repeat}
 #ord>div i{position:absolute;left:10px;top:14px;width:27px;height:27px;background-size:1400% 100%}
+/* 초보알바 1~3단계에만 나오는 한 줄 설명 */
+#hint{position:absolute;z-index:3;top:calc(var(--st) + 48px);left:50%;transform:translateX(-50%);height:28px;padding:1px 14px 0;border-radius:14px;background:rgba(22,53,95,.92);display:flex;align-items:center;white-space:nowrap;font-size:14px;line-height:1}
 #ord small{font-size:12px;color:#bcd4ee}
 #box>.new{width:96px;height:96px;object-fit:contain;display:block;margin:0 auto 6px}
 #msg{position:absolute;z-index:8;left:50%;top:44%;transform:translate(-50%,-50%);background:rgba(22,53,95,.95);padding:12px 18px;border-radius:18px;font-size:16px;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
@@ -325,6 +327,7 @@ const HTML=`<style>${CSS}</style><div id="app"><div id="shade"></div><div id="sa
 <header><button class="pill" id="x" aria-label="마을알바 나가기"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button><div class="pill" id="stage"></div><button class="pill" id="en" aria-label="에너지 설명"></button><div class="pill coin" id="coin"></div></header>
 <div id="clock" hidden><span></span><i><b></b></i></div>
 <div id="ord" hidden></div>
+<div id="hint" hidden>같은 물고기 세 마리를 모으세요</div>
 <div id="play"><div id="tray"></div></div>
 <div id="tools"><button id="undo"><i><img alt="" src="${A}undo.webp"></i><span>되돌리기</span><small></small></button><button id="mix"><i><img alt="" src="${A}mix.webp"></i><span>섞기</span><small></small></button><button id="out"><i><img alt="" src="${A}out.webp"></i><span>1장 빼기</span><small></small></button></div>
 <div id="msg" role="status"></div>
@@ -367,7 +370,7 @@ function mount(host,o){
   }
 function geo(){
   const W=app.clientWidth,H=app.clientHeight,cw=Math.min(54,(W-34)/7),ch=cw*1.12,o=S.o;
-  const trayY=H-8-SB-70-16-(ch+16),holdY=trayY-ch-12,top=(o.sec?82:o.f.ord?104:50)+ST_,room=holdY-10-top;
+  const trayY=H-8-SB-70-16-(ch+16),holdY=trayY-ch-12,top=(o.sec?82:o.f.ord?104:S.N<=3?84:50)+ST_,room=holdY-10-top;
   const bs=Math.min(1.35,(W-20)/(o.w*cw),room/(o.h*ch+10)),x0=(W-o.w*cw*bs)/2,y0=top+Math.max(0,(room-o.h*ch*bs)/2);
   return{W,cw,ch,trayY,holdY,bs,x0,y0,tx:(W-7*cw)/2};
 }
@@ -395,7 +398,7 @@ function draw(now){
   });
   clock();orderBar();enBar();
   $("stage").innerHTML=`${S.prac?"연습 · ":""}${name(S.N)}`;$("en").style.display=S.prac?"none":"";$("coin").style.marginLeft=S.prac?"auto":"";
-  $("coin").innerHTML=`<img alt="코인" src="${COIN}">${num(coin)}`;
+  $("coin").innerHTML=`<img alt="코인" src="${COIN}">${coin>=1e6?num(coin):Math.round(coin).toLocaleString("ko-KR")/* 100만부터만 줄여서 */}`;
   for(const k of["undo","mix","out"]){const m=$(k).lastElementChild,f=S.use[k]>0;m.className=f?"":"pay";m.innerHTML=f?`무료 ${S.use[k]}`:`<img alt="코인" src="${COIN}">${price(S.N)}`}
   const can=k=>S.use[k]>0||coin>=price(S.N),held=hold.length;
   $("undo").disabled=!can("undo")||!hist.length||!!S.end;$("mix").disabled=!can("mix")||!!S.end;
@@ -416,7 +419,7 @@ function enTip(){
 }
 function enBar(){if(!$("tip").hidden){if(performance.now()>tipT)$("tip").hidden=true;else enTip()}const L=$("een");if(L)L.innerHTML=`${BOLT}${o.energy().e}/${EN.max}`;$("en").innerHTML=`${BOLT}${o.energy().e}${app.clientWidth<=375?"":"/"+EN.max}`}
 function orderBar(){
-  const O=S.ord,b=$("ord");b.hidden=!O;if(!O)return;
+  const O=S.ord,b=$("ord");$("hint").hidden=S.N>3;b.hidden=!O;if(!O)return;
   b.style.paddingLeft=O.t<0?"14px":"";
   b.innerHTML=O.t<0?`손님 주문 끝! ${O.total}번 중 ${O.done}번 성공`:`<div><i style="${bgp(vil(S.N),O.t)}"></i></div>이 물고기 먼저 세 마리!<small>주문 ${O.i}/${O.total} · 다른 것 ${O.left}번 맞추면 손님이 가요</small>`;
 }
@@ -505,7 +508,7 @@ function box(h){$("box").innerHTML=h;$("box").scrollTop=0;$("dim").classList.add
     const tip=S.ord?tipOf(N,S.ord.done):0;
     if(!S.paid){S.paid=true;best=N+1;coin+=wage(N)+tip;vil(N);o.onWin(N,tip,R.slice(0,bun(N)+1));draw()}
     const g=gift(N),nv=pos(N)===9?`<p>다음은 ${job(N+1)}예요</p>`:"";
-    box(`${pic(vil(N),N%S.o.k)}<h2>${name(N)} 성공!</h2><div class="${g?"two":""}"><div class="wage"><img alt="" src="${A}pay.webp">일당 +${num(wage(N))}</div>${g?`<div class="wage b"><img alt="" src="${PIECE}">조각 +1</div>`:""}</div>${tip?`<div class="wage b">손님 주문 ${S.ord.done}번 · 팁 +${num(tip)}</div>`:""}${nv}<button class="big" id="nx">다음 단계 ${BOLT}${EN.use}</button>`);
+    box(`${pic(vil(N),N%S.o.k)}<h2>${name(N)} 성공!</h2><div class="${g?"two":""}"><div class="wage"><img alt="" src="${A}pay.webp">일당 +${num(wage(N))}</div>${g?`<div class="wage b"><img alt="" src="${PIECE}">조각 +1</div>`:""}</div>${tip?`<div class="wage b">손님 주문 ${S.ord.done}번 · 팁 +${num(tip)}</div>`:""}${nv}<div class="row"><button class="big g" id="hm">나가기</button><button class="big" id="nx">다음 단계 ${BOLT}${EN.use}</button></div>`);on("hm",o.onClose);
     on("nx",()=>enter(N+1));
   }
   function lost(){
