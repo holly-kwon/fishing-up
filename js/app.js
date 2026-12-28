@@ -23043,6 +23043,8 @@ Error generating stack: ` +
   /* 주간 할인 (2026-12-25): 매주 월요일 오전 9시(랭킹과 같은 때)에 코디 2(하나는 6만 이상)·표정 1·효과 1 이 10% (10만 이상은 15%) 할인. 모두에게 같음.
      섞어 둔 순서를 주차 번호대로 돌아서, 한 바퀴 다 돌기 전에는 같은 상품이 다시 안 나옴 */
   const saleOff = (p) => (p >= 100000 ? 0.15 : 0.1); /* 원래 값 10만 이상은 15%. 20%로 하면 10만짜리가 9만짜리 할인가보다 싸짐 */
+  /* 순서와 다르게 정해 둔 주의 6만 이상 코디 (2026-12-28 사용자 지정): 12/28 염라 도포, 2/1 한복(설날 주), 3/8 낚시왕 */
+  const SALE_PICK = { 2974: "yeomra", 2979: "hanbok", 2984: "king" };
   const weekSale = (() => {
     let memo = null;
     let mix = (k) => { let h = 2166136261; for (let i = 0; i < k.length; i++) h = Math.imul(h ^ k.charCodeAt(i), 16777619); h = Math.imul(h ^ (h >>> 15), 2246822507); return (h ^ (h >>> 13)) >>> 0; };
@@ -23053,7 +23055,7 @@ Error generating stack: ` +
         co = ds.filter((y) => y.ready && !y.pearl && nd(y) > 0).map((y) => ({ key: "co:" + y.id, kind: "wear", id: y.id, name: y.name, cost: nd(y), it: y })),
         fa = FACES.filter((x) => x[2] > 0 && (x[3] ?? 0) <= wk) /* 새 표정이 들어와도 이번 주 할인이 안 바뀌게 */.map((x) => ({ key: "fa:" + x[0], kind: "face", id: x[0], name: x[1], cost: x[2] })),
         fx = Pf.filter((y) => y.ready && !y.mst && !y.pearl && y.cost > 0).map((y) => ({ key: "fx:" + y.id, kind: y.cat === "ambiance" ? "fx_bg" : "fx_fish", id: y.id, name: y.name, cost: y.cost, it: y })),
-        items = [turn(co.filter((x) => x.cost >= 60000)), turn(co.filter((x) => x.cost < 60000)), turn(fa), turn(fx)].filter(Boolean);
+        items = [co.find((x) => x.id === SALE_PICK[wk]) ?? turn(co.filter((x) => x.cost >= 60000)), turn(co.filter((x) => x.cost < 60000)), turn(fa), turn(fx)].filter(Boolean);
       return (memo = { wk, items, keys: items.map((x) => x.key) });
     };
   })();
