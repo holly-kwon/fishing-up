@@ -3,7 +3,8 @@
    그림은 섀도 DOM 안에 그려서 게임 스타일과 서로 안 섞인다.
    설정 o: { n 다음 판, energy() 지금 에너지 { e, at 다음 1이 차는 시각 }, coin, open 깬 마을 수(1부터), road 지금까지 한 알바 마을들, bg 마을 번호→배경 주소, coinImg, pieceImg,
             onWin(N) 성공 저장, onSpend(코인) 코인 쓰기, onClose() 나가기 }
-   일당: 1묶음 500, 묶음마다 +100, 12묶음부터 1,600. 아이템은 일당의 절반. 에너지(EN): 최대 120, 10분에 1, 성공하면 30 */
+   일당: 1묶음 500, 묶음마다 +100, 12묶음부터 1,600. 아이템은 일당의 절반. 에너지(EN): 최대 120, 10분에 1, 성공하면 30, 하루 한 번 무료 30
+   free() 오늘 무료 에너지를 받을 수 있나, onFree() 받기 */
 (() => {
 "use strict";
 /*LOGIC*/
@@ -189,7 +190,7 @@ function clear(S,same){
 const fresh=(m,N)=>{const S={N,o:m.o,C:m.C,pops:m.pops,tray:[],end:0,ord:m.o.f.ord?{total:m.o.f.ord,i:0,done:0,t:-1,left:0}:null};order(S);return S};
 /*END*/
 /* 에너지: 최대 max, min분마다 1씩 참. 성공하면 use만큼 줄어듦 */
-const EN={max:120,min:10,use:30},STEP=EN.min*6e4;
+const EN={max:120,min:10,use:30,free:30/* 하루 한 번 무료. 120을 넘겨서도 받음 */},STEP=EN.min*6e4;
 /* 저장된 { e 에너지, t 마지막으로 찬 시각 } → 지금 값. at은 다음 1이 차는 시각 */
 function energy(a,now=Date.now()){
   let e=a?.e??EN.max,t=Math.min(a?.t??now,now);if(e>=EN.max)return{e,t:now,at:0};
@@ -214,17 +215,19 @@ button:focus-visible{outline:3px solid #ffd54a;outline-offset:2px}
 #shade{position:absolute;left:0;top:0;right:0;bottom:0;background:rgba(10,34,64,.34)}
 #sa{position:absolute;width:0;visibility:hidden;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
 header{position:absolute;z-index:10;top:calc(var(--st) + 8px);left:10px;right:10px;height:32px;display:flex;align-items:center;gap:7px}
-.pill{height:32px;padding:1px 12px 0;white-space:nowrap;border-radius:16px;background:rgba(22,53,95,.92);font-size:15px;line-height:1;display:flex;align-items:center;gap:5px}
+.pill{height:32px;padding:1px 12px 0;white-space:nowrap;border-radius:16px;background:rgba(22,53,95,.92);font-size:13px/* 홈 화면 상단 칩과 같은 크기 */;line-height:1;display:flex;align-items:center;gap:4px}
 header #x{position:relative;width:32px;flex:none;padding:0;justify-content:center}#x:after{content:"";position:absolute;left:-8px;top:-8px;right:-5px;bottom:-8px}
 #x svg{width:15px;height:15px}
 #en{margin-left:auto;position:relative}#en:after{content:"";position:absolute;left:0;top:-8px;right:0;bottom:-8px}
 #tip{position:absolute;z-index:12;top:calc(var(--st) + 48px);left:0;padding:9px 13px 8px;border-radius:14px;white-space:nowrap;text-align:left;background:#f8f0df;border:2px solid #e8b04a;box-shadow:0 8px 20px rgba(10,20,50,.4);color:#64748b;font-size:13px;line-height:1.3}
 #tip:before{content:"";position:absolute;top:-8px;left:var(--ax);width:12px;height:12px;margin-left:-6px;background:#f8f0df;border:2px solid #e8b04a;border-right:0;border-bottom:0;transform:rotate(45deg)}
+#tip button{display:block;width:100%;height:32px;margin-top:8px;padding:1px 14px 0;border-radius:16px;background:#0ea5e9;color:#fff;font-size:14px;line-height:1;white-space:nowrap}
+.dot{position:absolute;top:-2px;right:-1px;width:10px;height:10px;border-radius:5px;background:#ef4444;border:1.5px solid #fff;box-sizing:border-box}
 #tip b{display:block;font-weight:400;font-size:14px;color:#2a3c5e;margin-bottom:2px}
-#en img,.wage .bolt,.big .bolt{width:auto;height:19px}.big .bolt{height:16px;vertical-align:-3px;margin:0 2px}.pill.coin{padding:1px 11px 0 7px}.coin img{width:20px;height:20px;object-fit:contain}
+#en img,.wage .bolt,.big .bolt{width:auto;height:19px}#en img{height:16px}.big .bolt{height:16px;vertical-align:-3px;margin:0 2px}.pill.coin{padding:1px 11px 0 7px}.coin img{width:17px;height:17px;object-fit:contain}
 #app.nar header{gap:5px;left:7px;right:7px}
 #clock{position:absolute;z-index:3;top:calc(var(--st) + 47px);left:10px;right:10px;height:26px;padding:0 12px 0 11px;border-radius:13px;background:rgba(22,53,95,.92);display:flex;align-items:center;gap:9px}
-#clock span{width:34px;flex:none;padding-top:1px;font-size:15px;line-height:1;text-align:left}
+#clock span{width:34px;flex:none;padding-top:1px;font-size:13px;line-height:1;text-align:left}
 #clock i{flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.16);overflow:hidden}
 #clock b{display:block;height:100%;border-radius:3px;background:#ffcb45}
 /* 15초 남으면 글씨와 줄만 붉게 */
@@ -313,14 +316,14 @@ header #x{position:relative;width:32px;flex:none;padding:0;justify-content:cente
 .sp{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none;animation:sp .7s forwards}
 @keyframes sp{0%{opacity:0}30%{opacity:1}70%{opacity:1}100%{opacity:0}}
 /* 손님 주문 */
-#ord{position:absolute;z-index:3;top:calc(var(--st) + 48px);left:50%;transform:translateX(-50%);height:46px;padding:0 14px 0 54px;border-radius:14px;background:rgba(22,53,95,.92);display:flex;flex-direction:column;justify-content:center;white-space:nowrap;font-size:14px;line-height:1.25}
+#ord{position:absolute;z-index:3;top:calc(var(--st) + 48px);left:50%;transform:translateX(-50%);height:46px;padding:0 14px 0 54px;border-radius:14px;background:rgba(22,53,95,.92);display:flex;flex-direction:column;justify-content:center;white-space:nowrap;font-size:13px;line-height:1.3}
 #ord>div{position:absolute;left:3px;top:-3px;width:47px;height:51px;background:url(${A}note.webp) center/contain no-repeat}
 #ord>div i{position:absolute;left:10px;top:14px;width:27px;height:27px;background-size:1400% 100%}
 /* 초보알바 1~3단계에만 나오는 한 줄 설명 */
-#hint{position:absolute;z-index:3;top:calc(var(--st) + 48px);left:50%;transform:translateX(-50%);height:28px;padding:1px 14px 0;border-radius:14px;background:rgba(22,53,95,.92);display:flex;align-items:center;white-space:nowrap;font-size:14px;line-height:1}
-#ord small{font-size:12px;color:#bcd4ee}
+#hint{position:absolute;z-index:3;top:calc(var(--st) + 48px);left:50%;transform:translateX(-50%);height:28px;padding:1px 14px 0;border-radius:14px;background:#ffeebb;color:#6b4712;box-shadow:0 2px 6px rgba(10,20,50,.25);display:flex;align-items:center;white-space:nowrap;font-size:13px;line-height:1}
+#ord small{font-size:11.5px;color:#bcd4ee}
 #box>.new{width:96px;height:96px;object-fit:contain;display:block;margin:0 auto 6px}
-#msg{position:absolute;z-index:8;left:50%;top:44%;transform:translate(-50%,-50%);background:rgba(22,53,95,.95);padding:12px 18px;border-radius:18px;font-size:16px;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
+#msg{position:absolute;z-index:8;left:50%;top:44%;transform:translate(-50%,-50%);background:#ffeebb;color:#6b4712;box-shadow:0 4px 14px rgba(10,20,50,.35);padding:12px 18px;border-radius:18px;font-size:16px;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
 #msg.on{opacity:1}
 @media(prefers-reduced-motion:reduce){.c{transition:none}.c.no,.c.pickme,.c.jump,.c.crack,.c.live u.bomb.hot{animation:none}}`;
 const HTML=`<style>${CSS}</style><div id="app"><div id="shade"></div><div id="sa"></div>
@@ -358,7 +361,7 @@ function mount(host,o){
     build();F&&F.bgm(vil(N)+1);
   }
   function build(){
-    app.classList.remove("lobby");
+    app.classList.remove("lobby");$("tip").hidden=true;
     app.style.backgroundImage=`url(${o.bg(vil(S.N)+1)})`;close();
     el.forEach(e=>e.remove());
     el=S.C.map(c=>{const b=document.createElement("button");b.className="c";b.innerHTML="<i></i>";b.onclick=()=>tap(c.id);play.append(b);return b});
@@ -408,16 +411,19 @@ const BOLT=`<img class="bolt" alt="에너지" src="${A}energy.webp">`,able=()=>o
 /* 모자랄 때: 한 판을 할 수 있을 때까지 남은 시간 */
 const until=()=>{const x=o.energy(),m=Math.max(1,Math.ceil((x.at+(EN.use-x.e-1)*STEP-Date.now())/6e4)),h=Math.floor(m/60);return`${h?h+"시간 ":""}${m%60?m%60+"분 ":""}뒤에 할 수 있어요`};
 /* 에너지를 누르면 언제 어떻게 차는지 말풍선으로 */
-let tipT=0;
+let tipT=0,tipH="",got=false;
+const gratis=()=>!!o.free&&!app.classList.contains("lobby")&&o.free();/* free()는 카드 누르기 함수라 다른 이름으로. 의뢰창에서는 안 나오고 게임에 들어가야 받음 */
+function take(){if(!gratis())return;o.onFree();sfx("hit");got=true;enBar()}
 const hm=ms=>{const t=Math.max(1,Math.ceil(ms/1000)),h=Math.floor(t/3600),m=Math.floor(t/60)%60,c=t%60;return h?`${h}시간${m?` ${m}분`:""}`:m?`${m}분${c?` ${c}초`:""}`:`${c}초`};
 function enTip(){
-  const x=o.energy(),n=Date.now(),t=$("tip"),a=app.getBoundingClientRect(),b=($("een")||$("en")).getBoundingClientRect(),z=a.width/app.clientWidth||1;
-  t.innerHTML=`<b>${EN.min}분에 1씩 차요</b>${x.at?`가득 차기까지 ${hm(x.at-n+(EN.max-x.e-1)*STEP)}`:"지금 가득 찼어요"}`;t.hidden=false;
+  const x=o.energy(),n=Date.now(),t=$("tip"),a=app.getBoundingClientRect(),b=$(app.classList.contains("lobby")?"een":"en").getBoundingClientRect(),z=a.width/app.clientWidth||1;
+  const h=`<b>${got?`에너지 ${EN.free}을 받았어요`:`${EN.min}분에 1씩 차요`}</b>${x.at?`가득 차기까지 ${hm(x.at-n+(EN.max-x.e-1)*STEP)}`:"지금 가득 찼어요"}${gratis()?`<button id="fr">무료 ${EN.free} 받기</button>`:""}`;
+  if(h!==tipH)t.innerHTML=tipH=h;/* 누르는 중에 버튼이 바뀌지 않게 달라졌을 때만 */t.hidden=false;
   /* 에너지 칸 바로 아래 가운데. 화면 밖으로는 안 나가게 */
   const c=(b.left+b.width/2-a.left)/z,w=t.offsetWidth,l=Math.max(10,Math.min(app.clientWidth-10-w,c-w/2));
   t.style.left=l+"px";t.style.top=(b.bottom-a.top)/z+9+"px";t.style.setProperty("--ax",c-l-2+"px");
 }
-function enBar(){if(!$("tip").hidden){if(performance.now()>tipT)$("tip").hidden=true;else enTip()}const L=$("een");if(L)L.innerHTML=`${BOLT}${o.energy().e}/${EN.max}`;$("en").innerHTML=`${BOLT}${o.energy().e}${app.clientWidth<=375?"":"/"+EN.max}`}
+function enBar(){if(!$("tip").hidden){if(performance.now()>tipT)$("tip").hidden=true;else enTip()}const L=$("een"),D=gratis()?'<u class="dot"></u>':"";if(L)L.innerHTML=`${BOLT}${o.energy().e}/${EN.max}${D}`;$("en").innerHTML=`${BOLT}${o.energy().e}${app.clientWidth<=375?"":"/"+EN.max}${D}`}
 function orderBar(){
   const O=S.ord,b=$("ord");$("hint").hidden=S.N>3;b.hidden=!O;if(!O)return;
   b.style.paddingLeft=O.t<0?"14px":"";
@@ -492,7 +498,10 @@ function box(h){$("box").innerHTML=h;$("box").scrollTop=0;$("dim").classList.add
   function enter(N){
     if(able())return intro(N,false);
     start(N,false);const pr=best>1;
-    box(`<h2>에너지가 모자라요</h2><img class="hero" alt="" src="${A}energy.webp"><p>한 단계에 ${EN.use}이 필요해요<br><b id="until" style="font-weight:400;color:#1d4a7a">${until()}</b></p><div class="row"><button class="big${pr?" g":""}" id="hm">나가기</button>${pr?'<button class="big" id="pr">랜덤 연습</button>':""}</div>${pr?'<p class="note">연습은 에너지가 안 들고 일당도 없어요</p>':""}`);
+    /* 오늘 무료 에너지를 안 받았으면 연습 대신 받기 */
+    const fr=gratis();
+    box(`<h2>에너지가 모자라요</h2><img class="hero" alt="" src="${A}energy.webp"><p>한 단계에 ${EN.use}이 필요해요<br><b id="until" style="font-weight:400;color:#1d4a7a">${until()}</b></p><div class="row"><button class="big${fr||pr?" g":""}" id="hm">나가기</button>${fr?`<button class="big" id="fre">무료 ${EN.free} 받기</button>`:pr?'<button class="big" id="pr">랜덤 연습</button>':""}</div>${pr&&!fr?'<p class="note">연습은 에너지가 안 들고 일당도 없어요</p>':""}`);
+    on("fre",()=>{take();enter(N)});
     on("hm",o.onClose);on("pr",practice);
   }
   function practice(){
@@ -563,9 +572,10 @@ function box(h){$("box").innerHTML=h;$("box").scrollTop=0;$("dim").classList.add
     on("go",()=>enter(N));on("pr",practice);on("hm",o.onClose);
   }
   $("box").addEventListener("click",e=>{if(e.target.closest("button"))sfx()});
-  const enTap=e=>{e.stopPropagation();sfx();if($("tip").hidden){tipT=performance.now()+8000;enTip()}else $("tip").hidden=true};
+  const enTap=e=>{e.stopPropagation();sfx();if($("tip").hidden){tipT=performance.now()+8000;got=false;enTip()}else $("tip").hidden=true};
   $("en").onclick=enTap;
-  app.addEventListener("click",e=>{if(!e.composedPath().some(x=>x&&(x.id==="en"||x.id==="een")))$("tip").hidden=true},true);
+  $("tip").onclick=e=>{if(e.target.closest("#fr")){take();tipT=performance.now()+2500;enTip()}};
+  app.addEventListener("click",e=>{if(!e.composedPath().some(x=>x&&(x.id==="en"||x.id==="een"||x.id==="tip")))$("tip").hidden=true},true);
   $("x").onclick=()=>{
     sfx();
     if(shown()||S.end||!S.moved){if(S.prac&&!shown())return home();return o.onClose()}

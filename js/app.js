@@ -26628,9 +26628,9 @@ Error generating stack: ` +
                             r.jsx(ld, { count: Fg }),
                           ],
                         }),
-                        /* 알바 (2026-12-28): 랭킹이 있던 자리. 랭킹은 ☰ 메뉴 안으로. 한 판을 할 에너지가 있으면 통발처럼 빨간 점만 (숫자 없음) */
+                        /* 알바 (2026-12-28): 랭킹이 있던 자리. 랭킹은 ☰ 메뉴 안으로. 오늘 무료 에너지를 안 받았으면 통발처럼 빨간 점만 (숫자 없음) */
                         r.jsxs("button", {
-                          "aria-label": albaOf(e).able ? "마을알바 (할 수 있음)" : "마을알바",
+                          "aria-label": albaOf(e).free ? "마을알바 (무료 에너지 있음)" : "마을알바",
                           onClick: openAlba,
                           className: "relative flex min-h-0 items-center justify-center rounded-full",
                           style: { ...ln, width: 36, height: 36 },
@@ -26642,7 +26642,7 @@ Error generating stack: ` +
                                 "absolute left-1/2 rounded-full bg-[#0d2a50] px-1.5 font-sans text-[10px] font-bold whitespace-nowrap text-white", style: { transform: "translateX(-50%)" /* 옛 삼성 브라우저는 translate 속성을 몰라서 클래스 대신 transform */, top: 33, height: 15, lineHeight: 1, display: "flex", alignItems: "center", paddingTop: 1 } /* 글씨 세로 가운데 (줌 걸린 폰에서 어긋나던 것) */,
                               children: "알바" /* 간격을 안 벌리려고 이름표만 짧게. 안 화면 제목은 마을알바 */,
                             }),
-                            featLock(e, "alba") ? r.jsx(LockMark, { style: { right: 0, bottom: 2 } }) : albaOf(e).able &&
+                            featLock(e, "alba") ? r.jsx(LockMark, { style: { right: 0, bottom: 2 } }) : albaOf(e).free &&
                               r.jsx("span", { "aria-hidden": !0, className: "absolute rounded-full", style: { top: 1, right: 1, width: 10, height: 10, background: "#ef4444", border: "2px solid #fff", boxShadow: "0 1px 2px rgba(0,0,0,.3)" } }),
                           ],
                         }),
@@ -29569,7 +29569,7 @@ Error generating stack: ` +
   const SUPPLY_FULL = 300,
     BOSS_COIN_MAX = 9;
   /* 알바 (2026-12-28): 물고기 카드 3장 맞추기 (js/alba.js). 에너지는 최대 120, 10분에 1씩 차고 한 단계를 깨면 30 줄어듦 (값은 alba.js 의 EN).
-     저장: alba { n 다음 단계, e 에너지, t 마지막으로 찬 시각, v 열 단계마다 한 마을(0부터) }. 에너지가 없던 저장은 가득 찬 것으로 봄 */
+     저장: alba { n 다음 단계, e 에너지, t 마지막으로 찬 시각, v 열 단계마다 한 마을(0부터), f 무료 에너지 30을 받은 날 }. 에너지가 없던 저장은 가득 찬 것으로 봄 */
   /* 깬 마을 수 = 열린 마을 알바 수. 마을을 깼다 = 다음 마을이 열림. 마지막 마을은 그 마을 레벨 +5 (2026-12-28 사용자가 정함) */
   function albaVil(v) {
     let top = openTopZone(v);
@@ -29578,7 +29578,7 @@ Error generating stack: ` +
   function albaOf(v) {
     let a = v?.alba,
       x = window.FAlba?.energy(a) ?? { e: 0, t: 0 };
-    return { n: Math.max(1, a?.n ?? 1), e: x.e, t: x.t, v: a?.v, able: !!window.FAlba && x.e >= window.FAlba.EN.use };
+    return { n: Math.max(1, a?.n ?? 1), e: x.e, t: x.t, v: a?.v, able: !!window.FAlba && x.e >= window.FAlba.EN.use, free: !!window.FAlba && (a?.f ?? "") < ms() };
   }
   function AlbaScreen({ s: e, update, onClose }) {
     let box = H.useRef(null),
@@ -29599,13 +29599,25 @@ Error generating stack: ` +
         pieceImg: Ot.piece,
         onWin: (N, tip = 0, road = []) => {
           let x = window.FAlba.energy(en);
-          en = { n: N + 1, e: x.e - window.FAlba.EN.use, t: x.t, v: road };
+          en = { ...en, n: N + 1, e: x.e - window.FAlba.EN.use, t: x.t, v: road };
           fn.current.update((v) => {
             let b = albaOf(v);
             if (!b.able || b.n !== N) return v;
-            v.alba = { n: N + 1, e: b.e - window.FAlba.EN.use, t: b.t, v: road };
+            v.alba = { ...v.alba, n: N + 1, e: b.e - window.FAlba.EN.use, t: b.t, v: road };
             v.coins += window.FAlba.wage(N) + tip;
             v.pieces = (v.pieces ?? 0) + window.FAlba.gift(N);
+            return v;
+          });
+        },
+        /* 무료 에너지: 하루 한 번(밤 12시 기준) +30, 120을 넘겨서도 받음 (2026-12-28 사용자가 정함) */
+        free: () => (en?.f ?? "") < ms(),
+        onFree: () => {
+          let x = window.FAlba.energy(en);
+          en = { ...en, n: en?.n ?? a.n, e: x.e + window.FAlba.EN.free, t: x.t, f: ms() };
+          fn.current.update((v) => {
+            let b = albaOf(v);
+            if (!b.free) return v;
+            v.alba = { ...v.alba, n: b.n, e: b.e + window.FAlba.EN.free, t: b.t, f: ms() };
             return v;
           });
         },
