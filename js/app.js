@@ -25413,14 +25413,14 @@ Error generating stack: ` +
           Z.dex.push(v.id);
           if (!(Z.dexNew ?? []).includes(v.id)) Z.dexNew = [...(Z.dexNew ?? []), v.id];
         }
-        /* 콤보는 Perfect 연속일 때만 쌓이고, Good 이면 끊김. 자동 보조 계정(autoAssist)은 콤보를 세지 않음(랭킹). 스토리 콤보만 셈 */
+        /* 콤보는 Perfect 연속일 때만 쌓이고, Good 이면 끊김. AI 계정(autoAssist)도 똑같이 셈 (2026-12-28) */
         let curWk = currentRankWeek();
         if (Z.weeklyRankWeek !== curWk) {
           let firstMig = Z.weeklyRankWeek == null;
           ((Z.weeklyRankWeek = curWk), (Z.weeklyBossScore = firstMig ? (Z.bossScore ?? 0) : 0), (Z.weeklyCombo = firstMig ? (Z.bestCombo ?? 0) : 0));
         }
-        if (K && !autoAssist()) ((Z.combo += 1), storyComboTick(Z), (Z.bestCombo = Math.max(Z.bestCombo, Z.combo)), (Z.weeklyCombo = Math.max(Z.weeklyCombo ?? 0, Z.combo)));
-        else (K && storyComboTick(Z), (Z.combo = 0));
+        if (K) ((Z.combo += 1), storyComboTick(Z), (Z.bestCombo = Math.max(Z.bestCombo, Z.combo)), (Z.weeklyCombo = Math.max(Z.weeklyCombo ?? 0, Z.combo)));
+        else Z.combo = 0;
         /* 콤보 보너스: 5연속마다 코인 (Lv.10부터 연속 수 × 5·최대 100, 그 전엔 × 10·최대 300) */
         if (K && Z.combo % 5 === 0) Z.coins += comboCoin(Z, Z.combo);
         if (v.grade === "신화" && autoAssist()) {
@@ -25590,13 +25590,13 @@ Error generating stack: ` +
           storyStreakTick(B, perf);
           if (((B.coins += O), !B.junkDex.includes(M.id))) B.junkDex.push(M.id);
           if (
-            /* 잡동사니도 Perfect 일 때만 콤보 (자동 보조 계정은 세지 않음) */
-            ((perf && !autoAssist()
+            /* 잡동사니도 Perfect 일 때만 콤보 */
+            ((perf
               ? ((B.combo += 1),
                 storyComboTick(B),
                 (B.bestCombo = Math.max(B.bestCombo, B.combo)),
                 B.combo % 5 === 0 && (B.coins += comboCoin(B, B.combo)))
-              : (perf && storyComboTick(B), (B.combo = 0))),
+              : (B.combo = 0)),
             (B.quest.catches += 1),
             M.id === "junk_chest")
           )

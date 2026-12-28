@@ -51,10 +51,6 @@ as $$
       coalesce((s.data->>'weeklyBossAt')::bigint, 9000000000000000) as boss_at,
       case when (s.data->>'weeklyRankWeek')::int = floor((extract(epoch from now()) + 259200) / 604800)::int
         then coalesce((s.data->>'weeklyCombo')::int, 0) else 0 end as best_combo,
-      -- 이번 주 낚시 수 (주간 미션 wq.c, wq.wk 가 이번 주일 때만): 낚시하는김대리 주간 콤보 계산용
-      case when jsonb_typeof(s.data->'wq') = 'object'
-            and (s.data->'wq'->>'wk')::int = floor((extract(epoch from now()) + 259200) / 604800)::int
-        then coalesce((s.data->'wq'->>'c')::int, 0) else 0 end as week_catches,
       -- 주간 대어 대회 (2026-12-21): 이번 주 대상 물고기 최대 cm (weeklyBig.wk 가 이번 주일 때만), 같은 cm면 먼저 잡은 사람이 앞
       case when jsonb_typeof(s.data->'weeklyBig') = 'object'
             and (s.data->'weeklyBig'->>'wk')::int = floor((extract(epoch from now()) + 259200) / 604800)::int
@@ -100,66 +96,6 @@ as $$
         ) <= r.catches * 3000.0 + 5000
       )
   ),
-  -- AI 계정(AUTO_IDS 7명) 콤보: 실제 값을 쓰되 3위보다 위로는 못 올라간다.
-  --   상한 = 사람(AI 제외) 중 2위 콤보 - 1 (사람이 2명 미만이면 10)
-  --   실제 콤보 높은 AI부터 상한 -0 / -2 / -4, 그리고 AI끼리는 앞 AI보다 최소 1 낮게(같은 숫자 금지)
-  ai as (
-    select r2.id, r2.best_combo as a,
-      (row_number() over (order by r2.best_combo desc, r2.id) - 1)::int as k
-    from r2
-    where r2.id in ('118e3cdd-9fda-4b45-8b70-708503b3564c'::uuid, '1c08629b-b8ab-44ff-8264-75f8840fe2dd'::uuid, 'e86440a3-ee59-4106-9983-3c3dd08f9c87'::uuid, 'b9db4655-4240-4093-a4c9-ff7e50f4dd0c'::uuid, '0d7ff288-9a86-4907-9b04-e86db43a8bf2'::uuid, '61082f36-65ec-457b-bfca-fac54e3844e8'::uuid, 'f9d9bc25-c719-4316-8a86-52ef5135126f'::uuid)
-  ),
-  ai_cap as (
-    select coalesce((
-      select x.best_combo - 1 from r2 x
-      where x.id not in ('118e3cdd-9fda-4b45-8b70-708503b3564c'::uuid, '1c08629b-b8ab-44ff-8264-75f8840fe2dd'::uuid, 'e86440a3-ee59-4106-9983-3c3dd08f9c87'::uuid, 'b9db4655-4240-4093-a4c9-ff7e50f4dd0c'::uuid, '0d7ff288-9a86-4907-9b04-e86db43a8bf2'::uuid, '61082f36-65ec-457b-bfca-fac54e3844e8'::uuid, 'f9d9bc25-c719-4316-8a86-52ef5135126f'::uuid)
-        and x.best_combo > 0
-      order by x.best_combo desc
-      offset 1 limit 1
-    ), 10) as cap
-  ),
-  aiv as (
-    select a1.id, greatest(0, min(least(a2.a, c.cap - 2 * a2.k) - (a1.k - a2.k)))::int as v
-    from ai a1
-    join ai a2 on a2.k <= a1.k
-    cross join ai_cap c
-    group by a1.id
-  ),
-  -- 주간 콤보 랭킹용: AI 순번(0~6, 낚시하는김대리·한명회·f9d9bc25 는 항상 맨 뒤 4~6)과 사람 상위 3명 점수·요일(0=월 9시~ … 6=일 9시~)·12시간 칸
-  ai_bk as (
-    select r2.id, (row_number() over (order by (r2.id in ('0d7ff288-9a86-4907-9b04-e86db43a8bf2'::uuid, '61082f36-65ec-457b-bfca-fac54e3844e8'::uuid, 'f9d9bc25-c719-4316-8a86-52ef5135126f'::uuid)), r2.id) - 1)::int as k
-    from r2
-    where r2.id in ('118e3cdd-9fda-4b45-8b70-708503b3564c'::uuid, '1c08629b-b8ab-44ff-8264-75f8840fe2dd'::uuid, 'e86440a3-ee59-4106-9983-3c3dd08f9c87'::uuid, 'b9db4655-4240-4093-a4c9-ff7e50f4dd0c'::uuid, '0d7ff288-9a86-4907-9b04-e86db43a8bf2'::uuid, '61082f36-65ec-457b-bfca-fac54e3844e8'::uuid, 'f9d9bc25-c719-4316-8a86-52ef5135126f'::uuid)
-  ),
-  hs as (
-    select
-      count(*)::int as n,
-      coalesce(max(case when q.o = 1 then q.boss_score end), 0) as h1,
-      coalesce(max(case when q.o = 2 then q.boss_score end), 0) as h2,
-      coalesce(max(case when q.o = 3 then q.boss_score end), 0) as h3,
-      floor(((extract(epoch from now()) + 259200)::bigint % 604800) / 86400)::int as day,
-      floor(extract(epoch from now()) / 43200)::int as slot
-    from (
-      select x.boss_score, row_number() over (order by x.boss_score desc, x.boss_at) as o
-      from r2 x
-      where x.id not in ('118e3cdd-9fda-4b45-8b70-708503b3564c'::uuid, '1c08629b-b8ab-44ff-8264-75f8840fe2dd'::uuid, 'e86440a3-ee59-4106-9983-3c3dd08f9c87'::uuid, 'b9db4655-4240-4093-a4c9-ff7e50f4dd0c'::uuid, '0d7ff288-9a86-4907-9b04-e86db43a8bf2'::uuid, '61082f36-65ec-457b-bfca-fac54e3844e8'::uuid, 'f9d9bc25-c719-4316-8a86-52ef5135126f'::uuid)
-        and x.boss_score > 0
-    ) q
-  ),
-  -- 주간 콤보 랭킹용: 사람 상위 3명 콤보 (규칙은 보스 점수와 같음)
-  hc as (
-    select
-      count(*)::int as n,
-      coalesce(max(case when q.o = 1 then q.best_combo end), 0) as h1,
-      coalesce(max(case when q.o = 2 then q.best_combo end), 0) as h2,
-      coalesce(max(case when q.o = 3 then q.best_combo end), 0) as h3
-    from (
-      select x.best_combo, row_number() over (order by x.best_combo desc, x.id) as o
-      from r2 x
-      where x.id not in ('118e3cdd-9fda-4b45-8b70-708503b3564c'::uuid, '1c08629b-b8ab-44ff-8264-75f8840fe2dd'::uuid, 'e86440a3-ee59-4106-9983-3c3dd08f9c87'::uuid, 'b9db4655-4240-4093-a4c9-ff7e50f4dd0c'::uuid, '0d7ff288-9a86-4907-9b04-e86db43a8bf2'::uuid, '61082f36-65ec-457b-bfca-fac54e3844e8'::uuid, 'f9d9bc25-c719-4316-8a86-52ef5135126f'::uuid)
-        and x.best_combo > 0
-    ) q
-  ),
   r3 as (
     select
       r2.id,
@@ -172,20 +108,8 @@ as $$
       r2.catches,
       -- 주간 보스 점수: AI 7명도 사람과 똑같이 실제로 잡은 점수로 참여 (2026-12-27. 전에는 시간 따라 오르는 점수 50/42/34/26, 김대리 최대 18)
       r2.boss_score,
-      -- AI 7명 주간 콤보: 4명은 돌아가며 순위가 바뀌고, 낚시하는김대리·한명회·f9d9bc25 는 늘 그 아래(이 순서로 1씩 낮게) (사람 3명 미만이면 예전 규칙 aiv — 사람 2위보다 아래)
-      case when ai_bk.k is not null then
-        case when hc.n < 3 then coalesce(aiv.v, r2.best_combo)
-        when r2.id = 'f9d9bc25-c719-4316-8a86-52ef5135126f'::uuid then least(r2.week_catches, greatest(0, hc.h3 - case when hs.day = 6 then 7 else 5 end)) when r2.id = '61082f36-65ec-457b-bfca-fac54e3844e8'::uuid then least(r2.week_catches, greatest(0, hc.h3 - case when hs.day = 6 then 6 else 4 end))
-        when r2.id = '0d7ff288-9a86-4907-9b04-e86db43a8bf2'::uuid then least(r2.week_catches, greatest(0, hc.h3 - case when hs.day = 6 then 5 else 3 end)) /* 이번 주 낚시 수보다 클 수 없음 */
-        when hs.day = 6 then greatest(0, hc.h3 - 1 - ai_bk.k)
-        when hs.day <= 2 and ai_bk.k = ((hs.slot + 1) % 4) and (hs.slot + 2) % 4 = 0 then hc.h1 + 1
-        else greatest(0, case (hs.slot + ai_bk.k + 2) % 4
-          when 0 then hc.h2 + 1
-          when 1 then hc.h3 + 1
-          when 2 then hc.h3 - 1
-          else hc.h3 - 2 end)
-        end
-      else r2.best_combo end as best_combo,
+      -- 주간 콤보: AI 계정도 사람과 똑같이 실제 기록으로 참여 (2026-12-28. 전에는 사람 기록에 맞춰 조정)
+      r2.best_combo,
       r2.dex,
       -- 주간 대어: AI 7명도 사람과 똑같이 실제 기록으로 참여 (2026-12-21)
       r2.big_cm,
@@ -193,10 +117,6 @@ as $$
       r2.boss_at,
       r2.look
     from r2
-    left join aiv on aiv.id = r2.id
-    left join ai_bk on ai_bk.id = r2.id
-    cross join hs
-    cross join hc
   ),
   ranked as (
     select r.*,
