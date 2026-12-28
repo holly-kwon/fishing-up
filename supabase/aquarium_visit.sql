@@ -96,13 +96,14 @@ as $$
 declare
   me uuid := auth.uid();
   today_kst text := to_char(now() at time zone 'Asia/Seoul', 'YYYY-MM-DD');
-  -- AUTO_IDS (app.js) · ranking.sql 과 같은 5명. AI 계정이 늘면 여기도 추가
+  -- AUTO_IDS (app.js) · ranking.sql 과 같은 6명. AI 계정이 늘면 여기도 추가
   ai uuid[] := array[
     '118e3cdd-9fda-4b45-8b70-708503b3564c',
     '1c08629b-b8ab-44ff-8264-75f8840fe2dd',
     'e86440a3-ee59-4106-9983-3c3dd08f9c87',
     'b9db4655-4240-4093-a4c9-ff7e50f4dd0c',
-    '0d7ff288-9a86-4907-9b04-e86db43a8bf2'
+    '0d7ff288-9a86-4907-9b04-e86db43a8bf2',
+    '61082f36-65ec-457b-bfca-fac54e3844e8'
   ]::uuid[];
   picks jsonb;
   favs jsonb;
