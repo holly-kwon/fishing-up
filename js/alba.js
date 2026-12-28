@@ -221,7 +221,7 @@ header #x{position:relative;width:32px;flex:none;padding:0;justify-content:cente
 #en{margin-left:auto;position:relative}#en:after{content:"";position:absolute;left:0;top:-8px;right:0;bottom:-8px}
 #tip{position:absolute;z-index:12;top:calc(var(--st) + 48px);left:0;padding:9px 13px 8px;border-radius:14px;white-space:nowrap;text-align:left;background:#f8f0df;border:2px solid #e8b04a;box-shadow:0 8px 20px rgba(10,20,50,.4);color:#64748b;font-size:13px;line-height:1.3}
 #tip:before{content:"";position:absolute;top:-8px;left:var(--ax);width:12px;height:12px;margin-left:-6px;background:#f8f0df;border:2px solid #e8b04a;border-right:0;border-bottom:0;transform:rotate(45deg)}
-#tip button{display:block;width:100%;height:32px;margin-top:8px;padding:1px 14px 0;border-radius:16px;background:#0ea5e9;color:#fff;font-size:14px;line-height:1;white-space:nowrap}
+#tip.sm{padding:4px;border-radius:17px}#tip button{position:relative;display:block;height:26px;padding:1px 11px 0;border-radius:13px;background:#0ea5e9;color:#fff;font-size:13px;line-height:1;white-space:nowrap}#tip button:after{content:"";position:absolute;left:-8px;top:-6px;right:-8px;bottom:-10px}
 .dot{position:absolute;top:-2px;right:-1px;width:10px;height:10px;border-radius:5px;background:#ef4444;border:1.5px solid #fff;box-sizing:border-box}
 #tip b{display:block;font-weight:400;font-size:14px;color:#2a3c5e;margin-bottom:2px}
 #en img,.wage .bolt,.big .bolt{width:auto;height:19px}#en img{height:16px}.big .bolt{height:16px;vertical-align:-3px;margin:0 2px}.pill.coin{padding:1px 11px 0 7px}.coin img{width:17px;height:17px;object-fit:contain}
@@ -362,7 +362,7 @@ function mount(host,o){
   }
   function build(){
     app.classList.remove("lobby");$("tip").hidden=true;
-    app.style.backgroundImage=`url(${o.bg(vil(S.N)+1)})`;close();
+    app.style.backgroundImage=`url(${o.bg(vil(S.N)+1)})`;close();$("box").innerHTML="";
     el.forEach(e=>e.remove());
     el=S.C.map(c=>{const b=document.createElement("button");b.className="c";b.innerHTML="<i></i>";b.onclick=()=>tap(c.id);play.append(b);return b});
     draw(true);
@@ -412,12 +412,13 @@ const BOLT=`<img class="bolt" alt="에너지" src="${A}energy.webp">`,able=()=>o
 const until=()=>{const x=o.energy(),m=Math.max(1,Math.ceil((x.at+(EN.use-x.e-1)*STEP-Date.now())/6e4)),h=Math.floor(m/60);return`${h?h+"시간 ":""}${m%60?m%60+"분 ":""}뒤에 할 수 있어요`};
 /* 에너지를 누르면 언제 어떻게 차는지 말풍선으로 */
 let tipT=0,tipH="",got=false;
-const gratis=()=>!!o.free&&!app.classList.contains("lobby")&&o.free();/* free()는 카드 누르기 함수라 다른 이름으로. 의뢰창에서는 안 나오고 게임에 들어가야 받음 */
+const gratis=()=>!!o.free&&o.free();/* free()는 카드 누르기 함수라 다른 이름으로. */
 function take(){if(!gratis())return;o.onFree();sfx("hit");got=true;enBar()}
 const hm=ms=>{const t=Math.max(1,Math.ceil(ms/1000)),h=Math.floor(t/3600),m=Math.floor(t/60)%60,c=t%60;return h?`${h}시간${m?` ${m}분`:""}`:m?`${m}분${c?` ${c}초`:""}`:`${c}초`};
 function enTip(){
   const x=o.energy(),n=Date.now(),t=$("tip"),a=app.getBoundingClientRect(),b=$(app.classList.contains("lobby")?"een":"en").getBoundingClientRect(),z=a.width/app.clientWidth||1;
-  const h=`<b>${got?`에너지 ${EN.free}을 받았어요`:`${EN.min}분에 1씩 차요`}</b>${x.at?`가득 차기까지 ${hm(x.at-n+(EN.max-x.e-1)*STEP)}`:"지금 가득 찼어요"}${gratis()?`<button id="fr">무료 ${EN.free} 받기</button>`:""}`;
+  /* 받을 무료 에너지가 있으면 작은 버튼 하나만, 없으면 차는 시간 설명 */
+  const fr=gratis(),h=fr?`<button id="fr">무료 ${EN.free} 받기</button>`:got?`<b style="margin:0">에너지 ${EN.free}을 받았어요</b>`:`<b>${EN.min}분에 1씩 차요</b>${x.at?`가득 차기까지 ${hm(x.at-n+(EN.max-x.e-1)*STEP)}`:"지금 가득 찼어요"}`;t.classList.toggle("sm",fr);
   if(h!==tipH)t.innerHTML=tipH=h;/* 누르는 중에 버튼이 바뀌지 않게 달라졌을 때만 */t.hidden=false;
   /* 에너지 칸 바로 아래 가운데. 화면 밖으로는 안 나가게 */
   const c=(b.left+b.width/2-a.left)/z,w=t.offsetWidth,l=Math.max(10,Math.min(app.clientWidth-10-w,c-w/2));
@@ -444,7 +445,7 @@ function clock(){
 /* 창이 떠 있거나 화면을 벗어나면 시간이 멈춤 */
   let last=performance.now();
   const iv=setInterval(()=>{
-    if(++nt%10===0){enBar();const u=$("until");if(u){if(able())enter(best);else u.textContent=until()}}
+    if(++nt%10===0){enBar();const u=shown()&&$("until");/* 닫힌 창은 내용이 남아 있어도 보지 않음: 안 그러면 1초마다 판이 새로 시작됨 */if(u){if(able())enter(best);else u.textContent=until()}}
     const t=performance.now(),dt=Math.min(400,t-last);last=t;
     if(!S||!S.o.sec||S.end===1||S.end>=3||(S.end===2&&!picking)||document.hidden||shown())return;
     S.ms=Math.max(0,S.ms-dt);clock();
