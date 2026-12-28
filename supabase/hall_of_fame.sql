@@ -57,7 +57,7 @@ begin
   select g.* into c
   from public.get_ranking(kind_in) g
   where (not g.is_me or coalesce(g.is_admin, false))
-    and (kind_in <> 'combo' or g.id not in ('118e3cdd-9fda-4b45-8b70-708503b3564c'::uuid, '1c08629b-b8ab-44ff-8264-75f8840fe2dd'::uuid, 'e86440a3-ee59-4106-9983-3c3dd08f9c87'::uuid, 'b9db4655-4240-4093-a4c9-ff7e50f4dd0c'::uuid, '0d7ff288-9a86-4907-9b04-e86db43a8bf2'::uuid, '61082f36-65ec-457b-bfca-fac54e3844e8'::uuid))
+    and (kind_in <> 'combo' or g.id not in ('118e3cdd-9fda-4b45-8b70-708503b3564c'::uuid, '1c08629b-b8ab-44ff-8264-75f8840fe2dd'::uuid, 'e86440a3-ee59-4106-9983-3c3dd08f9c87'::uuid, 'b9db4655-4240-4093-a4c9-ff7e50f4dd0c'::uuid, '0d7ff288-9a86-4907-9b04-e86db43a8bf2'::uuid, '61082f36-65ec-457b-bfca-fac54e3844e8'::uuid, 'f9d9bc25-c719-4316-8a86-52ef5135126f'::uuid))
   order by g.rank
   limit 1;
 
