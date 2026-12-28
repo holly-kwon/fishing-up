@@ -28987,6 +28987,7 @@ Error generating stack: ` +
           l !== "design" &&
           l !== "coordi" &&
           l !== "aquarium" &&
+          l !== "alba" /* 알바는 제 창을 따로 띄움 */ &&
           r.jsxs(H3, {
             title: D3(l),
             onClose: () => s(null),
@@ -29600,10 +29601,12 @@ Error generating stack: ` +
           });
         },
         onSpend: (c) => fn.current.update((v) => ((v.coins = Math.max(0, v.coins - c)), v)),
+        /* 판에서 의뢰창으로 돌아오면 홈 음악으로 */
+        onLobby: () => window.FSound?.bgm(e.zone),
         onClose: () => fn.current.onClose(),
       });
     }, []);
-    return r.jsx("div", { className: "fixed inset-0", style: { background: "#0f2a4a", zIndex: 60 }, ref: box });
+    return r.jsx("div", { className: "fixed inset-0", style: { zIndex: 60 } /* 의뢰창 뒤로 홈 화면이 보이게 배경 없음 */, ref: box });
   }
   function supplyN(v) {
     return v?.sellDay?.d === ms() ? (v.sellDay.n ?? 0) : 0;

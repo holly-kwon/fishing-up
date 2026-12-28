@@ -234,6 +234,11 @@ header #x{position:relative;width:32px;flex:none;padding:0;justify-content:cente
 #tray i{position:absolute;top:4px;bottom:4px;border-radius:9px;background:#0002}
 .c{position:absolute;left:0;top:0;transform-origin:0 0;transition:transform .22s cubic-bezier(.3,.8,.4,1),filter .18s,opacity .18s;border-radius:18%/16%;background:#fffaf0;border:1.5px solid #7a5230;box-shadow:inset 0 -4px 0 #ecc98f,0 2px 3px #0004}
 .c i{position:absolute;left:50%;top:calc(50% - 2px);transform:translate(-50%,-50%);width:88%;height:0;padding-top:88%;background-size:1400% 100%;pointer-events:none}
+.prog{margin:0 0 9px;font-size:13px;color:#64748b}.prog div{display:flex;justify-content:space-between;margin-bottom:5px}.prog b{font-weight:400;color:#1d4a7a}.prog i{display:flex}.prog u{flex:1;height:7px;margin:0 1.5px;border-radius:4px;background:#e4d9c0}.prog u:first-child{margin-left:0}.prog u:last-child{margin-right:0}.prog u.on{background:#0ea5e9}.prog u.now{background:#ffcb45}
+/* 의뢰창: 홈 화면 위에 창만 뜸. 카드 판은 시작을 눌러야 나옴 */
+#app.lobby{background:none}#app.lobby>#shade,#app.lobby>header,#app.lobby>#clock,#app.lobby>#ord,#app.lobby>#play,#app.lobby>#tools{display:none}
+#box{position:relative}#box .ex{position:absolute;right:8px;top:8px;width:36px;height:36px;display:flex;align-items:center;justify-content:center;color:#8b7455}#box .ex svg{width:15px;height:15px}
+#box .een{position:absolute;left:12px;top:14px;height:24px;padding:1px 9px 0 6px;border-radius:12px;background:#dcebfa;color:#1d4a7a;font-size:13px;line-height:1;display:flex;align-items:center;gap:3px}#box .een .bolt{height:15px;width:auto}
 .pic{display:block;background-size:1400% 100%}
 .c.pop{animation:pop .24s}
 @keyframes pop{50%{filter:brightness(1.15);margin-top:-9px}}
@@ -333,6 +338,9 @@ function mount(host,o){
   let S,el=[],hist=[],busy=0,best=Math.max(1,o.n||1),nt=0,coin=o.coin||0,picking=false,lastP=0,dead=false,G,mt,ST_=0,SB=0;
   /* 배경·음악·물고기는 열린 마을 안에서만 차례로 바뀜 (아직 못 간 마을은 미리 안 보임) */
   const vil=N=>bun(N)%Math.max(1,Math.min(VIL.length,o.open||1));
+  /* 보이는 이름: 마을마다 1~10단계 (초보알바 5단계). 열린 마을을 다 돌고 다시 오면 초보알바2 */
+  const nth=N=>pos(N)+1,job=N=>{const k=Math.floor(bun(N)/Math.max(1,Math.min(VIL.length,o.open||1)));return VIL[vil(N)][1].replace("마을","알바")+(k?k+1:"")},name=N=>`${job(N)} ${nth(N)}단계`;
+  const bar=N=>`<div class="prog"><div><span>진행 상황</span><b>${nth(N)}/10단계 진행 중</b></div><i>${Array.from({length:10},(_,i)=>`<u class="${i<pos(N)?"on":i===pos(N)?"now":""}"></u>`).join("")}</i></div>`;
   const say=t=>{$("msg").textContent=t;$("msg").classList.add("on");clearTimeout(mt);mt=setTimeout(()=>$("msg").classList.remove("on"),1500)};
   const left=()=>S.C.filter(c=>c.at==="board"||c.at==="hold").length,close=()=>$("dim").classList.remove("on"),shown=()=>$("dim").classList.contains("on");
   function start(N,prac){
@@ -341,6 +349,7 @@ function mount(host,o){
     build();F&&F.bgm(vil(N)+1);
   }
   function build(){
+    app.classList.remove("lobby");
     app.style.backgroundImage=`url(${o.bg(vil(S.N)+1)})`;close();
     el.forEach(e=>e.remove());
     el=S.C.map(c=>{const b=document.createElement("button");b.className="c";b.innerHTML="<i></i>";b.onclick=()=>tap(c.id);play.append(b);return b});
@@ -379,7 +388,7 @@ function draw(now){
     if(now){e.offsetWidth;e.style.transition=""}
   });
   clock();orderBar();enBar();
-  $("stage").innerHTML=`${S.prac?"연습 ":""}${S.N}단계`;
+  $("stage").innerHTML=`${S.prac?"연습 · ":""}${name(S.N)}`;$("en").style.display=S.prac?"none":"";$("coin").style.marginLeft=S.prac?"auto":"";
   $("coin").innerHTML=`<img alt="코인" src="${COIN}">${num(coin)}`;
   for(const k of["undo","mix","out"]){const m=$(k).lastElementChild,f=S.use[k]>0;m.className=f?"":"pay";m.innerHTML=f?`무료 ${S.use[k]}`:`<img alt="코인" src="${COIN}">${price(S.N)}`}
   const can=k=>S.use[k]>0||coin>=price(S.N),held=hold.length;
@@ -393,13 +402,13 @@ const until=()=>{const x=o.energy(),m=Math.max(1,Math.ceil((x.at+(EN.use-x.e-1)*
 let tipT=0;
 const hm=ms=>{const t=Math.max(1,Math.ceil(ms/1000)),h=Math.floor(t/3600),m=Math.floor(t/60)%60,c=t%60;return h?`${h}시간${m?` ${m}분`:""}`:m?`${m}분${c?` ${c}초`:""}`:`${c}초`};
 function enTip(){
-  const x=o.energy(),n=Date.now(),t=$("tip"),a=app.getBoundingClientRect(),b=$("en").getBoundingClientRect(),z=a.width/app.clientWidth||1;
+  const x=o.energy(),n=Date.now(),t=$("tip"),a=app.getBoundingClientRect(),b=($("een")||$("en")).getBoundingClientRect(),z=a.width/app.clientWidth||1;
   t.innerHTML=`<b>${EN.min}분에 1씩 차요</b>${x.at?`가득 차기까지 ${hm(x.at-n+(EN.max-x.e-1)*STEP)}`:"지금 가득 찼어요"}`;t.hidden=false;
   /* 에너지 칸 바로 아래 가운데. 화면 밖으로는 안 나가게 */
   const c=(b.left+b.width/2-a.left)/z,w=t.offsetWidth,l=Math.max(10,Math.min(app.clientWidth-10-w,c-w/2));
-  t.style.left=l+"px";t.style.setProperty("--ax",c-l-2+"px");
+  t.style.left=l+"px";t.style.top=(b.bottom-a.top)/z+9+"px";t.style.setProperty("--ax",c-l-2+"px");
 }
-function enBar(){if(!$("tip").hidden){if(performance.now()>tipT)$("tip").hidden=true;else enTip()}$("en").innerHTML=`${BOLT}${o.energy().e}/${EN.max}`}
+function enBar(){if(!$("tip").hidden){if(performance.now()>tipT)$("tip").hidden=true;else enTip()}const L=$("een");if(L)L.innerHTML=`${BOLT}${o.energy().e}/${EN.max}`;$("en").innerHTML=`${BOLT}${o.energy().e}${app.clientWidth<=375?"":"/"+EN.max}`}
 function orderBar(){
   const O=S.ord,b=$("ord");b.hidden=!O;if(!O)return;
   b.style.paddingLeft=O.t<0?"14px":"";
@@ -420,7 +429,7 @@ function clock(){
 /* 창이 떠 있거나 화면을 벗어나면 시간이 멈춤 */
   let last=performance.now();
   const iv=setInterval(()=>{
-    if(++nt%10===0&&S){enBar();const u=$("until");if(u){if(able())home();else u.textContent=until()}}
+    if(++nt%10===0){enBar();const u=$("until");if(u){if(able())enter(best);else u.textContent=until()}}
     const t=performance.now(),dt=Math.min(400,t-last);last=t;
     if(!S||!S.o.sec||S.end===1||S.end>=3||(S.end===2&&!picking)||document.hidden||shown())return;
     S.ms=Math.max(0,S.ms-dt);clock();
@@ -443,7 +452,7 @@ function tap(id){
     draw();sfx();
     const ev=clear(S,same),win=S.end===1;
     setTimeout(()=>run===busy&&same.forEach(i=>el[i].classList.add("pop")),120);
-    setTimeout(()=>{if(run!==busy)return;sfx("hit");draw();jump(ev.pop);if(ev.serve)say("손님이 좋아해요!");if(win)setTimeout(()=>run===busy&&won(),380)},230);
+    setTimeout(()=>{if(run!==busy)return;sfx("hit");draw();jump(ev.pop);if(ev.serve)say(S.prac?"주문 성공!":`주문 성공! 팁 +${num(tipOf(S.N,1))}`);if(win)setTimeout(()=>run===busy&&won(),380)},230);
   }else{
     sfx();
     if(S.end===2)setTimeout(()=>run===busy&&lost(),380);
@@ -470,6 +479,13 @@ function box(h){$("box").innerHTML=h;$("box").scrollTop=0;$("dim").classList.add
     const b=bun(S.N),n=pos(S.N)===0&&NEW[b];if(!n||seen.has(b))return;seen.add(b);
     box(`<img class="new" alt="" src="${A}${n[0]}.webp"><h2>${n[1]}</h2><p>${n[2]}</p><button class="big" id="go">알겠어요</button>`);on("go",close);
   }
+  /* 진짜 판으로 들어가기. 에너지가 모자라면 알바 화면에서 알려 줌 */
+  function enter(N){
+    if(able())return intro(N,false);
+    start(N,false);const pr=best>1;
+    box(`<h2>에너지가 모자라요</h2><img class="hero" alt="" src="${A}energy.webp"><p>한 단계에 ${EN.use}이 필요해요<br><b id="until" style="font-weight:400;color:#1d4a7a">${until()}</b></p><div class="row"><button class="big${pr?" g":""}" id="hm">나가기</button>${pr?'<button class="big" id="pr">랜덤 연습</button>':""}</div>${pr?'<p class="note">연습은 에너지가 안 들고 일당도 없어요</p>':""}`);
+    on("hm",o.onClose);on("pr",practice);
+  }
   function practice(){
     let N=1+rnd(best-1);if(best>2&&N===lastP)N=1+N%(best-1);
     lastP=N;intro(N,true);
@@ -477,14 +493,14 @@ function box(h){$("box").innerHTML=h;$("box").scrollTop=0;$("dim").classList.add
   function won(){
     sfx("win");const N=S.N;
     if(S.prac){
-      box(`${pic(vil(N),N%S.o.k)}<h2>연습 성공!</h2><p>${N}단계를 깼어요</p><div class="row"><button class="big g" id="hm">처음으로</button><button class="big" id="nx">한 판 더</button></div>`);
+      box(`${pic(vil(N),N%S.o.k)}<h2>연습 성공!</h2><p>${name(N)}를 깼어요</p><div class="row"><button class="big g" id="hm">처음으로</button><button class="big" id="nx">한 판 더</button></div>`);
       on("nx",practice);on("hm",home);return;
     }
     const tip=S.ord?tipOf(N,S.ord.done):0;
     if(!S.paid){S.paid=true;best=N+1;coin+=wage(N)+tip;o.onWin(N,tip);draw()}
-    const g=gift(N),nv=vil(N+1)!==vil(N)?`<p>다음 단계부터 ${VIL[vil(N+1)][1]} 알바예요</p>`:"";
-    box(`${pic(vil(N),N%S.o.k)}<h2>${N}단계 성공!</h2><div class="${g?"two":""}"><div class="wage"><img alt="" src="${A}pay.webp">일당 +${num(wage(N))}</div>${g?`<div class="wage b"><img alt="" src="${PIECE}">조각 +1</div>`:""}</div>${tip?`<div class="wage b">손님 주문 ${S.ord.done}번 · 팁 +${num(tip)}</div>`:""}${nv}<button class="big" id="nx">${able()?`다음 단계 ${BOLT}${EN.use}`:"확인"}</button>`);
-    on("nx",()=>able()?intro(N+1,false):home());
+    const g=gift(N),nv=vil(N+1)!==vil(N)?`<p>다음은 ${job(N+1)}예요</p>`:"";
+    box(`${pic(vil(N),N%S.o.k)}<h2>${name(N)} 성공!</h2><div class="${g?"two":""}"><div class="wage"><img alt="" src="${A}pay.webp">일당 +${num(wage(N))}</div>${g?`<div class="wage b"><img alt="" src="${PIECE}">조각 +1</div>`:""}</div>${tip?`<div class="wage b">손님 주문 ${S.ord.done}번 · 팁 +${num(tip)}</div>`:""}${nv}<button class="big" id="nx">다음 단계 ${BOLT}${EN.use}</button>`);
+    on("nx",()=>enter(N+1));
   }
   function lost(){
     sfx("bad");
@@ -524,19 +540,23 @@ function box(h){$("box").innerHTML=h;$("box").scrollTop=0;$("dim").classList.add
     S.C.forEach(c=>{if(c.at==="board"){c.sn=0;if(c.b>0)c.b=BOMB}});hist=[];
     picking=false;sfx("mix");draw();
   };
-  /* 알바 첫 화면 */
+  /* 의뢰창 (홈 화면 위) */
+  $("dim").addEventListener("click",e=>{if(e.target===$("dim")&&app.classList.contains("lobby"))o.onClose()});
   function home(){
-    const N=best,sp=pos(N)===9,can=able();
-    start(N,false);
-    const job=`<div class="job"><img alt="" src="${A}job.webp"><div><b>${N}단계 · 물고기 분류하기</b><span>${sp?`타임어택! ${mmss(S.ms)} 안에 끝내기`:"같은 물고기 세 마리씩 담기"}</span></div></div>`;
-    const pr=best>1?`<button class="big${can?" g":""}" id="pr">랜덤 연습</button>`:"";
-    box(can?`<h2>마을알바</h2><p>${VIL[vil(N)][1]} 어판장에서 일손을 구해요</p>${job}<div class="two"><div class="wage b">${BOLT}${EN.use} 사용</div><div class="wage"><img alt="" src="${A}pay.webp">일당 ${num(wage(N))}</div></div>${gift(N)?`<div class="wage b"><img alt="" src="${PIECE}">성공하면 교환조각 +1</div>`:""}<div class="row">${pr}<button class="big" id="go">${N}단계 시작</button></div>`
-      :`<h2>에너지가 모자라요</h2><img class="hero" alt="" src="${A}energy.webp"><p>한 단계에 ${EN.use}이 필요해요<br><b id="until" style="font-weight:400;color:#1d4a7a">${until()}</b></p><div class="row"><button class="big g" id="hm">나가기</button>${pr}</div>${best>1?'<p class="note">연습은 에너지가 안 들고 일당도 없어요</p>':""}`);
-    on("go",()=>{close();teach()});on("pr",practice);on("hm",o.onClose);
+    const N=best,sp=pos(N)===9;
+    if(S){busy++;S=null;picking=false;o.onLobby?.()}
+    app.classList.add("lobby");app.style.backgroundImage="none";
+    const top=`<button class="een" id="een" aria-label="에너지 설명"></button><button class="ex" id="ex" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button>`;
+    const jobBox=`<div class="job"><img alt="" src="${A}job.webp"><div><b>${nth(N)}단계 · 물고기 분류하기</b><span>${sp?`타임어택! ${mmss(spec(N).sec*1000)} 안에 끝내기`:"같은 물고기 세 마리씩 담기"}</span></div></div>`;
+    const pr=best>1?`<button class="big g" id="pr">랜덤 연습</button>`:"";
+    box(top+`<h2>마을알바</h2><p>${VIL[vil(N)][1]} 어판장에서 일손을 구해요</p>${jobBox}${bar(N)}<div class="two"><div class="wage b">${BOLT}${EN.use} 사용</div><div class="wage"><img alt="" src="${A}pay.webp">일당 ${num(wage(N))}</div></div>${gift(N)?`<div class="wage b"><img alt="" src="${PIECE}">성공하면 교환조각 +1</div>`:""}<div class="row">${pr}<button class="big" id="go">${nth(N)}단계 시작</button></div>`);
+    enBar();on("een",enTap);on("ex",o.onClose);
+    on("go",()=>enter(N));on("pr",practice);on("hm",o.onClose);
   }
   $("box").addEventListener("click",e=>{if(e.target.closest("button"))sfx()});
-  $("en").onclick=e=>{e.stopPropagation();sfx();if($("tip").hidden){tipT=performance.now()+8000;enTip()}else $("tip").hidden=true};
-  app.addEventListener("click",e=>{if(!e.composedPath().includes($("en")))$("tip").hidden=true},true);
+  const enTap=e=>{e.stopPropagation();sfx();if($("tip").hidden){tipT=performance.now()+8000;enTip()}else $("tip").hidden=true};
+  $("en").onclick=enTap;
+  app.addEventListener("click",e=>{if(!e.composedPath().some(x=>x&&(x.id==="en"||x.id==="een")))$("tip").hidden=true},true);
   $("x").onclick=()=>{
     sfx();
     if(shown()||S.end||!S.moved){if(S.prac&&!shown())return home();return o.onClose()}
