@@ -418,18 +418,20 @@ const until=()=>{const x=o.energy(),m=Math.max(1,Math.ceil((x.at+(EN.use-x.e-1)*
 /* 에너지를 누르면 언제 어떻게 차는지 말풍선으로 */
 let tipT=0,tipH="",got=false;const onTake=()=>{if(short&&able())mixGo(short)};
 const gratis=()=>!!o.free&&o.free();/* free()는 카드 누르기 함수라 다른 이름으로. */
+/* 위쪽 에너지에서 받기: 부족 창에 받기 버튼이 떠 있으면 겹치니 뺌 */
+const topFree=()=>gratis()&&!(shown()&&$("fre"));
 function take(){if(!gratis())return;o.onFree();sfx("hit");got=true;enBar();onTake&&onTake()}
 const hm=ms=>{const t=Math.max(1,Math.ceil(ms/1000)),h=Math.floor(t/3600),m=Math.floor(t/60)%60,c=t%60;return h?`${h}시간${m?` ${m}분`:""}`:m?`${m}분${c?` ${c}초`:""}`:`${c}초`};
 function enTip(){
   const x=o.energy(),n=Date.now(),t=$("tip"),a=app.getBoundingClientRect(),b=$(app.classList.contains("lobby")?"een":"en").getBoundingClientRect(),z=a.width/app.clientWidth||1;
   /* 받을 무료 에너지가 있으면 작은 버튼 하나만, 없으면 차는 시간 설명 */
-  const fr=gratis(),h=fr?`<button id="fr">무료 ${EN.free} 받기</button>`:got?`<b style="margin:0">에너지 ${EN.free}을 받았어요</b>`:`<b>${EN.min}분에 1씩 차요</b>${x.at?`가득 차기까지 ${hm(x.at-n+(EN.max-x.e-1)*STEP)}`:"지금 가득 찼어요"}`;t.classList.toggle("sm",fr);
+  const fr=topFree(),h=fr?`<button id="fr">무료 ${EN.free} 받기</button>`:got?`<b style="margin:0">에너지 ${EN.free}을 받았어요</b>`:`<b>${EN.min}분에 1씩 차요</b>${x.at?`가득 차기까지 ${hm(x.at-n+(EN.max-x.e-1)*STEP)}`:"지금 가득 찼어요"}`;t.classList.toggle("sm",fr);
   if(h!==tipH)t.innerHTML=tipH=h;/* 누르는 중에 버튼이 바뀌지 않게 달라졌을 때만 */t.hidden=false;
   /* 에너지 칸 바로 아래 가운데. 화면 밖으로는 안 나가게 */
   const c=(b.left+b.width/2-a.left)/z,w=t.offsetWidth,l=Math.max(10,Math.min(app.clientWidth-10-w,c-w/2));
   t.style.left=l+"px";t.style.top=(b.bottom-a.top)/z+9+"px";t.style.setProperty("--ax",c-l-2+"px");
 }
-function enBar(){if(!$("tip").hidden){if(performance.now()>tipT)$("tip").hidden=true;else enTip()}const L=$("een"),D=gratis()?'<u class="dot"></u>':"";if(L)L.innerHTML=`${BOLT}${o.energy().e}/${EN.max}${D}`;$("en").innerHTML=`${BOLT}${o.energy().e}${app.clientWidth<=375?"":"/"+EN.max}${D}`}
+function enBar(){if(!$("tip").hidden){if(performance.now()>tipT)$("tip").hidden=true;else enTip()}const L=$("een"),D=topFree()?'<u class="dot"></u>':"";if(L)L.innerHTML=`${BOLT}${o.energy().e}/${EN.max}${D}`;$("en").innerHTML=`${BOLT}${o.energy().e}${app.clientWidth<=375?"":"/"+EN.max}${D}`}
 function orderBar(){
   const O=S.ord,b=$("ord");$("hint").hidden=S.N>3;b.hidden=!O;if(!O)return;
   b.style.paddingLeft=O.t<0?"14px":"";
@@ -509,7 +511,7 @@ function box(h){$("box").innerHTML=h;$("box").scrollTop=0;$("dim").classList.add
     const pr=best>1,fr=gratis();short=N;
     /* 오늘 무료 에너지를 안 받았으면 연습 대신 받기 */
     box(`<h2>에너지가 모자라요</h2><img class="hero" alt="" src="${A}energy.webp"><p>한 단계에 ${EN.use}이 필요해요<br><b id="until" style="font-weight:400;color:#1d4a7a">${until()}</b></p><div class="row"><button class="big${fr||pr?" g":""}" id="hm">닫기</button>${fr?`<button class="big" id="fre">무료 ${EN.free} 받기</button>`:pr?'<button class="big" id="pr">랜덤 연습</button>':""}</div>${pr&&!fr?'<p class="note">연습은 에너지가 안 들고 일당도 없어요</p>':""}`);
-    on("fre",take);on("hm",()=>rest(N));on("pr",practice);
+    $("tip").hidden=true;enBar();on("fre",take);on("hm",()=>rest(N));on("pr",practice);
   }
   /* 창만 닫고 판은 어둡게 덮어 둠. 에너지가 되면 시작 버튼, 모자라면 남은 시간(누르면 창이 다시 뜸) */
   function rest(N){
@@ -517,6 +519,7 @@ function box(h){$("box").innerHTML=h;$("box").scrollTop=0;$("dim").classList.add
     close();$("box").innerHTML="";app.classList.add("wait");const v=$("veil");
     if(able()){short=0;v.innerHTML=`<button class="big" id="vg">${nth(N)}단계 시작 ${BOLT}${EN.use}</button>`;v.onclick=null;on("vg",()=>{sfx();app.classList.remove("wait");begin(N,false)})}
     else{short=N;v.innerHTML=`<span id="vt">${until()}</span>`;v.onclick=()=>{sfx();lack(N)}}
+    enBar();
   }
   /* 에너지가 채워지면 카드가 자리를 바꾸며 섞이고 시작 */
   function mixGo(N){
