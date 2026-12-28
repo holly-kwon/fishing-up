@@ -18550,7 +18550,8 @@ Error generating stack: ` +
               C,
             ),
           ),
-        !i &&
+        /* 손·낚싯대 덧그림은 옛 낱개 옷이 손을 가릴 때만. 맨몸에 얹으면 낚싯대가 두 개로 보임 (2026-12-28) */
+        !i && (c || d || b === "b_overalls" || b === "b_wader") &&
           Y.jsx("img", {
             src: c ? hg[t][c] : fg[t],
             alt: "",
