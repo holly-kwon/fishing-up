@@ -37574,7 +37574,7 @@ Error generating stack: ` +
       hofQ = Ys({
         queryKey: ["hof", sort],
         queryFn: async () => (await window.FOnline?.getHallOfFame?.(sort)) ?? null,
-        enabled: !isGuest,
+        enabled: !isGuest && sort !== "big" /* 대어는 물고기가 매주 바뀌어 역대 기록이 의미 없음 → 전당 안 보임 (2026-12-28) */,
         staleTime: 30000,
         retry: 0,
       }),
@@ -37592,7 +37592,7 @@ Error generating stack: ` +
       }, [isGuest, sort, t?.lv, t?.weeklyBossScore, t?.weeklyCombo, t?.weeklyBig?.cm, t?.char, t?.frame, t?.fxEquip, t?.titleOverride, t?.title]),
       list = isGuest && isLocalTest ? localMock : (q.data?.players ?? []),
       hofRaw = isGuest && isLocalTest ? { id: "m1", nickname: "퐁당", char: "hayoung", title: "보스 사냥꾼", lv: 19, catches: 512, dex: 174, value: sort === "combo" ? 41 : sort === "big" ? Math.round(bigFish(currentRankWeek() - 1).maxCm * 0.97 * 10) / 10 : 52, wk: currentRankWeek() - 1, at: new Date(Date.now() - 6 * 86400000).toISOString(), is_me: !1, look: { frame: "frame_emperor" } } : hofQ.data,
-      hof = hofRaw && Number(hofRaw.value) > 0 ? { ...hofRaw, boss_score: Number(hofRaw.value), best_combo: Number(hofRaw.value), big_cm: Number(hofRaw.value) } : null,
+      hof = sort !== "big" && hofRaw && Number(hofRaw.value) > 0 ? { ...hofRaw, boss_score: Number(hofRaw.value), best_combo: Number(hofRaw.value), big_cm: Number(hofRaw.value) } : null,
       top = list.filter((p) => p.rank <= 50),
       me = list.find((p) => p.is_me);
     H.useEffect(() => {
@@ -37651,24 +37651,24 @@ Error generating stack: ` +
                 className: "min-w-0 flex-1",
                 children: [
                   r.jsxs("div", {
-                    className: "truncate font-black text-slate-800",
+                    className: "flex items-center font-black text-slate-800",
                     children: [
-                      p.nickname,
+                      r.jsx("span", { className: "min-w-0 truncate", children: p.nickname }) /* 길면 닉네임만 줄이고 레벨·나 표시는 안 잘리게 */,
                       r.jsx("span", {
-                        style: { marginLeft: 5, fontSize: 11, fontWeight: 700, color: "#94a3b8" },
+                        style: { marginLeft: 5, fontSize: 11, fontWeight: 700, color: "#94a3b8", flexShrink: 0 },
                         children: `Lv.${p.lv}`,
                       }),
                       p.is_me &&
                         r.jsx("span", {
                           className:
-                            "ml-1 rounded-full bg-sky-100 px-1.5 py-px align-middle font-sans text-[9px] font-black text-sky-700",
+                            "ml-1 shrink-0 rounded-full bg-sky-100 px-1.5 py-px align-middle font-sans text-[9px] font-black text-sky-700",
                           children: "나",
                         }),
                       p.is_me &&
                         !p.noRec &&
                         delta !== 0 &&
                         r.jsx("span", {
-                          className: `ml-1 rounded-full px-1.5 py-px align-middle font-sans text-[9px] font-black ${delta > 0 ? "bg-emerald-100 text-emerald-700" : "bg-rose-100 text-rose-700"}`,
+                          className: `ml-1 shrink-0 rounded-full px-1.5 py-px align-middle font-sans text-[9px] font-black ${delta > 0 ? "bg-emerald-100 text-emerald-700" : "bg-rose-100 text-rose-700"}`,
                           children: delta > 0 ? `▲${delta}` : `▼${-delta}`,
                         }),
                     ],
@@ -37742,7 +37742,7 @@ Error generating stack: ` +
           (() => {
             let d = new Date(hof.at),
               when = isNaN(d) ? "" : `${d.getFullYear()}.${d.getMonth() + 1}.${d.getDate()}`,
-              what = sort === "big" ? `${bigFish(hof.wk ?? void 0)?.name ?? ""} ${hof.big_cm}cm` : sort === "combo" ? `${hof.best_combo}콤보` : `${Rt(hof.boss_score)}점`;
+              what = sort === "combo" ? `${hof.best_combo}콤보` : `${Rt(hof.boss_score)}점`;
             return r.jsxs("div", {
               role: "button",
               tabIndex: 0,
@@ -37759,14 +37759,14 @@ Error generating stack: ` +
                   children: [
                     r.jsx("div", { style: { fontSize: 10.5, fontWeight: 900, color: "#a16207" }, children: "명예의 전당 · 역대 최고 기록" }),
                     r.jsxs("div", {
-                      className: "truncate font-black text-slate-800",
+                      className: "flex items-center font-black text-slate-800",
                       children: [
-                        hof.nickname,
-                        r.jsx("span", { style: { marginLeft: 5, fontSize: 11, fontWeight: 700, color: "#94a3b8" }, children: `Lv.${hof.lv ?? 1}` }),
-                        hof.is_me && r.jsx("span", { className: "ml-1 rounded-full bg-sky-100 px-1.5 py-px align-middle font-sans text-[9px] font-black text-sky-700", children: "나" }),
+                        r.jsx("span", { className: "min-w-0 truncate", children: hof.nickname }),
+                        r.jsx("span", { style: { marginLeft: 5, fontSize: 11, fontWeight: 700, color: "#94a3b8", flexShrink: 0 }, children: `Lv.${hof.lv ?? 1}` }),
+                        hof.is_me && r.jsx("span", { className: "ml-1 shrink-0 rounded-full bg-sky-100 px-1.5 py-px align-middle font-sans text-[9px] font-black text-sky-700", children: "나" }),
                       ],
                     }),
-                    when && r.jsx("div", { className: "truncate text-[11px] font-bold", style: { color: "#a16207" }, children: `${when} 기록` }),
+                    when && r.jsx("div", { className: "text-[11px] font-bold", style: { color: "#a16207", wordBreak: "keep-all" }, children: `${when} 기록` }),
                   ],
                 }),
                 r.jsx("span", { className: "shrink-0 font-black", style: { color: "#b45309", fontSize: 15 }, children: what }),
