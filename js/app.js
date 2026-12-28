@@ -38163,7 +38163,8 @@ Error generating stack: ` +
     Gg = document.querySelector("[data-generated-space-root]");
   if (!Gg) throw Error("missing root element");
   /* 로그인·캐릭터 만들기(js/online.js)가 끝난 뒤 게임을 그린다 */
-  (window.FOnline?.ready ?? Promise.resolve())
+  /* 로그인 준비 실패(FO_DOWN): index.html 이 다시 시도 안내를 띄우므로 게임을 시작하지 않음 */
+  (window.FO_DOWN ? new Promise(() => {}) : (window.FOnline?.ready ?? Promise.resolve()))
     .catch((err) => {
       (console.error(err),
         (document.body.innerHTML =
