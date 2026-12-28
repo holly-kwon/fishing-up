@@ -28822,12 +28822,15 @@ Error generating stack: ` +
                         children: ["Lv.", lvPop.lv],
                       }),
                       (() => {
-                        let z = os.find((v) => !v.soon && v.minLv > lvPop.from && v.minLv <= lvPop.lv);
+                        let z = os.find((v) => !v.soon && v.minLv > lvPop.from && v.minLv <= lvPop.lv),
+                          /* 방금 깬 마을의 알바. 마지막 마을은 다음 마을이 없어 레벨 +5 로 봄 (albaVil 과 같음) */
+                          ab = z ? os.find((v) => v.id === z.id - 1) : lvPop.from < 60 && lvPop.lv >= 60 ? os.find((v) => v.id === 12) : null;
                         return r.jsx("div", {
                           className: "mt-3 font-sans text-[13px] font-bold",
                           style: { color: "#f3e6cc" },
                           children: [
                             z && r.jsx("div", { children: `🗺️ 새로운 마을이 열렸어요 · ${z.name}` }, "zn"),
+                            ab && r.jsx("div", { className: "mt-1", children: `🐟 새로운 알바가 열렸어요 · ${ab.name.replace("마을", "알바")}` }, "ab"),
                             r.jsx("div", { className: z ? "mt-1" : "", children: "📖 새로운 스토리가 열렸어요" }, "st"),
                             r.jsx("span", {
                               role: "button",
@@ -29566,11 +29569,16 @@ Error generating stack: ` +
   const SUPPLY_FULL = 300,
     BOSS_COIN_MAX = 9;
   /* 알바 (2026-12-28): 물고기 카드 3장 맞추기 (js/alba.js). 에너지는 최대 120, 10분에 1씩 차고 한 단계를 깨면 30 줄어듦 (값은 alba.js 의 EN).
-     저장: alba { n 다음 단계, e 에너지, t 마지막으로 찬 시각 }. 에너지가 없던 저장은 가득 찬 것으로 봄 */
+     저장: alba { n 다음 단계, e 에너지, t 마지막으로 찬 시각, v 열 단계마다 한 마을(0부터) }. 에너지가 없던 저장은 가득 찬 것으로 봄 */
+  /* 깬 마을 수 = 열린 마을 알바 수. 마을을 깼다 = 다음 마을이 열림. 마지막 마을은 그 마을 레벨 +5 (2026-12-28 사용자가 정함) */
+  function albaVil(v) {
+    let top = openTopZone(v);
+    return top - 1 + (top >= 12 && (v?.lv ?? 1) >= (os.find((z) => z.id === top)?.minLv ?? 99) + 5 ? 1 : 0);
+  }
   function albaOf(v) {
     let a = v?.alba,
       x = window.FAlba?.energy(a) ?? { e: 0, t: 0 };
-    return { n: Math.max(1, a?.n ?? 1), e: x.e, t: x.t, able: !!window.FAlba && x.e >= window.FAlba.EN.use };
+    return { n: Math.max(1, a?.n ?? 1), e: x.e, t: x.t, v: a?.v, able: !!window.FAlba && x.e >= window.FAlba.EN.use };
   }
   function AlbaScreen({ s: e, update, onClose }) {
     let box = H.useRef(null),
@@ -29584,17 +29592,18 @@ Error generating stack: ` +
         n: a.n,
         energy: () => window.FAlba.energy(en),
         coin: e.coins,
-        open: openTopZone(e),
+        open: Math.max(1, albaVil(e)),
+        road: a.v,
         bg: (z) => od[z] ?? (z === 11 ? bgHeaven : M3),
         coinImg: Ot.coin,
         pieceImg: Ot.piece,
-        onWin: (N, tip = 0) => {
+        onWin: (N, tip = 0, road = []) => {
           let x = window.FAlba.energy(en);
-          en = { n: N + 1, e: x.e - window.FAlba.EN.use, t: x.t };
+          en = { n: N + 1, e: x.e - window.FAlba.EN.use, t: x.t, v: road };
           fn.current.update((v) => {
             let b = albaOf(v);
             if (!b.able || b.n !== N) return v;
-            v.alba = { n: N + 1, e: b.e - window.FAlba.EN.use, t: b.t };
+            v.alba = { n: N + 1, e: b.e - window.FAlba.EN.use, t: b.t, v: road };
             v.coins += window.FAlba.wage(N) + tip;
             v.pieces = (v.pieces ?? 0) + window.FAlba.gift(N);
             return v;
@@ -35718,8 +35727,10 @@ Error generating stack: ` +
   }
   /* 튜토리얼 순서대로 기능 열기 (2026-12-23): 값 = 그 기능이 열리는 스토리. 잠겨 있으면 안내 글, 열렸으면 null.
      story.tut 이 있고 story.free 가 없는 저장(새로 시작한 사람)만 잠김. 낚시터·채팅·우편함·설정은 안 잠금. 이벤트 마을은 Lv.5부터(evOpen) */
-  const FEAT_AT = { dex: "2-n1", pet: "2-n4", aquarium: "2-n4", shop: "2-n2", gear: "3-1", boss: "3-n3", coordi: "4-n1", quest: "4-n5", rank: "4-n6", alba: "3-n3" /* 보스와 같이 열림 */ };
+  const FEAT_AT = { dex: "2-n1", pet: "2-n4", aquarium: "2-n4", shop: "2-n2", gear: "3-1", boss: "3-n3", coordi: "4-n1", quest: "4-n5", rank: "4-n6" };
   function featLock(v, k) {
+    /* 알바는 스토리가 아니라 초보마을을 깨면 열림. 그 전에 이미 한 단계라도 깬 사람은 그대로 */
+    if (k === "alba") return !v || (v.alba?.n ?? 1) > 1 || albaVil(v) >= 1 ? null : "초보마을을 깨면 열려요 (Lv.5)";
     if (!v?.story?.tut || v.story.free) return null;
     if (!FEAT_AT[k]) return null;
     /* 미끼가 다 떨어지면 차례 전이라도 상점을 열어 줌 */

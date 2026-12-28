@@ -1,7 +1,7 @@
 /* 마을알바 미니게임 (2026-12-28): 물고기 카드 3장 맞추기. 1판부터 이어지고 10판마다 배경·음악·물고기가 바뀜.
    게임 화면(app.js)과 분리된 화면이라 window.FAlba.mount(자리, 설정) 으로 붙이고, 돌려받은 함수로 뗀다.
    그림은 섀도 DOM 안에 그려서 게임 스타일과 서로 안 섞인다.
-   설정 o: { n 다음 판, energy() 지금 에너지 { e, at 다음 1이 차는 시각 }, coin, open 열린 마을 수, bg 마을 번호→배경 주소, coinImg, pieceImg,
+   설정 o: { n 다음 판, energy() 지금 에너지 { e, at 다음 1이 차는 시각 }, coin, open 깬 마을 수(1부터), road 지금까지 한 알바 마을들, bg 마을 번호→배경 주소, coinImg, pieceImg,
             onWin(N) 성공 저장, onSpend(코인) 코인 쓰기, onClose() 나가기 }
    일당: 1묶음 500, 묶음마다 +100, 12묶음부터 1,600. 아이템은 일당의 절반. 에너지(EN): 최대 120, 10분에 1, 성공하면 30 */
 (() => {
@@ -336,10 +336,16 @@ function mount(host,o){
   const F=window.FSound,/* 소리는 모두 게임에 있던 것: 누르기 tap · 세 장 맞춤 catch · 성공 catchRare · 실패 miss */
     SND={hit:"catch",win:"catchRare",bad:"miss"},sfx=k=>F&&F.play(SND[k]||"tap");
   let S,el=[],hist=[],busy=0,best=Math.max(1,o.n||1),nt=0,coin=o.coin||0,picking=false,lastP=0,dead=false,G,mt,ST_=0,SB=0;
-  /* 배경·음악·물고기는 열린 마을 안에서만 차례로 바뀜 (아직 못 간 마을은 미리 안 보임) */
-  const vil=N=>bun(N)%Math.max(1,Math.min(VIL.length,o.open||1));
-  /* 보이는 이름: 마을마다 1~10단계 (초보알바 5단계). 열린 마을을 다 돌고 다시 오면 초보알바2 */
-  const nth=N=>pos(N)+1,job=N=>{const k=Math.floor(bun(N)/Math.max(1,Math.min(VIL.length,o.open||1)));return VIL[vil(N)][1].replace("마을","알바")+(k?k+1:"")},name=N=>`${job(N)} ${nth(N)}단계`;
+  /* 열 단계마다 어느 마을 알바인지 (R: 묶음 → 마을 번호 0부터). 깬 마을(o.open 곳) 중 가장 적게 한 곳, 같으면 앞 마을부터.
+     그래서 마을을 새로 깨면 하던 알바 다음에 그 마을 알바가 옴. 아직 1단계를 안 깬 묶음은 열 때마다 다시 고름 */
+  const R=(o.road||[]).slice(0,bun(best)+(pos(best)?1:0));
+  const vil=N=>{
+    const b=bun(N),m=Math.max(1,Math.min(VIL.length,o.open||1));
+    while(R.length<=b){const c=Array(m).fill(0);for(const v of R)if(v<m)c[v]++;R.push(c.indexOf(Math.min(...c)))}
+    return R[b];
+  };
+  /* 보이는 이름: 마을마다 1~10단계 (초보알바 5단계). 같은 마을을 또 하면 초보알바2 */
+  const nth=N=>pos(N)+1,job=N=>{const v=vil(N),k=R.slice(0,bun(N)).filter(x=>x===v).length;return VIL[v][1].replace("마을","알바")+(k?k+1:"")},name=N=>`${job(N)} ${nth(N)}단계`;
   const bar=N=>`<div class="prog"><div><span>진행 상황</span><b>${nth(N)}/10단계 진행 중</b></div><i>${Array.from({length:10},(_,i)=>`<u class="${i<pos(N)?"on":i===pos(N)?"now":""}"></u>`).join("")}</i></div>`;
   const say=t=>{$("msg").textContent=t;$("msg").classList.add("on");clearTimeout(mt);mt=setTimeout(()=>$("msg").classList.remove("on"),1500)};
   const left=()=>S.C.filter(c=>c.at==="board"||c.at==="hold").length,close=()=>$("dim").classList.remove("on"),shown=()=>$("dim").classList.contains("on");
@@ -497,8 +503,8 @@ function box(h){$("box").innerHTML=h;$("box").scrollTop=0;$("dim").classList.add
       on("nx",practice);on("hm",home);return;
     }
     const tip=S.ord?tipOf(N,S.ord.done):0;
-    if(!S.paid){S.paid=true;best=N+1;coin+=wage(N)+tip;o.onWin(N,tip);draw()}
-    const g=gift(N),nv=vil(N+1)!==vil(N)?`<p>다음은 ${job(N+1)}예요</p>`:"";
+    if(!S.paid){S.paid=true;best=N+1;coin+=wage(N)+tip;vil(N);o.onWin(N,tip,R.slice(0,bun(N)+1));draw()}
+    const g=gift(N),nv=pos(N)===9?`<p>다음은 ${job(N+1)}예요</p>`:"";
     box(`${pic(vil(N),N%S.o.k)}<h2>${name(N)} 성공!</h2><div class="${g?"two":""}"><div class="wage"><img alt="" src="${A}pay.webp">일당 +${num(wage(N))}</div>${g?`<div class="wage b"><img alt="" src="${PIECE}">조각 +1</div>`:""}</div>${tip?`<div class="wage b">손님 주문 ${S.ord.done}번 · 팁 +${num(tip)}</div>`:""}${nv}<button class="big" id="nx">다음 단계 ${BOLT}${EN.use}</button>`);
     on("nx",()=>enter(N+1));
   }
