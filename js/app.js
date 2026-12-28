@@ -17191,6 +17191,8 @@ Error generating stack: ` +
       { duration: 380 },
     );
   }
+  /* 입질 뒤 당길 수 있는 시간(ms). 놓침 판정과 "!" 테두리가 같이 씀 */
+  const biteMs = (z) => (z >= 8 ? 2800 : z === 7 ? 3000 : z === 6 ? 3500 : z === 5 ? 4000 : 5000);
   function $f({ label: t, onClick: e, disabled: a, tone: n = "orange", press: pr }) {
     let key = BTN_TEXT[t] ?? "fish",
       /* 흐린 모습(던지는 중·기다리는 중)은 그림에 미리 넣음. 같은 버튼에 filter·opacity 를 걸었다 풀면
@@ -25257,7 +25259,10 @@ Error generating stack: ` +
             i("waiting"),
             /* 찌가 물에 닿으면 입질('당기세요') 전까지 진행 스토리를 계속 띄움 — 낚시로 오르는 미션일 때만.
                그 밖의 미션·보상 안내는 대기 때만, 낚시 중엔 기다리는 중 문구 */
-            (castHintRef.current = storyHintLines(stSaveRef.current, !0)[0] ?? null),
+            /* 첫 물고기를 낚기 전에는 스토리 대신 게이지 하는 법 (2026-12-28) */
+            (castHintRef.current = Object.values(stSaveRef.current?.perChar ?? {}).some((c) => (c?.catches ?? 0) > 0)
+              ? (storyHintLines(stSaveRef.current, !0)[0] ?? null)
+              : "당긴 다음, 바늘이 초록 칸에 오면 멈추세요!"),
             m(castHintRef.current ?? "찌를 던졌어요… 입질을 기다리는 중…", castHintRef.current ? 20000 : 3000),
             (() => {
               let now = performance.now(),
@@ -25294,7 +25299,7 @@ Error generating stack: ` +
                 window.FSound?.startTick(effZone(e) >= 6 ? 3 : effZone(e) === 5 ? 4 : 5),
                 m("입질! 당기세요!"),
                 /* 우주마을 4초 · 유령마을 3.5초 · 토이마을 3초 · 요리·보석마을 2.8초 안에 당겨야 함 */
-                Or(effZone(e) >= 8 ? 2800 : effZone(e) === 7 ? 3000 : effZone(e) === 6 ? 3500 : effZone(e) === 5 ? 4000 : 5000, () => {
+                Or(biteMs(effZone(e)), () => {
                   (Snd("escape"),
                     vib([25, 30, 25]),
                     bs("놓쳤어요!", "miss", `너무 늦었어요 · ${Mr.current?.special ? "특수 미끼" : "미끼"} -1`),
@@ -27325,13 +27330,27 @@ Error generating stack: ` +
                         top: -54,
                         width: 44,
                         height: 44,
-                        border: "3px solid #ffffff",
                         background:
                           "linear-gradient(180deg, #ffe95a 0%, #ff9d1c 100%)",
                         boxShadow:
                           "0 4px 10px rgba(10,15,40,0.45), 0 0 16px rgba(255,220,70,0.9)",
                       },
-                      children: r.jsxs("svg", {
+                      children: [
+                      /* 흰 테두리가 당길 수 있는 시간만큼 시계처럼 줄어듦. 끝나 가면 빨강 (2026-12-28) */
+                      r.jsxs("svg", {
+                        viewBox: "0 0 44 44",
+                        style: { position: "absolute", inset: 0, width: 44, height: 44, transform: "rotate(-90deg)" },
+                        children: [
+                          r.jsx("circle", { cx: 22, cy: 22, r: 20.25, fill: "none", stroke: "#c2690f", strokeWidth: 3.5 }),
+                          r.jsx("circle", {
+                            className: "bite-ring",
+                            cx: 22, cy: 22, r: 20.25, fill: "none", stroke: "#fff", strokeWidth: 3.5, strokeLinecap: "round",
+                            pathLength: 100, strokeDasharray: "100 200",
+                            style: { animationDuration: `${biteMs(effZone(e))}ms` },
+                          }),
+                        ],
+                      }, "ring"),
+                      r.jsxs("svg", {
                         viewBox: "0 0 24 24",
                         style: { width: 26, height: 26 },
                         children: [
@@ -27350,7 +27369,8 @@ Error generating stack: ` +
                             fill: "#6b1508",
                           }),
                         ],
-                      }),
+                      }, "mark"),
+                      ],
                     }),
                   n === "reel" && un && !Cr && r.jsx(ReelSpray, { tier: Math.max(0, Xf.indexOf(Mr.current.fish?.grade)), zone: e.zone, top: 14 + bobD }, "spray"),
                   (n === "waiting" || n === "bite" || n === "reel") && un && !Cr
@@ -29025,6 +29045,8 @@ Error generating stack: ` +
         /* 펫 선물상자: 잠깐 쉬었다가 좌우로 덜덜 흔들림 */
         @keyframes petGiftShake { 0%,55%,100%{transform:translateX(0) rotate(0)} 61%{transform:translateX(-3px) rotate(-14deg)} 68%{transform:translateX(3px) rotate(12deg)} 75%{transform:translateX(-3px) rotate(-10deg)} 82%{transform:translateX(2px) rotate(8deg)} 89%{transform:translateX(-1px) rotate(-4deg)} }
         @keyframes heartLose { 0%{transform:scale(1.35)} 40%{transform:scale(.8) rotate(-12deg)} 100%{transform:scale(1)} }
+        @keyframes biteRing { 0%{stroke-dashoffset:0;stroke:#fff} 68%{stroke:#fff} 74%{stroke:#ff3b30} 100%{stroke-dashoffset:100;stroke:#ff3b30} }
+        .bite-ring { animation: biteRing 5s linear forwards }
         @keyframes biteShake { 0%,100%{transform:translate(0,0) rotate(0)} 25%{transform:translate(-3px,1px) rotate(-6deg)} 50%{transform:translate(3px,-1px) rotate(6deg)} 75%{transform:translate(-2px,0) rotate(-3deg)} }
         @keyframes bossShake { 0%,100%{transform:translate(0,0)} 20%{transform:translate(-5px,3px)} 45%{transform:translate(5px,-3px)} 70%{transform:translate(-3px,-2px)} }
         @keyframes petFloat { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-4px)} }
