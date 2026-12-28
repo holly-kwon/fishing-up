@@ -17020,6 +17020,7 @@ Error generating stack: ` +
       mail: "assets/design/icon_mail_v3.webp",
       settings: "assets/design/icon_settings_v3.webp",
       trap: "assets/design/icon_trap_v3.webp?v=2",
+      alba: "assets/alba/apron.webp" /* 알바 (2026-12-28) */,
       coin: "assets/design/icon_coin.webp?v=2",
       piece: "assets/design/icon_piece.webp?v=5" /* 교환조각 (2026-12-22) */,
       cog: "assets/design/icon_cog.webp",
@@ -24753,6 +24754,14 @@ Error generating stack: ` +
       return () => window.clearInterval(iv);
     }, [n]);
     /* 미션 알림은 스토리 알림이 끝난 뒤, 다른 창이 없을 때. 게이지를 맞추는 중(입질·당기기·보스)에는 기다림 */
+    let openAlba = () => {
+      setTopMenu(!1);
+      if (featLock(e, "alba")) return s("alba");
+      /* 낚시 중에는 물고기가 물 수 있어 막음 */
+      if (n !== "idle" && n !== "result") return Se("낚시를 마치면 마을알바에 갈 수 있어요");
+      if (!window.FAlba) return Se("새로고침하면 마을알바가 열려요");
+      s("alba");
+    };
     let misPop = misQ[0] && !storyOkPop && !l && !popNow && !trapPop && !bossPick && !baitAsk && !["bite", "reel", "boss"].includes(n) ? misQ[0] : null,
       okPop = storyOkPop ?? misPop;
     H.useLayoutEffect(() => {
@@ -26316,7 +26325,7 @@ Error generating stack: ` +
                                     r.jsx("line", { x1: "5", y1: "17", x2: "19", y2: "17" }),
                                   ],
                                 }),
-                                r.jsx(ld, { count: unclaimedMailCount(e) + Zg + reportN, style: { right: -11, top: -1 } /* 햄버거 줄 오른쪽 위에 살짝 겹치게 */ }),
+                                r.jsx(ld, { count: unclaimedMailCount(e) + Zg + (rankChanged && !featLock(e, "rank") ? 1 : 0) + reportN, style: { right: -11, top: -1 } /* 햄버거 줄 오른쪽 위에 살짝 겹치게 */ }),
                               ],
                             }),
                             topMenu &&
@@ -26343,6 +26352,18 @@ Error generating stack: ` +
                                       gap: 3,
                                     },
                                     children: [
+                                      r.jsxs("button", {
+                                        type: "button",
+                                        "aria-label": "랭킹",
+                                        onClick: () => (setTopMenu(!1), featLock(e, "rank") || setRankChanged(!1), s("rank")),
+                                        style: { ...(featLock(e, "rank") ? { opacity: 0.55 } : {}), display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, padding: "7px 10px", borderRadius: 10, background: "#fff", border: "1px solid #e8dcc4", fontSize: 12, fontWeight: 800, color: "#1d3a5f", whiteSpace: "nowrap" },
+                                        children: [
+                                          r.jsxs("span", { style: { display: "inline-flex", alignItems: "center", gap: 6 }, children: [r.jsx("img", { src: Ot.rank, alt: "", style: { width: 18, height: 18, objectFit: "contain" } }), "랭킹"] }),
+                                          featLock(e, "rank")
+                                            ? r.jsx("span", { "aria-hidden": !0, children: "🔒" })
+                                            : rankChanged && r.jsx("span", { style: { minWidth: 17, height: 17, padding: "0 5px", borderRadius: 999, background: "#ef4444", color: "#fff", fontSize: 10, fontWeight: 900, lineHeight: "17px", textAlign: "center" }, children: 1 }),
+                                        ],
+                                      }),
                                       r.jsxs("button", {
                                         type: "button",
                                         onClick: () => (setTopMenu(!1), s("quest")),
@@ -26607,20 +26628,22 @@ Error generating stack: ` +
                             r.jsx(ld, { count: Fg }),
                           ],
                         }),
+                        /* 알바 (2026-12-28): 랭킹이 있던 자리. 랭킹은 ☰ 메뉴 안으로. 한 판을 할 에너지가 있으면 통발처럼 빨간 점만 (숫자 없음) */
                         r.jsxs("button", {
-                          "aria-label": "랭킹",
-                          onClick: () => (setTopMenu(!1), setRankChanged(!1), s("rank")),
+                          "aria-label": albaOf(e).able ? "마을알바 (할 수 있음)" : "마을알바",
+                          onClick: openAlba,
                           className: "relative flex min-h-0 items-center justify-center rounded-full",
                           style: { ...ln, width: 36, height: 36 },
                           children: [
-                            r.jsx("img", { src: Ot.rank, alt: "", className: "object-contain", style: { width: 22, height: 22, ...(featLock(e, "rank") ? { opacity: 0.45, filter: "grayscale(1)" } : {}) } }),
+                            r.jsx("img", { src: Ot.alba, alt: "", className: "object-contain", style: { width: 22, height: 22, ...(featLock(e, "alba") ? { opacity: 0.45, filter: "grayscale(1)" } : {}) } }),
                             /* 어망·통발처럼 아래 알약 (2026-12-22) */
                             r.jsx("span", {
                               className:
                                 "absolute left-1/2 rounded-full bg-[#0d2a50] px-1.5 font-sans text-[10px] font-bold whitespace-nowrap text-white", style: { transform: "translateX(-50%)" /* 옛 삼성 브라우저는 translate 속성을 몰라서 클래스 대신 transform */, top: 33, height: 15, lineHeight: 1, display: "flex", alignItems: "center", paddingTop: 1 } /* 글씨 세로 가운데 (줌 걸린 폰에서 어긋나던 것) */,
-                              children: "랭킹",
+                              children: "알바" /* 간격을 안 벌리려고 이름표만 짧게. 안 화면 제목은 마을알바 */,
                             }),
-                            featLock(e, "rank") ? r.jsx(LockMark, { style: { right: 0, bottom: 2 } }) : r.jsx(ld, { count: rankChanged ? 1 : 0 }),
+                            featLock(e, "alba") ? r.jsx(LockMark, { style: { right: 0, bottom: 2 } }) : albaOf(e).able &&
+                              r.jsx("span", { "aria-hidden": !0, className: "absolute rounded-full", style: { top: 1, right: 1, width: 10, height: 10, background: "#ef4444", border: "2px solid #fff", boxShadow: "0 1px 2px rgba(0,0,0,.3)" } }),
                           ],
                         }),
                         /* 이벤트 버튼: 흰 원 안 그림 + 아래 알약, 아이콘 줄 맨 오른쪽. 크기 변화 없이 깜빡임만 (2026-12-22) */
@@ -28824,6 +28847,7 @@ Error generating stack: ` +
                 lvPop.nonce,
               ),
             w &&
+              l !== "alba" /* 카드 판을 안 가리게 */ &&
               r.jsx("div", {
                 className:
                   "absolute inset-x-0 top-[45%] z-[12] flex justify-center px-6",
@@ -29010,6 +29034,7 @@ Error generating stack: ` +
             },
             onClose: () => setSkinGot(0),
           }),
+        l === "alba" && r.jsx(AlbaScreen, { s: e, update: Dt, onClose: () => (window.FSound?.bgm(e.zone), s(null)) }),
         l === "aquarium" &&
           r.jsx(AquariumModal, {
             s: e,
@@ -29539,6 +29564,47 @@ Error generating stack: ` +
      어망·수족관 판매에 같이 적용. 통발로 잡은 물고기(trap: 1)는 세지도 깎지도 않고 늘 제값 (2026-12-27). 저장: sellDay { d, n } */
   const SUPPLY_FULL = 300,
     BOSS_COIN_MAX = 9;
+  /* 알바 (2026-12-28): 물고기 카드 3장 맞추기 (js/alba.js). 에너지는 최대 120, 10분에 1씩 차고 한 단계를 깨면 30 줄어듦 (값은 alba.js 의 EN).
+     저장: alba { n 다음 단계, e 에너지, t 마지막으로 찬 시각 }. 에너지가 없던 저장은 가득 찬 것으로 봄 */
+  function albaOf(v) {
+    let a = v?.alba,
+      x = window.FAlba?.energy(a) ?? { e: 0, t: 0 };
+    return { n: Math.max(1, a?.n ?? 1), e: x.e, t: x.t, able: !!window.FAlba && x.e >= window.FAlba.EN.use };
+  }
+  function AlbaScreen({ s: e, update, onClose }) {
+    let box = H.useRef(null),
+      fn = H.useRef({});
+    fn.current = { update, onClose };
+    H.useEffect(() => {
+      /* en: 화면이 열려 있는 동안의 에너지. 저장이 한 박자 늦게 돌아와도 바로 맞게 */
+      let a = albaOf(e),
+        en = e.alba;
+      return window.FAlba.mount(box.current, {
+        n: a.n,
+        energy: () => window.FAlba.energy(en),
+        coin: e.coins,
+        open: openTopZone(e),
+        bg: (z) => od[z] ?? (z === 11 ? bgHeaven : M3),
+        coinImg: Ot.coin,
+        pieceImg: Ot.piece,
+        onWin: (N, tip = 0) => {
+          let x = window.FAlba.energy(en);
+          en = { n: N + 1, e: x.e - window.FAlba.EN.use, t: x.t };
+          fn.current.update((v) => {
+            let b = albaOf(v);
+            if (!b.able || b.n !== N) return v;
+            v.alba = { n: N + 1, e: b.e - window.FAlba.EN.use, t: b.t };
+            v.coins += window.FAlba.wage(N) + tip;
+            v.pieces = (v.pieces ?? 0) + window.FAlba.gift(N);
+            return v;
+          });
+        },
+        onSpend: (c) => fn.current.update((v) => ((v.coins = Math.max(0, v.coins - c)), v)),
+        onClose: () => fn.current.onClose(),
+      });
+    }, []);
+    return r.jsx("div", { className: "fixed inset-0", style: { background: "#0f2a4a", zIndex: 60 }, ref: box });
+  }
   function supplyN(v) {
     return v?.sellDay?.d === ms() ? (v.sellDay.n ?? 0) : 0;
   }
@@ -35649,7 +35715,7 @@ Error generating stack: ` +
   }
   /* 튜토리얼 순서대로 기능 열기 (2026-12-23): 값 = 그 기능이 열리는 스토리. 잠겨 있으면 안내 글, 열렸으면 null.
      story.tut 이 있고 story.free 가 없는 저장(새로 시작한 사람)만 잠김. 낚시터·채팅·우편함·설정은 안 잠금. 이벤트 마을은 Lv.5부터(evOpen) */
-  const FEAT_AT = { dex: "2-n1", pet: "2-n4", aquarium: "2-n4", shop: "2-n2", gear: "3-1", boss: "3-n3", coordi: "4-n1", quest: "4-n5", rank: "4-n6" };
+  const FEAT_AT = { dex: "2-n1", pet: "2-n4", aquarium: "2-n4", shop: "2-n2", gear: "3-1", boss: "3-n3", coordi: "4-n1", quest: "4-n5", rank: "4-n6", alba: "3-n3" /* 보스와 같이 열림 */ };
   function featLock(v, k) {
     if (!v?.story?.tut || v.story.free) return null;
     if (!FEAT_AT[k]) return null;
@@ -35680,7 +35746,7 @@ Error generating stack: ` +
     let c = storyCur(v, storyMainLv(v));
     if (!c) return null;
     if (storyOk(v, c)) return '[aria-label="스토리 보기"]';
-    return { sell1: '[aria-label^="어망 "]', buy1: '[aria-label="상점"]', upg: '[aria-label="강화"]', aq: '[aria-label="펫·수족관"]', boss: '[aria-label="보스전"]', bosstry: '[aria-label="보스전"]', dq1: '[aria-label="메뉴 더보기"]', open: { dex: '[aria-label="도감"]', rank: '[aria-label="랭킹"]' }[c.d.w] ?? '[aria-label="상점"]' }[c.d.t] ?? null;
+    return { sell1: '[aria-label^="어망 "]', buy1: '[aria-label="상점"]', upg: '[aria-label="강화"]', aq: '[aria-label="펫·수족관"]', boss: '[aria-label="보스전"]', bosstry: '[aria-label="보스전"]', dq1: '[aria-label="메뉴 더보기"]', open: { dex: '[aria-label="도감"]', rank: '[aria-label="메뉴 더보기"]' /* 랭킹은 ☰ 메뉴 안 (2026-12-28) */ }[c.d.w] ?? '[aria-label="상점"]' }[c.d.t] ?? null;
   }
   /* 튜토리얼 화면 딤드 (2026-12-27): 새 버튼 차례에 처음 한 번만. 누를 버튼 자리만 뚫려 있고,
      버튼을 누르면 그 버튼이 눌리고, 다른 데를 누르면 걷히기만 함 */

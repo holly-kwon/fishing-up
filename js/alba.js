@@ -1,0 +1,553 @@
+/* 마을알바 미니게임 (2026-12-28): 물고기 카드 3장 맞추기. 1판부터 이어지고 10판마다 배경·음악·물고기가 바뀜.
+   게임 화면(app.js)과 분리된 화면이라 window.FAlba.mount(자리, 설정) 으로 붙이고, 돌려받은 함수로 뗀다.
+   그림은 섀도 DOM 안에 그려서 게임 스타일과 서로 안 섞인다.
+   설정 o: { n 다음 판, energy() 지금 에너지 { e, at 다음 1이 차는 시각 }, coin, open 열린 마을 수, bg 마을 번호→배경 주소, coinImg, pieceImg,
+            onWin(N) 성공 저장, onSpend(코인) 코인 쓰기, onClose() 나가기 }
+   일당: 1묶음 500, 묶음마다 +100, 12묶음부터 1,600. 아이템은 일당의 절반. 에너지(EN): 최대 120, 10분에 1, 성공하면 30 */
+(() => {
+"use strict";
+/*LOGIC*/
+/* 난이도표: k 물고기 종류, n 카드 수(3의 배수), z 겹친 층, w·h 판 크기(칸), s 양옆 뒤집힌 더미 한 줄 장수, cap 정답 길에서 칸을 몇 개까지 쓰게 할지 */
+const ST=[
+ {k:3,n:12,z:2,w:4,h:3,s:0,cap:3},
+ {k:4,n:21,z:2,w:4,h:4,s:0,cap:4},
+ {k:5,n:30,z:3,w:5,h:4,s:0,cap:4},
+ {k:7,n:39,z:3,w:5,h:5,s:0,cap:5},
+ {k:8,n:51,z:4,w:6,h:5,s:3,cap:5},
+ {k:9,n:57,z:4,w:6,h:5,s:4,cap:5},
+ {k:10,n:66,z:4,w:6,h:6,s:5,cap:6},
+ {k:11,n:81,z:5,w:7,h:6,s:6,cap:6},
+ {k:12,n:90,z:5,w:7,h:6,s:7,cap:6},
+ {k:14,n:105,z:5,w:7,h:6,s:8,cap:6}];
+/* 10번째 판마다 나오는 모양 */
+const SH=[
+ {n:"물고기",m:["..XX...",".XXXX.X","XXXXXXX","XXXXXXX",".XXXX.X","..XX..."]},
+ {n:"하트",m:[".XX.XX.","XXXXXXX","XXXXXXX",".XXXXX.","..XXX..","...X..."]},
+ {n:"왕관",m:["X..X..X","XX.X.XX","XXXXXXX","XXXXXXX","XXXXXXX"]},
+ {n:"돛단배",m:["...XX..","..XXX..",".XXXX..","...X...","XXXXXXX","XXXXXXX",".XXXXX."]},
+ {n:"별",m:["...X...","..XXX..","XXXXXXX",".XXXXX.",".XXXXX.","XXX.XXX","X.....X"]},
+ {n:"보석",m:[".XXXXX.","XXXXXXX","XXXXXXX",".XXXXX.","..XXX..","...X..."]}];
+const BMAX=11,bun=N=>Math.floor((N-1)/10),pos=N=>(N-1)%10;
+/* 특수 카드 (2026-12-28): 10판 묶음마다 하나씩 새로 나오고 8묶음부터 섞임. 값은 [묶음 첫 판, 마지막 판] 개수
+   rope 묶인 카드(세 장 맞출 때마다 하나씩 풀림) · ice 얼음(두 번 눌러야 담김) · bomb 폭탄(숫자가 0이 되기 전에 담기)
+   q 물음표(담아야 보임) · pop 중간에 튀어나오는 세 장(묶음 수) · ord 손님 주문 */
+const GM={rope:[3,7],ice:[6,12],bomb:[1,3],q:[2,5],pop:[1,3],ord:[3,3]};
+const GB=[[],["rope"],["ice"],["bomb"],["q"],["pop"],["ord"],["rope","q"],["ice","bomb"],["rope","pop","ord"],["q","bomb"],["ice","rope","pop"]];
+/* 특수 카드가 어렵게 만드는 만큼 바탕 난이도를 낮춤 (10판 묶음별) */
+const EZ=[0,.8,0,0,1.4,0,.5,2,.3,.6,2.2,.6];
+function gims(N){
+  const b=bun(N),q=pos(N);let L=b<GB.length?GB[b]:GB[7+(b-7)%5];
+  /* 타임어택 판에는 폭탄·주문을 안 넣음 */
+  if(q===9)L=L.map(k=>k==="bomb"||k==="ord"?"ice":k).filter((k,i,a)=>a.indexOf(k)===i);
+  const f={};for(const k of L){const[a,z]=GM[k];f[k]=Math.max(1,Math.round((a+(z-a)*q/9)*(L.length>1&&k!=="ord"?.7:1)))}
+  return f;
+}
+/* N번째 판의 난이도: 10판 안에서 점점 어려워지고, 묶음이 갈수록 전체가 조금씩 오름. 12묶음부터는 그대로 */
+function spec(N){
+  const b=Math.min(BMAX,bun(N)),q=pos(N),d=Math.max(0,b*.36+5*q/9-EZ[b]),i=Math.min(8,Math.floor(d)),f=d-i,A=ST[i],B=ST[i+1],L=(k,g=Math.round)=>g(A[k]+(B[k]-A[k])*f);
+  const o={k:L("k"),n:3*Math.round((A.n+(B.n-A.n)*f)/3),z:L("z"),w:L("w",Math.ceil),h:L("h",Math.ceil),s:L("s"),cap:L("cap")};
+  o.f=gims(N);
+  if(q===9){const g=SH[bun(N)%SH.length];o.m=g.m;o.w=7;o.h=g.m.length;o.nm=g.n;o.sec=Math.round(((o.n+3*(o.f.pop||0))*(2.5-.06*b)+(o.f.ice||0)*.5)/10)*10/* 타임어택: 카드 한 장에 2.5초, 묶음마다 조금씩 줄어 12묶음은 약 1.84초 */}
+  return o;
+}
+const rnd=n=>Math.floor(Math.random()*n),pick=a=>a[rnd(a.length)];
+const hit=(a,b)=>Math.abs(a.x-b.x)<2&&Math.abs(a.y-b.y)<2;
+/* 좌우가 같은 모양으로 층층이 쌓음. 위층은 반 칸 어긋나고, 아래에 받쳐 주는 카드가 있어야 놓임 */
+function shape(o){
+  if(o.m){
+    const need=o.n-o.s*2,L=[],on=(x,y)=>o.m[y]?.[x]==="X";
+    for(let z=0;z<14&&L.length<need;z++){
+      const d=z%2,sp=[];
+      for(let y=0;y<o.h-d;y++)for(let x=0;x<o.w-d;x++){
+        if(d?!(on(x,y)&&on(x+1,y)&&on(x,y+1)&&on(x+1,y+1)):!on(x,y))continue;
+        const p={x:2*x+d,y:2*y+d,z};if(!z||L.some(c=>c.z===z-1&&hit(c,p)))sp.push({p,r:Math.random()});
+      }
+      sp.sort((a,b)=>a.r-b.r);
+      const lim=z?Math.ceil(sp.length*.8):sp.length;
+      for(const s of sp.slice(0,lim))if(L.length<need)L.push(s.p);
+    }
+    for(let g=0;g<2;g++)for(let i=0;i<o.s;i++)L.push({g:g+1,i,z:i});
+    return L.map((c,id)=>({...c,id,t:-1,at:"board"}));
+  }
+  const need=o.n-o.s*2,L=[];
+  let wt=0;for(let z=0;z<o.z;z++)wt+=o.z-z*.55;
+  let left=need;
+  for(let z=0;z<o.z&&left>0;z++){
+    const d=z%2,W=o.w-d,H=o.h-d,sp=[];
+    for(let y=0;y<H;y++)for(let x=0;x<Math.ceil(W/2);x++){
+      const p={x:2*x+d,y:2*y+d,z};
+      if(!z||L.some(c=>c.z===z-1&&hit(c,p)))sp.push({p,q:{x:2*(W-1-x)+d,y:p.y,z},r:Math.abs(x-(W-1)/2)+Math.abs(y-(H-1)/2)+Math.random()*2.6});
+    }
+    sp.sort((a,b)=>a.r-b.r);
+    let want=z===o.z-1?left:Math.min(left,Math.round(need*(o.z-z*.55)/wt));
+    for(const s of sp){if(want<=0)break;L.push(s.p);want--;left--;if(s.q.x!==s.p.x&&want>0){L.push(s.q);want--;left--}}
+  }
+  /* 자리가 모자라 남은 카드는 맨 위에 한 층 더 */
+  for(let z=o.z;left>0&&z<o.z+4;z++){
+    const d=z%2;
+    for(let y=0;y<o.h-d&&left>0;y++)for(let x=0;x<o.w-d&&left>0;x++){const p={x:2*x+d,y:2*y+d,z};if(L.some(c=>c.z===z-1&&hit(c,p))){L.push(p);left--}}
+  }
+  for(let g=0;g<2;g++)for(let i=0;i<o.s;i++)L.push({g:g+1,i,z:i});
+  return L.map((c,id)=>({...c,id,t:-1,at:"board"}));
+}
+const covers=(a,b)=>a.g||b.g?a.g===b.g&&a.i===b.i+1:a.z>b.z&&hit(a,b);
+function link(C){for(const b of C)b.up=C.filter(a=>covers(a,b)).map(a=>a.id)}
+/* open: 위에 덮은 카드가 없음 / free: 눌러서 담을 수 있음(밧줄까지 풀림). C.m = 지금까지 맞춘 횟수 */
+const open=(C,c)=>c.at==="hold"||(c.at==="board"&&c.up.every(i=>C[i].at!=="board"));
+const tied=(C,c)=>c.at==="board"&&(c.rope||0)>(C.m||0),free=(C,c)=>open(C,c)&&!tied(C,c);
+/* 물고기 정하기: 실제로 끝까지 없애는 순서를 먼저 만들고 그 순서대로 물고기를 붙임 → 아이템 없이도 반드시 깰 수 있는 판 */
+function deal(C,pool,cap,have={}){
+  const on=C.filter(c=>c.at==="board"||c.at==="hold"),gone=new Set(),rem={...pool},hv={...have},res=[];
+  let mt=C.m||0,size=Object.values(hv).reduce((a,b)=>a+b,0);
+  const ok=(h,s)=>{if(s===0)return true;let m=9;for(const t in h)if(h[t])m=Math.min(m,2-h[t]);return s+m<=6};
+  while(gone.size<on.length){
+    const f=on.filter(c=>!gone.has(c.id)&&(c.at==="hold"||((c.rope||0)<=mt&&c.up.every(i=>gone.has(i)||C[i].at!=="board"))));
+    if(!f.length)return null;
+    const c=pick(f),can=[];
+    for(const t in rem)if(rem[t]>0){
+      const n=(hv[t]||0)+1,h={...hv,[t]:n===3?0:n},s=n===3?size-2:size+1;
+      if(n===3||(s<=Math.max(cap,3)&&ok(h,s))||(s<=6&&ok(h,s)&&size>=cap))can.push({t,h,s,w:n===3?1.2:n===2?1.6:2.6});
+    }
+    if(!can.length)return null;
+    let r=Math.random()*can.reduce((a,b)=>a+b.w,0),g=can[0];for(const x of can){r-=x.w;if(r<=0){g=x;break}}
+    Object.assign(hv,g.h);if(g.s<size)mt++;size=g.s;rem[g.t]--;gone.add(c.id);res.push([c.id,+g.t]);
+  }
+  for(const[id,t]of res)C[id].t=t;
+  return res;
+}
+/* 폭탄: 눌러지는 상태가 되면 5부터 줄어듦. 정답 길에서 그 안에 담을 수 있는 카드에만 붙임 */
+const BOMB=5;
+function bombs(C,ans,want){
+  const at={},ice=[0];ans.forEach(([id],i)=>{at[id]=i;ice[i+1]=ice[i]+(C[id].ice?1:0)});
+  const wait=c=>{let e=0;for(const u of c.up)if(at[u]!=null)e=Math.max(e,at[u]+1);const p=at[c.id];return p-e+ice[p]-ice[e]};
+  const L=C.filter(c=>c.at==="board"&&!c.g&&!c.rope&&!c.ice&&!c.q&&wait(c)<BOMB).sort(()=>Math.random()-.5);
+  if(L.length<want)return false;
+  L.slice(0,want).forEach(c=>c.b=BOMB);return true;
+}
+function make(N){
+  const o=spec(N),F=o.f;
+  for(;;){
+    const C=shape(o);if(C.length!==o.n)continue;
+    /* 튀어나올 카드는 처음부터 자리를 정해 두고 숨겨 둠(at: wait) */
+    const pops=[],mz=Math.max(...C.map(c=>c.g?0:c.z)),sets=o.n/3;
+    for(let i=0;i<(F.pop||0);i++){
+      const P=[];for(let k=0;k<300&&P.length<3;k++){const p={x:rnd(2*o.w-1),y:rnd(2*o.h-1),z:mz+1+i};if(!P.some(a=>hit(a,p)))P.push(p)}
+      if(P.length<3)break;
+      const ids=P.map(p=>{const id=C.length;C.push({...p,id,t:-1,at:"wait"});return id});
+      pops.push({m:Math.max(2,Math.round(sets*(i+1)/((F.pop||0)+1.6))),ids,t:rnd(o.k)});
+    }
+    if(pops.length<(F.pop||0))continue;
+    link(C);C.m=0;
+    const B=C.filter(c=>c.at==="board"&&!c.g).map(c=>({c,r:c.up.length+Math.random()*4})).sort((a,b)=>a.r-b.r).map(x=>x.c),used=new Set();
+    const give=(n,set,L=B)=>{for(const c of L){if(n<=0)break;if(!used.has(c)){used.add(c);set(c);n--}}};
+    let rn=0;give(F.rope||0,c=>c.rope=++rn);
+    const M=[...B].sort(()=>Math.random()-.5);give(F.ice||0,c=>c.ice=1,M);give(F.q||0,c=>c.q=1,M);
+    const pool={};for(let i=0;i<o.k;i++)pool[i]=0;for(let i=0;i<o.n/3;i++)pool[i%o.k]+=3;
+    const ans=deal(C,pool,o.cap);
+    if(!ans||(F.bomb&&!bombs(C,ans,F.bomb)))continue;
+    for(const p of pops)for(const i of p.ids)C[i].t=p.t;
+    return{C,ans,o,pops};
+  }
+}
+/* 손님 주문: 지금 보이는 물고기 중에서 세 마리를 부탁. 다른 물고기를 WAIT번 맞추는 동안 못 주면 그냥 감 */
+const WAIT=5;
+function order(S){
+  const O=S.ord;if(!O)return;O.t=-1;
+  if(O.i>=O.total)return;
+  const n={},f={};for(const c of S.C)if(c.at==="board"||c.at==="hold"||c.at==="tray"){n[c.t]=(n[c.t]||0)+1;if(c.at!=="board"||(open(S.C,c)&&!c.q))f[c.t]=(f[c.t]||0)+1}
+  const L=Object.keys(n).filter(t=>n[t]>=3&&f[t]).sort((a,b)=>f[b]-f[a]).slice(0,4);
+  if(!L.length)return;
+  O.t=+pick(L);O.i++;O.left=WAIT;
+}
+/* 카드 하나 담기. 돌려주는 값: ice 얼음만 깨짐, same 맞춘 세 장(없으면 null), boom 터진 폭탄 */
+function put(S,id){
+  const C=S.C,c=C[id],bs=C.filter(b=>b.b>0&&b.id!==id&&b.at==="board"&&open(C,b));let boom=null;
+  const tick=()=>{for(const b of bs)if(--b.b<=0)boom=b.id;if(boom!=null)S.end=4};
+  if(c.ice&&c.at==="board"){c.ice=0;tick();return{ice:true,same:null,boom}}
+  let at=S.tray.length;for(let i=S.tray.length-1;i>=0;i--)if(C[S.tray[i]].t===c.t){at=i+1;break}
+  c.at="tray";c.sn=1;S.tray.splice(at,0,id);
+  const same=S.tray.filter(i=>C[i].t===c.t);tick();
+  if(same.length<3&&S.tray.length>=7&&!S.end)S.end=2;
+  if(same.length<3)loose(S);
+  return{same:same.length===3?same:null,boom};
+}
+/* 누를 카드가 하나도 없으면 밧줄이 저절로 풀림 (막히지 않게) */
+function loose(S){while(!S.end&&S.C.some(c=>c.at==="board")&&!S.C.some(c=>free(S.C,c)))S.C.m++}
+/* 세 장 없애기. pop 튀어나온 카드, serve 주문 성공 */
+function clear(S,same){
+  const C=S.C,t=C[same[0]].t,ev={pop:[],serve:false};
+  for(const i of same)C[i].at="gone";S.tray=S.tray.filter(i=>!same.includes(i));C.m++;
+  const O=S.ord;if(O&&O.t>=0){if(O.t===t){O.done++;ev.serve=true;O.t=-1}else if(--O.left<=0)O.t=-1}
+  const out=()=>{for(const p of S.pops)if(C.m>=p.m)for(const i of p.ids)if(C[i].at==="wait"){C[i].at="board";ev.pop.push(i)}};
+  out();
+  if(!S.end&&!C.some(c=>c.at==="board"||c.at==="hold"||c.at==="tray"))for(const p of S.pops)for(const i of p.ids)if(C[i].at==="wait"){C[i].at="board";ev.pop.push(i)}
+  loose(S);
+  if(O&&O.t<0)order(S);
+  if(!S.end&&C.every(c=>c.at==="gone"))S.end=1;
+  return ev;
+}
+const fresh=(m,N)=>{const S={N,o:m.o,C:m.C,pops:m.pops,tray:[],end:0,ord:m.o.f.ord?{total:m.o.f.ord,i:0,done:0,t:-1,left:0}:null};order(S);return S};
+/*END*/
+/* 에너지: 최대 max, min분마다 1씩 참. 성공하면 use만큼 줄어듦 */
+const EN={max:120,min:10,use:30},STEP=EN.min*6e4;
+/* 저장된 { e 에너지, t 마지막으로 찬 시각 } → 지금 값. at은 다음 1이 차는 시각 */
+function energy(a,now=Date.now()){
+  let e=a?.e??EN.max,t=Math.min(a?.t??now,now);if(e>=EN.max)return{e,t:now,at:0};
+  const g=Math.floor((now-t)/STEP);e=Math.min(EN.max,e+g);return e>=EN.max?{e,t:now,at:0}:{e,t:t+g*STEP,at:t+(g+1)*STEP};
+}
+const wage=N=>500+100*Math.min(BMAX,bun(N)),price=N=>wage(N)/2,gift=N=>pos(N)===9&&N<=120?1:0;
+/* 손님 주문 하나를 맞췄을 때 더 받는 돈: 일당의 몇 배. (2026-12-28 사용자가 정함) */
+const TIP=.1,tipOf=(N,n)=>Math.round(wage(N)*TIP*n/10)*10;
+/* 새 카드가 처음 나오는 단계에서 보여 주는 설명 */
+const NEW=[null,["rope","묶인 카드","세 장을 맞출 때마다<br>밧줄이 하나씩 풀려요"],["ice","얼음 카드","한 번 누르면 얼음이 깨지고<br>한 번 더 누르면 담겨요"],["bomb","폭탄 카드","5부터 줄어들어요<br>0이 되기 전에 담으세요"],["q","물음표 카드","담아야 무슨 물고기인지<br>알 수 있어요"],["splash","튀어나오는 카드","하다 보면 같은 물고기 세 장이<br>갑자기 튀어나와요"],["note","손님 주문","손님이 찾는 물고기를<br>먼저 세 마리 맞춰 주세요"]];
+const VIL=[["chobo","초보마을"],["jaeyong","냇가마을"],["hayoung","달빛마을"],["yeri","심해마을"],["space","우주마을"],["ghost","유령마을"],["toy","토이마을"],["food","요리마을"],["jewel","보석마을"],["hell","지옥마을"],["heaven","천국마을"],["time","시간마을"]];
+const A="assets/alba/",num=n=>n>=1e5?`${(Math.floor(n/1e3)/10).toLocaleString("ko-KR")}만`:Math.round(n).toLocaleString("ko-KR");
+const bgp=(v,t)=>`background-image:url(${A}fish-${VIL[v][0]}.webp);background-position:${t/13*100}% 0`,pic=(v,t)=>`<i class="pic" style="${bgp(v,t)}"></i>`;
+const mmss=ms=>{const t=Math.ceil(ms/1000);return`${Math.floor(t/60)}:${String(t%60).padStart(2,"0")}`};
+const CSS=`
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:host{all:initial;position:absolute;left:0;top:0;right:0;bottom:0;display:block}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;border:0;padding:0;margin:0;background:none;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid #ffd54a;outline-offset:2px}
+#app{position:absolute;left:0;top:0;right:0;bottom:0;overflow:hidden;background:#3d8fc4 center/cover;font-family:"Jua","Apple SD Gothic Neo",system-ui,sans-serif;font-weight:400;line-height:1.3;color:#fff;text-align:left;user-select:none;-webkit-user-select:none}
+#shade{position:absolute;left:0;top:0;right:0;bottom:0;background:rgba(10,34,64,.34)}
+#sa{position:absolute;width:0;visibility:hidden;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+header{position:absolute;z-index:10;top:calc(var(--st) + 8px);left:10px;right:10px;height:32px;display:flex;align-items:center;gap:7px}
+.pill{height:32px;padding:1px 12px 0;white-space:nowrap;border-radius:16px;background:rgba(22,53,95,.92);font-size:15px;line-height:1;display:flex;align-items:center;gap:5px}
+header #x{position:relative;width:32px;flex:none;padding:0;justify-content:center}#x:after{content:"";position:absolute;left:-8px;top:-8px;right:-5px;bottom:-8px}
+#x svg{width:15px;height:15px}
+#en{margin-left:auto;position:relative}#en:after{content:"";position:absolute;left:0;top:-8px;right:0;bottom:-8px}
+#tip{position:absolute;z-index:12;top:calc(var(--st) + 48px);left:0;padding:9px 13px 8px;border-radius:14px;white-space:nowrap;text-align:left;background:#f8f0df;border:2px solid #e8b04a;box-shadow:0 8px 20px rgba(10,20,50,.4);color:#64748b;font-size:13px;line-height:1.3}
+#tip:before{content:"";position:absolute;top:-8px;left:var(--ax);width:12px;height:12px;margin-left:-6px;background:#f8f0df;border:2px solid #e8b04a;border-right:0;border-bottom:0;transform:rotate(45deg)}
+#tip b{display:block;font-weight:400;font-size:14px;color:#2a3c5e;margin-bottom:2px}
+#en img,.wage .bolt,.big .bolt{width:auto;height:19px}.big .bolt{height:16px;vertical-align:-3px;margin:0 2px}.pill.coin{padding:1px 11px 0 7px}.coin img{width:20px;height:20px;object-fit:contain}
+#app.nar header{gap:5px;left:7px;right:7px}
+#clock{position:absolute;z-index:3;top:calc(var(--st) + 47px);left:10px;right:10px;height:26px;padding:0 12px 0 11px;border-radius:13px;background:rgba(22,53,95,.92);display:flex;align-items:center;gap:9px}
+#clock span{width:34px;flex:none;padding-top:1px;font-size:15px;line-height:1;text-align:left}
+#clock i{flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.16);overflow:hidden}
+#clock b{display:block;height:100%;border-radius:3px;background:#ffcb45}
+/* 15초 남으면 글씨와 줄만 붉게 */
+#clock.hot span{color:#ff9488}#clock.hot b{background:#ff6b5e}
+#play{position:absolute;left:0;top:0;right:0;bottom:0;z-index:2}
+#tray{position:absolute;border-radius:16px;background:#8a4b22;border:4px solid #c67a3c;box-shadow:0 4px 0 #6b3512,0 8px 18px #0005}
+#tray i{position:absolute;top:4px;bottom:4px;border-radius:9px;background:#0002}
+.c{position:absolute;left:0;top:0;transform-origin:0 0;transition:transform .22s cubic-bezier(.3,.8,.4,1),filter .18s,opacity .18s;border-radius:18%/16%;background:#fffaf0;border:1.5px solid #7a5230;box-shadow:inset 0 -4px 0 #ecc98f,0 2px 3px #0004}
+.c i{position:absolute;left:50%;top:calc(50% - 2px);transform:translate(-50%,-50%);width:88%;height:0;padding-top:88%;background-size:1400% 100%;pointer-events:none}
+.pic{display:block;background-size:1400% 100%}
+.c.pop{animation:pop .24s}
+@keyframes pop{50%{filter:brightness(1.15);margin-top:-9px}}
+.c.off{filter:brightness(.5) saturate(.75);cursor:default}
+.c.back i{opacity:0}
+.c.gone{opacity:0;pointer-events:none}
+.c.no{animation:no .25s}
+@keyframes no{25%{margin-left:-4px}75%{margin-left:4px}}
+#tools{position:absolute;z-index:3;left:0;right:0;bottom:calc(var(--sb) + 8px);display:flex;justify-content:center}
+/* 게임 오른쪽 위 통발·어망·랭킹 버튼과 같은 모양: 흰 동그라미 + 그림 + 남색 이름표 */
+#tools button{position:relative;width:78px;height:84px;font-size:15px;line-height:1;transition:transform .1s}
+#tools i{position:absolute;left:6px;top:0;width:66px;height:66px;border-radius:50%;background:radial-gradient(circle at 50% 30%,#fff 55%,#e3eef9);box-shadow:0 3px 0 #a9c0d8,0 6px 12px #0006}
+#tools i img{position:absolute;left:10px;top:7px;width:46px;height:46px;object-fit:contain}
+#tools span{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);height:25px;padding:1px 10px 0;border-radius:13px;background:#0d2a50;color:#fff;display:flex;align-items:center;white-space:nowrap}
+#tools button:active:not(:disabled){transform:scale(.93)}
+#tools small{position:absolute;right:-6px;top:-7px;height:23px;padding:0 8px;border-radius:12px;font-size:13px;display:flex;align-items:center;gap:3px;border:2px solid #fff;box-shadow:0 2px 3px #0004;background:#2fae4e;color:#fff;white-space:nowrap}
+#tools small.pay{background:#fff3cf;color:#7a4300;padding:0 7px 0 3px}
+#tools small img{width:17px;height:17px;object-fit:contain}
+#tools button:disabled{cursor:default}
+#tools button:disabled i{background:#c3ccd6;box-shadow:0 3px 0 #8794a2}
+#tools button:disabled i img{filter:grayscale(1);opacity:.5}
+#tools button:disabled span{background:#4d5b6b;color:#d5dce3}
+#tools button:disabled small{filter:grayscale(1);opacity:.8}
+#tools #out.on i{box-shadow:0 0 0 4px #ffd94a,0 6px 12px #0006}
+.c.pickme{outline:3px solid #fff27a;animation:pk .6s ease-in-out infinite alternate}
+@keyframes pk{to{margin-top:-6px}}
+.job{display:flex;align-items:center;gap:12px;text-align:left;background:#fff;border:2px solid #ecd9ae;border-radius:18px;padding:12px;margin:0 0 10px}
+.job>img{width:62px;height:62px;flex:none;object-fit:contain}.hero{width:96px;height:80px;object-fit:contain;display:block;margin:2px auto 6px}.job b{display:block;font-weight:400;font-size:18px}.job span{font-size:14px;color:#7c6445;line-height:1.35;display:block}
+.wage{display:flex;align-items:center;justify-content:center;gap:6px;font-size:18px;color:#8a5200;background:#fff0c2;border-radius:14px;padding:9px;margin-bottom:6px}.wage img{width:24px;height:24px;object-fit:contain}
+#box .note{font-size:13px;color:#8b7455;margin:10px 0 0}
+#dim{position:absolute;left:0;top:0;right:0;bottom:0;z-index:9;background:#061528b0;display:none;align-items:center;justify-content:center;padding:20px}
+#dim.on{display:flex}
+#box{width:100%;max-width:330px;max-height:440px;overflow:auto;border-radius:24px;background:#fffaf0;color:#4a2f14;border:4px solid #e6b422;padding:22px 18px 18px;text-align:center;box-shadow:0 14px 34px #0008}
+#box h2{margin:0 0 6px;font-size:26px;font-weight:400}
+#box p{margin:0 0 14px;font-size:16px;line-height:1.45}
+#box>.pic{width:104px;height:104px;margin:-6px auto 4px}
+.big{display:block;width:100%;height:50px;border-radius:16px;font-size:18px;margin-top:9px;background:#2f7fd0;color:#fff;box-shadow:0 3px 0 #1d5690}
+.big.g{background:#e9dcc3;color:#5b4122;box-shadow:0 3px 0 #c5b18c}
+#box{max-width:290px;padding:18px 16px 16px;background:#f8f0df;border:3px solid #e8b04a;box-shadow:0 10px 26px rgba(10,20,50,.45)}
+#box h2{font-size:21px;color:#2a3c5e;margin:0 0 4px}
+#box p{font-size:14px;color:#64748b;margin:0 0 12px;word-break:keep-all}
+#box .note{font-size:12px;margin:9px 0 0}
+#box>.pic{width:92px;height:92px}
+.job{justify-content:center;border:1.5px solid #ecdcb8;border-radius:16px;padding:9px 11px;margin-bottom:8px}.job>img{width:52px;height:52px}.job b{font-size:16px;color:#2a3c5e}.job span{font-size:13px;color:#64748b}
+.wage,.two .wage{font-size:14px;padding:8px 6px;border-radius:12px;margin-bottom:8px;line-height:1.2}.wage.b{background:#dcebfa;color:#1d4a7a}.two{display:grid;grid-template-columns:1fr 1fr;grid-gap:8px}.wage img{width:20px;height:20px}
+.row{display:flex;justify-content:center;margin-top:5px}
+.big{display:block;flex:1.5;width:auto;min-width:128px;height:38px;margin:0 auto;padding:1px 14px 0;border-radius:19px;font-size:15px;line-height:1;white-space:nowrap;background:#0ea5e9;color:#fff;box-shadow:none;transition:transform .1s}
+.big.g{flex:1;min-width:0;background:#fff;color:#475569;border:1.5px solid #e2cba0;box-shadow:none}
+.row .big{margin:0 4px}.row .big:only-child{flex:none;min-width:150px}
+.big:active{transform:scale(.96)}
+#tools{height:70px;gap:30px}
+#tools button{width:62px;height:70px;font-size:12px}
+#tools i{left:6px;width:50px;height:50px;background:#fff;box-shadow:0 2px 8px rgba(10,30,60,.25)}
+#tools i img{left:11px;top:11px;width:28px;height:28px}/* 흰 동그라미 정중앙 */
+#tools span{bottom:3px;height:20px;padding:1px 8px 0;border-radius:10px}
+#tools small{right:-7px;top:-5px;height:18px;padding:1px 6px 0;border-radius:9px;font-size:11px;border-width:1.5px;box-shadow:none}
+#tools small.pay{padding:1px 6px 0 2px}#tools small img{width:14px;height:14px}
+#tools button:disabled i{background:#dfe5ec;box-shadow:none}
+#tools #out.on i{box-shadow:0 0 0 3px #ffd94a}
+/* 특수 카드 */
+.c u{position:absolute;left:-3%;top:-3%;width:106%;height:106%;background:center/100% 100% no-repeat;pointer-events:none;text-decoration:none}
+.c u.q{left:-1.5px;top:-1.5px;right:-1.5px;bottom:-1.5px;width:auto;height:auto}
+.c u.bomb{left:13%;top:9%;width:76%;height:84%}
+.c u.bomb b{position:absolute;left:43%;top:64%;transform:translate(-50%,-46%);font-weight:400;font-size:19px;line-height:1;color:#e0261b}
+.c.live u.bomb.hot{animation:hot .4s infinite alternate}
+@keyframes hot{to{transform:scale(1.14)}}
+.c.jump{animation:jump .5s cubic-bezier(.3,1.5,.5,1)}
+@keyframes jump{0%{opacity:0;margin-top:26px}55%{opacity:1;margin-top:-16px}100%{margin-top:0}}
+.c.crack{animation:no .2s}
+.c.boom{animation:boom .5s forwards;z-index:900!important}
+@keyframes boom{40%{filter:brightness(2.4) saturate(2);margin:-8px}100%{filter:brightness(3);opacity:0;margin:-16px}}
+.sp{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none;animation:sp .7s forwards}
+@keyframes sp{0%{opacity:0}30%{opacity:1}70%{opacity:1}100%{opacity:0}}
+/* 손님 주문 */
+#ord{position:absolute;z-index:3;top:calc(var(--st) + 48px);left:50%;transform:translateX(-50%);height:46px;padding:0 14px 0 54px;border-radius:14px;background:rgba(22,53,95,.92);display:flex;flex-direction:column;justify-content:center;white-space:nowrap;font-size:14px;line-height:1.25}
+#ord>div{position:absolute;left:3px;top:-3px;width:47px;height:51px;background:url(${A}note.webp) center/contain no-repeat}
+#ord>div i{position:absolute;left:10px;top:14px;width:27px;height:27px;background-size:1400% 100%}
+#ord small{font-size:12px;color:#bcd4ee}
+#box>.new{width:96px;height:96px;object-fit:contain;display:block;margin:0 auto 6px}
+#msg{position:absolute;z-index:8;left:50%;top:44%;transform:translate(-50%,-50%);background:rgba(22,53,95,.95);padding:12px 18px;border-radius:18px;font-size:16px;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
+#msg.on{opacity:1}
+@media(prefers-reduced-motion:reduce){.c{transition:none}.c.no,.c.pickme,.c.jump,.c.crack,.c.live u.bomb.hot{animation:none}}`;
+const HTML=`<style>${CSS}</style><div id="app"><div id="shade"></div><div id="sa"></div>
+<header><button class="pill" id="x" aria-label="마을알바 나가기"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button><div class="pill" id="stage"></div><button class="pill" id="en" aria-label="에너지 설명"></button><div class="pill coin" id="coin"></div></header>
+<div id="clock" hidden><span></span><i><b></b></i></div>
+<div id="ord" hidden></div>
+<div id="play"><div id="tray"></div></div>
+<div id="tools"><button id="undo"><i><img alt="" src="${A}undo.webp"></i><span>되돌리기</span><small></small></button><button id="mix"><i><img alt="" src="${A}mix.webp"></i><span>섞기</span><small></small></button><button id="out"><i><img alt="" src="${A}out.webp"></i><span>1장 빼기</span><small></small></button></div>
+<div id="msg" role="status"></div>
+<div id="tip" role="status" hidden></div>
+<div id="dim"><div id="box" role="dialog" aria-modal="true"></div></div></div>`;
+function mount(host,o){
+  const root=host.shadowRoot||host.attachShadow({mode:"open"});root.innerHTML=HTML;
+  const $=i=>root.getElementById(i),app=$("app"),play=$("play"),tray=$("tray"),COIN=o.coinImg,PIECE=o.pieceImg;
+  const F=window.FSound,/* 소리는 모두 게임에 있던 것: 누르기 tap · 세 장 맞춤 catch · 성공 catchRare · 실패 miss */
+    SND={hit:"catch",win:"catchRare",bad:"miss"},sfx=k=>F&&F.play(SND[k]||"tap");
+  let S,el=[],hist=[],busy=0,best=Math.max(1,o.n||1),nt=0,coin=o.coin||0,picking=false,lastP=0,dead=false,G,mt,ST_=0,SB=0;
+  /* 배경·음악·물고기는 열린 마을 안에서만 차례로 바뀜 (아직 못 간 마을은 미리 안 보임) */
+  const vil=N=>bun(N)%Math.max(1,Math.min(VIL.length,o.open||1));
+  const say=t=>{$("msg").textContent=t;$("msg").classList.add("on");clearTimeout(mt);mt=setTimeout(()=>$("msg").classList.remove("on"),1500)};
+  const left=()=>S.C.filter(c=>c.at==="board"||c.at==="hold").length,close=()=>$("dim").classList.remove("on"),shown=()=>$("dim").classList.contains("on");
+  function start(N,prac){
+    const m=make(N);
+    S={...fresh(m,N),prac:!!prac,ms:(m.o.sec||0)*1000,use:{undo:1,mix:1,out:1},moved:false};hist=[];picking=false;busy++;
+    build();F&&F.bgm(vil(N)+1);
+  }
+  function build(){
+    app.style.backgroundImage=`url(${o.bg(vil(S.N)+1)})`;close();
+    el.forEach(e=>e.remove());
+    el=S.C.map(c=>{const b=document.createElement("button");b.className="c";b.innerHTML="<i></i>";b.onclick=()=>tap(c.id);play.append(b);return b});
+    draw(true);
+  }
+  function safe(){
+    const c=getComputedStyle($("sa"));ST_=parseFloat(c.paddingTop)||0;SB=Math.max(0,(parseFloat(c.paddingBottom)||0)-10);
+    app.style.setProperty("--st",ST_+"px");app.style.setProperty("--sb",SB+"px");app.classList.toggle("nar",app.clientWidth<=390);
+  }
+function geo(){
+  const W=app.clientWidth,H=app.clientHeight,cw=Math.min(54,(W-34)/7),ch=cw*1.12,o=S.o;
+  const trayY=H-8-SB-70-16-(ch+16),holdY=trayY-ch-12,top=(o.sec?82:o.f.ord?104:50)+ST_,room=holdY-10-top;
+  const bs=Math.min(1.35,(W-20)/(o.w*cw),room/(o.h*ch+10)),x0=(W-o.w*cw*bs)/2,y0=top+Math.max(0,(room-o.h*ch*bs)/2);
+  return{W,cw,ch,trayY,holdY,bs,x0,y0,tx:(W-7*cw)/2};
+}
+const U=k=>`<u class="${k}" style="background-image:url(${A}${k}.webp)"></u>`;
+function draw(now){
+  safe();G=geo();const{cw,ch}=G,C=S.C;
+  tray.style.cssText=`left:${G.tx-8}px;top:${G.trayY-4}px;width:${7*cw+16}px;height:${ch+16}px`;
+  tray.innerHTML=Array.from({length:7},(_,i)=>`<i style="left:${4+i*cw+1}px;width:${cw-2}px"></i>`).join("");
+  const hold=C.filter(c=>c.at==="hold");
+  C.forEach((c,i)=>{
+    const e=el[i];let x,y,s=1,z,op=free(C,c),wt=c.at==="wait",bd=c.at==="board"||wt;
+    if(bd&&!c.g){s=G.bs;x=G.x0+c.x/2*cw*s;y=G.y0+c.y/2*ch*s-c.z*2;z=10+c.z*20+c.y}
+    else if(c.at==="board"){const st=Math.min(7,cw*.95/S.o.s);x=c.g===1?G.tx+c.i*st:G.tx+6*cw-c.i*st;y=G.holdY;z=10+c.i}
+    else if(c.at==="hold"){x=G.tx+(2+hold.indexOf(c))*cw;y=G.holdY;z=40}
+    else{const k=S.tray.indexOf(c.id);if(k>=0){x=G.tx+k*cw;y=G.trayY+4;c.lx=x;c.ly=y}else{x=c.lx??0;y=c.ly??0}z=400}
+    if(now)e.style.transition="none";
+    e.style.width=cw-2+"px";e.style.height=ch-1+"px";e.style.zIndex=z;e.style.transform=`translate(${x+1}px,${y}px) scale(${s})`;
+    const cov=c.at==="board"&&!open(C,c),q=c.q&&!c.sn&&bd,jp=e.classList.contains("jump");
+    e.className="c"+(cov?" off":"")+(op&&c.b>0?" live":"")+(jp?" jump":"")+(wt?" gone":"")+(c.g&&c.at==="board"&&!op?" back":"")+(c.at==="gone"?" gone":"")+(picking&&c.at==="tray"?" pickme":"");
+    e.setAttribute("aria-label",(q?"물음표 카드":`물고기 ${c.t+1}번`)+(bd&&c.ice?" 얼음":"")+(bd&&c.b>0?` 폭탄 ${c.b}`:"")+(tied(C,c)?" 묶임":"")+(op?"":" (못 누름)"));e.tabIndex=op||(picking&&c.at==="tray")?0:-1;
+    const im=e.firstChild;if(im.dataset.t!=c.t){im.dataset.t=c.t;im.style.cssText=bgp(vil(S.N),c.t)}
+    const g=(q?U("q"):"")+(bd&&c.ice?U("ice"):"")+(bd&&c.b>0?`<u class="bomb${c.b<=2?" hot":""}" style="background-image:url(${A}bomb.webp)"><b>${c.b}</b></u>`:"")+(tied(C,c)?U("rope"):"");
+    if(e.g!==g){e.g=g;e.querySelectorAll("u").forEach(u=>u.remove());e.insertAdjacentHTML("beforeend",g)}
+    if(now){e.offsetWidth;e.style.transition=""}
+  });
+  clock();orderBar();enBar();
+  $("stage").innerHTML=`${S.prac?"연습 ":""}${S.N}단계`;
+  $("coin").innerHTML=`<img alt="코인" src="${COIN}">${num(coin)}`;
+  for(const k of["undo","mix","out"]){const m=$(k).lastElementChild,f=S.use[k]>0;m.className=f?"":"pay";m.innerHTML=f?`무료 ${S.use[k]}`:`<img alt="코인" src="${COIN}">${price(S.N)}`}
+  const can=k=>S.use[k]>0||coin>=price(S.N),held=hold.length;
+  $("undo").disabled=!can("undo")||!hist.length||!!S.end;$("mix").disabled=!can("mix")||!!S.end;
+  $("out").disabled=!can("out")||!S.tray.length||held>=3||(!!S.end&&!picking);$("out").classList.toggle("on",picking);
+}
+const BOLT=`<img class="bolt" alt="에너지" src="${A}energy.webp">`,able=()=>o.energy().e>=EN.use;
+/* 모자랄 때: 한 판을 할 수 있을 때까지 남은 시간 */
+const until=()=>{const x=o.energy(),m=Math.max(1,Math.ceil((x.at+(EN.use-x.e-1)*STEP-Date.now())/6e4)),h=Math.floor(m/60);return`${h?h+"시간 ":""}${m%60?m%60+"분 ":""}뒤에 할 수 있어요`};
+/* 에너지를 누르면 언제 어떻게 차는지 말풍선으로 */
+let tipT=0;
+const hm=ms=>{const t=Math.max(1,Math.ceil(ms/1000)),h=Math.floor(t/3600),m=Math.floor(t/60)%60,c=t%60;return h?`${h}시간${m?` ${m}분`:""}`:m?`${m}분${c?` ${c}초`:""}`:`${c}초`};
+function enTip(){
+  const x=o.energy(),n=Date.now(),t=$("tip"),a=app.getBoundingClientRect(),b=$("en").getBoundingClientRect(),z=a.width/app.clientWidth||1;
+  t.innerHTML=`<b>${EN.min}분에 1씩 차요</b>${x.at?`가득 차기까지 ${hm(x.at-n+(EN.max-x.e-1)*STEP)}`:"지금 가득 찼어요"}`;t.hidden=false;
+  /* 에너지 칸 바로 아래 가운데. 화면 밖으로는 안 나가게 */
+  const c=(b.left+b.width/2-a.left)/z,w=t.offsetWidth,l=Math.max(10,Math.min(app.clientWidth-10-w,c-w/2));
+  t.style.left=l+"px";t.style.setProperty("--ax",c-l-2+"px");
+}
+function enBar(){if(!$("tip").hidden){if(performance.now()>tipT)$("tip").hidden=true;else enTip()}$("en").innerHTML=`${BOLT}${o.energy().e}/${EN.max}`}
+function orderBar(){
+  const O=S.ord,b=$("ord");b.hidden=!O;if(!O)return;
+  b.style.paddingLeft=O.t<0?"14px":"";
+  b.innerHTML=O.t<0?`손님 주문 끝! ${O.total}번 중 ${O.done}번 성공`:`<div><i style="${bgp(vil(S.N),O.t)}"></i></div>이 물고기 먼저 세 마리!<small>주문 ${O.i}/${O.total} · 다른 것 ${O.left}번 맞추면 손님이 가요</small>`;
+}
+/* 카드가 물속에서 튀어나옴 */
+function jump(ids){
+  for(const i of ids){
+    const e=el[i],s=G.bs*1.5,x=G.x0+S.C[i].x/2*G.cw*G.bs-G.cw*G.bs*.25,y=G.y0+S.C[i].y/2*G.ch*G.bs-S.C[i].z*2-G.ch*G.bs*.25,m=document.createElement("img");
+    m.className="sp";m.alt="";m.src=A+"splash.webp";m.style.cssText=`width:${G.cw*s}px;height:${G.ch*s}px;transform:translate(${x}px,${y}px);z-index:${+e.style.zIndex-1}`;
+    play.append(m);e.classList.add("jump");setTimeout(()=>{m.remove();e.classList.remove("jump")},700);
+  }
+}
+function clock(){
+  const c=$("clock");c.hidden=!S.o.sec;if(c.hidden)return;
+  c.lastChild.firstChild.style.width=S.ms/S.o.sec/10+"%";c.firstChild.textContent=mmss(S.ms);c.classList.toggle("hot",S.ms<=15000&&S.ms>0);
+}
+/* 창이 떠 있거나 화면을 벗어나면 시간이 멈춤 */
+  let last=performance.now();
+  const iv=setInterval(()=>{
+    if(++nt%10===0&&S){enBar();const u=$("until");if(u){if(able())home();else u.textContent=until()}}
+    const t=performance.now(),dt=Math.min(400,t-last);last=t;
+    if(!S||!S.o.sec||S.end===1||S.end>=3||(S.end===2&&!picking)||document.hidden||shown())return;
+    S.ms=Math.max(0,S.ms-dt);clock();
+    if(!S.ms){S.end=3;picking=false;busy++;draw();timeup()}
+  },100);
+const snap=()=>JSON.stringify({c:S.C.map(c=>[c.at,c.ice||0,c.b||0]),m:S.C.m,tray:S.tray,ord:S.ord});
+function tap(id){
+  const c=S.C[id];
+  if(picking&&c.at==="tray")return takeOut(id);
+  if(S.end||c.at==="tray"||c.at==="gone"||c.at==="wait")return;
+  if(!free(S.C,c)){if(open(S.C,c))say("세 장을 맞추면 밧줄이 풀려요");el[id].classList.add("no");setTimeout(()=>el[id]?.classList.remove("no"),260);return}
+  picking=false;S.moved=true;hist.push(snap());
+  const run=busy,{ice,same,boom}=put(S,id);
+  if(boom!=null){
+    draw();el[boom].classList.add("boom");sfx("bad");setTimeout(()=>run===busy&&burst(),620);return;
+  }
+  if(ice){sfx();draw();el[id].classList.add("crack");setTimeout(()=>el[id]?.classList.remove("crack"),220);return}
+  if(same){
+    /* 규칙은 바로 처리하고, 사라지는 모습만 조금 늦게 */
+    draw();sfx();
+    const ev=clear(S,same),win=S.end===1;
+    setTimeout(()=>run===busy&&same.forEach(i=>el[i].classList.add("pop")),120);
+    setTimeout(()=>{if(run!==busy)return;sfx("hit");draw();jump(ev.pop);if(ev.serve)say("손님이 좋아해요!");if(win)setTimeout(()=>run===busy&&won(),380)},230);
+  }else{
+    sfx();
+    if(S.end===2)setTimeout(()=>run===busy&&lost(),380);
+    draw();
+  }
+}
+function box(h){$("box").innerHTML=h;$("box").scrollTop=0;$("dim").classList.add("on")}
+  const on=(i,f)=>{const b=$(i);if(b)b.onclick=f};
+  const noteF=()=>S.prac?"":'<p class="note">실패해도 에너지는 안 줄어요</p>';
+  function pay(n){coin-=n;o.onSpend(n)}
+  /* 무료 횟수부터 쓰고, 없으면 코인 */
+  function spend(k){if(S.use[k]>0){S.use[k]--;return true}if(coin<price(S.N)){say("코인이 모자라요");return false}pay(price(S.N));return true}
+  const again=()=>S.prac?intro(S.N,true):intro(S.N,false);
+  /* 판 시작. 타임어택은 시간이 바로 가지 않게 안내부터 */
+  function intro(N,prac){
+    start(N,prac);
+    if(!S.o.sec)return teach();
+    box(`<h2>타임어택!</h2><p>${mmss(S.ms)} 안에 모두 치워 주세요</p>${!prac&&gift(N)?`<div class="wage b"><img alt="" src="${PIECE}">성공하면 교환조각 +1</div>`:""}<button class="big" id="go">시작</button>`);
+    on("go",()=>{close()});
+  }
+  /* 새 카드가 처음 나오는 단계면 한 번 설명 */
+  const seen=new Set();
+  function teach(){
+    const b=bun(S.N),n=pos(S.N)===0&&NEW[b];if(!n||seen.has(b))return;seen.add(b);
+    box(`<img class="new" alt="" src="${A}${n[0]}.webp"><h2>${n[1]}</h2><p>${n[2]}</p><button class="big" id="go">알겠어요</button>`);on("go",close);
+  }
+  function practice(){
+    let N=1+rnd(best-1);if(best>2&&N===lastP)N=1+N%(best-1);
+    lastP=N;intro(N,true);
+  }
+  function won(){
+    sfx("win");const N=S.N;
+    if(S.prac){
+      box(`${pic(vil(N),N%S.o.k)}<h2>연습 성공!</h2><p>${N}단계를 깼어요</p><div class="row"><button class="big g" id="hm">처음으로</button><button class="big" id="nx">한 판 더</button></div>`);
+      on("nx",practice);on("hm",home);return;
+    }
+    const tip=S.ord?tipOf(N,S.ord.done):0;
+    if(!S.paid){S.paid=true;best=N+1;coin+=wage(N)+tip;o.onWin(N,tip);draw()}
+    const g=gift(N),nv=vil(N+1)!==vil(N)?`<p>다음 단계부터 ${VIL[vil(N+1)][1]} 알바예요</p>`:"";
+    box(`${pic(vil(N),N%S.o.k)}<h2>${N}단계 성공!</h2><div class="${g?"two":""}"><div class="wage"><img alt="" src="${A}pay.webp">일당 +${num(wage(N))}</div>${g?`<div class="wage b"><img alt="" src="${PIECE}">조각 +1</div>`:""}</div>${tip?`<div class="wage b">손님 주문 ${S.ord.done}번 · 팁 +${num(tip)}</div>`:""}${nv}<button class="big" id="nx">${able()?`다음 단계 ${BOLT}${EN.use}`:"확인"}</button>`);
+    on("nx",()=>able()?intro(N+1,false):home());
+  }
+  function lost(){
+    sfx("bad");
+    const go=(S.use.out>0||coin>=price(S.N))&&S.C.filter(c=>c.at==="hold").length<3;
+    box(`<h2>칸이 꽉 찼어요</h2><p>남은 카드 ${left()}장</p><div class="row"><button class="big${go?" g":""}" id="re">다시 하기</button>${go?`<button class="big" id="go">1장 빼기 · ${S.use.out>0?"무료":num(price(S.N))+"코인"}</button>`:""}</div>${noteF()}`);
+    on("go",()=>{close();pickOn()});on("re",again);
+  }
+  function burst(){
+    const go=S.use.undo>0||coin>=price(S.N);
+    box(`<h2>폭탄이 터졌어요</h2><p>숫자가 0이 되기 전에 담아 주세요</p><div class="row"><button class="big${go?" g":""}" id="re">다시 하기</button>${go?`<button class="big" id="go">되돌리기 · ${S.use.undo>0?"무료":num(price(S.N))+"코인"}</button>`:""}</div>${noteF()}`);
+    on("go",()=>{S.end=0;close();undo()});on("re",again);
+  }
+  function timeup(){
+    sfx("bad");
+    box(`<h2>시간이 다 됐어요</h2><p>남은 카드 ${left()}장</p><button class="big" id="re">다시 하기</button>${noteF()}`);on("re",again);
+  }
+  function pickOn(){picking=true;draw();say("뺄 카드를 누르세요")}
+  function takeOut(id){
+    if(!spend("out"))return;
+    picking=false;S.end=0;hist=[];S.tray=S.tray.filter(i=>i!==id);S.C[id].at="hold";sfx();draw();
+  }
+  $("out").onclick=()=>{if(S.end)return;if(picking){picking=false;draw()}else pickOn()};
+  function undo(){
+    if(S.end||!hist.length||!spend("undo"))return;
+    const h=JSON.parse(hist.pop());picking=false;
+    S.C.forEach((c,i)=>{[c.at,c.ice,c.b]=h.c[i];el[i].classList.remove("boom")});S.C.m=h.m;S.tray=h.tray;S.ord=h.ord;busy++;sfx("back");draw();
+  }
+  $("undo").onclick=undo;
+  $("mix").onclick=()=>{
+    if(S.end)return;
+    const have={},pool={};for(const c of S.tray.map(i=>S.C[i]))have[c.t]=(have[c.t]||0)+1;
+    for(const c of S.C)if(c.at==="board"||c.at==="hold")pool[c.t]=(pool[c.t]||0)+1;
+    let r=null;for(let i=0;i<200&&!r;i++)r=deal(S.C,pool,6,have);
+    if(!r)return say("칸이 모자라요. 1장 빼기를 먼저 써요");
+    if(!spend("mix"))return;
+    /* 폭탄은 다시 5부터. 섞기 전으로는 못 되돌림 */
+    S.C.forEach(c=>{if(c.at==="board"){c.sn=0;if(c.b>0)c.b=BOMB}});hist=[];
+    picking=false;sfx("mix");draw();
+  };
+  /* 알바 첫 화면 */
+  function home(){
+    const N=best,sp=pos(N)===9,can=able();
+    start(N,false);
+    const job=`<div class="job"><img alt="" src="${A}job.webp"><div><b>${N}단계 · 물고기 분류하기</b><span>${sp?`타임어택! ${mmss(S.ms)} 안에 끝내기`:"같은 물고기 세 마리씩 담기"}</span></div></div>`;
+    const pr=best>1?`<button class="big${can?" g":""}" id="pr">랜덤 연습</button>`:"";
+    box(can?`<h2>마을알바</h2><p>${VIL[vil(N)][1]} 어판장에서 일손을 구해요</p>${job}<div class="two"><div class="wage b">${BOLT}${EN.use} 사용</div><div class="wage"><img alt="" src="${A}pay.webp">일당 ${num(wage(N))}</div></div>${gift(N)?`<div class="wage b"><img alt="" src="${PIECE}">성공하면 교환조각 +1</div>`:""}<div class="row">${pr}<button class="big" id="go">${N}단계 시작</button></div>`
+      :`<h2>에너지가 모자라요</h2><img class="hero" alt="" src="${A}energy.webp"><p>한 단계에 ${EN.use}이 필요해요<br><b id="until" style="font-weight:400;color:#1d4a7a">${until()}</b></p><div class="row"><button class="big g" id="hm">나가기</button>${pr}</div>${best>1?'<p class="note">연습은 에너지가 안 들고 일당도 없어요</p>':""}`);
+    on("go",()=>{close();teach()});on("pr",practice);on("hm",o.onClose);
+  }
+  $("box").addEventListener("click",e=>{if(e.target.closest("button"))sfx()});
+  $("en").onclick=e=>{e.stopPropagation();sfx();if($("tip").hidden){tipT=performance.now()+8000;enTip()}else $("tip").hidden=true};
+  app.addEventListener("click",e=>{if(!e.composedPath().includes($("en")))$("tip").hidden=true},true);
+  $("x").onclick=()=>{
+    sfx();
+    if(shown()||S.end||!S.moved){if(S.prac&&!shown())return home();return o.onClose()}
+    box(`<h2>그만할까요?</h2><p>${S.prac?"지금 판은 사라져요":"지금 판은 처음부터 다시 해요<br>에너지는 안 줄어요"}</p><div class="row"><button class="big g" id="hm">나가기</button><button class="big" id="go">계속하기</button></div>`);
+    on("go",close);on("hm",S.prac?home:o.onClose);
+  };
+  const rs=()=>S&&draw(true);addEventListener("resize",rs);
+  /* 특수 카드 그림을 미리 받아 둠 */
+  for(const k of["rope","ice","bomb","q","splash","note","energy"])new Image().src=A+k+".webp";
+  home();
+  return()=>{if(dead)return;dead=true;busy++;clearInterval(iv);clearTimeout(mt);removeEventListener("resize",rs);root.innerHTML=""};
+}
+window.FAlba={mount,EN,energy,wage,gift};
+})();
