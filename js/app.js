@@ -14990,12 +14990,12 @@ Error generating stack: ` +
     let c = n.charCodeAt(n.length - 1);
     return c >= 0xac00 && c <= 0xd7a3 && (c - 0xac00) % 28 ? n + "이가" : n + "가";
   };
-  /* 이번 주 기록이 없는(0) 사람은 1~3위에 올리지 않고 4위부터 (2026-12-28). 주간 정산도 이 순위를 쓰므로 0점은 보상이 없음 */
+  /* 이번 주 기록이 없는(0) 사람은 순위 대신 - 로 보임(noRec). 속 순위는 4위부터 (2026-12-28). 주간 정산도 이 순위를 쓰므로 0점은 보상이 없음 */
   function rankFrom4(rows, sort) {
     let key = { boss_score: "boss_score", combo: "best_combo", big: "big_cm" }[sort];
     if (!key || !Array.isArray(rows)) return rows;
     let gap = 3 - rows.filter((p) => Number(p[key]) > 0).length;
-    return gap > 0 ? rows.map((p) => (Number(p[key]) > 0 ? p : { ...p, rank: Number(p.rank) + gap })) : rows;
+    return rows.map((p) => (Number(p[key]) > 0 ? p : { ...p, noRec: !0, rank: Number(p.rank) + Math.max(0, gap) }));
   }
   var Bv = null,
     SAVE_KEY = "pisingeobce2-save-v1",
@@ -37614,7 +37614,7 @@ Error generating stack: ` +
             children: [
               r.jsx("span", {
                 className: `flex h-8 w-8 shrink-0 items-center justify-center rounded-full font-display text-[15px] ${p.rank <= 3 ? "text-white shadow " + ["bg-amber-400", "bg-slate-400", "bg-amber-700"][p.rank - 1] : "text-slate-500"}`,
-                children: p.rank,
+                children: p.noRec ? "-" : p.rank,
               }),
               r.jsx(FrameAvatar, {
                 frame: rankFrameOk(p),
@@ -37639,6 +37639,7 @@ Error generating stack: ` +
                           children: "나",
                         }),
                       p.is_me &&
+                        !p.noRec &&
                         delta !== 0 &&
                         r.jsx("span", {
                           className: `ml-1 rounded-full px-1.5 py-px align-middle font-sans text-[9px] font-black ${delta > 0 ? "bg-emerald-100 text-emerald-700" : "bg-rose-100 text-rose-700"}`,
