@@ -14990,6 +14990,13 @@ Error generating stack: ` +
     let c = n.charCodeAt(n.length - 1);
     return c >= 0xac00 && c <= 0xd7a3 && (c - 0xac00) % 28 ? n + "이가" : n + "가";
   };
+  /* 이번 주 기록이 없는(0) 사람은 1~3위에 올리지 않고 4위부터 (2026-12-28). 주간 정산도 이 순위를 쓰므로 0점은 보상이 없음 */
+  function rankFrom4(rows, sort) {
+    let key = { boss_score: "boss_score", combo: "best_combo", big: "big_cm" }[sort];
+    if (!key || !Array.isArray(rows)) return rows;
+    let gap = 3 - rows.filter((p) => Number(p[key]) > 0).length;
+    return gap > 0 ? rows.map((p) => (Number(p[key]) > 0 ? p : { ...p, rank: Number(p.rank) + gap })) : rows;
+  }
   var Bv = null,
     SAVE_KEY = "pisingeobce2-save-v1",
     pr = {
@@ -15019,7 +15026,7 @@ Error generating stack: ` +
       },
       async getRanking(t) {
         if (window.FOnline?.getRanking)
-          return { players: await window.FOnline.getRanking(t?.sort) };
+          return { players: rankFrom4(await window.FOnline.getRanking(t?.sort), t?.sort) };
         return { players: [] };
       },
       async getPetTmi(t) {
@@ -37555,7 +37562,7 @@ Error generating stack: ` +
           { id: "me", nickname: window.FOnline?.profile?.nickname || "체험 낚시꾼", char: t?.char ?? "hayoung", title: t?.titleOverride ?? t?.title ?? null, lv: t?.lv ?? 1, catches: Object.values(t?.perChar ?? {}).reduce((a2, c2) => a2 + (c2?.catches ?? 0), 0), dex: (t?.dex ?? []).length, is_admin: isAdmin(), boss_score: t?.weeklyBossScore ?? 0, best_combo: t?.weeklyCombo ?? 0, big_cm: bigOf(t), is_me: !0, look: { frame: t?.frame ?? "frame_basic", fx: t?.fxEquip?.[t?.char] } },
         ];
         rows.sort((a2, b2) => (sort === "combo" ? b2.best_combo - a2.best_combo : sort === "big" ? b2.big_cm - a2.big_cm : b2.boss_score - a2.boss_score) || b2.lv - a2.lv);
-        return rows.map((x2, idx2) => ({ ...x2, rank: idx2 + 1 }));
+        return rankFrom4(rows.map((x2, idx2) => ({ ...x2, rank: idx2 + 1 })), sort);
       }, [isGuest, sort, t?.lv, t?.weeklyBossScore, t?.weeklyCombo, t?.weeklyBig?.cm, t?.char, t?.frame, t?.fxEquip, t?.titleOverride, t?.title]),
       list = isGuest && isLocalTest ? localMock : (q.data?.players ?? []),
       hofRaw = isGuest && isLocalTest ? { id: "m1", nickname: "퐁당", char: "hayoung", title: "보스 사냥꾼", lv: 19, catches: 512, dex: 174, value: sort === "combo" ? 41 : sort === "big" ? Math.round(bigFish(currentRankWeek() - 1).maxCm * 0.97 * 10) / 10 : 52, wk: currentRankWeek() - 1, at: new Date(Date.now() - 6 * 86400000).toISOString(), is_me: !1, look: { frame: "frame_emperor" } } : hofQ.data,
