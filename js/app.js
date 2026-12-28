@@ -29048,7 +29048,7 @@ Error generating stack: ` +
         /* 펫 선물상자: 잠깐 쉬었다가 좌우로 덜덜 흔들림 */
         @keyframes petGiftShake { 0%,55%,100%{transform:translateX(0) rotate(0)} 61%{transform:translateX(-3px) rotate(-14deg)} 68%{transform:translateX(3px) rotate(12deg)} 75%{transform:translateX(-3px) rotate(-10deg)} 82%{transform:translateX(2px) rotate(8deg)} 89%{transform:translateX(-1px) rotate(-4deg)} }
         @keyframes heartLose { 0%{transform:scale(1.35)} 40%{transform:scale(.8) rotate(-12deg)} 100%{transform:scale(1)} }
-        @keyframes biteRing { 0%{stroke-dashoffset:0;stroke:#fff} 68%{stroke:#fff} 74%{stroke:#ff3b30} 100%{stroke-dashoffset:100;stroke:#ff3b30} }
+        @keyframes biteRing { 0%{stroke-dashoffset:0;stroke:#fff} 68%{stroke:#fff} 74%{stroke:#ff3b30} 100%{stroke-dashoffset:-100;stroke:#ff3b30} }
         .bite-ring { animation: biteRing 5s linear forwards }
         @keyframes biteShake { 0%,100%{transform:translate(0,0) rotate(0)} 25%{transform:translate(-3px,1px) rotate(-6deg)} 50%{transform:translate(3px,-1px) rotate(6deg)} 75%{transform:translate(-2px,0) rotate(-3deg)} }
         @keyframes bossShake { 0%,100%{transform:translate(0,0)} 20%{transform:translate(-5px,3px)} 45%{transform:translate(5px,-3px)} 70%{transform:translate(-3px,-2px)} }
