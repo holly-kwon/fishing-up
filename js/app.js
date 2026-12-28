@@ -24763,17 +24763,19 @@ Error generating stack: ` +
       bx.style.top = Math.max(8, Math.round(y)) + "px";
     }, [okPop, n, R, leap]);
     let okWait = !!retryFish || (!!chestGame && chestGame.pick === null);
+    /* 완료 알림(스토리·미션·대어)은 한 번만 (2026-12-28): 8초 뒤 사라지고, 그 전에 입질·게이지·물고기 튀어 오르기·다른 창으로 가려져도 거기서 끝.
+       전에는 가려졌다 다시 보일 때마다 8초를 새로 세서, 빨리 낚으면 낚을 때마다 같은 알림이 또 떴음. 1초도 못 보고 가려진 것만 다시 보여 줌 */
+    let okVis = okPop && !okWait && !(leap && !leap.out) ? okPop : null;
     H.useEffect(() => {
-      if (!storyOkPop || okWait || (leap && !leap.out)) return;
-      let tm = window.setTimeout(() => setStoryOkPop(null), 8000);
-      return () => window.clearTimeout(tm);
-    }, [storyOkPop, okWait, !!leap && !leap.out]);
-    H.useEffect(() => {
-      /* 물고기가 튀어 오르는 동안은 알림이 안 보이므로 그 뒤부터 8초 (누르기 전에 사라져서 늘림, 스토리 알림도 같음) */
-      if (!misPop || okWait || (leap && !leap.out)) return;
-      let tm = window.setTimeout(() => setMisQ((q) => q.slice(1)), 8000);
-      return () => window.clearTimeout(tm);
-    }, [misPop, okWait, !!leap && !leap.out]);
+      if (!okVis) return;
+      let t0 = Date.now(),
+        drop = () => (setStoryOkPop((p) => (p === okVis ? null : p)), setMisQ((q) => (q.includes(okVis) ? q.filter((x) => x !== okVis) : q))),
+        tm = window.setTimeout(drop, 8000);
+      return () => {
+        window.clearTimeout(tm);
+        if (Date.now() - t0 >= 1000) drop();
+      };
+    }, [okVis]);
     /* 피싱상자(만렙 뒤 1바퀴마다) 받으면 알림 */
     const boxSeen = H.useRef(null);
     H.useEffect(() => {
