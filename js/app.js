@@ -36304,14 +36304,14 @@ Error generating stack: ` +
       { id: "tr", name: "통발 수확", unit: "개", steps: [10, 30, 60], pts: 10, get: (w) => w.tr ?? 0 },
       { id: "dq", name: "일일 미션 전부 완료", unit: "일", steps: [1, 2, 4], pts: 15, get: (w) => (w.dq ?? []).length },
     ],
-    /* 2026-12-28: 일주일 합계를 미끼 40 · 특수 미끼 2 · 도감 미끼 10 · 교환조각 2 로 (사용자가 정한 값) */
+    /* 2026-12-28: 일주일 합계를 미끼 40 · 특수 미끼 2 · 도감 미끼 10 · 교환조각 4 로 (사용자가 정한 값) */
     WQ_BOX = [
       { at: 40, label: (v) => `${BAIT[topZone(v.lv)]?.name ?? "미끼"} 20개`, give: (v) => (v.baits = { ...v.baits, 1: baitOf(v, 1) + 20 }) },
       { at: 80, label: () => "특수 미끼 2개", give: (v) => (v.specialBait = (v.specialBait ?? 0) + 2) },
       { at: 120, label: () => "교환조각 1개", give: (v) => (v.pieces = (v.pieces ?? 0) + 1) },
       { at: 170, label: () => "도감 미끼 10개", give: (v) => (v.dexBait = (v.dexBait ?? 0) + 10) },
       { at: 220, label: (v) => `${BAIT[topZone(v.lv)]?.name ?? "미끼"} 20개`, give: (v) => (v.baits = { ...v.baits, 1: baitOf(v, 1) + 20 }) },
-      { at: 285, label: () => "교환조각 1개 (만점)", give: (v) => (v.pieces = (v.pieces ?? 0) + 1) },
+      { at: 285, label: () => "교환조각 3개 (만점)", give: (v) => (v.pieces = (v.pieces ?? 0) + 3) },
     ];
   const wqDay = () => new Date(Date.now() + 32400000).toISOString().slice(0, 10);
   /* 이번 주 기록 (주가 바뀌면 새로) — 저장값을 고치는 곳(update 안)에서만 부름 */
