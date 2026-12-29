@@ -27102,14 +27102,13 @@ Error generating stack: ` +
                     position: "absolute",
                     left: `${we[e.char].bodyCx}%`,
                     bottom: 0,
-                    width: "52%",
-                    height: "9%",
-                    /* 그림자 가운데가 발바닥 선이 아니라 발 가운데에 오게 (2026-12-24, 28% → 8%) */
-                    transform: "translate(-50%, 8%)",
-                    borderRadius: "50%",
+                    width: "55%",
+                    height: "11.5%",
+                    /* 그림자 가운데가 발바닥 선이 아니라 발 가운데에 오게 (2026-12-24). 높이를 11.5%로 바꾸면서 아이폰에서 보이던 자리에 맞춤 (2026-12-29) */
+                    transform: "translate(-50%, 22%)",
+                    /* blur 필터를 쓰면 일부 갤럭시에서 그림자가 진한 긴 막대로 깨져 움직임 → 필터 없이 색만 서서히 옅게 (2026-12-29) */
                     background:
-                      "radial-gradient(ellipse at 50% 55%, rgba(25,15,5,.5) 0%, rgba(25,15,5,.32) 45%, rgba(25,15,5,0) 72%)",
-                    filter: "blur(2px)",
+                      "radial-gradient(closest-side, rgba(25,15,5,.48) 0%, rgba(25,15,5,.42) 30%, rgba(25,15,5,.3) 60%, rgba(25,15,5,.12) 85%, rgba(25,15,5,0) 100%)",
                     pointerEvents: "none",
                   },
                 }),
@@ -36035,7 +36034,7 @@ Error generating stack: ` +
         return fits3(t) ? t : `${pre} ${STORY_CH[s.ch - 1]?.zone ?? ""} 이야기`;
       };
     let n = storyClaimN(v);
-    if (n > 0 && !fishOnly) out.push(n > 1 ? `스토리 보상 ${n}개 받을 수 있어! 📖 책 눌러 봐` : "스토리 보상 받을 수 있어! 📖 책 눌러 봐");
+    if (n > 0 && !fishOnly) out.push(n > 1 ? `스토리 보상 ${n}개 받을 수 있어! 📖\u00a0책 눌러 봐` : "스토리 보상 받을 수 있어! 📖\u00a0책 눌러 봐");
     /* 지금 레벨 미션만. 지금 레벨을 다 끝냈을 때만 아래 레벨에 남은 미션 (낮은 레벨부터 하나) */
     let cur = storyCur(v, storyMainLv(v));
     let pick = cur;
