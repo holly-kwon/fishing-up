@@ -23629,7 +23629,7 @@ Error generating stack: ` +
           let lm = readLocalClaimedMails();
           if (lm.length) v.mailClaimed = [...new Set([...(v.mailClaimed ?? []), ...lm])];
           v.aquarium = Array.isArray(v.aquarium) ? v.aquarium.map((it) => (it?.placedAt ? it : { ...it, placedAt: Date.now() })) : [];
-          if ((v.house ?? 1) > UPG_MAX.house) v.house = Math.min(UPG_MAX.house, Math.max(1, Math.round((v.house / 20) * UPG_MAX.house)));
+          if ((v.house ?? 1) > UPG_MAX.house) v.house = Math.min(UPG_MAX.house, Math.max(1, Math.round((v.house / 20) * 8)));
         } catch {}
       storyFixBase(v);
       if (v.quest.date !== ms()) v.quest = Ug(v);
@@ -23733,6 +23733,11 @@ Error generating stack: ` +
     H.useEffect(() => {
       if (e && bdayBuff && e.bdayPopDay !== "2026-12-20") setBdayPop(!0);
     }, [!!e, bdayBuff]);
+    /* 마스터 계정 수족관은 10단계로 한 번 올려 둠 (2026-12-29 요청) */
+    H.useEffect(() => {
+      if (!e || !isAdmin() || e.mstAq10) return;
+      Dt((v) => ((v.mstAq10 = 1), (v.house = UPG_MAX.house), v));
+    }, [!!e, e?.mstAq10, window.FOnline?.isAdmin]);
     /* 마스터 공평 플레이 (2026-12-20): 직접 안 연 마을 물고기의 도감·기록·도감 보상을 지움.
        레벨로 연 마을부터, 도감을 다 채운 마을 바로 다음까지만 인정 (일반 유저와 같은 규칙). */
     H.useEffect(() => {
@@ -29554,14 +29559,14 @@ Error generating stack: ` +
 
   /* ---- 강화 한도·효과 곡선 (끝없는 강화로 밸런스가 무너지지 않게) ----
      10단계까지는 예전과 같은 효과·가격, 그 뒤로는 효과는 조금씩만 늘고 가격은 크게 오르며 최대 단계에서 멈춤 */
-  const UPG_MAX = { rod: 20, bobberLv: 20, bagLv: 30, house: 8, sinkLv: 10 };
+  const UPG_MAX = { rod: 20, bobberLv: 20, bagLv: 30, house: 10 /* 신화 12종을 다 넣게 12마리까지 (2026-12-29, 이전 8단계 10마리) */, sinkLv: 10 };
   /* 느림보 추 (2026-12-23, Lv.30부터): 에픽 이상이 걸리면 바늘과 칸이 단계당 2%씩 느려짐(최대 20%). 보스전은 그대로. 0강에서 시작 */
   const SINK_LV = 30;
   function sinkSlow(v, g) {
     return g === "에픽" || g === "전설" || g === "신화" ? 1 - 0.02 * Math.max(0, Math.min(UPG_MAX.sinkLv, v?.sinkLv ?? 0)) : 1;
   }
   /* 수족관 증축: 초반은 그대로, 4단계부터 올림 (전설·신화 고정 수익으로 후반이 금방 뚫려서) */
-  const AQUA_UPG_COSTS = [0, 3000, 7000, 15000, 35000, 70000, 120000, 200000];
+  const AQUA_UPG_COSTS = [0, 3000, 7000, 15000, 35000, 70000, 120000, 200000, 250000, 300000];
   function aquariumCap(lv) {
     return 2 + Math.max(1, Math.min(UPG_MAX.house, lv ?? 1));
   }
@@ -30779,10 +30784,16 @@ Error generating stack: ` +
     }
 
     /* 생동감 있는 헤엄치기: 속도 강약 + 부드러운 상하 유영 + 간헐적 방향 전환 */
+    /* 헤엄치는 맨 위 자리(%): 위쪽 버튼들 뒤로 안 숨게 버튼 높이만큼 내림 (2026-12-29) */
+    let swimTop = () => {
+      let h = hdrRef.current?.offsetHeight ?? 0, all = hdrRef.current?.parentElement?.clientHeight || window.innerHeight;
+      return Math.max(22, Math.min(45, ((h + 55) / all) * 100));
+    };
     H.useEffect(() => {
+      let top = swimTop();
       swimRef.current = aq.map((it, idx) => {
         let dir = idx % 2 === 0 ? 1 : -1,
-          y = 22 + ((idx * 13) % 52);
+          y = top + (((idx * 13) % 52) * (74 - top)) / 52;
         return {
           key: `${it.fishId}_${idx}`,
           x: 14 + ((idx * 23) % 70),
@@ -30811,10 +30822,10 @@ Error generating stack: ` +
             /* 대표 물고기가 말풍선 자리 밖에 있으면 안쪽으로 부드럽게 돌아옴 */
             if (f.minX && f.x < f.minX) f.dir = 1;
             if (f.minX && f.x > 100 - f.minX) f.dir = -1;
-            if (f.x < 9) { f.x = 9; f.dir = 1; f.ty = 22 + Math.random() * 54; }
-            if (f.x > 91) { f.x = 91; f.dir = -1; f.ty = 22 + Math.random() * 54; }
+            if (f.x < 9) { f.x = 9; f.dir = 1; ((f.ty = swimTop()), (f.ty += Math.random() * (76 - f.ty))); }
+            if (f.x > 91) { f.x = 91; f.dir = -1; ((f.ty = swimTop()), (f.ty += Math.random() * (76 - f.ty))); }
             if (now >= f.turnAt) {
-              f.ty = 22 + Math.random() * 54;
+              ((f.ty = swimTop()), (f.ty += Math.random() * (76 - f.ty)));
               if (Math.random() < 0.35 && f.x > 20 && f.x < 80) f.dir *= -1;
               f.turnAt = now + 2600 + Math.random() * 3200;
             }
@@ -31200,7 +31211,7 @@ Error generating stack: ` +
                         r.jsx("img", { src: Ot.coin, alt: "", style: { width: 16, height: 16, flexShrink: 0 } }),
                         r.jsxs("span", {
                           style: { whiteSpace: "nowrap" },
-                          children: aq.length > 0 ? ["+", Rt(totalAccrued), " / ", Rt(totalDaily), "코인"] : ["+0코인/일"],
+                          children: aq.length > 0 ? (isFull ? ["+", Rt(totalAccrued)] /* 다 찼으면 두 숫자가 같아서 하나만 */ : ["+", Rt(totalAccrued), " / ", Rt(totalDaily)]) /* 앞에 코인 그림이 있어 글자는 뺌: 12마리면 작은 폰에서 버튼과 겹침 (2026-12-29) */ : ["+0"],
                         }),
                       ],
                     }),
@@ -31889,9 +31900,9 @@ Error generating stack: ` +
               className: "relative",
               children: [
                 r.jsx(Qt, {
-                  ariaLabel: "수족관 관리하기",
+                  ariaLabel: "수족관 가기",
                   onClick: () => (lock ? a?.(lock) : openAquarium?.()),
-                  children: lock ? "🔒 잠김" : "관리하기",
+                  children: lock ? "🔒 잠김" : "수족관 가기",
                 }),
                 aquaNew &&
                   r.jsx("span", {
@@ -34935,7 +34946,7 @@ Error generating stack: ` +
     return rs.find((f) => f.id === s?.quest?.target)?.zone ?? topZone(s?.lv);
   }
   function isAllMaxUpg(s) {
-    return !!(s && s.rod >= UPG_MAX.rod && s.bobberLv >= UPG_MAX.bobberLv && s.bagLv >= UPG_MAX.bagLv && s.house >= UPG_MAX.house);
+    return !!(s && s.rod >= UPG_MAX.rod && s.bobberLv >= UPG_MAX.bobberLv && s.bagLv >= UPG_MAX.bagLv && s.house >= 8 /* 수족관을 10단계로 늘리기 전에 이룬 사람이 다시 미달이 되지 않게 8단계 그대로 (2026-12-29) */);
   }
   var ps = [
     {
