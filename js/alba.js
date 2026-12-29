@@ -177,7 +177,7 @@ function loose(S){while(!S.end&&S.C.some(c=>c.at==="board")&&!S.C.some(c=>free(S
 /* 세 장 없애기. pop 튀어나온 카드, serve 주문 성공 */
 function clear(S,same){
   const C=S.C,t=C[same[0]].t,ev={pop:[],serve:false};
-  for(const i of same)C[i].at="gone";S.tray=S.tray.filter(i=>!same.includes(i));C.m++;
+  S.last=t;/* 성공 창에 보여 줄 마지막 물고기 */for(const i of same)C[i].at="gone";S.tray=S.tray.filter(i=>!same.includes(i));C.m++;
   const O=S.ord;if(O&&O.t>=0){if(O.t===t){O.done++;ev.serve=true;O.t=-1}else if(--O.left<=0)O.t=-1}
   const out=()=>{for(const p of S.pops)if(C.m>=p.m)for(const i of p.ids)if(C[i].at==="wait"){C[i].at="board";ev.pop.push(i)}};
   out();
@@ -556,13 +556,13 @@ function box(h){$("box").innerHTML=h;$("box").scrollTop=0;$("dim").classList.add
   function won(){
     sfx("win");const N=S.N;
     if(S.prac){
-      box(`${pic(vil(N),N%S.o.k)}<h2>연습 성공!</h2><p>${name(N)}를 깼어요</p><div class="row"><button class="big g" id="hm">처음으로</button><button class="big" id="nx">한 판 더</button></div>`);
+      box(`${pic(vil(N),S.last)}<h2>연습 성공!</h2><p>${name(N)}를 깼어요</p><div class="row"><button class="big g" id="hm">처음으로</button><button class="big" id="nx">한 판 더</button></div>`);
       on("nx",practice);on("hm",home);return;
     }
     const tip=S.ord?tipOf(N,S.ord.done):0;
     if(!S.paid){S.paid=true;best=N+1;coin+=wage(N)+tip;vil(N);o.onWin(N,tip,R.slice(0,bun(N)+1));draw()}
     /* 이 마을 알바를 처음(새 도장)이나 두 번째(금테두리)로 다 했으면 물고기 그림 대신 도장판에 찍힘 */
-    const nst=pos(N)===9&&R.slice(0,bun(N)).filter(x=>x===vil(N)).length<2,head=nst?`<div class="stw">${stamps(vil(N))}</div>`:pic(vil(N),N%S.o.k);
+    const nst=pos(N)===9&&R.slice(0,bun(N)).filter(x=>x===vil(N)).length<2,head=nst?`<div class="stw">${stamps(vil(N))}</div>`:pic(vil(N),S.last);
     const g=gift(N),nv=pos(N)===9?`<p>다음은 ${job(N+1)}예요</p>`:"";
     box(`${head}<h2>${name(N)} 성공!</h2><div class="${g?"two":""}"><div class="wage"><img alt="" src="${A}pay.webp">일당 +${num(wage(N))}</div>${g?`<div class="wage b"><img alt="" src="${PIECE}">조각 +1</div>`:""}</div>${tip?`<div class="wage b">손님 주문 ${S.ord.done}번 · 팁 +${num(tip)}</div>`:""}${nv}<div class="row"><button class="big g" id="hm">닫기</button><button class="big" id="nx">다음 단계 ${BOLT}${EN.use}</button></div>`);on("hm",()=>rest(N+1));
     on("nx",()=>enter(N+1));
