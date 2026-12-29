@@ -14934,7 +14934,7 @@ Error generating stack: ` +
   var isAdmin = () => !!window.FOnline?.isAdmin;
   /* 자동 낚시 보조: AI가 하는 계정(꼬봉·미피·로드)만. 화면을 보고 누르는 지연 때문에 계속 Miss가 나서,
      입질이 오면 알아서 당기고 게이지는 초록 칸 가운데에서 알아서 멈춘다(보스 공격 포함). 다른 계정은 그대로. */
-  var AUTO_IDS = ["118e3cdd-9fda-4b45-8b70-708503b3564c", "1c08629b-b8ab-44ff-8264-75f8840fe2dd", "e86440a3-ee59-4106-9983-3c3dd08f9c87", "b9db4655-4240-4093-a4c9-ff7e50f4dd0c" /* 티니핑 (2026-12-21) */, "0d7ff288-9a86-4907-9b04-e86db43a8bf2" /* 낚시하는김대리 (2026-12-23) */, "61082f36-65ec-457b-bfca-fac54e3844e8" /* 한명회 (2026-12-28) */, "f9d9bc25-c719-4316-8a86-52ef5135126f" /* 2026-12-28 추가 */],
+  var AUTO_IDS = ["118e3cdd-9fda-4b45-8b70-708503b3564c", "1c08629b-b8ab-44ff-8264-75f8840fe2dd", "e86440a3-ee59-4106-9983-3c3dd08f9c87", "b9db4655-4240-4093-a4c9-ff7e50f4dd0c" /* 티니핑 (2026-12-21) */, "0d7ff288-9a86-4907-9b04-e86db43a8bf2" /* 낚시하는김대리 (2026-12-23) */, "61082f36-65ec-457b-bfca-fac54e3844e8" /* 한명회 (2026-12-28) */, "f9d9bc25-c719-4316-8a86-52ef5135126f" /* 2026-12-28 추가 */, "dc098c8f-3c90-46d2-a6a5-301d15f6fcee" /* 2026-12-29 추가 */],
     autoAssist = () => AUTO_IDS.includes(window.FOnline?.user?.id),
     ZONE_UNLOCK_IDS = ["043215c2-cbe5-4b05-ae36-c4346f6fea45"],
     zoneUnlocked = () => isAdmin() || ZONE_UNLOCK_IDS.includes(window.FOnline?.user?.id),
@@ -16613,16 +16613,16 @@ Error generating stack: ` +
        미끼는 냇가부터 모두 1,000. 하루 300마리까지 제값(supplyMul), 보스 코인은 하루 9번(BOSS_COIN_MAX) */
     /* 2026-12-27: 우주~보석마을 난이도를 고르게 나누면서(GAUGE_EASE) 더 잡히는 만큼 내림 (이전 5: 0.28, 6: 0.28, 7: 0.25, 8: 0.23, 9: 0.19).
        FISH_EXP_LV 는 잡는 마릿수 기준으로 따로 맞춤. 셋은 꼭 같이 다시 볼 것 */
-    ZONE_SELL = { 2: 0.4, 3: 0.4, 4: 0.33, 5: 0.26, 6: 0.25, 7: 0.21, 8: 0.19, 9: 0.17, 10: 0.17, 11: 0.15 /* 천국: 하루 순수익 지옥의 약 1.09배 */, 12: 0.13 /* 시간: 하루 순수익 천국의 약 1.05배 */ },
+    ZONE_SELL = { 2: 0.4, 3: 0.4, 4: 0.33, 5: 0.26, 6: 0.25, 7: 0.21, 8: 0.19, 9: 0.17, 10: 0.154, 11: 0.136, 12: 0.118 /* 2026-12-29 지옥부터 난이도를 낮추면서(GAUGE_EASE) 약 10% 더 잡히는 만큼 내림 (이전 0.17·0.15·0.13) */ },
     /* 물고기 게이지 완화 (2026-12-27). 강화 없는 보통 실력 성공률이 심해마을부터 지옥마을까지 고르게 어려워지게 맞춤 (시뮬레이션).
-       일반/고급/레어/에픽/전설/신화 %: 우주 93/89/86/75/58/45 · 유령 87/80/77/67/51/40 · 토이 80/71/68/60/46/34 · 요리 73/61/59/53/39/29 · 보석 66/52/51/45/33/24 · 지옥부터 59/42/42/38/27/19 */
+       일반/고급/레어/에픽/전설/신화 %: 우주 93/89/86/75/58/45 · 유령 87/80/77/67/51/40 · 토이 80/71/68/60/46/34 · 요리 73/61/59/53/39/29 · 보석 66/52/51/45/33/24 · 지옥부터 64/48/49/43/31/21 (2026-12-29 완화, 이전 59/42/42/38/27/19) */
     GAUGE_EASE = {
       5: { 일반: 0.04, 고급: 0.08, 레어: 0.05, 에픽: 0.18, 전설: 0.16, 신화: 0.17 },
       6: { 일반: 0.06, 고급: 0.14, 레어: 0.08, 에픽: 0.24, 전설: 0.24, 신화: 0.25 },
       7: { 일반: 0.09, 고급: 0.19, 레어: 0.13, 에픽: 0.3, 전설: 0.31, 신화: 0.31 },
       8: { 일반: 0.1, 고급: 0.19, 레어: 0.14, 에픽: 0.29, 전설: 0.32, 신화: 0.32 },
       9: { 일반: 0.05, 고급: 0.11, 레어: 0.07, 에픽: 0.19, 전설: 0.23, 신화: 0.25 },
-      10: { 에픽: 0.12, 전설: 0.16, 신화: 0.16 },
+      10: { 일반: 0.04, 고급: 0.08, 레어: 0.05, 에픽: 0.17, 전설: 0.21, 신화: 0.23 } /* 2026-12-29 보석마을에서 갑자기 어려워지지 않게 완화 (이전 에픽 0.12, 전설·신화 0.16) */,
     },
     comboCoin = (t, c) => (earlyCoin(t) ? Math.min(300, c * 10) : Math.min(100, c * 5));
 
@@ -26632,9 +26632,9 @@ Error generating stack: ` +
                             r.jsx(ld, { count: Fg }),
                           ],
                         }),
-                        /* 알바 (2026-12-28): 랭킹이 있던 자리. 랭킹은 ☰ 메뉴 안으로. 오늘 무료 에너지를 안 받았으면 통발처럼 빨간 점만 (숫자 없음) */
+                        /* 알바 (2026-12-28): 랭킹이 있던 자리. 랭킹은 ☰ 메뉴 안으로. 할 수 있는 게 있으면(albaDot) 통발처럼 빨간 점만 (숫자 없음) */
                         r.jsxs("button", {
-                          "aria-label": albaOf(e).free ? "마을알바 (무료 에너지 있음)" : "마을알바",
+                          "aria-label": !featLock(e, "alba") && albaDot(e) ? "마을알바 (할 수 있는 알바 있음)" : "마을알바",
                           onClick: openAlba,
                           className: "relative flex min-h-0 items-center justify-center rounded-full",
                           style: { ...ln, width: 36, height: 36 },
@@ -26646,7 +26646,7 @@ Error generating stack: ` +
                                 "absolute left-1/2 rounded-full bg-[#0d2a50] px-1.5 font-sans text-[10px] font-bold whitespace-nowrap text-white", style: { transform: "translateX(-50%)" /* 옛 삼성 브라우저는 translate 속성을 몰라서 클래스 대신 transform */, top: 33, height: 15, lineHeight: 1, display: "flex", alignItems: "center", paddingTop: 1 } /* 글씨 세로 가운데 (줌 걸린 폰에서 어긋나던 것) */,
                               children: "알바" /* 간격을 안 벌리려고 이름표만 짧게. 안 화면 제목은 마을알바 */,
                             }),
-                            featLock(e, "alba") ? r.jsx(LockMark, { style: { right: 0, bottom: 2 } }) : albaOf(e).free &&
+                            featLock(e, "alba") ? r.jsx(LockMark, { style: { right: 0, bottom: 2 } }) : albaDot(e) &&
                               r.jsx("span", { "aria-hidden": !0, className: "absolute rounded-full", style: { top: 1, right: 1, width: 10, height: 10, background: "#ef4444", border: "2px solid #fff", boxShadow: "0 1px 2px rgba(0,0,0,.3)" } }),
                           ],
                         }),
@@ -29582,7 +29582,12 @@ Error generating stack: ` +
   function albaOf(v) {
     let a = v?.alba,
       x = window.FAlba?.energy(a) ?? { e: 0, t: 0 };
-    return { n: Math.max(1, a?.n ?? 1), e: x.e, t: x.t, v: a?.v, able: !!window.FAlba && x.e >= window.FAlba.EN.use, free: !!window.FAlba && (a?.f ?? "") < ms() };
+    return { n: Math.max(1, a?.n ?? 1), e: x.e, t: x.t, v: a?.v, able: !!window.FAlba && x.e >= window.FAlba.EN.use, free: !!window.FAlba && (a?.f ?? "") < ms(), /* 오늘 특별알바를 아직 안 했음 (1단계를 깬 뒤부터) */ sp: !!window.FAlba && (a?.n ?? 1) > 1 && (a?.s ?? "") < ms() };
+  }
+  /* 홈 알바 아이콘 빨간 점: 에너지 30 이상, 무료 에너지 받을 수 있음, 특별알바 남음 중 하나라도 (2026-12-29 사용자가 정함) */
+  function albaDot(v) {
+    let a = albaOf(v);
+    return a.able || a.free || a.sp;
   }
   function AlbaScreen({ s: e, update, onClose }) {
     let box = H.useRef(null),

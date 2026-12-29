@@ -64,12 +64,14 @@ const DT=[
  [2,2,2.4,2.4,2.8,3,2.8,3.8,4.6,7.6],
  [1.6,2,2.6,3,3,3.6,4.4,4.4,6.4,6.6],
  [1.6,1.6,2.6,2.6,2.8,3,4.4,4.4,5.2,6.4]];
+/* 타임어택 제한 시간(초) */
+const limit=(o,b)=>Math.round(((o.n+3*(o.f.pop||0))*(2.5-.06*b)+(o.f.ice||0)*.5)*.7/10)*10;
 /* N번째 판의 난이도 */
 function spec(N){
   const b=Math.min(BMAX,bun(N)),q=pos(N),u=bun(N),d=DT[u<12?u:12+(u-12)%5][q],i=Math.min(8,Math.floor(d)),f=d-i,A=ST[i],B=ST[i+1],L=(k,g=Math.round)=>g(A[k]+(B[k]-A[k])*f);
   const o={k:L("k"),n:3*Math.round((A.n+(B.n-A.n)*f)/3),z:L("z"),w:L("w",Math.ceil),h:L("h",Math.ceil),s:L("s"),cap:L("cap")};
   o.f=gims(N);
-  if(q===9){const g=SH[bun(N)%SH.length];o.m=g.m;o.w=7;o.h=g.m.length;o.nm=g.n;o.sec=Math.round(((o.n+3*(o.f.pop||0))*(2.5-.06*b)+(o.f.ice||0)*.5)*.7/10)*10/* 타임어택: 카드 한 장에 2.5초(묶음마다 조금씩 줄어 12묶음은 약 1.84초)에서 30% 줄임 (2026-12-29 사용자가 정함. 3분 30초 판을 1분 20초에 깸) */}
+  if(q===9){const g=SH[bun(N)%SH.length];o.m=g.m;o.w=7;o.h=g.m.length;o.nm=g.n;o.sec=limit(o,b)/* 타임어택: 카드 한 장에 2.5초(묶음마다 조금씩 줄어 12묶음은 약 1.84초)에서 30% 줄임 (2026-12-29 사용자가 정함. 3분 30초 판을 1분 20초에 깸) */}
   return o;
 }
 const rnd=n=>Math.floor(Math.random()*n),pick=a=>a[rnd(a.length)];
@@ -250,7 +252,7 @@ function energy(a,now=Date.now()){
 const wage=N=>500+100*Math.min(BMAX,bun(N)),price=N=>wage(N)/2,gift=N=>pos(N)===9&&N<=120?1:0;
 /* 오늘의 특별알바 (2026-12-29 사용자가 정함, 랜덤 연습 대신): 가장 어려운 판 중 하나를 랜덤으로. 기회는 하루 한 번(시작을 누르면 씀, 실패하거나 나가도 끝), 성공하면 2,000 고정(팁·조각 없음), 에너지 안 듦.
    118·119, 128·129 … 168·169단계 판이라 특수 카드가 섞이는 다섯 가지가 다 나옴 */
-const SPW=2000,spN=()=>118+10*rnd(6)+rnd(2);
+const SPW=2000,SPS=120/* 특별알바 제한 시간(초): 어느 판이든 2분 (2026-12-29 사용자가 정함) */,spN=()=>118+10*rnd(6)+rnd(2);
 /* 손님 주문 하나를 맞췄을 때 더 받는 돈: 일당의 몇 배. (2026-12-28 사용자가 정함) */
 const TIP=.1,tipOf=(N,n)=>Math.round(wage(N)*TIP*n/10)*10;
 /* 새 카드가 처음 나오는 단계에서 보여 주는 설명 */
@@ -434,6 +436,8 @@ function mount(host,o){
   const left=()=>S.C.filter(c=>c.at==="board"||c.at==="hold").length,close=()=>$("dim").classList.remove("on"),shown=()=>$("dim").classList.contains("on");
   function start(N,sp){
     const m=make(N);
+    /* 특별알바도 시간제한 (2026-12-29 사용자가 정함). 손님 주문은 특별알바에선 팁이 없고 시계 자리와 겹쳐서 뺌 */
+    if(sp){m.o.sec=SPS;delete m.o.f.ord}
     S={...fresh(m,N),sp:!!sp,v:rnd(Math.max(1,Math.min(VIL.length,o.open||1))),ms:(m.o.sec||0)*1000,use:{undo:1,mix:1,out:1},moved:false};hist=[];picking=false;busy++;
     build();F&&F.bgm(art()+1);
   }
@@ -557,7 +561,7 @@ function tap(id){
     draw();sfx();
     const ev=clear(S,same),win=S.end===1;
     setTimeout(()=>run===busy&&same.forEach(i=>el[i].classList.add("pop")),120);
-    setTimeout(()=>{if(run!==busy)return;sfx("hit");draw();jump(ev.pop);if(ev.serve)say(S.sp?"주문 성공!":`주문 성공! 팁 +${num(tipOf(S.N,1))}`);if(win)setTimeout(()=>run===busy&&won(),380)},230);
+    setTimeout(()=>{if(run!==busy)return;sfx("hit");draw();jump(ev.pop);if(ev.serve)say(`주문 성공! 팁 +${num(tipOf(S.N,1))}`);if(win)setTimeout(()=>run===busy&&won(),380)},230);
   }else{
     sfx();
     if(S.end===2)setTimeout(()=>run===busy&&lost(),380);
@@ -621,8 +625,8 @@ function box(h){$("box").innerHTML=h;$("box").scrollTop=0;$("dim").classList.add
   function special(){
     if(!spOk())return home();
     start(spN(),true);
-    box(`<h2>오늘의 특별알바</h2><p>가장 어려운 판이에요<br>기회는 하루 한 번, 에너지는 안 들어요</p><div class="wage"><img alt="" src="${A}pay.webp">일당 ${num(SPW)}</div><div class="row"><button class="big g" id="hm">닫기</button><button class="big" id="go">시작</button></div>`);
-    on("hm",home);on("go",()=>{o.onSpecialGo();close();if(S.ord&&S.C.some(c=>c.rope))say(`이번 판은 ${dirOf(S.C)} 카드를 누르면 밧줄이 풀려요`)});
+    box(`<h2>오늘의 특별알바</h2><p>가장 어려운 판을 ${mmss(S.ms)} 안에 치워요<br>기회는 하루 한 번, 에너지는 안 들어요${S.C.some(c=>c.rope)?`<br>${dirOf(S.C)} 카드를 누르면 밧줄이 풀려요`:""}</p><div class="wage"><img alt="" src="${A}pay.webp">일당 ${num(SPW)}</div><div class="row"><button class="big g" id="hm">닫기</button><button class="big" id="go">시작</button></div>`);
+    on("hm",home);on("go",()=>{o.onSpecialGo();close()});
   }
   function won(){
     sfx("win");const N=S.N;
@@ -652,7 +656,7 @@ function box(h){$("box").innerHTML=h;$("box").scrollTop=0;$("dim").classList.add
   }
   function timeup(){
     sfx("bad");
-    box(`<h2>시간이 다 됐어요</h2><p>남은 카드 ${left()}장</p><button class="big" id="re">다시 하기</button>${noteF()}`);on("re",again);
+    box(`<h2>시간이 다 됐어요</h2><p>남은 카드 ${left()}장</p><button class="big" id="re">${reT()}</button>${noteF()}`);on("re",again);
   }
   function pickOn(){picking=true;draw();say("뺄 카드를 누르세요")}
   function takeOut(id){
