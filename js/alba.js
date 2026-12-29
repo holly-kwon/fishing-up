@@ -242,6 +242,14 @@ header #x{position:relative;flex:none;padding:6px 11px;border-radius:999px;backg
 .c{position:absolute;left:0;top:0;transform-origin:0 0;transition:transform .22s cubic-bezier(.3,.8,.4,1),filter .18s,opacity .18s;border-radius:18%/16%;background:#fffaf0;border:1.5px solid #7a5230;box-shadow:inset 0 -4px 0 #ecc98f,0 2px 3px #0004}
 .c i{position:absolute;left:50%;top:calc(50% - 2px);transform:translate(-50%,-50%);width:88%;height:0;padding-top:88%;background-size:1400% 100%;pointer-events:none}
 .prog{margin:0 0 9px;font-size:13px;color:#64748b}.prog div{display:flex;justify-content:space-between;margin-bottom:5px}.prog b{font-weight:400;color:#1d4a7a}.prog i{display:flex}.prog u{flex:1;height:7px;margin:0 1.5px;border-radius:4px;background:#e4d9c0}.prog u:first-child{margin-left:0}.prog u:last-child{margin-right:0}.prog u.on{background:#0ea5e9}.prog u.now{background:#ffcb45}
+.st{display:grid;grid-template-columns:repeat(6,30px);grid-gap:6px;justify-content:center}.st s{width:30px;height:30px;box-sizing:border-box;border-radius:50%;background:#e4d9c0}.st s.on{background:#fff;border:1.5px solid #e4d9c0}.st s.gold{border:3px solid #f0a81c}.st s.gold i{margin:-1.5px;width:calc(100% + 3px);height:calc(100% + 3px)}.st s i{display:block;width:100%;height:100%;background-size:1400% 100%}.st s.new{animation:stamp .5s .35s cubic-bezier(.3,1.4,.5,1) both}
+@keyframes stamp{0%{opacity:0;transform:scale(2.6) rotate(-18deg)}60%{opacity:1;transform:scale(.86)}100%{transform:none}}
+.sth{display:flex;justify-content:space-between;margin-bottom:7px;font-size:13px;line-height:1.2;color:#64748b}.sth b{font-weight:400;color:#1d4a7a}
+#box .stw{width:210px;margin:2px auto 12px}
+/* 위쪽 단계 이름을 누르면 나오는 마을 도장 말풍선 */
+#stage{position:relative}#stage:after{content:"";position:absolute;left:0;top:-8px;right:0;bottom:-8px}#stage small{font-size:15px;line-height:0;margin-right:-3px}
+#stp{position:absolute;z-index:12;top:calc(var(--st) + 48px);left:10px;width:236px;box-sizing:border-box;padding:10px 11px 12px;border-radius:14px;background:#f8f0df;border:2px solid #e8b04a;box-shadow:0 8px 20px rgba(10,20,50,.4)}
+#stp:before{content:"";position:absolute;top:-8px;left:var(--ax);width:12px;height:12px;margin-left:-6px;background:#f8f0df;border:2px solid #e8b04a;border-right:0;border-bottom:0;transform:rotate(45deg)}
 /* 의뢰창: 홈 화면 위에 창만 뜸. 카드 판은 시작을 눌러야 나옴 */
 #app.lobby{background:none}#app.lobby>#shade,#app.lobby>header,#app.lobby>#clock,#app.lobby>#ord,#app.lobby>#hint,#app.lobby>#play,#app.lobby>#tools{display:none}
 #box{position:relative}#box .ex{position:absolute;right:8px;top:8px;width:36px;height:36px;display:flex;align-items:center;justify-content:center;color:#8b7455}#box .ex svg{width:15px;height:15px}
@@ -329,9 +337,9 @@ header #x{position:relative;flex:none;padding:6px 11px;border-radius:999px;backg
 #box>.new{width:96px;height:96px;object-fit:contain;display:block;margin:0 auto 6px}
 #msg{position:absolute;z-index:8;left:50%;top:44%;transform:translate(-50%,-50%);background:#ffeebb;color:#6b4712;box-shadow:0 4px 14px rgba(10,20,50,.35);padding:12px 18px;border-radius:18px;font-size:16px;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
 #msg.on{opacity:1}
-@media(prefers-reduced-motion:reduce){.c{transition:none}.c.no,.c.pickme,.c.jump,.c.crack,.c.live u.bomb.hot{animation:none}}`;
+@media(prefers-reduced-motion:reduce){.c{transition:none}.c.no,.c.pickme,.c.jump,.c.crack,.c.live u.bomb.hot,.st s.new{animation:none}}`;
 const HTML=`<style>${CSS}</style><div id="app"><div id="shade"></div><div id="sa"></div>
-<header><button id="x" aria-label="마을알바 나가기">← 나가기</button><div class="pill" id="stage"></div><button class="pill" id="en" aria-label="에너지 설명"></button><div class="pill coin" id="coin"></div></header>
+<header><button id="x" aria-label="마을알바 나가기">← 나가기</button><button class="pill" id="stage"></button><button class="pill" id="en" aria-label="에너지 설명"></button><div class="pill coin" id="coin"></div></header>
 <div id="clock" hidden><span></span><i><b></b></i></div>
 <div id="ord" hidden></div>
 <div id="hint" hidden>같은 물고기 세 마리를 모으세요</div>
@@ -340,6 +348,7 @@ const HTML=`<style>${CSS}</style><div id="app"><div id="shade"></div><div id="sa
 <div id="msg" role="status"></div>
 <div id="veil"></div>
 <div id="tip" role="status" hidden></div>
+<div id="stp" hidden></div>
 <div id="dim"><div id="box" role="dialog" aria-modal="true"></div></div></div>`;
 function mount(host,o){
   const root=host.shadowRoot||host.attachShadow({mode:"open"});root.innerHTML=HTML;
@@ -358,6 +367,12 @@ function mount(host,o){
   /* 보이는 이름: 마을마다 1~10단계 (초보알바 5단계). 같은 마을을 또 하면 초보알바2 */
   const nth=N=>pos(N)+1,job=N=>{const v=vil(N),k=R.slice(0,bun(N)).filter(x=>x===v).length;return VIL[v][1].replace("마을","알바")+(k?k+1:"")},name=N=>`${job(N)} ${nth(N)}단계`;
   const bar=N=>`<div class="prog"><div><span>진행 상황</span><b>${nth(N)}/10단계 진행 중</b></div><i>${Array.from({length:10},(_,i)=>`<u class="${i<pos(N)?"on":i===pos(N)?"now":""}"></u>`).join("")}</i></div>`;
+  /* 마을 도장: 그 마을 알바를 10단계까지 한 번이라도 다 했으면 그 마을 물고기, 두 번(알바2)부터는 금테두리 (2026-12-29) */
+  const stamps=nw=>{const L=R.slice(0,bun(best)),d=new Set(L);return`<div class="sth"><span>마을 도장</span><b>${d.size}/12</b></div><div class="st" role="img" aria-label="마을 도장 12개 중 ${d.size}개">${VIL.map((_,v)=>d.has(v)?`<s class="on${L.filter(x=>x===v).length>1?" gold":""}${v===nw?" new":""}"><i style="${bgp(v,0)}"></i></s>`:"<s></s>").join("")}</div>`};
+  const stTip=()=>{
+    const t=$("stp"),a=app.getBoundingClientRect(),b=$("stage").getBoundingClientRect(),z=a.width/app.clientWidth||1,c=(b.left+b.width/2-a.left)/z;
+    t.innerHTML=stamps();t.hidden=false;const l=Math.max(10,Math.min(app.clientWidth-246,c-118));t.style.left=l+"px";t.style.setProperty("--ax",c-l-2+"px");
+  };
   const say=t=>{$("msg").textContent=t;$("msg").classList.add("on");clearTimeout(mt);mt=setTimeout(()=>$("msg").classList.remove("on"),1500)};
   const left=()=>S.C.filter(c=>c.at==="board"||c.at==="hold").length,close=()=>$("dim").classList.remove("on"),shown=()=>$("dim").classList.contains("on");
   function start(N,prac){
@@ -405,7 +420,7 @@ function draw(now){
     if(now){e.offsetWidth;e.style.transition=""}
   });
   clock();orderBar();enBar();
-  $("stage").innerHTML=`${S.prac?"연습 · ":""}${name(S.N)}`;$("en").style.display=S.prac?"none":"";$("coin").style.marginLeft=S.prac?"auto":"";
+  $("stage").innerHTML=`${S.prac?"연습 · ":""}${name(S.N)} <small>▾</small>`;$("en").style.display=S.prac?"none":"";$("coin").style.marginLeft=S.prac?"auto":"";
   $("coin").innerHTML=`<img alt="코인" src="${COIN}">${coin>=1e6?num(coin):Math.round(coin).toLocaleString("ko-KR")/* 100만부터만 줄여서 */}`;
   for(const k of["undo","mix","out"]){const m=$(k).lastElementChild,f=S.use[k]>0;m.className=f?"":"pay";m.innerHTML=f?`무료 ${S.use[k]}`:`<img alt="코인" src="${COIN}">${price(S.N)}`}
   const can=k=>S.use[k]>0||coin>=price(S.N),held=hold.length;
@@ -546,8 +561,10 @@ function box(h){$("box").innerHTML=h;$("box").scrollTop=0;$("dim").classList.add
     }
     const tip=S.ord?tipOf(N,S.ord.done):0;
     if(!S.paid){S.paid=true;best=N+1;coin+=wage(N)+tip;vil(N);o.onWin(N,tip,R.slice(0,bun(N)+1));draw()}
+    /* 이 마을 알바를 처음(새 도장)이나 두 번째(금테두리)로 다 했으면 물고기 그림 대신 도장판에 찍힘 */
+    const nst=pos(N)===9&&R.slice(0,bun(N)).filter(x=>x===vil(N)).length<2,head=nst?`<div class="stw">${stamps(vil(N))}</div>`:pic(vil(N),N%S.o.k);
     const g=gift(N),nv=pos(N)===9?`<p>다음은 ${job(N+1)}예요</p>`:"";
-    box(`${pic(vil(N),N%S.o.k)}<h2>${name(N)} 성공!</h2><div class="${g?"two":""}"><div class="wage"><img alt="" src="${A}pay.webp">일당 +${num(wage(N))}</div>${g?`<div class="wage b"><img alt="" src="${PIECE}">조각 +1</div>`:""}</div>${tip?`<div class="wage b">손님 주문 ${S.ord.done}번 · 팁 +${num(tip)}</div>`:""}${nv}<div class="row"><button class="big g" id="hm">닫기</button><button class="big" id="nx">다음 단계 ${BOLT}${EN.use}</button></div>`);on("hm",()=>rest(N+1));
+    box(`${head}<h2>${name(N)} 성공!</h2><div class="${g?"two":""}"><div class="wage"><img alt="" src="${A}pay.webp">일당 +${num(wage(N))}</div>${g?`<div class="wage b"><img alt="" src="${PIECE}">조각 +1</div>`:""}</div>${tip?`<div class="wage b">손님 주문 ${S.ord.done}번 · 팁 +${num(tip)}</div>`:""}${nv}<div class="row"><button class="big g" id="hm">닫기</button><button class="big" id="nx">다음 단계 ${BOLT}${EN.use}</button></div>`);on("hm",()=>rest(N+1));
     on("nx",()=>enter(N+1));
   }
   function lost(){
@@ -604,8 +621,9 @@ function box(h){$("box").innerHTML=h;$("box").scrollTop=0;$("dim").classList.add
   $("box").addEventListener("click",e=>{if(e.target.closest("button"))sfx()});
   const enTap=e=>{e.stopPropagation();sfx();if($("tip").hidden){tipT=performance.now()+8000;got=false;enTip()}else $("tip").hidden=true};
   $("en").onclick=enTap;
+  $("stage").onclick=()=>{sfx();if($("stp").hidden)stTip();else $("stp").hidden=true};
   $("tip").onclick=e=>{if(e.target.closest("#fr")){take();tipT=performance.now()+2500;enTip()}};
-  app.addEventListener("click",e=>{if(!e.composedPath().some(x=>x&&(x.id==="en"||x.id==="een"||x.id==="tip")))$("tip").hidden=true},true);
+  app.addEventListener("click",e=>{if(!e.composedPath().some(x=>x&&(x.id==="en"||x.id==="een"||x.id==="tip")))$("tip").hidden=true;if(!e.composedPath().some(x=>x&&(x.id==="stage"||x.id==="stp")))$("stp").hidden=true},true);
   $("x").onclick=()=>{
     sfx();
     if(shown()||S.end||!S.moved){if(S.prac&&!shown())return home();return o.onClose()}
