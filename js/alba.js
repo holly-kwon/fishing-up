@@ -32,14 +32,14 @@ const SH=[
 const BMAX=11,bun=N=>Math.floor((N-1)/10),pos=N=>(N-1)%10;
 /* 특수 카드 (2026-12-28): 10판 묶음마다 하나씩 새로 나오고 8묶음부터 섞임. 값은 [묶음 첫 판, 마지막 판] 개수
    rope 묶인 카드(바로 옆 카드를 누르면 그 하나만 풀림. 왼쪽인지 오른쪽인지는 판마다 바뀜(C.dir). 2026-12-29 전에는 세 장 맞출 때마다 하나씩이라 너무 어려웠음) · ice 얼음(드러난 뒤 다른 카드를 세 번 누르면 깨짐. 2026-12-29 전에는 두 번 눌러 담기라 난이도가 전혀 없었음) · bomb 폭탄(숫자가 0이 되기 전에 담기)
-   q 물음표(담아야 보임) · pop 중간에 튀어나오는 세 장(묶음 수) · ord 손님 주문 */
+   q 물음표(담아야 보임) · pop 중간에 튀어나오는 세 장(묶음 수. 서로 다른 물고기라 바로 못 맞추고 아래 카드를 덮음. 2026-12-29 전에는 같은 물고기 세 장이라 오히려 쉬웠음) · ord 손님 주문 */
 const GM={rope:[3,7],ice:[6,12],bomb:[1,3],q:[2,5],pop:[1,3],ord:[3,3]};
-/* 순서는 쉬운 카드부터 (2026-12-29, 같은 판 크기로 재 본 성공률: 없음 80, 튀어나오는 83, 주문 80, 폭탄 77, 얼음 76, 밧줄 71, 물음표 64) */
-const GB=[[],["pop"],["ord"],["bomb"],["ice"],["rope"],["q"],["rope","pop","ord"],["ice","bomb"],["ice","rope","pop"],["q","bomb"],["rope","q"]];
+/* 순서는 쉬운 카드부터 (2026-12-29, 같은 판 크기로 재 본 성공률: 없음 80, 주문 80(팁을 주는 덤), 폭탄 78, 튀어나오는 76, 얼음 76, 밧줄 71, 물음표 65) */
+const GB=[[],["ord"],["bomb"],["pop"],["ice"],["rope"],["q"],["ice","bomb"],["rope","pop","ord"],["ice","rope","pop"],["q","bomb"],["rope","q"]];
 function gims(N){
   const b=bun(N),q=pos(N);let L=b<GB.length?GB[b]:GB[7+(b-7)%5];
-  /* 타임어택 판에는 폭탄·주문 대신 얼음(얼음이 나오기 전 묶음은 튀어나오는 카드) */
-  if(q===9)L=L.map(k=>k==="bomb"||k==="ord"?(b<4?"pop":"ice"):k).filter((k,i,a)=>a.indexOf(k)===i);
+  /* 타임어택 판에는 폭탄·주문 대신 얼음(얼음이 나오기 전 묶음은 빼기만) */
+  if(q===9)L=L.map(k=>k==="bomb"||k==="ord"?(b<4?"":"ice"):k).filter(Boolean).filter((k,i,a)=>a.indexOf(k)===i);
   const f={};for(const k of L){const[a,z]=GM[k];f[k]=Math.max(1,Math.round((a+(z-a)*q/9)*(L.length>1&&k!=="ord"?.7:1)))}
   return f;
 }
@@ -47,23 +47,23 @@ function gims(N){
    9단계로 갈수록 고르게 내려가고(첫 묶음 약 80%, 12묶음 약 40%) 묶음이 갈수록 전체가 낮아짐. 마지막 칸은 10단계 타임어택(시간은 빼고 9단계와 비슷하게). 카드 수와 종류도 뒤로 갈수록 안 줄어드는 쪽으로 고름.
    13~17번째 줄은 121단계부터 다섯 묶음씩 되풀이. 특수 카드 규칙이나 개수(GM·GB)를 바꾸면 이 값도 다시 재야 함 */
 const DT=[
- [0,2,2.6,2.6,2.6,3,2.8,2.8,2.8,6.4],
- [0.6,2,2.4,2.4,2.4,3,2.8,4.4,5.2,6.8],
- [0,1.6,1.6,2.4,2.4,2.8,2.8,4.4,4,7],
- [0,2,2,2.4,2.4,2.8,2.8,4.4,4.4,7.6],
- [0.6,2,2,2.4,3,3,3,4.4,4,6.8],
- [2,2,2.6,2.6,2.6,3.2,3,4.4,4.4,7],
- [1.2,1.6,1.6,2.4,2.4,2.8,3,3,2.8,5.2],
- [2,2.6,3.2,3.2,4.4,4.4,4,6.2,6.2,7.2],
- [1.6,2.4,2.4,3,2.8,4.4,4,3.8,4.8,7.6],
- [1.6,1.6,2.4,2.4,2.8,2.8,4,4.8,6,7.6],
- [2.2,2.4,2.4,2.6,2.8,2.8,4,3.8,3.8,6.4],
- [1.6,1.6,2.4,2.4,3,3,4.4,3.8,5.2,6.4],
- [2.6,2.6,3,2.8,4,4,4.6,5.6,5.6,7.6],
- [2.6,3,3,2.8,4.4,4,4.6,4.6,5.6,7.6],
- [1.6,2.4,2.6,2.8,2.8,2.8,3.8,4.6,4.6,8],
- [2,2,2.4,3,3,3.4,4.4,4.4,6.4,6.8],
- [1.6,1.6,2.4,2.4,3,3,4.4,4.4,5.2,6]];
+ [0,0,0,1.6,2.4,2.4,3,2.8,2.8,6.2],
+ [0,2,2,2.4,2.4,2.8,2.8,4.4,4.4,6.4],
+ [0.6,1.6,2.6,2.6,2.6,3,2.8,2.8,4.4,6.6],
+ [0.6,0.6,1.6,1.6,2.4,2.4,3,3,6.4,7.2],
+ [0.6,1.6,1.6,2.4,2.4,2.8,2.8,4.4,4.4,6.8],
+ [2,2,2,3.2,3.2,3,2.8,2.8,4.4,6.6],
+ [1.2,1.6,2,2.4,2.4,3,3,3.2,3,5.2],
+ [1.6,2.6,3.2,3,4.4,4.4,4.4,5.2,6,7.2],
+ [2,1.6,2,2.4,3.2,4.4,5.2,5.2,4.8,7.2],
+ [2,2,2,2.6,2.4,3,5.2,5.2,6.2,7.6],
+ [1.6,1.6,2.4,2.6,2.8,3,4.4,3.8,4,6.6],
+ [1.6,2,2.6,2.4,3,3.2,4.4,4.4,6.4,6],
+ [2.4,2.8,2.8,2.8,4,4,4.8,5.6,5.6,8],
+ [1.6,1.6,2.4,2.8,3,3.8,3.8,4.8,6,7.6],
+ [2,2.6,2.6,3,3,4.4,5.2,5.2,6,7.6],
+ [1.6,2,2.4,2.4,2.8,4.4,4.4,5.2,6.2,6.8],
+ [2,2,2.6,2.6,3,3,4.4,4.4,6.4,6.4]];
 /* N번째 판의 난이도 */
 function spec(N){
   const b=Math.min(BMAX,bun(N)),q=pos(N),u=bun(N),d=DT[u<12?u:12+(u-12)%5][q],i=Math.min(8,Math.floor(d)),f=d-i,A=ST[i],B=ST[i+1],L=(k,g=Math.round)=>g(A[k]+(B[k]-A[k])*f);
@@ -121,12 +121,12 @@ const open=(C,c)=>c.at==="hold"||(c.at==="board"&&c.up.every(i=>C[i].at!=="board
 const tied=(C,c)=>c.at==="board"&&!!c.rope,iced=c=>c.at==="board"&&c.ice>0,free=(C,c)=>open(C,c)&&!tied(C,c)&&!iced(c);
 /* 물고기 정하기: 실제로 끝까지 없애는 순서를 먼저 만들고 그 순서대로 물고기를 붙임 → 아이템 없이도 반드시 깰 수 있는 판 */
 function deal(C,pool,cap,have={}){
-  const on=C.filter(c=>c.at==="board"||c.at==="hold"),rp=new Set(on.filter(c=>tied(C,c)).map(c=>c.id)),ic=new Map(on.filter(iced).map(c=>[c.id,c.ice])),bare=c=>c.up.every(i=>gone.has(i)||C[i].at!=="board"),gone=new Set(),rem={...pool},hv={...have},res=[];
-  let size=Object.values(hv).reduce((a,b)=>a+b,0);
+  const wt=new Set(C.filter(c=>c.at==="wait").map(c=>c.id)),on=C.filter(c=>c.at==="board"||c.at==="hold"||c.at==="wait"),rp=new Set(on.filter(c=>tied(C,c)).map(c=>c.id)),ic=new Map(on.filter(iced).map(c=>[c.id,c.ice])),bare=c=>c.up.every(i=>gone.has(i)||wt.has(i)||(C[i].at!=="board"&&C[i].at!=="wait")),gone=new Set(),rem={...pool},hv={...have},res=[];
+  let mt=C.m||0,size=Object.values(hv).reduce((a,b)=>a+b,0);
   const ok=(h,s)=>{if(s===0)return true;let m=9;for(const t in h)if(h[t])m=Math.min(m,2-h[t]);return s+m<=6};
   while(gone.size<on.length){
-    const f=on.filter(c=>!gone.has(c.id)&&(c.at==="hold"||(!rp.has(c.id)&&!ic.has(c.id)&&bare(c))));
-    if(!f.length){if(!rp.size&&!ic.size)return null;rp.clear();for(const i of[...ic.keys()])if(bare(C[i]))ic.delete(i);continue}
+    const f=on.filter(c=>!gone.has(c.id)&&!wt.has(c.id)&&(c.at==="hold"||(!rp.has(c.id)&&!ic.has(c.id)&&bare(c))));
+    if(!f.length){if(!rp.size&&!ic.size){if(!wt.size)return null;const m=Math.min(...[...wt].map(i=>C[i].wm));for(const i of[...wt])if(C[i].wm===m)wt.delete(i);continue}rp.clear();for(const i of[...ic.keys()])if(bare(C[i]))ic.delete(i);continue}
     const c=pick(f),can=[];
     for(const t in rem)if(rem[t]>0){
       const n=(hv[t]||0)+1,h={...hv,[t]:n===3?0:n},s=n===3?size-2:size+1;
@@ -134,7 +134,7 @@ function deal(C,pool,cap,have={}){
     }
     if(!can.length)return null;
     let r=Math.random()*can.reduce((a,b)=>a+b.w,0),g=can[0];for(const x of can){r-=x.w;if(r<=0){g=x;break}}
-    Object.assign(hv,g.h);size=g.s;for(const[i,k]of[...ic])if(bare(C[i]))k>1?ic.set(i,k-1):ic.delete(i);if(c.at==="board")for(const i of c.frees)rp.delete(i);rem[g.t]--;gone.add(c.id);res.push([c.id,+g.t]);
+    const hit3=g.s<size;Object.assign(hv,g.h);size=g.s;for(const[i,k]of[...ic])if(bare(C[i]))k>1?ic.set(i,k-1):ic.delete(i);if(c.at==="board")for(const i of c.frees)rp.delete(i);rem[g.t]--;gone.add(c.id);res.push([c.id,+g.t]);if(hit3){mt++;for(const i of[...wt])if(C[i].wm<=mt)wt.delete(i)}
   }
   for(const[id,t]of res)C[id].t=t;
   return res;
@@ -146,10 +146,12 @@ const BOMB=5;
 function bombs(C,ans,want){
   const at={};ans.forEach(([id],i)=>at[id]=i);
   const wait=c=>{let e=0;for(const u of c.up)if(at[u]!=null)e=Math.max(e,at[u]+1);const p=at[c.id];return p-e};
-  const L=C.filter(c=>c.at==="board"&&!c.g&&!c.rope&&!c.ice&&!c.q&&wait(c)<BOMB).sort(()=>Math.random()-.5);
+  const L=C.filter(c=>c.at==="board"&&!c.g&&!c.rope&&!c.ice&&!c.q&&!c.up.some(u=>C[u].at==="wait")&&wait(c)<BOMB).sort(()=>Math.random()-.5);
   if(L.length<want)return false;
   L.slice(0,want).forEach(c=>c.b=BOMB);return true;
 }
+/* 튀어나오는 세 장은 서로 다른 물고기 */
+const mixed3=(C,pops)=>pops.every(p=>C[p.ids[0]].at!=="wait"||new Set(p.ids.map(i=>C[i].t)).size===3);
 function make(N){
   const o=spec(N),F=o.f;
   for(;;){
@@ -159,8 +161,8 @@ function make(N){
     for(let i=0;i<(F.pop||0);i++){
       const P=[];for(let k=0;k<300&&P.length<3;k++){const p={x:rnd(2*o.w-1),y:rnd(2*o.h-1),z:mz+1+i};if(!P.some(a=>hit(a,p)))P.push(p)}
       if(P.length<3)break;
-      const ids=P.map(p=>{const id=C.length;C.push({...p,id,t:-1,at:"wait"});return id});
-      pops.push({m:Math.max(2,Math.round(sets*(i+1)/((F.pop||0)+1.6))),ids,t:rnd(o.k)});
+      const wm=Math.max(2,Math.round(sets*(i+1)/((F.pop||0)+1.6))),ids=P.map(p=>{const id=C.length;C.push({...p,id,t:-1,at:"wait",wm});return id});
+      pops.push({m:wm,ids});
     }
     if(pops.length<(F.pop||0))continue;
     C.dir=rnd(2)?1:-1;link(C);C.m=0;
@@ -175,12 +177,12 @@ function make(N){
     }
     if(k>0)continue;/* 밧줄 놓을 자리가 모자란 판은 다시 만듦 */
     const M=[...B].sort(()=>Math.random()-.5);give(F.ice||0,c=>c.ice=ICE,M);give(F.q||0,c=>c.q=1,M);
-    const pool={};for(let i=0;i<o.k;i++)pool[i]=0;for(let i=0;i<o.n/3;i++)pool[i%o.k]+=3;
+    const pool={};for(let i=0;i<o.k;i++)pool[i]=0;for(let i=0;i<o.n/3+pops.length;i++)pool[i%o.k]+=3;
     const ans=deal(C,pool,o.cap);
     /* 처음부터 누를 카드가 너무 적은 판은 다시 만듦 */
     if((F.ice||F.rope)&&C.filter(c=>free(C,c)).length<3)continue;
     if(!ans||(F.bomb&&!bombs(C,ans,F.bomb)))continue;
-    for(const p of pops)for(const i of p.ids)C[i].t=p.t;
+    if(!mixed3(C,pops))continue;
     return{C,ans,o,pops};
   }
 }
@@ -203,11 +205,20 @@ function put(S,id){
   c.at="tray";c.sn=1;S.tray.splice(at,0,id);
   const same=S.tray.filter(i=>C[i].t===c.t);tick();
   if(same.length<3&&S.tray.length>=7&&!S.end)S.end=2;
-  if(same.length<3)loose(S);
-  return{same:same.length===3?same:null,boom,thaw};
+  const pop=same.length<3?loose(S):[];
+  return{same:same.length===3?same:null,boom,thaw,pop};
 }
 /* 누를 카드가 하나도 없으면 밧줄이 저절로 풀리고 드러난 얼음도 깨짐 (막히지 않게) */
-function loose(S){while(!S.end&&S.C.some(c=>c.at==="board")&&!S.C.some(c=>free(S.C,c))&&S.C.some(c=>tied(S.C,c)||iced(c)))for(const c of S.C){c.rope=0;if(open(S.C,c))c.ice=0}}
+function loose(S){
+  const C=S.C,pop=[];
+  while(!S.end&&!C.some(c=>free(C,c))){
+    if(C.some(c=>tied(C,c)||iced(c))){for(const c of C){c.rope=0;if(open(C,c))c.ice=0}continue}
+    /* 판이 비었는데 튀어나올 카드가 남았으면 바로 나옴 */
+    const w=C.filter(c=>c.at==="wait");if(!w.length)break;
+    const m=Math.min(...w.map(c=>c.wm));for(const c of w)if(c.wm===m){c.at="board";pop.push(c.id)}
+  }
+  return pop;
+}
 /* 세 장 없애기. pop 튀어나온 카드, serve 주문 성공 */
 function clear(S,same){
   const C=S.C,t=C[same[0]].t,ev={pop:[],serve:false};
@@ -215,8 +226,7 @@ function clear(S,same){
   const O=S.ord;if(O&&O.t>=0){if(O.t===t){O.done++;ev.serve=true;O.t=-1}else if(--O.left<=0)O.t=-1}
   const out=()=>{for(const p of S.pops)if(C.m>=p.m)for(const i of p.ids)if(C[i].at==="wait"){C[i].at="board";ev.pop.push(i)}};
   out();
-  if(!S.end&&!C.some(c=>c.at==="board"||c.at==="hold"||c.at==="tray"))for(const p of S.pops)for(const i of p.ids)if(C[i].at==="wait"){C[i].at="board";ev.pop.push(i)}
-  loose(S);
+  ev.pop.push(...loose(S));
   if(O&&O.t<0)order(S);
   if(!S.end&&C.every(c=>c.at==="gone"))S.end=1;
   return ev;
@@ -237,7 +247,7 @@ const SPW=2000,spN=()=>118+10*rnd(6)+rnd(2);
 /* 손님 주문 하나를 맞췄을 때 더 받는 돈: 일당의 몇 배. (2026-12-28 사용자가 정함) */
 const TIP=.1,tipOf=(N,n)=>Math.round(wage(N)*TIP*n/10)*10;
 /* 새 카드가 처음 나오는 단계에서 보여 주는 설명 */
-const NEW={rope:["rope","묶인 카드","왼쪽이나 오른쪽 카드를 누르면 풀려요<br>어느 쪽인지는 판마다 달라요"],ice:["ice","얼음 카드","다른 카드를 세 번 누르면<br>얼음이 깨져요"],bomb:["bomb","폭탄 카드","5부터 줄어들어요<br>0이 되기 전에 담으세요"],q:["q","물음표 카드","담아야 무슨 물고기인지<br>알 수 있어요"],pop:["splash","튀어나오는 카드","하다 보면 같은 물고기 세 장이<br>갑자기 튀어나와요"],ord:["note","손님 주문","손님이 찾는 물고기를<br>먼저 세 마리 맞춰 주세요"]};
+const NEW={rope:["rope","묶인 카드","왼쪽이나 오른쪽 카드를 누르면 풀려요<br>어느 쪽인지는 판마다 달라요"],ice:["ice","얼음 카드","다른 카드를 세 번 누르면<br>얼음이 깨져요"],bomb:["bomb","폭탄 카드","5부터 줄어들어요<br>0이 되기 전에 담으세요"],q:["q","물음표 카드","담아야 무슨 물고기인지<br>알 수 있어요"],pop:["splash","튀어나오는 카드","하다 보면 서로 다른 물고기 세 장이<br>튀어나와 다른 카드를 덮어요"],ord:["note","손님 주문","손님이 찾는 물고기를<br>먼저 세 마리 맞춰 주세요"]};
 const VIL=[["chobo","초보마을"],["jaeyong","냇가마을"],["hayoung","달빛마을"],["yeri","심해마을"],["space","우주마을"],["ghost","유령마을"],["toy","토이마을"],["food","요리마을"],["jewel","보석마을"],["hell","지옥마을"],["heaven","천국마을"],["time","시간마을"]];
 const A="assets/alba/",num=n=>n>=1e5?`${(Math.floor(n/1e3)/10).toLocaleString("ko-KR")}만`:Math.round(n).toLocaleString("ko-KR");
 const bgp=(v,t)=>`background-image:url(${A}fish-${VIL[v][0]}.webp);background-position:${t/13*100}% 0`,pic=(v,t)=>`<i class="pic" style="${bgp(v,t)}"></i>`;
@@ -521,7 +531,7 @@ function tap(id){
   if(S.end||c.at==="tray"||c.at==="gone"||c.at==="wait")return;
   if(!free(S.C,c)){if(open(S.C,c))say(tied(S.C,c)?dirOf(S.C)+" 카드를 누르면 밧줄이 풀려요":`다른 카드를 ${c.ice}번 누르면 얼음이 깨져요`);el[id].classList.add("no");setTimeout(()=>el[id]?.classList.remove("no"),260);return}
   picking=false;S.moved=true;hist.push(snap());
-  const run=busy,{same,boom,thaw}=put(S,id);
+  const run=busy,{same,boom,thaw,pop}=put(S,id);
   if(thaw.length)setTimeout(()=>{if(run===busy)for(const i of thaw){el[i]?.classList.add("crack");setTimeout(()=>el[i]?.classList.remove("crack"),220)}},0);
   if(boom!=null){
     draw();el[boom].classList.add("boom");sfx("bad");setTimeout(()=>run===busy&&burst(),620);return;
@@ -535,7 +545,7 @@ function tap(id){
   }else{
     sfx();
     if(S.end===2)setTimeout(()=>run===busy&&lost(),380);
-    draw();
+    draw();jump(pop);
   }
 }
 function box(h){$("box").innerHTML=h;$("box").scrollTop=0;$("dim").classList.add("on")}
@@ -554,7 +564,7 @@ function box(h){$("box").innerHTML=h;$("box").scrollTop=0;$("dim").classList.add
     on("go",()=>{close()});
   }
   /* 처음 보는 특수 카드면 한 번 설명 (기기마다 한 번. 규칙이 바뀌면 TK 숫자를 올려 다시 보여 줌) */
-  const TK="fishing-alba-teach-1",seen=new Set((()=>{try{return JSON.parse(localStorage.getItem(TK))||[]}catch{return[]}})());
+  const TK="fishing-alba-teach-2",seen=new Set((()=>{try{return JSON.parse(localStorage.getItem(TK))||[]}catch{return[]}})());
   function teach(){
     const k=S.o.sec?0:Object.keys(S.o.f).find(k=>NEW[k]&&!seen.has(k)),n=k&&NEW[k];if(!n)return;
     box(`<img class="new" alt="" src="${A}${n[0]}.webp"><h2>${n[1]}</h2><p>${n[2]}</p><button class="big" id="go">알겠어요</button>`);on("go",()=>{seen.add(k);try{localStorage.setItem(TK,JSON.stringify([...seen]))}catch{}close();teach()});
@@ -631,7 +641,7 @@ function box(h){$("box").innerHTML=h;$("box").scrollTop=0;$("dim").classList.add
   function pickOn(){picking=true;draw();say("뺄 카드를 누르세요")}
   function takeOut(id){
     if(!spend("out"))return;
-    picking=false;S.end=0;hist=[];S.tray=S.tray.filter(i=>i!==id);loose(S);/* 판에 누를 카드가 없으면 얼음·밧줄 풀기 */S.C[id].at="hold";sfx();draw();
+    picking=false;S.end=0;hist=[];S.tray=S.tray.filter(i=>i!==id);{const pop=loose(S);/* 판에 누를 카드가 없으면 얼음·밧줄 풀기 */S.C[id].at="hold";sfx();draw();jump(pop)}
   }
   $("out").onclick=()=>{if(S.end)return;if(picking){picking=false;draw()}else pickOn()};
   function undo(){
@@ -643,8 +653,9 @@ function box(h){$("box").innerHTML=h;$("box").scrollTop=0;$("dim").classList.add
   $("mix").onclick=()=>{
     if(S.end)return;
     const have={},pool={};for(const c of S.tray.map(i=>S.C[i]))have[c.t]=(have[c.t]||0)+1;
-    for(const c of S.C)if(c.at==="board"||c.at==="hold")pool[c.t]=(pool[c.t]||0)+1;
-    let r=null;for(let i=0;i<200&&!r;i++)r=deal(S.C,pool,6,have);
+    for(const c of S.C)if(c.at==="board"||c.at==="hold"||c.at==="wait")pool[c.t]=(pool[c.t]||0)+1;
+    let r=null;const old=S.C.map(c=>c.t);for(let i=0;i<200&&!r;i++){r=deal(S.C,pool,6,have);if(r&&i<150&&!mixed3(S.C,S.pops))r=null}
+    if(!r)S.C.forEach((c,i)=>c.t=old[i]);
     if(!r)return say("칸이 모자라요. 1장 빼기를 먼저 써요");
     if(!spend("mix"))return;
     /* 폭탄은 다시 5부터. 섞기 전으로는 못 되돌림 */
