@@ -69,7 +69,7 @@ function spec(N){
   const b=Math.min(BMAX,bun(N)),q=pos(N),u=bun(N),d=DT[u<12?u:12+(u-12)%5][q],i=Math.min(8,Math.floor(d)),f=d-i,A=ST[i],B=ST[i+1],L=(k,g=Math.round)=>g(A[k]+(B[k]-A[k])*f);
   const o={k:L("k"),n:3*Math.round((A.n+(B.n-A.n)*f)/3),z:L("z"),w:L("w",Math.ceil),h:L("h",Math.ceil),s:L("s"),cap:L("cap")};
   o.f=gims(N);
-  if(q===9){const g=SH[bun(N)%SH.length];o.m=g.m;o.w=7;o.h=g.m.length;o.nm=g.n;o.sec=Math.round(((o.n+3*(o.f.pop||0))*(2.5-.06*b)+(o.f.ice||0)*.5)/10)*10/* 타임어택: 카드 한 장에 2.5초, 묶음마다 조금씩 줄어 12묶음은 약 1.84초 */}
+  if(q===9){const g=SH[bun(N)%SH.length];o.m=g.m;o.w=7;o.h=g.m.length;o.nm=g.n;o.sec=Math.round(((o.n+3*(o.f.pop||0))*(2.5-.06*b)+(o.f.ice||0)*.5)*.7/10)*10/* 타임어택: 카드 한 장에 2.5초(묶음마다 조금씩 줄어 12묶음은 약 1.84초)에서 30% 줄임 (2026-12-29 사용자가 정함. 3분 30초 판을 1분 20초에 깸) */}
   return o;
 }
 const rnd=n=>Math.floor(Math.random()*n),pick=a=>a[rnd(a.length)];
@@ -450,22 +450,28 @@ function mount(host,o){
   }
 function geo(){
   const W=app.clientWidth,H=app.clientHeight,cw=Math.min(54,(W-34)/7),ch=cw*1.12,o=S.o;
-  const trayY=H-8-SB-70-16-(ch+16),holdY=trayY-ch-12,top=(o.sec?82:o.f.ord?104:S.N<=3?84:50)+ST_,room=holdY-10-top;
-  const bs=Math.min(1.35,(W-20)/(o.w*cw),room/(o.h*ch+10)),x0=(W-o.w*cw*bs)/2,y0=top+Math.max(0,(room-o.h*ch*bs)/2);
-  return{W,cw,ch,trayY,holdY,bs,x0,y0,tx:(W-7*cw)/2};
+  const top=(o.sec?82:o.f.ord?104:S.N<=3?84:50)+ST_;
+  /* k 아래 카드(담는 칸·양옆 더미·빼 둔 카드) 크기. 위 판 카드가 작아지는 화면이면 아래도 같은 크기로 같이 줄여서 위에 자리를 더 줌 */
+  let k=1,trayY,holdY,room,bs;
+  for(;;){
+    trayY=H-8-SB-70-16-(ch*k+16);holdY=trayY-ch*k-12;room=holdY-10-top;bs=Math.min(1.35,(W-20)/(o.w*cw),room/(o.h*ch+10));
+    if(bs>=k||k<=.5)break;k=Math.max(.5,k-.01);
+  }
+  const x0=(W-o.w*cw*bs)/2,y0=top+Math.max(0,(room-o.h*ch*bs)/2);
+  return{W,cw,ch,k,trayY,holdY,bs,x0,y0,tx:(W-7*cw*k)/2};
 }
 const U=k=>`<u class="${k}" style="background-image:url(${A}${k}.webp)"></u>`;
 function draw(now){
-  safe();G=geo();const{cw,ch}=G,C=S.C;
-  tray.style.cssText=`left:${G.tx-8}px;top:${G.trayY-4}px;width:${7*cw+16}px;height:${ch+16}px`;
-  tray.innerHTML=Array.from({length:7},(_,i)=>`<i style="left:${4+i*cw+1}px;width:${cw-2}px"></i>`).join("");
+  safe();G=geo();const{cw,ch,k:tk}=G,tw=cw*tk,C=S.C;
+  tray.style.cssText=`left:${G.tx-8}px;top:${G.trayY-4}px;width:${7*tw+16}px;height:${ch*tk+16}px`;
+  tray.innerHTML=Array.from({length:7},(_,i)=>`<i style="left:${4+i*tw+1}px;width:${tw-2}px"></i>`).join("");
   const hold=C.filter(c=>c.at==="hold"),mlt=melt(C);
   C.forEach((c,i)=>{
     const e=el[i];let x,y,s=1,z,op=free(C,c),wt=c.at==="wait",bd=c.at==="board"||wt;
     if(bd&&!c.g){s=G.bs;x=G.x0+c.x/2*cw*s;y=G.y0+c.y/2*ch*s-c.z*2;z=10+c.z*20+c.y}
-    else if(c.at==="board"){const st=Math.min(7,cw*.95/S.o.s);x=c.g===1?G.tx+c.i*st:G.tx+6*cw-c.i*st;y=G.holdY;z=10+c.i}
-    else if(c.at==="hold"){x=G.tx+(2+hold.indexOf(c))*cw;y=G.holdY;z=40}
-    else{const k=S.tray.indexOf(c.id);if(k>=0){x=G.tx+k*cw;y=G.trayY+4;c.lx=x;c.ly=y}else{x=c.lx??0;y=c.ly??0}z=400}
+    else if(c.at==="board"){const st=Math.min(7,tw*.95/S.o.s);s=tk;x=c.g===1?G.tx+c.i*st:G.tx+6*tw-c.i*st;y=G.holdY;z=10+c.i}
+    else if(c.at==="hold"){s=tk;x=G.tx+(2+hold.indexOf(c))*tw;y=G.holdY;z=40}
+    else{s=tk;const k=S.tray.indexOf(c.id);if(k>=0){x=G.tx+k*tw;y=G.trayY+4;c.lx=x;c.ly=y}else{x=c.lx??0;y=c.ly??0}z=400}
     if(now)e.style.transition="none";
     e.style.width=cw-2+"px";e.style.height=ch-1+"px";e.style.zIndex=z;e.style.transform=`translate(${x+1}px,${y}px) scale(${s})`;
     const cov=c.at==="board"&&!open(C,c),q=c.q&&!c.sn&&bd,jp=e.classList.contains("jump");
