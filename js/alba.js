@@ -450,14 +450,17 @@ function mount(host,o){
   }
 function geo(){
   const W=app.clientWidth,H=app.clientHeight,cw=Math.min(54,(W-34)/7),ch=cw*1.12,o=S.o;
-  const top=(o.sec?82:o.f.ord?104:S.N<=3?84:50)+ST_;
+  const top=(o.sec?82:o.f.ord?104:S.N<=3||o.f.rope/* 밧줄 방향 안내 자리 */?84:50)+ST_;
   /* k 아래 카드(담는 칸·양옆 더미·빼 둔 카드) 크기. 늘 위 판 카드의 85% 이하 (사용자: 아래가 더 작아야 함). 줄인 만큼 위에 자리를 더 줌 */
   let k=1,trayY,holdY,room,bs;
   for(;;){
     trayY=H-8-SB-70-16-(ch*k+16);holdY=trayY-ch*k-12;room=holdY-10-top;bs=Math.min(1.35,(W-20)/(o.w*cw),room/(o.h*ch+10));
     if(bs*.85>=k||k<=.45)break;k=Math.max(.45,k-.01);
   }
-  const x0=(W-o.w*cw*bs)/2,y0=top+Math.max(0,(room-o.h*ch*bs)/2);
+  /* 판 세로 자리: 모양이 위나 아래로 몰려 있어도 카드들의 가운데가 위 메뉴와 아래 칸 사이 한가운데에 오게(처음 카드 자리 기준이라 하는 동안 안 움직임).
+     양옆 더미가 없으면 그 줄까지 쓰고, 1장 빼기로 뺀 카드가 놓이면 그만큼 위로 비켜 줌. 위 안내는 안 넘음 */
+  const Y=S.C.filter(c=>!c.g).map(c=>c.y/2*ch*bs-c.z*2),lo=Math.min(...Y),hi=Math.max(...Y)+ch*bs,md=Y.reduce((p,q)=>p+q,0)/Y.length+ch*bs/2,
+    x0=(W-o.w*cw*bs)/2,bt=o.s||S.C.some(c=>c.at==="hold")?holdY:trayY-4,y0=Math.max(top+2-lo,Math.min(bt-8-hi,(top+bt-6)/2-md));
   return{W,cw,ch,k,trayY,holdY,bs,x0,y0,tx:(W-7*cw*k)/2};
 }
 const U=k=>`<u class="${k}" style="background-image:url(${A}${k}.webp)"></u>`;
