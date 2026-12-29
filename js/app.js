@@ -23270,8 +23270,12 @@ Error generating stack: ` +
   }
   var Nr = { jaeyong: O3, hayoung: j3, yeri: q3 },
     ms = () => new Date(Date.now() + 32400000).toISOString().slice(0, 10),
-    Ug = () => ({
+    /* al: 오늘 알바 미션이 나오는 날인지, alba: 오늘 성공한 알바 수, mv: 미션 목록 판 (psOf) */
+    Ug = (v) => ({
       date: ms(),
+      mv: 2,
+      al: v && !featLock(v, "alba") ? 1 : 0,
+      alba: 0,
       catches: 0,
       rare: 0,
       perfect: 0,
@@ -23628,9 +23632,9 @@ Error generating stack: ` +
           if ((v.house ?? 1) > UPG_MAX.house) v.house = Math.min(UPG_MAX.house, Math.max(1, Math.round((v.house / 20) * UPG_MAX.house)));
         } catch {}
       storyFixBase(v);
-      if (v.quest.date !== ms()) v.quest = Ug();
+      if (v.quest.date !== ms()) v.quest = Ug(v);
       /* 마스터 계정 일일 미션 한 번 초기화 (2026-12-28 요청). 이날이 지나면 지워도 됨 */
-      if (isAdmin() && ms() === "2026-12-28" && !v.dq1228) ((v.dq1228 = 1), (v.quest = Ug()));
+      if (isAdmin() && ms() === "2026-12-28" && !v.dq1228) ((v.dq1228 = 1), (v.quest = Ug(v)));
       /* 오늘의 목표 물고기 미션: 열린 마을의 에픽 이하 어종 중 하나, 하루 동안 고정 (전설·신화가 뽑혀 있던 예전 목표는 다시 뽑음) */
       if (!["일반", "고급", "레어", "에픽"].includes(rs.find((f) => f.id === v.quest.target)?.grade) && !v.quest.targetCaught)
         v.quest.target = pickQuestFish(v.lv);
@@ -24440,7 +24444,7 @@ Error generating stack: ` +
     let ws = e ? 14 + (upgLv("bagLv", e.bagLv) - 1) : 14,
       /* 받을 미션 보상 수: 일일 + 주간 상자 (홈 메뉴 빨간 점·미션 항목 숫자) */
       Zg = e && !featLock(e, "quest")
-        ? ps.filter(
+        ? psOf(e.quest).filter(
             (v) => v.get(e.quest, e) >= v.goal && !e.quest.claimed.includes(v.id),
           ).length + wqClaimN(e) + (growCanClaim(e) ? 1 : 0)
         : 0,
@@ -24602,7 +24606,7 @@ Error generating stack: ` +
     /* 켜 둔 채 밤 12시를 넘겨도 일일 미션이 새로 시작되게 (2026-12-28). 전에는 새로고침해야 바뀌었음 */
     H.useEffect(() => {
       if (!e?.quest || e.quest.date === ms()) return;
-      Dt((v) => (v.quest?.date === ms() ? v : ((v.quest = Ug()), (v.quest.target = pickQuestFish(v.lv)), v)));
+      Dt((v) => (v.quest?.date === ms() ? v : ((v.quest = Ug(v)), (v.quest.target = pickQuestFish(v.lv)), v)));
     });
     /* 다른 창으로 옮겨 가면 그 위에 떠 있던 창은 닫음 (2026-12-27): 통발 창에서 스토리 알림을 눌러 스토리로 가도 통발 창이 남던 것.
        재도전 창·안 고른 보물상자는 닫으면 손해라서 여기서 안 닫고, 대신 그동안 스토리 알림을 미룸(okWait).
@@ -29606,6 +29610,9 @@ Error generating stack: ` +
             v.alba = { ...v.alba, n: N + 1, e: b.e - window.FAlba.EN.use, t: b.t, v: road };
             v.coins += window.FAlba.wage(N) + tip;
             v.pieces = (v.pieces ?? 0) + window.FAlba.gift(N);
+            /* 일일·주간 미션 (랜덤 연습은 안 셈) */
+            if (v.quest?.date === ms()) v.quest.alba = (v.quest.alba ?? 0) + 1;
+            { let W = wqFix(v); W.al = (W.al ?? 0) + 1; }
             return v;
           });
         },
@@ -34952,6 +34959,13 @@ Error generating stack: ` +
       get: (t) => (t.target ? (t.targetCaught ?? 0) : (t.epic ?? 0)),
     },
   ];
+  /* 2026-12-29 새 일일 미션 (사용자가 정함): 저절로 채워지던 5마리·Perfect 3회를 빼고 알바 2번(코인 1,500 = 두 미션 보상 합).
+     알바가 아직 안 열린 사람은 그 자리에 물고기 5마리. 어느 쪽인지는 그날 처음 정해져 밤 12시까지 그대로 (quest.al, Ug 에서 정함).
+     quest.mv 가 없는 저장은 바뀌기 전에 시작한 날이라 옛 목록(ps) 그대로. */
+  const psTail = { login: ps[0], rare1: ps[2], upgrade1: ps[4] },
+    PS_JOB = [psTail.login, { id: "job", name: "알바 2번 성공하기", goal: 2, reward: "코인 +1,500", get: (t) => t.alba ?? 0 }, psTail.rare1, psTail.upgrade1],
+    PS_FISH = [psTail.login, { id: "job", name: "물고기 5마리 낚기", goal: 5, reward: "코인 +1,500", get: (t) => t.catches }, psTail.rare1, psTail.upgrade1],
+    psOf = (q) => (q?.mv !== 2 ? ps : q.al ? PS_JOB : PS_FISH);
 
   /* ============================================================
    * 성장 미션 (2026-12-23): 처음 시작한 유저용 1회성 단계 미션. 순서대로 하나씩, 보상 받으면 다음 단계.
@@ -36431,6 +36445,10 @@ Error generating stack: ` +
       { id: "tr", name: "통발 수확", unit: "개", steps: [10, 30, 60], pts: 10, get: (w) => w.tr ?? 0 },
       { id: "dq", name: "일일 미션 전부 완료", unit: "일", steps: [1, 2, 4], pts: 15, get: (w) => (w.dq ?? []).length },
     ],
+    /* 2027-01-04(월) 주부터 (사용자가 정함): 접속한 날·Perfect 를 빼고 알바 4·8·14번. 빠진 60점을 알바 20점×3 으로 채워 만점 285 그대로 */
+    WQ_JOB = { id: "al", name: "알바 성공", unit: "번", steps: [4, 8, 14], pts: 20, get: (w) => w.al ?? 0 },
+    WQ2 = WQ.flatMap((m) => (m.id === "days" || m.id === "pf" ? [] : m.id === "tr" ? [WQ_JOB, m] : [m])),
+    wqList = () => (wqWeek() >= 2975 ? WQ2 : WQ),
     /* 2026-12-28: 일주일 합계를 미끼 40 · 특수 미끼 2 · 도감 미끼 10 · 교환조각 4 로 (사용자가 정한 값) */
     WQ_BOX = [
       { at: 40, label: (v) => `${BAIT[topZone(v.lv)]?.name ?? "미끼"} 20개`, give: (v) => (v.baits = { ...v.baits, 1: baitOf(v, 1) + 20 }) },
@@ -36445,23 +36463,23 @@ Error generating stack: ` +
   const wqWeek = () => Math.floor((Date.now() + 3 * 86400000 + 32400000) / 604800000) /* 월요일 00시(한국)에 바뀜. 9시 이후 값은 currentRankWeek 과 같음 */;
   function wqFix(v) {
     let wk = wqWeek();
-    if (!v.wq || v.wq.wk !== wk) v.wq = { wk, days: [], c: 0, r: 0, ep: 0, pf: 0, bs: 0, tr: 0, dq: [], got: [] };
+    if (!v.wq || v.wq.wk !== wk) v.wq = { wk, days: [], c: 0, r: 0, ep: 0, pf: 0, bs: 0, tr: 0, al: 0, dq: [], got: [] };
     return v.wq;
   }
   /* 읽기 전용: 이번 주가 아니면 빈 기록 */
   const wqOf = (t) => (t?.wq && t.wq.wk === wqWeek() ? t.wq : { days: [], dq: [], got: [] });
   const wqLevel = (m, w) => m.steps.filter((x) => m.get(w) >= x).length;
-  const wqPts = (w) => WQ.reduce((a, m) => a + wqLevel(m, w) * m.pts, 0);
+  const wqPts = (w) => wqList().reduce((a, m) => a + wqLevel(m, w) * m.pts, 0);
   function wqClaimN(t) { let w = wqOf(t), p = wqPts(w); return WQ_BOX.filter((b) => p >= b.at && !(w.got ?? []).includes(b.at)).length; }
   const wqCanClaim = (t) => { let w = wqOf(t), p = wqPts(w); return WQ_BOX.some((b) => p >= b.at && !(w.got ?? []).includes(b.at)); };
   /* 지금 채운 일일 미션과 주간 미션 단계 (완료 알림용). k 가 새로 생기면 그때 채운 것 */
   function missionDoneList(t) {
     let q = t.quest,
       w = wqOf(t),
-      day = q?.date === ms() ? ps.filter((m) => m.id !== "login" && (q.claimed.includes(m.id) || m.get(q, t) >= m.goal)) : [],
+      day = q?.date === ms() ? psOf(q).filter((m) => m.id !== "login" && (q.claimed.includes(m.id) || m.get(q, t) >= m.goal)) : [],
       list = day.map((m) => ({ k: `d${q.date}${m.id}`, tab: "day", name: typeof m.name === "function" ? m.name(t) : m.name, sub: "일일 미션 · 눌러서 보상 받기" })),
       box = wqCanClaim(t);
-    for (let m of WQ) {
+    for (let m of wqList()) {
       let n = wqLevel(m, w);
       if (n > 0) list.push({ k: `w${wqWeek()}${m.id}${n}`, tab: "week", name: `${m.name.replace(/ 완료$/, "하기")} ${Rt(m.steps[n - 1])}${m.unit}`, sub: `주간 미션 · ${box ? "눌러서 보상 받기" : `포인트 +${m.pts}`}` });
     }
@@ -36535,8 +36553,9 @@ Error generating stack: ` +
             r.jsx("div", { className: "mt-1.5 text-[11px] font-bold text-slate-500", children: (() => { let nb = WQ_BOX.find((b) => pts < b.at); return nb ? `다음 상자 ${nb.at}포인트 · ${nb.label(t)}` : "이번 주 만점! 🎉"; })() }),
           ],
         }),
-        WQ.map((m) => {
+        wqList().map((m) => {
           let v = m.get(w),
+            shut = m.id === "al" && featLock(t, "alba") /* 열린 순간부터 셈 */,
             lv = wqLevel(m, w),
             goal = m.steps[Math.min(lv, 2)],
             done = lv >= 3;
@@ -36553,7 +36572,7 @@ Error generating stack: ` +
                       r.jsx("span", { style: { display: "inline-flex", gap: 3, marginLeft: 4 }, children: [0, 1, 2].map((i) => r.jsx("span", { style: { width: 16, height: 16, flexShrink: 0, borderRadius: 999, fontSize: 10, fontWeight: 800, lineHeight: 1, display: "flex", alignItems: "center", justifyContent: "center", paddingTop: 1, background: i < lv ? "#8fb2f2" : "#f8fafc", color: i < lv ? "#fff" : "#b6c2d2", border: i < lv ? "1px solid #8fb2f2" : "1px solid #dde4ee", boxSizing: "border-box" }, children: i + 1 }, i)) }),
                     ],
                   }),
-                  r.jsx("div", { className: "text-[12px] font-bold text-slate-500", children: done ? `${Rt(v)}${m.unit} · 3단계 완료` : `${Rt(Math.min(v, goal))} / ${Rt(goal)}${m.unit} · ${lv + 1}단계` }),
+                  r.jsx("div", { className: "text-[12px] font-bold text-slate-500", children: shut ? "초보마을을 깨면 열려요 (Lv.5)" : done ? `${Rt(v)}${m.unit} · 3단계 완료` : `${Rt(Math.min(v, goal))} / ${Rt(goal)}${m.unit} · ${lv + 1}단계` }),
                   r.jsx("div", { className: "mt-1", style: { height: 5, borderRadius: 999, background: "#eef2f7", overflow: "hidden" }, children: r.jsx("div", { style: { width: `${done ? 100 : Math.min(100, (v / goal) * 100)}%`, height: "100%", background: done ? "#16a34a" : "#60a5fa" } }) }),
                 ],
               }),
@@ -36568,7 +36587,8 @@ Error generating stack: ` +
     let [qTab0, setQTab] = H.useState(() => tab0 ?? (growDone(t) ? "day" : "grow")),
       qTab = qTab0 === "grow" && growDone(t) ? "day" : qTab0;
     let n = t.quest,
-      i = ps.filter((s) => n.claimed.includes(s.id)).length;
+      list = psOf(n),
+      i = list.filter((s) => n.claimed.includes(s.id)).length;
     function l(s) {
       (e((o) => {
         /* 일일 미션 보상 (2026-12-23): 접속 낚시미끼 5 · 5마리 코인 500 · 레어 낚시미끼 10 · Perfect 코인 1,000 · 목표 물고기 도감 미끼 1 */
@@ -36577,8 +36597,9 @@ Error generating stack: ` +
         if (s === "catch5") o.coins += 500;
         if (s === "rare1") o.baits[1] = baitOf(o, 1) + 10;
         if (s === "perfect3") o.coins += 1000;
+        if (s === "job") o.coins += 1500;
         if (s === "upgrade1") o.dexBait = (o.dexBait ?? 0) + 1;
-        if (o.quest.claimed.length >= ps.length && !o.quest.allClaimed) {
+        if (o.quest.claimed.length >= psOf(o.quest).length && !o.quest.allClaimed) {
           ((o.quest.allClaimed = !0), (o.pieces += 1));
           let W = wqFix(o);
           if (!W.dq.includes(wqDay())) W.dq.push(wqDay());
@@ -36586,7 +36607,7 @@ Error generating stack: ` +
         return o;
       }),
         a(
-          i + 1 >= ps.length
+          i + 1 >= list.length
             ? "오늘의 미션 전부 완료 · 교환조각 1개 획득!"
             : "보상 수령!",
         ));
@@ -36615,12 +36636,10 @@ Error generating stack: ` +
         r.jsxs("p", {
           className: "text-[12px] font-bold text-slate-500",
           children: [
-            "매일 00:00 초기화 · 5개 완료하면 교환조각 +1 (",
-            i,
-            "/5)",
+            `매일 00:00 초기화 · ${list.length}개 완료하면 교환조각 +1 (${i}/${list.length})`,
           ],
         }),
-        ps.map((s) => {
+        list.map((s) => {
           let o = Math.min(s.get(n, t), s.goal),
             c = n.claimed.includes(s.id),
             u = o >= s.goal,
