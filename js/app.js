@@ -29573,7 +29573,7 @@ Error generating stack: ` +
   const SUPPLY_FULL = 300,
     BOSS_COIN_MAX = 9;
   /* 알바 (2026-12-28): 물고기 카드 3장 맞추기 (js/alba.js). 에너지는 최대 120, 10분에 1씩 차고 한 단계를 깨면 30 줄어듦 (값은 alba.js 의 EN).
-     저장: alba { n 다음 단계, e 에너지, t 마지막으로 찬 시각, v 열 단계마다 한 마을(0부터), f 무료 에너지 30을 받은 날 }. 에너지가 없던 저장은 가득 찬 것으로 봄 */
+     저장: alba { n 다음 단계, e 에너지, t 마지막으로 찬 시각, v 열 단계마다 한 마을(0부터), f 무료 에너지 30을 받은 날, s 특별알바를 시작한 날, w 그 특별알바를 성공한 날 }. 에너지가 없던 저장은 가득 찬 것으로 봄 */
   /* 깬 마을 수 = 열린 마을 알바 수. 마을을 깼다 = 다음 마을이 열림. 마지막 마을은 그 마을 레벨 +5 (2026-12-28 사용자가 정함) */
   function albaVil(v) {
     let top = openTopZone(v);
@@ -29610,7 +29610,7 @@ Error generating stack: ` +
             v.alba = { ...v.alba, n: N + 1, e: b.e - window.FAlba.EN.use, t: b.t, v: road };
             v.coins += window.FAlba.wage(N) + tip;
             v.pieces = (v.pieces ?? 0) + window.FAlba.gift(N);
-            /* 일일·주간 미션 (랜덤 연습은 안 셈) */
+            /* 일일·주간 미션 */
             if (v.quest?.date === ms()) v.quest.alba = (v.quest.alba ?? 0) + 1;
             { let W = wqFix(v); W.al = (W.al ?? 0) + 1; }
             return v;
@@ -29628,6 +29628,22 @@ Error generating stack: ` +
             return v;
           });
         },
+        /* 오늘의 특별알바 (2026-12-29): 기회는 하루 한 번(밤 12시 기준). 시작을 누르면 그날 기회를 씀(s). 성공하면 돈을 받고(w) 미션의 알바 횟수에도 들어감 */
+        special: () => (en?.s ?? "") < ms(),
+        onSpecialGo: () => {
+          let d = ms();
+          en = { ...en, n: en?.n ?? a.n, s: d };
+          fn.current.update((v) => ((v.alba = { ...v.alba, n: albaOf(v).n, s: d }), v));
+        },
+        onSpecial: (pay) =>
+          fn.current.update((v) => {
+            if (!v.alba?.s || v.alba.w === v.alba.s) return v;
+            v.alba = { ...v.alba, w: v.alba.s };
+            v.coins += pay;
+            if (v.quest?.date === ms()) v.quest.alba = (v.quest.alba ?? 0) + 1;
+            { let W = wqFix(v); W.al = (W.al ?? 0) + 1; }
+            return v;
+          }),
         onSpend: (c) => fn.current.update((v) => ((v.coins = Math.max(0, v.coins - c)), v)),
         /* 판에서 의뢰창으로 돌아오면 홈 음악으로 */
         onLobby: () => window.FSound?.bgm(e.zone),

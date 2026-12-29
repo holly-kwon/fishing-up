@@ -4,6 +4,7 @@
    설정 o: { n 다음 판, energy() 지금 에너지 { e, at 다음 1이 차는 시각 }, coin, open 깬 마을 수(1부터), road 지금까지 한 알바 마을들, bg 마을 번호→배경 주소, coinImg, pieceImg,
             onWin(N) 성공 저장, onSpend(코인) 코인 쓰기, onClose() 나가기 }
    일당: 1묶음 500, 묶음마다 +100, 12묶음부터 1,600. 아이템은 일당의 절반. 에너지(EN): 최대 120, 10분에 1, 성공하면 30, 하루 한 번 무료 30
+   special() 오늘 특별알바를 할 수 있나, onSpecialGo() 시작해서 오늘 기회를 씀, onSpecial(돈) 성공해서 돈 받기
    free() 오늘 무료 에너지를 받을 수 있나, onFree() 받기 */
 (() => {
 "use strict";
@@ -30,22 +31,42 @@ const SH=[
  {n:"보석",m:[".XXXXX.","XXXXXXX","XXXXXXX",".XXXXX.","..XXX..","...X..."]}];
 const BMAX=11,bun=N=>Math.floor((N-1)/10),pos=N=>(N-1)%10;
 /* 특수 카드 (2026-12-28): 10판 묶음마다 하나씩 새로 나오고 8묶음부터 섞임. 값은 [묶음 첫 판, 마지막 판] 개수
-   rope 묶인 카드(세 장 맞출 때마다 하나씩 풀림) · ice 얼음(두 번 눌러야 담김) · bomb 폭탄(숫자가 0이 되기 전에 담기)
+   rope 묶인 카드(바로 옆 카드를 누르면 그 하나만 풀림. 왼쪽인지 오른쪽인지는 판마다 바뀜(C.dir). 2026-12-29 전에는 세 장 맞출 때마다 하나씩이라 너무 어려웠음) · ice 얼음(드러난 뒤 다른 카드를 세 번 누르면 깨짐. 2026-12-29 전에는 두 번 눌러 담기라 난이도가 전혀 없었음) · bomb 폭탄(숫자가 0이 되기 전에 담기)
    q 물음표(담아야 보임) · pop 중간에 튀어나오는 세 장(묶음 수) · ord 손님 주문 */
 const GM={rope:[3,7],ice:[6,12],bomb:[1,3],q:[2,5],pop:[1,3],ord:[3,3]};
-const GB=[[],["rope"],["ice"],["bomb"],["q"],["pop"],["ord"],["rope","q"],["ice","bomb"],["rope","pop","ord"],["q","bomb"],["ice","rope","pop"]];
-/* 특수 카드가 어렵게 만드는 만큼 바탕 난이도를 낮춤 (10판 묶음별) */
-const EZ=[0,.8,0,0,1.4,0,.5,2,.3,.6,2.2,.6];
+/* 순서는 쉬운 카드부터 (2026-12-29, 같은 판 크기로 재 본 성공률: 없음 80, 튀어나오는 83, 주문 80, 폭탄 77, 얼음 76, 밧줄 71, 물음표 64) */
+const GB=[[],["pop"],["ord"],["bomb"],["ice"],["rope"],["q"],["rope","pop","ord"],["ice","bomb"],["ice","rope","pop"],["q","bomb"],["rope","q"]];
 function gims(N){
   const b=bun(N),q=pos(N);let L=b<GB.length?GB[b]:GB[7+(b-7)%5];
-  /* 타임어택 판에는 폭탄·주문을 안 넣음 */
-  if(q===9)L=L.map(k=>k==="bomb"||k==="ord"?"ice":k).filter((k,i,a)=>a.indexOf(k)===i);
+  /* 타임어택 판에는 폭탄·주문 대신 얼음(얼음이 나오기 전 묶음은 튀어나오는 카드) */
+  if(q===9)L=L.map(k=>k==="bomb"||k==="ord"?(b<4?"pop":"ice"):k).filter((k,i,a)=>a.indexOf(k)===i);
   const f={};for(const k of L){const[a,z]=GM[k];f[k]=Math.max(1,Math.round((a+(z-a)*q/9)*(L.length>1&&k!=="ord"?.7:1)))}
   return f;
 }
-/* N번째 판의 난이도: 10판 안에서 점점 어려워지고, 묶음이 갈수록 전체가 조금씩 오름. 12묶음부터는 그대로 */
+/* 1~10단계 난이도 (10판 묶음별, ST의 몇 번째인지). 2026-12-29 자동으로 수천 판 돌려 맞춘 값: 도구 없이 깨는 비율이 묶음 첫 단계 약 90~100%에서
+   9단계로 갈수록 고르게 내려가고(첫 묶음 약 80%, 12묶음 약 40%) 묶음이 갈수록 전체가 낮아짐. 마지막 칸은 10단계 타임어택(시간은 빼고 9단계와 비슷하게). 카드 수와 종류도 뒤로 갈수록 안 줄어드는 쪽으로 고름.
+   13~17번째 줄은 121단계부터 다섯 묶음씩 되풀이. 특수 카드 규칙이나 개수(GM·GB)를 바꾸면 이 값도 다시 재야 함 */
+const DT=[
+ [0,2,2.6,2.6,2.6,3,2.8,2.8,2.8,6.4],
+ [0.6,2,2.4,2.4,2.4,3,2.8,4.4,5.2,6.8],
+ [0,1.6,1.6,2.4,2.4,2.8,2.8,4.4,4,7],
+ [0,2,2,2.4,2.4,2.8,2.8,4.4,4.4,7.6],
+ [0.6,2,2,2.4,3,3,3,4.4,4,6.8],
+ [2,2,2.6,2.6,2.6,3.2,3,4.4,4.4,7],
+ [1.2,1.6,1.6,2.4,2.4,2.8,3,3,2.8,5.2],
+ [2,2.6,3.2,3.2,4.4,4.4,4,6.2,6.2,7.2],
+ [1.6,2.4,2.4,3,2.8,4.4,4,3.8,4.8,7.6],
+ [1.6,1.6,2.4,2.4,2.8,2.8,4,4.8,6,7.6],
+ [2.2,2.4,2.4,2.6,2.8,2.8,4,3.8,3.8,6.4],
+ [1.6,1.6,2.4,2.4,3,3,4.4,3.8,5.2,6.4],
+ [2.6,2.6,3,2.8,4,4,4.6,5.6,5.6,7.6],
+ [2.6,3,3,2.8,4.4,4,4.6,4.6,5.6,7.6],
+ [1.6,2.4,2.6,2.8,2.8,2.8,3.8,4.6,4.6,8],
+ [2,2,2.4,3,3,3.4,4.4,4.4,6.4,6.8],
+ [1.6,1.6,2.4,2.4,3,3,4.4,4.4,5.2,6]];
+/* N번째 판의 난이도 */
 function spec(N){
-  const b=Math.min(BMAX,bun(N)),q=pos(N),d=Math.max(0,b*.36+5*q/9-EZ[b]),i=Math.min(8,Math.floor(d)),f=d-i,A=ST[i],B=ST[i+1],L=(k,g=Math.round)=>g(A[k]+(B[k]-A[k])*f);
+  const b=Math.min(BMAX,bun(N)),q=pos(N),u=bun(N),d=DT[u<12?u:12+(u-12)%5][q],i=Math.min(8,Math.floor(d)),f=d-i,A=ST[i],B=ST[i+1],L=(k,g=Math.round)=>g(A[k]+(B[k]-A[k])*f);
   const o={k:L("k"),n:3*Math.round((A.n+(B.n-A.n)*f)/3),z:L("z"),w:L("w",Math.ceil),h:L("h",Math.ceil),s:L("s"),cap:L("cap")};
   o.f=gims(N);
   if(q===9){const g=SH[bun(N)%SH.length];o.m=g.m;o.w=7;o.h=g.m.length;o.nm=g.n;o.sec=Math.round(((o.n+3*(o.f.pop||0))*(2.5-.06*b)+(o.f.ice||0)*.5)/10)*10/* 타임어택: 카드 한 장에 2.5초, 묶음마다 조금씩 줄어 12묶음은 약 1.84초 */}
@@ -92,18 +113,20 @@ function shape(o){
   return L.map((c,id)=>({...c,id,t:-1,at:"board"}));
 }
 const covers=(a,b)=>a.g||b.g?a.g===b.g&&a.i===b.i+1:a.z>b.z&&hit(a,b);
-function link(C){for(const b of C)b.up=C.filter(a=>covers(a,b)).map(a=>a.id)}
-/* open: 위에 덮은 카드가 없음 / free: 눌러서 담을 수 있음(밧줄까지 풀림). C.m = 지금까지 맞춘 횟수 */
+/* 밧줄: a를 누르면 b가 풀리는 자리인지. d=-1 왼쪽, 1 오른쪽 (층은 상관없음, 양옆 카드 더미는 빼고). key 나를 푸는 카드들, frees 내가 푸는 카드들 */
+const opens=(a,b,d)=>!a.g&&!b.g&&a.x===b.x+2*d&&a.y===b.y,dirOf=C=>C.dir<0?"왼쪽":"오른쪽";
+function link(C){for(const b of C){b.up=C.filter(a=>covers(a,b)).map(a=>a.id);b.key=C.filter(a=>opens(a,b,C.dir)).map(a=>a.id);b.frees=C.filter(a=>opens(b,a,C.dir)).map(a=>a.id)}}
+/* open: 위에 덮은 카드가 없음 / free: 눌러서 담을 수 있음(밧줄이 풀리고 얼음이 깨짐). C.m = 지금까지 맞춘 횟수 */
 const open=(C,c)=>c.at==="hold"||(c.at==="board"&&c.up.every(i=>C[i].at!=="board"));
-const tied=(C,c)=>c.at==="board"&&(c.rope||0)>(C.m||0),free=(C,c)=>open(C,c)&&!tied(C,c);
+const tied=(C,c)=>c.at==="board"&&!!c.rope,iced=c=>c.at==="board"&&c.ice>0,free=(C,c)=>open(C,c)&&!tied(C,c)&&!iced(c);
 /* 물고기 정하기: 실제로 끝까지 없애는 순서를 먼저 만들고 그 순서대로 물고기를 붙임 → 아이템 없이도 반드시 깰 수 있는 판 */
 function deal(C,pool,cap,have={}){
-  const on=C.filter(c=>c.at==="board"||c.at==="hold"),gone=new Set(),rem={...pool},hv={...have},res=[];
-  let mt=C.m||0,size=Object.values(hv).reduce((a,b)=>a+b,0);
+  const on=C.filter(c=>c.at==="board"||c.at==="hold"),rp=new Set(on.filter(c=>tied(C,c)).map(c=>c.id)),ic=new Map(on.filter(iced).map(c=>[c.id,c.ice])),bare=c=>c.up.every(i=>gone.has(i)||C[i].at!=="board"),gone=new Set(),rem={...pool},hv={...have},res=[];
+  let size=Object.values(hv).reduce((a,b)=>a+b,0);
   const ok=(h,s)=>{if(s===0)return true;let m=9;for(const t in h)if(h[t])m=Math.min(m,2-h[t]);return s+m<=6};
   while(gone.size<on.length){
-    const f=on.filter(c=>!gone.has(c.id)&&(c.at==="hold"||((c.rope||0)<=mt&&c.up.every(i=>gone.has(i)||C[i].at!=="board"))));
-    if(!f.length)return null;
+    const f=on.filter(c=>!gone.has(c.id)&&(c.at==="hold"||(!rp.has(c.id)&&!ic.has(c.id)&&bare(c))));
+    if(!f.length){if(!rp.size&&!ic.size)return null;rp.clear();for(const i of[...ic.keys()])if(bare(C[i]))ic.delete(i);continue}
     const c=pick(f),can=[];
     for(const t in rem)if(rem[t]>0){
       const n=(hv[t]||0)+1,h={...hv,[t]:n===3?0:n},s=n===3?size-2:size+1;
@@ -111,16 +134,18 @@ function deal(C,pool,cap,have={}){
     }
     if(!can.length)return null;
     let r=Math.random()*can.reduce((a,b)=>a+b.w,0),g=can[0];for(const x of can){r-=x.w;if(r<=0){g=x;break}}
-    Object.assign(hv,g.h);if(g.s<size)mt++;size=g.s;rem[g.t]--;gone.add(c.id);res.push([c.id,+g.t]);
+    Object.assign(hv,g.h);size=g.s;for(const[i,k]of[...ic])if(bare(C[i]))k>1?ic.set(i,k-1):ic.delete(i);if(c.at==="board")for(const i of c.frees)rp.delete(i);rem[g.t]--;gone.add(c.id);res.push([c.id,+g.t]);
   }
   for(const[id,t]of res)C[id].t=t;
   return res;
 }
+/* 얼음: 드러나면 다른 카드를 누를 때마다 3부터 줄고 0이면 깨짐 */
+const ICE=3;
 /* 폭탄: 눌러지는 상태가 되면 5부터 줄어듦. 정답 길에서 그 안에 담을 수 있는 카드에만 붙임 */
 const BOMB=5;
 function bombs(C,ans,want){
-  const at={},ice=[0];ans.forEach(([id],i)=>{at[id]=i;ice[i+1]=ice[i]+(C[id].ice?1:0)});
-  const wait=c=>{let e=0;for(const u of c.up)if(at[u]!=null)e=Math.max(e,at[u]+1);const p=at[c.id];return p-e+ice[p]-ice[e]};
+  const at={};ans.forEach(([id],i)=>at[id]=i);
+  const wait=c=>{let e=0;for(const u of c.up)if(at[u]!=null)e=Math.max(e,at[u]+1);const p=at[c.id];return p-e};
   const L=C.filter(c=>c.at==="board"&&!c.g&&!c.rope&&!c.ice&&!c.q&&wait(c)<BOMB).sort(()=>Math.random()-.5);
   if(L.length<want)return false;
   L.slice(0,want).forEach(c=>c.b=BOMB);return true;
@@ -138,13 +163,22 @@ function make(N){
       pops.push({m:Math.max(2,Math.round(sets*(i+1)/((F.pop||0)+1.6))),ids,t:rnd(o.k)});
     }
     if(pops.length<(F.pop||0))continue;
-    link(C);C.m=0;
+    C.dir=rnd(2)?1:-1;link(C);C.m=0;
     const B=C.filter(c=>c.at==="board"&&!c.g).map(c=>({c,r:c.up.length+Math.random()*4})).sort((a,b)=>a.r-b.r).map(x=>x.c),used=new Set();
     const give=(n,set,L=B)=>{for(const c of L){if(n<=0)break;if(!used.has(c)){used.add(c);set(c);n--}}};
-    let rn=0;give(F.rope||0,c=>c.rope=++rn);
-    const M=[...B].sort(()=>Math.random()-.5);give(F.ice||0,c=>c.ice=1,M);give(F.q||0,c=>c.q=1,M);
+    /* 묶인 카드: 푸는 쪽에 같은 층 카드가 딱 붙어 있고(아래층이면 가려져서 혼자 있는 것처럼 보임) 그 카드에 밧줄이 없고 그 카드가 묶인 카드 밑에 깔려 있지 않은 곳에만. 같은 자리에는 하나만(한 번에 하나씩 풀리게) */
+    const keep=new Set(),under=(i,t)=>C[i].up.some(u=>u===t||under(u,t));
+    let k=F.rope||0;for(let i=0;k>0&&i<B.length;i++){
+      const c=B[i];if(used.has(c)||keep.has(c)||C.some(a=>a.rope&&a.x===c.x&&a.y===c.y))continue;
+      const l=c.key.find(j=>C[j].z===c.z&&C[j].at==="board"&&!used.has(C[j])&&!under(j,c.id));
+      if(l!=null){c.rope=1;used.add(c);keep.add(C[l]);k--}
+    }
+    if(k>0)continue;/* 밧줄 놓을 자리가 모자란 판은 다시 만듦 */
+    const M=[...B].sort(()=>Math.random()-.5);give(F.ice||0,c=>c.ice=ICE,M);give(F.q||0,c=>c.q=1,M);
     const pool={};for(let i=0;i<o.k;i++)pool[i]=0;for(let i=0;i<o.n/3;i++)pool[i%o.k]+=3;
     const ans=deal(C,pool,o.cap);
+    /* 처음부터 누를 카드가 너무 적은 판은 다시 만듦 */
+    if((F.ice||F.rope)&&C.filter(c=>free(C,c)).length<3)continue;
     if(!ans||(F.bomb&&!bombs(C,ans,F.bomb)))continue;
     for(const p of pops)for(const i of p.ids)C[i].t=p.t;
     return{C,ans,o,pops};
@@ -160,20 +194,20 @@ function order(S){
   if(!L.length)return;
   O.t=+pick(L);O.i++;O.left=WAIT;
 }
-/* 카드 하나 담기. 돌려주는 값: ice 얼음만 깨짐, same 맞춘 세 장(없으면 null), boom 터진 폭탄 */
+/* 카드 하나 담기. 돌려주는 값: thaw 이번에 깨진 얼음들, same 맞춘 세 장(없으면 null), boom 터진 폭탄 */
 function put(S,id){
-  const C=S.C,c=C[id],bs=C.filter(b=>b.b>0&&b.id!==id&&b.at==="board"&&open(C,b));let boom=null;
-  const tick=()=>{for(const b of bs)if(--b.b<=0)boom=b.id;if(boom!=null)S.end=4};
-  if(c.ice&&c.at==="board"){c.ice=0;tick();return{ice:true,same:null,boom}}
+  const C=S.C,c=C[id],bs=C.filter(b=>b.b>0&&b.id!==id&&b.at==="board"&&open(C,b)),ic=C.filter(b=>b.id!==id&&iced(b)&&open(C,b)),thaw=[];let boom=null;
+  const tick=()=>{for(const b of ic)if(--b.ice<=0)thaw.push(b.id);for(const b of bs)if(--b.b<=0)boom=b.id;if(boom!=null)S.end=4};
+  if(c.at==="board")for(const i of c.frees)C[i].rope=0;
   let at=S.tray.length;for(let i=S.tray.length-1;i>=0;i--)if(C[S.tray[i]].t===c.t){at=i+1;break}
   c.at="tray";c.sn=1;S.tray.splice(at,0,id);
   const same=S.tray.filter(i=>C[i].t===c.t);tick();
   if(same.length<3&&S.tray.length>=7&&!S.end)S.end=2;
   if(same.length<3)loose(S);
-  return{same:same.length===3?same:null,boom};
+  return{same:same.length===3?same:null,boom,thaw};
 }
-/* 누를 카드가 하나도 없으면 밧줄이 저절로 풀림 (막히지 않게) */
-function loose(S){while(!S.end&&S.C.some(c=>c.at==="board")&&!S.C.some(c=>free(S.C,c)))S.C.m++}
+/* 누를 카드가 하나도 없으면 밧줄이 저절로 풀리고 드러난 얼음도 깨짐 (막히지 않게) */
+function loose(S){while(!S.end&&S.C.some(c=>c.at==="board")&&!S.C.some(c=>free(S.C,c))&&S.C.some(c=>tied(S.C,c)||iced(c)))for(const c of S.C){c.rope=0;if(open(S.C,c))c.ice=0}}
 /* 세 장 없애기. pop 튀어나온 카드, serve 주문 성공 */
 function clear(S,same){
   const C=S.C,t=C[same[0]].t,ev={pop:[],serve:false};
@@ -197,10 +231,13 @@ function energy(a,now=Date.now()){
   const g=Math.floor((now-t)/STEP);e=Math.min(EN.max,e+g);return e>=EN.max?{e,t:now,at:0}:{e,t:t+g*STEP,at:t+(g+1)*STEP};
 }
 const wage=N=>500+100*Math.min(BMAX,bun(N)),price=N=>wage(N)/2,gift=N=>pos(N)===9&&N<=120?1:0;
+/* 오늘의 특별알바 (2026-12-29 사용자가 정함, 랜덤 연습 대신): 가장 어려운 판 중 하나를 랜덤으로. 기회는 하루 한 번(시작을 누르면 씀, 실패하거나 나가도 끝), 성공하면 2,000 고정(팁·조각 없음), 에너지 안 듦.
+   118·119, 128·129 … 168·169단계 판이라 특수 카드가 섞이는 다섯 가지가 다 나옴 */
+const SPW=2000,spN=()=>118+10*rnd(6)+rnd(2);
 /* 손님 주문 하나를 맞췄을 때 더 받는 돈: 일당의 몇 배. (2026-12-28 사용자가 정함) */
 const TIP=.1,tipOf=(N,n)=>Math.round(wage(N)*TIP*n/10)*10;
 /* 새 카드가 처음 나오는 단계에서 보여 주는 설명 */
-const NEW=[null,["rope","묶인 카드","세 장을 맞출 때마다<br>밧줄이 하나씩 풀려요"],["ice","얼음 카드","한 번 누르면 얼음이 깨지고<br>한 번 더 누르면 담겨요"],["bomb","폭탄 카드","5부터 줄어들어요<br>0이 되기 전에 담으세요"],["q","물음표 카드","담아야 무슨 물고기인지<br>알 수 있어요"],["splash","튀어나오는 카드","하다 보면 같은 물고기 세 장이<br>갑자기 튀어나와요"],["note","손님 주문","손님이 찾는 물고기를<br>먼저 세 마리 맞춰 주세요"]];
+const NEW={rope:["rope","묶인 카드","왼쪽이나 오른쪽 카드를 누르면 풀려요<br>어느 쪽인지는 판마다 달라요"],ice:["ice","얼음 카드","다른 카드를 세 번 누르면<br>얼음이 깨져요"],bomb:["bomb","폭탄 카드","5부터 줄어들어요<br>0이 되기 전에 담으세요"],q:["q","물음표 카드","담아야 무슨 물고기인지<br>알 수 있어요"],pop:["splash","튀어나오는 카드","하다 보면 같은 물고기 세 장이<br>갑자기 튀어나와요"],ord:["note","손님 주문","손님이 찾는 물고기를<br>먼저 세 마리 맞춰 주세요"]};
 const VIL=[["chobo","초보마을"],["jaeyong","냇가마을"],["hayoung","달빛마을"],["yeri","심해마을"],["space","우주마을"],["ghost","유령마을"],["toy","토이마을"],["food","요리마을"],["jewel","보석마을"],["hell","지옥마을"],["heaven","천국마을"],["time","시간마을"]];
 const A="assets/alba/",num=n=>n>=1e5?`${(Math.floor(n/1e3)/10).toLocaleString("ko-KR")}만`:Math.round(n).toLocaleString("ko-KR");
 const bgp=(v,t)=>`background-image:url(${A}fish-${VIL[v][0]}.webp);background-position:${t/13*100}% 0`,pic=(v,t)=>`<i class="pic" style="${bgp(v,t)}"></i>`;
@@ -318,6 +355,7 @@ header #x{position:relative;flex:none;padding:6px 11px;border-radius:999px;backg
 .c u.q{left:-1.5px;top:-1.5px;right:-1.5px;bottom:-1.5px;width:auto;height:auto}
 .c u.bomb{left:13%;top:9%;width:76%;height:84%}
 .c u.bomb b{position:absolute;left:43%;top:64%;transform:translate(-50%,-46%);font-weight:400;font-size:19px;line-height:1;color:#e0261b}
+.c u.ice b{position:absolute;right:11%;bottom:9%;font-weight:400;font-size:19px;line-height:1;color:#fff;-webkit-text-stroke:4px #1c6fb5;paint-order:stroke fill}
 .c.live u.bomb.hot{animation:hot .4s infinite alternate}
 @keyframes hot{to{transform:scale(1.14)}}
 .c.jump{animation:jump .5s cubic-bezier(.3,1.5,.5,1)}
@@ -355,7 +393,7 @@ function mount(host,o){
   const $=i=>root.getElementById(i),app=$("app"),play=$("play"),tray=$("tray"),COIN=o.coinImg,PIECE=o.pieceImg;
   const F=window.FSound,/* 소리는 모두 게임에 있던 것: 누르기 tap · 세 장 맞춤 catch · 성공 catchRare · 실패 miss */
     SND={hit:"catch",win:"catchRare",bad:"miss"},sfx=k=>F&&F.play(SND[k]||"tap");
-  let S,el=[],hist=[],busy=0,best=Math.max(1,o.n||1),nt=0,coin=o.coin||0,picking=false,short=0,lastP=0,dead=false,G,mt,ST_=0,SB=0;
+  let S,el=[],hist=[],busy=0,best=Math.max(1,o.n||1),nt=0,coin=o.coin||0,picking=false,short=0,dead=false,G,mt,ST_=0,SB=0;
   /* 열 단계마다 어느 마을 알바인지 (R: 묶음 → 마을 번호 0부터). 깬 마을(o.open 곳) 중 가장 적게 한 곳, 같으면 앞 마을부터.
      그래서 마을을 새로 깨면 하던 알바 다음에 그 마을 알바가 옴. 아직 1단계를 안 깬 묶음은 열 때마다 다시 고름 */
   const R=(o.road||[]).slice(0,bun(best)+(pos(best)?1:0));
@@ -373,16 +411,18 @@ function mount(host,o){
     const t=$("stp"),a=app.getBoundingClientRect(),b=$("stage").getBoundingClientRect(),z=a.width/app.clientWidth||1,c=(b.left+b.width/2-a.left)/z;
     t.innerHTML=stamps();t.hidden=false;const l=Math.max(10,Math.min(app.clientWidth-246,c-118));t.style.left=l+"px";t.style.setProperty("--ax",c-l-2+"px");
   };
+  /* 특별알바는 배경·물고기 마을도 깬 마을 중 랜덤(S.v), 아이템은 일당의 절반 */
+  const art=()=>S.sp?S.v:vil(S.N),cost=()=>S.sp?SPW/2:price(S.N),spOk=()=>best>1&&!!o.special&&o.special();
   const say=t=>{$("msg").textContent=t;$("msg").classList.add("on");clearTimeout(mt);mt=setTimeout(()=>$("msg").classList.remove("on"),1500)};
   const left=()=>S.C.filter(c=>c.at==="board"||c.at==="hold").length,close=()=>$("dim").classList.remove("on"),shown=()=>$("dim").classList.contains("on");
-  function start(N,prac){
+  function start(N,sp){
     const m=make(N);
-    S={...fresh(m,N),prac:!!prac,ms:(m.o.sec||0)*1000,use:{undo:1,mix:1,out:1},moved:false};hist=[];picking=false;busy++;
-    build();F&&F.bgm(vil(N)+1);
+    S={...fresh(m,N),sp:!!sp,v:rnd(Math.max(1,Math.min(VIL.length,o.open||1))),ms:(m.o.sec||0)*1000,use:{undo:1,mix:1,out:1},moved:false};hist=[];picking=false;busy++;
+    build();F&&F.bgm(art()+1);
   }
   function build(){
     app.classList.remove("lobby","wait","mixing");short=0;
-    app.style.backgroundImage=`url(${o.bg(vil(S.N)+1)})`;close();$("box").innerHTML="";
+    app.style.backgroundImage=`url(${o.bg(art()+1)})`;close();$("box").innerHTML="";
     el.forEach(e=>e.remove());
     el=S.C.map(c=>{const b=document.createElement("button");b.className="c";b.innerHTML="<i></i>";b.onclick=()=>tap(c.id);play.append(b);return b});
     draw(true);
@@ -413,17 +453,17 @@ function draw(now){
     e.style.width=cw-2+"px";e.style.height=ch-1+"px";e.style.zIndex=z;e.style.transform=`translate(${x+1}px,${y}px) scale(${s})`;
     const cov=c.at==="board"&&!open(C,c),q=c.q&&!c.sn&&bd,jp=e.classList.contains("jump");
     e.className="c"+(cov?" off":"")+(op&&c.b>0?" live":"")+(jp?" jump":"")+(wt?" gone":"")+(c.g&&c.at==="board"&&!op?" back":"")+(c.at==="gone"?" gone":"")+(picking&&c.at==="tray"?" pickme":"");
-    e.setAttribute("aria-label",(q?"물음표 카드":`물고기 ${c.t+1}번`)+(bd&&c.ice?" 얼음":"")+(bd&&c.b>0?` 폭탄 ${c.b}`:"")+(tied(C,c)?" 묶임":"")+(op?"":" (못 누름)"));e.tabIndex=op||(picking&&c.at==="tray")?0:-1;
-    const im=e.firstChild;if(im.dataset.t!=c.t){im.dataset.t=c.t;im.style.cssText=bgp(vil(S.N),c.t)}
-    const g=(q?U("q"):"")+(bd&&c.ice?U("ice"):"")+(bd&&c.b>0?`<u class="bomb${c.b<=2?" hot":""}" style="background-image:url(${A}bomb.webp)"><b>${c.b}</b></u>`:"")+(tied(C,c)?U("rope"):"");
+    e.setAttribute("aria-label",(q?"물음표 카드":`물고기 ${c.t+1}번`)+(bd&&c.ice?` 얼음 ${c.ice}`:"")+(bd&&c.b>0?` 폭탄 ${c.b}`:"")+(tied(C,c)?" 묶임":"")+(op?"":" (못 누름)"));e.tabIndex=op||(picking&&c.at==="tray")?0:-1;
+    const im=e.firstChild;if(im.dataset.t!=c.t){im.dataset.t=c.t;im.style.cssText=bgp(art(),c.t)}
+    const g=(q?U("q"):"")+(bd&&c.ice?`<u class="ice" style="background-image:url(${A}ice.webp)">${open(S.C,c)?`<b>${c.ice}</b>`:""}</u>`:"")+(bd&&c.b>0?`<u class="bomb${c.b<=2?" hot":""}" style="background-image:url(${A}bomb.webp)"><b>${c.b}</b></u>`:"")+(tied(C,c)?U("rope"):"");
     if(e.g!==g){e.g=g;e.querySelectorAll("u").forEach(u=>u.remove());e.insertAdjacentHTML("beforeend",g)}
     if(now){e.offsetWidth;e.style.transition=""}
   });
   clock();orderBar();enBar();
-  $("stage").innerHTML=`${S.prac?"연습 · ":""}${name(S.N)} <small>▾</small>`;$("en").style.display=S.prac?"none":"";$("coin").style.marginLeft=S.prac?"auto":"";
+  $("stage").innerHTML=`${S.sp?"특별알바":name(S.N)} <small>▾</small>`;$("en").style.display=S.sp?"none":"";$("coin").style.marginLeft=S.sp?"auto":"";
   $("coin").innerHTML=`<img alt="코인" src="${COIN}">${coin>=1e6?num(coin):Math.round(coin).toLocaleString("ko-KR")/* 100만부터만 줄여서 */}`;
-  for(const k of["undo","mix","out"]){const m=$(k).lastElementChild,f=S.use[k]>0;m.className=f?"":"pay";m.innerHTML=f?`무료 ${S.use[k]}`:`<img alt="코인" src="${COIN}">${price(S.N)}`}
-  const can=k=>S.use[k]>0||coin>=price(S.N),held=hold.length;
+  for(const k of["undo","mix","out"]){const m=$(k).lastElementChild,f=S.use[k]>0;m.className=f?"":"pay";m.innerHTML=f?`무료 ${S.use[k]}`:`<img alt="코인" src="${COIN}">${cost()}`}
+  const can=k=>S.use[k]>0||coin>=cost(),held=hold.length;
   $("undo").disabled=!can("undo")||!hist.length||!!S.end;$("mix").disabled=!can("mix")||!!S.end;
   $("out").disabled=!can("out")||!S.tray.length||held>=3||(!!S.end&&!picking);$("out").classList.toggle("on",picking);
 }
@@ -448,9 +488,10 @@ function enTip(){
 }
 function enBar(){if(!$("tip").hidden){if(performance.now()>tipT)$("tip").hidden=true;else enTip()}const L=$("een"),D=topFree()?'<u class="dot"></u>':"";if(L)L.innerHTML=`${BOLT}${o.energy().e}/${EN.max}${D}`;$("en").innerHTML=`${BOLT}${o.energy().e}${app.clientWidth<=375?"":"/"+EN.max}${D}`}
 function orderBar(){
-  const O=S.ord,b=$("ord");$("hint").hidden=S.N>3;b.hidden=!O;if(!O)return;
+  const O=S.ord,b=$("ord"),h=$("hint"),rp=!O&&!S.o.sec&&S.C.some(c=>tied(S.C,c));
+    h.hidden=S.N>3&&!rp;h.textContent=rp?`이번 판은 ${dirOf(S.C)} 카드를 누르면 밧줄이 풀려요`:"같은 물고기 세 마리를 모으세요";b.hidden=!O;if(!O)return;
   b.style.paddingLeft=O.t<0?"14px":"";
-  b.innerHTML=O.t<0?`손님 주문 끝! ${O.total}번 중 ${O.done}번 성공`:`<div><i style="${bgp(vil(S.N),O.t)}"></i></div>이 물고기 먼저 세 마리!<small>주문 ${O.i}/${O.total} · 다른 것 ${O.left}번 맞추면 손님이 가요</small>`;
+  b.innerHTML=O.t<0?`손님 주문 끝! ${O.total}번 중 ${O.done}번 성공`:`<div><i style="${bgp(art(),O.t)}"></i></div>이 물고기 먼저 세 마리!<small>주문 ${O.i}/${O.total} · 다른 것 ${O.left}번 맞추면 손님이 가요</small>`;
 }
 /* 카드가 물속에서 튀어나옴 */
 function jump(ids){
@@ -473,24 +514,24 @@ function clock(){
     S.ms=Math.max(0,S.ms-dt);clock();
     if(!S.ms){S.end=3;picking=false;busy++;draw();timeup()}
   },100);
-const snap=()=>JSON.stringify({c:S.C.map(c=>[c.at,c.ice||0,c.b||0]),m:S.C.m,tray:S.tray,ord:S.ord});
+const snap=()=>JSON.stringify({c:S.C.map(c=>[c.at,c.ice||0,c.b||0,c.rope||0]),m:S.C.m,tray:S.tray,ord:S.ord});
 function tap(id){
   const c=S.C[id];
   if(picking&&c.at==="tray")return takeOut(id);
   if(S.end||c.at==="tray"||c.at==="gone"||c.at==="wait")return;
-  if(!free(S.C,c)){if(open(S.C,c))say("세 장을 맞추면 밧줄이 풀려요");el[id].classList.add("no");setTimeout(()=>el[id]?.classList.remove("no"),260);return}
+  if(!free(S.C,c)){if(open(S.C,c))say(tied(S.C,c)?dirOf(S.C)+" 카드를 누르면 밧줄이 풀려요":`다른 카드를 ${c.ice}번 누르면 얼음이 깨져요`);el[id].classList.add("no");setTimeout(()=>el[id]?.classList.remove("no"),260);return}
   picking=false;S.moved=true;hist.push(snap());
-  const run=busy,{ice,same,boom}=put(S,id);
+  const run=busy,{same,boom,thaw}=put(S,id);
+  if(thaw.length)setTimeout(()=>{if(run===busy)for(const i of thaw){el[i]?.classList.add("crack");setTimeout(()=>el[i]?.classList.remove("crack"),220)}},0);
   if(boom!=null){
     draw();el[boom].classList.add("boom");sfx("bad");setTimeout(()=>run===busy&&burst(),620);return;
   }
-  if(ice){sfx();draw();el[id].classList.add("crack");setTimeout(()=>el[id]?.classList.remove("crack"),220);return}
   if(same){
     /* 규칙은 바로 처리하고, 사라지는 모습만 조금 늦게 */
     draw();sfx();
     const ev=clear(S,same),win=S.end===1;
     setTimeout(()=>run===busy&&same.forEach(i=>el[i].classList.add("pop")),120);
-    setTimeout(()=>{if(run!==busy)return;sfx("hit");draw();jump(ev.pop);if(ev.serve)say(S.prac?"주문 성공!":`주문 성공! 팁 +${num(tipOf(S.N,1))}`);if(win)setTimeout(()=>run===busy&&won(),380)},230);
+    setTimeout(()=>{if(run!==busy)return;sfx("hit");draw();jump(ev.pop);if(ev.serve)say(S.sp?"주문 성공!":`주문 성공! 팁 +${num(tipOf(S.N,1))}`);if(win)setTimeout(()=>run===busy&&won(),380)},230);
   }else{
     sfx();
     if(S.end===2)setTimeout(()=>run===busy&&lost(),380);
@@ -499,40 +540,41 @@ function tap(id){
 }
 function box(h){$("box").innerHTML=h;$("box").scrollTop=0;$("dim").classList.add("on")}
   const on=(i,f)=>{const b=$(i);if(b)b.onclick=f};
-  const noteF=()=>S.prac?"":'<p class="note">실패해도 에너지는 안 줄어요</p>';
+  const noteF=()=>S.sp?'<p class="note">그만하면 오늘 특별알바는 끝나요</p>':'<p class="note">실패해도 에너지는 안 줄어요</p>';
   function pay(n){coin-=n;o.onSpend(n)}
   /* 무료 횟수부터 쓰고, 없으면 코인 */
-  function spend(k){if(S.use[k]>0){S.use[k]--;return true}if(coin<price(S.N)){say("코인이 모자라요");return false}pay(price(S.N));return true}
-  const again=()=>S.prac?intro(S.N,true):intro(S.N,false);
+  function spend(k){if(S.use[k]>0){S.use[k]--;return true}if(coin<cost()){say("코인이 모자라요");return false}pay(cost());return true}
+  const again=()=>S.sp?home():intro(S.N),reT=()=>S.sp?"그만하기":"다시 하기";
   /* 판 시작. 타임어택은 시간이 바로 가지 않게 안내부터 */
-  function intro(N,prac){start(N,prac);begin(N,prac)}
-  function begin(N,prac){
-    if(!S.o.sec)return teach();
-    box(`<h2>타임어택!</h2><p>${mmss(S.ms)} 안에 모두 치워 주세요</p>${!prac&&gift(N)?`<div class="wage b"><img alt="" src="${PIECE}">성공하면 교환조각 +1</div>`:""}<button class="big" id="go">시작</button>`);
+  function intro(N){start(N);begin(N)}
+  function begin(N){
+    const rp=S.C.some(c=>c.rope)?`이번 판은 ${dirOf(S.C)} 카드를 누르면 밧줄이 풀려요`:"";
+    if(!S.o.sec){if(rp&&S.ord)say(rp);return teach()}
+    box(`<h2>타임어택!</h2><p>${mmss(S.ms)} 안에 모두 치워 주세요${rp?`<br>${dirOf(S.C)} 카드를 누르면 밧줄이 풀려요`:""}</p>${gift(N)?`<div class="wage b"><img alt="" src="${PIECE}">성공하면 교환조각 +1</div>`:""}<button class="big" id="go">시작</button>`);
     on("go",()=>{close()});
   }
-  /* 새 카드가 처음 나오는 단계면 한 번 설명 */
-  const seen=new Set();
+  /* 처음 보는 특수 카드면 한 번 설명 (기기마다 한 번. 규칙이 바뀌면 TK 숫자를 올려 다시 보여 줌) */
+  const TK="fishing-alba-teach-1",seen=new Set((()=>{try{return JSON.parse(localStorage.getItem(TK))||[]}catch{return[]}})());
   function teach(){
-    const b=bun(S.N),n=pos(S.N)===0&&NEW[b];if(!n||seen.has(b))return;seen.add(b);
-    box(`<img class="new" alt="" src="${A}${n[0]}.webp"><h2>${n[1]}</h2><p>${n[2]}</p><button class="big" id="go">알겠어요</button>`);on("go",close);
+    const k=S.o.sec?0:Object.keys(S.o.f).find(k=>NEW[k]&&!seen.has(k)),n=k&&NEW[k];if(!n)return;
+    box(`<img class="new" alt="" src="${A}${n[0]}.webp"><h2>${n[1]}</h2><p>${n[2]}</p><button class="big" id="go">알겠어요</button>`);on("go",()=>{seen.add(k);try{localStorage.setItem(TK,JSON.stringify([...seen]))}catch{}close();teach()});
   }
   /* 진짜 판으로 들어가기. 에너지가 모자라면 알바 화면에서 알려 줌 */
   function enter(N){
-    if(able())return intro(N,false);
-    start(N,false);lack(N);
+    if(able())return intro(N);
+    start(N);lack(N);
   }
   function lack(N){
-    const pr=best>1,fr=gratis();short=N;
-    /* 오늘 무료 에너지를 안 받았으면 연습 대신 받기 */
-    box(`<h2>에너지가 모자라요</h2><img class="hero" alt="" src="${A}energy.webp"><p>한 단계에 ${EN.use}이 필요해요<br><b id="until" style="font-weight:400;color:#1d4a7a">${until()}</b></p><div class="row"><button class="big${fr||pr?" g":""}" id="hm">닫기</button>${fr?`<button class="big" id="fre">무료 ${EN.free} 받기</button>`:pr?'<button class="big" id="pr">랜덤 연습</button>':""}</div>${pr&&!fr?'<p class="note">연습은 에너지가 안 들고 일당도 없어요</p>':""}`);
-    $("tip").hidden=true;enBar();on("fre",take);on("hm",()=>rest(N));on("pr",practice);
+    const pr=spOk(),fr=gratis();short=N;
+    /* 오늘 무료 에너지를 안 받았으면 특별알바 대신 받기 */
+    box(`<h2>에너지가 모자라요</h2><img class="hero" alt="" src="${A}energy.webp"><p>한 단계에 ${EN.use}이 필요해요<br><b id="until" style="font-weight:400;color:#1d4a7a">${until()}</b></p><div class="row"><button class="big${fr||pr?" g":""}" id="hm">닫기</button>${fr?`<button class="big" id="fre">무료 ${EN.free} 받기</button>`:pr?'<button class="big" id="pr">특별알바</button>':""}</div>${pr&&!fr?'<p class="note">특별알바는 에너지가 안 들어요</p>':""}`);
+    $("tip").hidden=true;enBar();on("fre",take);on("hm",()=>rest(N));on("pr",special);
   }
   /* 창만 닫고 판은 어둡게 덮어 둠. 에너지가 되면 시작 버튼, 모자라면 남은 시간(누르면 창이 다시 뜸) */
   function rest(N){
-    if(!S||S.N!==N||S.prac||S.moved||S.end)start(N,false);
+    if(!S||S.N!==N||S.sp||S.moved||S.end)start(N);
     close();$("box").innerHTML="";app.classList.add("wait");const v=$("veil");
-    if(able()){short=0;v.innerHTML=`<button class="big" id="vg">${nth(N)}단계 시작 ${BOLT}${EN.use}</button>`;v.onclick=null;on("vg",()=>{sfx();app.classList.remove("wait");begin(N,false)})}
+    if(able()){short=0;v.innerHTML=`<button class="big" id="vg">${nth(N)}단계 시작 ${BOLT}${EN.use}</button>`;v.onclick=null;on("vg",()=>{sfx();app.classList.remove("wait");begin(N)})}
     else{short=N;v.innerHTML=`<span id="vt">${until()}</span>`;v.onclick=()=>{sfx();lack(N)}}
     enBar();
   }
@@ -546,18 +588,22 @@ function box(h){$("box").innerHTML=h;$("box").scrollTop=0;$("dim").classList.add
       if(run!==busy||!S)return;
       const pool={};for(const i of ids)pool[S.C[i].t]=(pool[S.C[i].t]||0)+1;
       for(let i=0;i<50;i++)if(deal(S.C,pool,6))break;
-      draw();setTimeout(()=>{if(run!==busy||!S)return;app.classList.remove("mixing");begin(N,false)},260);
+      draw();setTimeout(()=>{if(run!==busy||!S)return;app.classList.remove("mixing");begin(N)},260);
     },690);
   }
-  function practice(){
-    let N=1+rnd(best-1);if(best>2&&N===lastP)N=1+N%(best-1);
-    lastP=N;intro(N,true);
+  /* 오늘의 특별알바: 설명 창부터 보여 주고, 시작을 누르면 오늘 기회를 씀 */
+  function special(){
+    if(!spOk())return home();
+    start(spN(),true);
+    box(`<h2>오늘의 특별알바</h2><p>가장 어려운 판이에요<br>기회는 하루 한 번, 에너지는 안 들어요</p><div class="wage"><img alt="" src="${A}pay.webp">일당 ${num(SPW)}</div><div class="row"><button class="big g" id="hm">닫기</button><button class="big" id="go">시작</button></div>`);
+    on("hm",home);on("go",()=>{o.onSpecialGo();close();if(S.ord&&S.C.some(c=>c.rope))say(`이번 판은 ${dirOf(S.C)} 카드를 누르면 밧줄이 풀려요`)});
   }
   function won(){
     sfx("win");const N=S.N;
-    if(S.prac){
-      box(`${pic(vil(N),S.last)}<h2>연습 성공!</h2><p>${name(N)}를 깼어요</p><div class="row"><button class="big g" id="hm">처음으로</button><button class="big" id="nx">한 판 더</button></div>`);
-      on("nx",practice);on("hm",home);return;
+    if(S.sp){
+      if(!S.paid){S.paid=true;coin+=SPW;o.onSpecial(SPW);draw()}
+      box(`${pic(art(),S.last)}<h2>특별알바 성공!</h2><div class="wage"><img alt="" src="${A}pay.webp">일당 +${num(SPW)}</div><p>내일 또 할 수 있어요</p><button class="big" id="hm">처음으로</button>`);
+      on("hm",home);return;
     }
     const tip=S.ord?tipOf(N,S.ord.done):0;
     if(!S.paid){S.paid=true;best=N+1;coin+=wage(N)+tip;vil(N);o.onWin(N,tip,R.slice(0,bun(N)+1));draw()}
@@ -569,13 +615,13 @@ function box(h){$("box").innerHTML=h;$("box").scrollTop=0;$("dim").classList.add
   }
   function lost(){
     sfx("bad");
-    const go=(S.use.out>0||coin>=price(S.N))&&S.C.filter(c=>c.at==="hold").length<3;
-    box(`<h2>칸이 꽉 찼어요</h2><p>남은 카드 ${left()}장</p><div class="row"><button class="big${go?" g":""}" id="re">다시 하기</button>${go?`<button class="big" id="go">1장 빼기 · ${S.use.out>0?"무료":num(price(S.N))+"코인"}</button>`:""}</div>${noteF()}`);
+    const go=(S.use.out>0||coin>=cost())&&S.C.filter(c=>c.at==="hold").length<3;
+    box(`<h2>칸이 꽉 찼어요</h2><p>남은 카드 ${left()}장</p><div class="row"><button class="big${go?" g":""}" id="re">${reT()}</button>${go?`<button class="big" id="go">1장 빼기 · ${S.use.out>0?"무료":num(cost())+"코인"}</button>`:""}</div>${noteF()}`);
     on("go",()=>{close();pickOn()});on("re",again);
   }
   function burst(){
-    const go=S.use.undo>0||coin>=price(S.N);
-    box(`<h2>폭탄이 터졌어요</h2><p>숫자가 0이 되기 전에 담아 주세요</p><div class="row"><button class="big${go?" g":""}" id="re">다시 하기</button>${go?`<button class="big" id="go">되돌리기 · ${S.use.undo>0?"무료":num(price(S.N))+"코인"}</button>`:""}</div>${noteF()}`);
+    const go=S.use.undo>0||coin>=cost();
+    box(`<h2>폭탄이 터졌어요</h2><p>숫자가 0이 되기 전에 담아 주세요</p><div class="row"><button class="big${go?" g":""}" id="re">${reT()}</button>${go?`<button class="big" id="go">되돌리기 · ${S.use.undo>0?"무료":num(cost())+"코인"}</button>`:""}</div>${noteF()}`);
     on("go",()=>{S.end=0;close();undo()});on("re",again);
   }
   function timeup(){
@@ -585,13 +631,13 @@ function box(h){$("box").innerHTML=h;$("box").scrollTop=0;$("dim").classList.add
   function pickOn(){picking=true;draw();say("뺄 카드를 누르세요")}
   function takeOut(id){
     if(!spend("out"))return;
-    picking=false;S.end=0;hist=[];S.tray=S.tray.filter(i=>i!==id);S.C[id].at="hold";sfx();draw();
+    picking=false;S.end=0;hist=[];S.tray=S.tray.filter(i=>i!==id);loose(S);/* 판에 누를 카드가 없으면 얼음·밧줄 풀기 */S.C[id].at="hold";sfx();draw();
   }
   $("out").onclick=()=>{if(S.end)return;if(picking){picking=false;draw()}else pickOn()};
   function undo(){
     if(S.end||!hist.length||!spend("undo"))return;
     const h=JSON.parse(hist.pop());picking=false;
-    S.C.forEach((c,i)=>{[c.at,c.ice,c.b]=h.c[i];el[i].classList.remove("boom")});S.C.m=h.m;S.tray=h.tray;S.ord=h.ord;busy++;sfx("back");draw();
+    S.C.forEach((c,i)=>{[c.at,c.ice,c.b,c.rope]=h.c[i];el[i].classList.remove("boom")});S.C.m=h.m;S.tray=h.tray;S.ord=h.ord;busy++;sfx("back");draw();
   }
   $("undo").onclick=undo;
   $("mix").onclick=()=>{
@@ -613,10 +659,10 @@ function box(h){$("box").innerHTML=h;$("box").scrollTop=0;$("dim").classList.add
     app.classList.add("lobby");app.classList.remove("wait","mixing");short=0;app.style.backgroundImage="none";
     const top=`<button class="een" id="een" aria-label="에너지 설명"></button><button class="ex" id="ex" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button>`;
     const jobBox=`<div class="job"><img alt="" src="${A}job.webp"><div><b>${nth(N)}단계 · 물고기 분류하기</b><span>${sp?`타임어택! ${mmss(spec(N).sec*1000)} 안에 끝내기`:"같은 물고기 세 마리씩 담기"}</span></div></div>`;
-    const pr=best>1?`<button class="big g" id="pr">랜덤 연습</button>`:"";
+    const pr=best>1&&o.special?`<button class="big g" id="pr"${spOk()?"":' disabled style="opacity:.5"'}>특별알바${spOk()?"":" ✓"}</button>`:"";
     box(top+`<h2>마을알바</h2><p>${VIL[vil(N)][1]} 어판장에서 일손을 구해요</p>${jobBox}${bar(N)}<div class="two"><div class="wage b">${BOLT}${EN.use} 사용</div><div class="wage"><img alt="" src="${A}pay.webp">일당 ${num(wage(N))}</div></div>${gift(N)?`<div class="wage b"><img alt="" src="${PIECE}">성공하면 교환조각 +1</div>`:""}<div class="row">${pr}<button class="big" id="go">${nth(N)}단계 시작</button></div>`);
     enBar();on("een",enTap);on("ex",o.onClose);
-    on("go",()=>enter(N));on("pr",practice);on("hm",o.onClose);
+    on("go",()=>enter(N));on("pr",special);on("hm",o.onClose);
   }
   $("box").addEventListener("click",e=>{if(e.target.closest("button"))sfx()});
   const enTap=e=>{e.stopPropagation();sfx();if($("tip").hidden){tipT=performance.now()+8000;got=false;enTip()}else $("tip").hidden=true};
@@ -626,9 +672,9 @@ function box(h){$("box").innerHTML=h;$("box").scrollTop=0;$("dim").classList.add
   app.addEventListener("click",e=>{if(!e.composedPath().some(x=>x&&(x.id==="en"||x.id==="een"||x.id==="tip")))$("tip").hidden=true;if(!e.composedPath().some(x=>x&&(x.id==="stage"||x.id==="stp")))$("stp").hidden=true},true);
   $("x").onclick=()=>{
     sfx();
-    if(shown()||S.end||!S.moved){if(S.prac&&!shown())return home();return o.onClose()}
-    box(`<h2>그만할까요?</h2><p>${S.prac?"지금 판은 사라져요":"지금 판은 처음부터 다시 해요<br>에너지는 안 줄어요"}</p><div class="row"><button class="big g" id="hm">나가기</button><button class="big" id="go">계속하기</button></div>`);
-    on("go",close);on("hm",S.prac?home:o.onClose);
+    if(shown()||S.end||(!S.moved&&!S.sp)){if(S.sp)return home();return o.onClose()}
+    box(`<h2>그만할까요?</h2><p>${S.sp?"나가면 오늘 특별알바는 끝나요":"지금 판은 처음부터 다시 해요<br>에너지는 안 줄어요"}</p><div class="row"><button class="big g" id="hm">나가기</button><button class="big" id="go">계속하기</button></div>`);
+    on("go",close);on("hm",S.sp?home:o.onClose);
   };
   const rs=()=>S&&draw(true);addEventListener("resize",rs);
   /* 특수 카드 그림을 미리 받아 둠 */
