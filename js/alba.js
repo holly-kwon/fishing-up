@@ -451,11 +451,11 @@ function mount(host,o){
 function geo(){
   const W=app.clientWidth,H=app.clientHeight,cw=Math.min(54,(W-34)/7),ch=cw*1.12,o=S.o;
   const top=(o.sec?82:o.f.ord?104:S.N<=3?84:50)+ST_;
-  /* k 아래 카드(담는 칸·양옆 더미·빼 둔 카드) 크기. 위 판 카드가 작아지는 화면이면 아래도 같은 크기로 같이 줄여서 위에 자리를 더 줌 */
+  /* k 아래 카드(담는 칸·양옆 더미·빼 둔 카드) 크기. 늘 위 판 카드의 85% 이하 (사용자: 아래가 더 작아야 함). 줄인 만큼 위에 자리를 더 줌 */
   let k=1,trayY,holdY,room,bs;
   for(;;){
     trayY=H-8-SB-70-16-(ch*k+16);holdY=trayY-ch*k-12;room=holdY-10-top;bs=Math.min(1.35,(W-20)/(o.w*cw),room/(o.h*ch+10));
-    if(bs>=k||k<=.5)break;k=Math.max(.5,k-.01);
+    if(bs*.85>=k||k<=.45)break;k=Math.max(.45,k-.01);
   }
   const x0=(W-o.w*cw*bs)/2,y0=top+Math.max(0,(room-o.h*ch*bs)/2);
   return{W,cw,ch,k,trayY,holdY,bs,x0,y0,tx:(W-7*cw*k)/2};
