@@ -27646,7 +27646,6 @@ Error generating stack: ` +
                       },
                       children: [
                         /* 물고기 한마디: 그림을 위로 올리고 그 아래에 말풍선 */
-                        R.rare && RareStar(22, { top: 7, right: 7 }),
                         R.say ? r.jsx("div", { className: "flex items-center justify-center", style: { position: "absolute", left: 0, right: 0, top: 3, height: 112 }, children: R.icon }) : R.icon,
                         R.say &&
                           r.jsxs("div", {
@@ -27660,8 +27659,8 @@ Error generating stack: ` +
                     }),
                     r.jsx("div", {
                       className: "mt-1.5 text-[18px] leading-tight font-black",
-                      style: { color: "#1d3252", ...(R.size && R.title.length > 13 ? { fontSize: 16 } : {}) } /* 제일 긴 이름 + 월척도 한 줄 */,
-                      children: R.size ? [R.title, r.jsx("span", { className: "font-sans font-bold text-slate-600", style: { fontSize: 13, marginLeft: 6, whiteSpace: "nowrap" }, children: `${R.size}cm` }, "size")] : R.title,
+                      style: { color: "#1d3252", ...(R.size && R.title.length > (R.rare ? 12 : 13) ? { fontSize: 16 } : {}) } /* 제일 긴 이름 + 월척도 한 줄 */,
+                      children: R.size ? [R.title, R.rare && r.jsx("span", { style: { position: "relative", display: "inline-block", width: 5, height: 0 }, children: RareStar(8, { left: 1, bottom: 10 }) }, "rare") /* 희귀종: 이름 끝 위에 아주 작게 (2026-12-30) */, r.jsx("span", { className: "font-sans font-bold text-slate-600", style: { fontSize: 13, marginLeft: 6, whiteSpace: "nowrap" }, children: `${R.size}cm` }, "size")] : R.title,
                     }),
                     r.jsx("div", {
                       className: "mt-1 flex flex-col gap-0.5",
