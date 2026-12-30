@@ -16734,10 +16734,20 @@ Error generating stack: ` +
       return k;
     },
     /* 이 마을에 갈 수 있나: 요구 레벨을 채웠거나, 앞 마을 도감을 모두 채웠거나 */
-    zoneOpen = (s, id) => zoneUnlocked() || (s?.lv ?? 1) >= (os.find((o) => o.id === id)?.minLv ?? 1) || id <= dexTopZone(s),
+    /* 마을 개방비 (2026-12-30): 레벨이나 도감으로 갈 수 있게 된 마을을 코인을 내고 염. 앞 마을에 머무는 동안 버는 총수입의 50% (시뮬 기준).
+       저장 zp = 지금까지 연 가장 높은 마을, zl = 초대 편지를 이미 보여 준 마을. zp 가 없는 저장(다른 사람 프로필 등)은 다 연 것으로 봄 */
+    ZONE_FEE = { 2: 5000, 3: 8000, 4: 17000, 5: 25000, 6: 65000, 7: 100000, 8: 130000, 9: 160000, 10: 185000, 11: 210000, 12: 230000 },
+    zonePaid = (s) => (ZONE_UNLOCK_IDS.includes(window.FOnline?.user?.id) ? 99 : (s?.zp ?? 99)),
+    /* 레벨이나 도감으로 갈 자격이 된 가장 높은 마을 (개방비는 안 봄) */
+    reachZone = (s) => Math.max(topZone(s?.lv), dexTopZone(s)),
+    /* 레벨 기준이되 개방비를 낸 마을까지만 */
+    lvZone = (s) => Math.min(topZone(s?.lv), zonePaid(s)),
+    /* 지금 개방비를 내고 열 수 있는 마을 (없으면 0). 앞 마을부터 차례로 */
+    feeZone = (s) => (s && reachZone(s) > openTopZone(s) ? openTopZone(s) + 1 : 0),
+    zoneOpen = (s, id) => zoneUnlocked() || !os.some((o) => o.id === id) || id <= openTopZone(s),
     /* 마스터도 일반 유저처럼: 레벨·도감으로 직접 연 마을만 '내 마을'. 못 연 마을은 구경 낚시
        (갈 수 있고 낚을 수 있지만 미끼 안 듦 · 도감·기록·경험치·코인 안 쌓임) — 2026-12-20 */
-    earnedZone = (s, id) => !isSoonZ(id) && ((s?.lv ?? 1) >= (os.find((o) => o.id === id)?.minLv ?? 1) || id <= dexTopZone(s)),
+    earnedZone = (s, id) => !isSoonZ(id) && (!os.some((o) => o.id === id) || id <= openTopZone(s)),
     /* 구경 낚시: 마스터는 못 연 마을 전부, 일반 유저는 바로 다음 마을 1곳만 (2026-12-21, 레벨업 동기)
        꿀떡(체리) 계정은 예전처럼 모든 마을에서 정상 낚시 */
     visitOnly = (s) =>
@@ -16761,14 +16771,14 @@ Error generating stack: ` +
        이벤트 마을은 초보마을~내 마을 물고기가 섞여 나와 평균이 낮음 → 등급마다 '내 마을 평균 ÷ 섞인 물고기 평균'을 곱함.
        물고기·희귀종 확률·판매 배율이 바뀌어도 저절로 맞음 */
     evPayOf = (s, grade) => {
-      let top = topZone(s?.lv),
+      let top = lvZone(s),
         avg = (l, val) => l.reduce((a, f) => a + f.w * val(f), 0) / (l.reduce((a, f) => a + f.w, 0) || 1),
         mix = rs.filter((f) => f.zone <= top && f.grade === grade),
         own = mix.filter((f) => f.zone === top),
         k = (val) => (own.length ? avg(own, val) / (avg(mix, val) || 1) : 1);
       return { exp: k((f) => f.exp), sell: k((f) => f.price * zoneSell(s, f.zone)) };
     },
-    openTopZone = (s) => Math.max(topZone(s?.lv), dexTopZone(s)) /* 핫타임도 직접 연 마을 안에서만 (마스터 포함) */,
+    openTopZone = (s) => Math.min(reachZone(s), zonePaid(s)) /* 핫타임도 직접 연 마을 안에서만 (마스터 포함) */,
     baitKey = (z) => (isEvZ(z) ? z : 1),
     baitOf = (s, z) => s?.baits?.[baitKey(z)] ?? 0,
     /* 새싹 미끼를 지금 쓸 수 있나: Lv.4 이하 + 초보마을 */
@@ -23304,6 +23314,7 @@ Error generating stack: ` +
       specialBait: 0,
       spPity: 0 /* 전설·신화 없이 쓴 특수 미끼 수. SP_SURE 개째 특수 미끼는 전설 확정 */,
       pieces: 0,
+      zp: 1 /* 연 가장 높은 마을 (개방비) */,
       zone: 1,
       rod: 1,
       bobberLv: 1,
@@ -23557,6 +23568,8 @@ Error generating stack: ` +
           let M = JSON.parse(t.data.data);
           if (((v = { ...sd(), ...M }), M.dexSeen === void 0))
             v.dexSeen = v.dex.length + v.junkDex.length;
+          /* 마을 개방비가 생기기 전 저장: 이미 갈 수 있던 마을은 돈을 안 받고 열린 것으로 (2026-12-30) */
+          if (M.zp === void 0) v.zp = Math.max(topZone(v.lv), dexTopZone(v));
           v.owned = v.owned.map((O) => (O === "suit_platy" ? "suit_cat" : O));
           for (let O of Object.keys(v.suitEquip))
             if (v.suitEquip[O] === "suit_platy") v.suitEquip[O] = "suit_cat";
@@ -23642,7 +23655,7 @@ Error generating stack: ` +
       if (isAdmin() && ms() === "2026-12-28" && !v.dq1228) ((v.dq1228 = 1), (v.quest = Ug(v)));
       /* 오늘의 목표 물고기 미션: 열린 마을의 에픽 이하 어종 중 하나, 하루 동안 고정 (전설·신화가 뽑혀 있던 예전 목표는 다시 뽑음) */
       if (!["일반", "고급", "레어", "에픽"].includes(rs.find((f) => f.id === v.quest.target)?.grade) && !v.quest.targetCaught)
-        v.quest.target = pickQuestFish(v.lv);
+        v.quest.target = pickQuestFish(v);
       if (!v.fishStats || !Object.keys(v.fishStats).length) {
         v.fishStats = {};
         for (let M of v.bag) {
@@ -23728,7 +23741,7 @@ Error generating stack: ` +
       if (!e) return;
       let si = santaInfo();
       if (isEvZ(e.zone) && !santaInfo(evKindAt(e.zone)).on) {
-        Dt((v) => (isEvZ(v.zone) && (v.zone = topZone(v.lv)), v));
+        Dt((v) => (isEvZ(v.zone) && (v.zone = openTopZone(v)), v));
         return;
       }
       /* "오늘 하루 열지 않기"를 누른 날이 아니면 접속할 때마다 띄움. 이벤트를 완료한 사람에게는 안 띄움 (모든 이벤트 공통) */
@@ -24212,6 +24225,8 @@ Error generating stack: ` +
         for (let L = 1; L < top; L++) { let x = storyCur(e, L); if (x) return x; }
         return null;
       })() : null;
+    /* 방금 연 마을의 첫 스토리인지 */
+    let introNew = !!introStory && introStory.ch === e.zl && introStory === STORY.find((x) => x.ch === introStory.ch);
     H.useEffect(() => {
       if (!e) return;
       let p = sndPrev.current,
@@ -24627,7 +24642,7 @@ Error generating stack: ` +
     /* 켜 둔 채 밤 12시를 넘겨도 일일 미션이 새로 시작되게 (2026-12-28). 전에는 새로고침해야 바뀌었음 */
     H.useEffect(() => {
       if (!e?.quest || e.quest.date === ms()) return;
-      Dt((v) => (v.quest?.date === ms() ? v : ((v.quest = Ug(v)), (v.quest.target = pickQuestFish(v.lv)), v)));
+      Dt((v) => (v.quest?.date === ms() ? v : ((v.quest = Ug(v)), (v.quest.target = pickQuestFish(v)), v)));
     });
     /* 다른 창으로 옮겨 가면 그 위에 떠 있던 창은 닫음 (2026-12-27): 통발 창에서 스토리 알림을 눌러 스토리로 가도 통발 창이 남던 것.
        재도전 창·안 고른 보물상자는 닫으면 손해라서 여기서 안 닫고, 대신 그동안 스토리 알림을 미룸(okWait).
@@ -24663,6 +24678,8 @@ Error generating stack: ` +
       /* 저절로 뜨는 창은 한 번에 하나씩 (2026-12-26): 지금 뜬 창을 닫아야 다음 창이 뜸. 순서는 아래 목록 순서.
          내가 연 창(상점·스토리·통발·보스 고르기·미끼 사기·보물상자)이나 재도전 창이 떠 있으면 닫을 때까지 기다림.
          새 창을 만들면 여기에도 한 줄 넣고, 그릴 때 popNow === "이름" 으로 확인 */
+      /* 마을 초대 편지: 열 수 있는 마을 번호 */
+      [letter, setLetter] = H.useState(0),
       popShown = H.useRef(null),
       /* 도감을 다 채웠는데 보상을 안 받은 마을 (AI 계정은 창이 자동 낚시를 막으므로 제외) */
       dexFullZ = e && !autoAssist() ? (os.find((o) => !isEvZ(o.id) && rs.some((f) => f.zone === o.id) && !(e.dexRewards ?? []).includes(o.id) && !(e.dexFullLater ?? []).includes(o.id) && zoneDexDone(e, o.id))?.id ?? null) : null,
@@ -24674,6 +24691,7 @@ Error generating stack: ` +
             ["story", storyPop],
             ["intro", !busy && !e.storyIntro && introStory],
             ["lv", !busy && lvPop],
+            ["letter", !busy && calm && !(leap && !leap.out) && letter && letter === feeZone(e)],
             ["title", !busy && calm && !(leap && !leap.out) && titlePop],
             ["gift", !busy && calm && giftPop],
             ["ev", !busy && calm && !(leap && !leap.out) && evOpenPop],
@@ -24739,6 +24757,13 @@ Error generating stack: ` +
       let v = window.setTimeout(() => document.querySelector(tutBtn) && setDimOn(dimKey), 700);
       return () => window.clearTimeout(v);
     }, [dimKey]);
+    /* 열 수 있는 마을이 생기면 초대 편지를 한 번 띄움 (레벨업 창 다음). AI 계정은 창이 자동 낚시를 막으므로 낚시터에서만 */
+    let feeZ = e ? feeZone(e) : 0;
+    H.useEffect(() => {
+      if (!feeZ || (e.zl ?? 0) >= feeZ || autoAssist()) return;
+      let v = window.setTimeout(() => setLetter(feeZ), Math.max(1100, leapEnd.current - performance.now() + 850));
+      return () => window.clearTimeout(v);
+    }, [feeZ, e?.zl]);
     /* 레벨업 창은 화면에 보인 때부터 3.2초 뒤 저절로 닫힘 */
     H.useEffect(() => {
       if (!lvPop || popNow !== "lv") return;
@@ -25175,7 +25200,7 @@ Error generating stack: ` +
         if (qf) return qf;
       }
       /* 산타마을: 해금된 모든 마을의 물고기가 섞여 나옴 (신화 조건 보너스는 없음) */
-      let O = isEvZ(v.zone) ? rs.filter((K) => K.zone <= topZone(v.lv)) : rs.filter((K) => K.zone === v.zone && eraOn(K.id)),
+      let O = isEvZ(v.zone) ? rs.filter((K) => K.zone <= lvZone(v)) : rs.filter((K) => K.zone === v.zone && eraOn(K.id)),
         myth = isEvZ(v.zone) ? null : O.find((K) => K.grade === "신화"),
         cond = myth ? mythCond(myth.id, v, M) : !1,
         odds = ODDS_BASE.slice();
@@ -25698,6 +25723,7 @@ Error generating stack: ` +
       if (["zfull", "box"].includes(t)) z = e.zone;
       let nm = os.find((x) => x.id === z)?.name ?? "",
         moved = e.zone !== z;
+      if (moved && feeZone(e) === z && !zoneUnlocked()) return (s(null), setLetter(z));
       if (moved && !zoneOpen(e, z) && !visitNext(e, z)) return Se(`${nm}은 아직 열리지 않았어요`);
       if (moved) Dt((o) => ((o.zone = z), o));
       if (t === "tr") return setTrapPop(!0);
@@ -26526,7 +26552,7 @@ Error generating stack: ` +
                                     if (!zoneOpen(e, hz.id)) {
                                       if (!visitNext(e, hz.id)) return Se(`${hz.name}은 Lv.${hz.minLv}부터 갈 수 있어요`);
                                       Dt((o) => ((o.zone = hz.id), o));
-                                      return Se(`👀 ${hz.name} 핫타임 구경 중 · Lv.${hz.minLv} 되면 진짜 낚시!`);
+                                      return Se(`👀 ${hz.name} 핫타임 구경 중 · ${feeZone(e) === hz.id ? "마을을 열면" : `Lv.${hz.minLv} 되면`} 진짜 낚시!`);
                                     }
                                     Dt((o) => ((o.zone = hz.id), o));
                                     Se(`${hz.name} 도착!`);
@@ -28407,6 +28433,22 @@ Error generating stack: ` +
               }),
             trapPop &&
               r.jsx(TrapPop, { s: e, update: Dt, say: Se, close: () => setTrapPop(!1), cap: ws, addExp: Yr, expOf: (M) => expGain(e, M), sellFn: sellMult() }),
+            popNow === "letter" &&
+              r.jsx(ZoneLetter, {
+                s: e,
+                z: letter,
+                close: () => (Dt((o) => ((o.zl = Math.max(o.zl ?? 0, letter)), o)), setLetter(0)),
+                open: () => {
+                  let z = letter,
+                    fee = ZONE_FEE[z],
+                    stNow = !!e.story && (e.lv ?? 1) >= os.find((x) => x.id === z).minLv;
+                  if (feeZone(e) !== z || e.coins < fee) return;
+                  if (n === "result") (T(null), i("idle")); /* 결과 카드가 떠 있으면 닫고 이동 */
+                  Dt((o) => (feeZone(o) === z && o.coins >= fee && ((o.coins -= fee), (o.zp = z), (o.zl = z), (o.zone = z), /* 편지를 보낸 주민이 바로 그 마을 첫 스토리를 건넴 */ stNow && (o.storyIntro = 0)), o));
+                  setLetter(0);
+                  if (!stNow) Se(`🎉 ${os.find((x) => x.id === z).name}이 열렸어요! ${os.find((x) => x.id === z - 1).name.replace("마을", "알바")}도 할 수 있어요`);
+                },
+              }),
             /* 마을 도감 완성 창 (2026-12-27): 다 채웠는데 아직 안 받은 마을이 있으면 뜸. '나중에'를 누르면 다시 안 뜨고 도감에서 받음 */
             popNow === "dexfull" &&
               r.jsx("div", {
@@ -28736,8 +28778,8 @@ Error generating stack: ` +
                     r.jsx("div", { style: { position: "relative", zIndex: 1, display: "inline-block", padding: "5px 14px 4px", borderRadius: 999, background: "#e8d3a6", border: "2px solid #fffaf0", fontSize: 13, fontWeight: 900, color: "#6b4a1e", lineHeight: 1.1 }, children: STORY_WHO[introStory.ch - 1] }),
                     r.jsx("div", { style: { marginTop: 8, fontSize: 12, fontWeight: 900, color: "#9a6a2a" }, children: `${introStory.ch}장 · ${STORY_CH[introStory.ch - 1]?.title ?? ""} · Lv.${introStory.lv}` }),
                     r.jsx("div", { className: "mt-2 rounded-2xl", style: { padding: "11px 12px", background: "#fff", border: "1px solid #eadfc8", fontSize: 14, fontWeight: 700, color: "#3b2f1e", lineHeight: 1.35, wordBreak: "keep-all" }, children: storyLine(e, introStory) }),
-                    r.jsxs("div", { className: "mt-2.5", style: { display: "inline-flex", alignItems: "center", gap: 5, padding: "5px 12px", borderRadius: 999, background: "#e6f2fb", color: "#1e5a8a", fontSize: 12.5, fontWeight: 900 }, children: [introStory === STORY[0] ? "첫 스토리: " : "진행 스토리: ", introStory.c.replace(/ \(열린 뒤\)$/, ""), storyGoal(introStory) > 1 ? ` (${Math.min(storyVal(e, introStory), storyGoal(introStory))}/${storyGoal(introStory)})` : ""] }),
-                    r.jsx("div", { className: "mt-3.5 flex justify-center", children: r.jsx(Qt, { tone: "blue", onClick: () => { Snd("tap"); Dt((o) => ((o.storyIntro = 1), o)); }, style: { minWidth: 140 }, children: "좋아요, 시작!" }) }),
+                    r.jsxs("div", { className: "mt-2.5", style: { display: "inline-flex", alignItems: "center", gap: 5, padding: "5px 12px", borderRadius: 999, background: "#e6f2fb", color: "#1e5a8a", fontSize: 12.5, fontWeight: 900 }, children: [introStory === STORY[0] || introNew ? "첫 스토리: " : "진행 스토리: ", introStory.c.replace(/ \(열린 뒤\)$/, ""), storyGoal(introStory) > 1 ? ` (${Math.min(storyVal(e, introStory), storyGoal(introStory))}/${storyGoal(introStory)})` : ""] }),
+                    r.jsx("div", { className: "mt-3.5 flex justify-center", children: r.jsx(Qt, { tone: "blue", onClick: () => { Snd("tap"); Dt((o) => ((o.storyIntro = 1), o)); if (introStory.ch > 1 && introNew) Se(`${os.find((x) => x.id === introStory.ch - 1).name.replace("마을", "알바")}도 새로 열렸어요`); }, style: { minWidth: 140 }, children: "좋아요, 시작!" }) }),
                   ],
                 }),
               }),
@@ -28857,10 +28899,10 @@ Error generating stack: ` +
                           className: "mt-3 font-sans text-[13px] font-bold",
                           style: { color: "#f3e6cc" },
                           children: [
-                            z && r.jsx("div", { children: `🗺️ 새로운 마을이 열렸어요 · ${z.name}` }, "zn"),
-                            ab && r.jsx("div", { className: "mt-1", children: `🐟 새로운 알바가 열렸어요 · ${ab.name.replace("마을", "알바")}` }, "ab"),
-                            r.jsx("div", { className: z ? "mt-1" : "", children: "📖 새로운 스토리가 열렸어요" }, "st"),
-                            r.jsx("span", {
+                            z && r.jsx("div", { children: z.id > openTopZone(e) ? `💌 ${z.name}에서 편지가 왔어요` : `🗺️ 새로운 마을이 열렸어요 · ${z.name}` }, "zn"),
+                            ab && !(z && z.id > openTopZone(e)) && r.jsx("div", { className: "mt-1", children: `🐟 새로운 알바가 열렸어요 · ${ab.name.replace("마을", "알바")}` }, "ab"),
+                            !(z && z.id > openTopZone(e)) && r.jsx("div", { className: z ? "mt-1" : "", children: "📖 새로운 스토리가 열렸어요" }, "st"),
+                            !(z && z.id > openTopZone(e)) && r.jsx("span", {
                               role: "button",
                               onClick: (ev) => (ev.stopPropagation(), setLvPop(null), s("story")),
                               style: { display: "inline-block", marginTop: 10, padding: "6px 16px", borderRadius: 999, background: "linear-gradient(180deg,#6cc4ff 0%,#2f8fd0 55%,#1f74b8 100%)", boxShadow: "0 3px 0 #155a93", color: "#fff", fontWeight: 900, fontSize: 13 },
@@ -29034,7 +29076,7 @@ Error generating stack: ` +
               l === "gear" && r.jsx(U3, { s: e, update: Dt, say: Se }),
               l === "pet" && r.jsx(B3, { s: e, update: Dt, say: Se, aquaNewCmt: aquaNewCmt || dmNew > 0, openAquarium: () => { Dt((v) => ((v.aquariumSeen = !0), (v.aquariumCommentSeenAt = Date.now()), v)); setAquaNewCmt(!1); s("aquarium"); } }),
               l === "spot" &&
-                r.jsx(Q3, { s: e, hot: hotZone, update: Dt, say: Se, close: () => s(null) }),
+                r.jsx(Q3, { s: e, hot: hotZone, update: Dt, say: Se, close: () => s(null), letter: (z) => (s(null), setLetter(z)) }),
               l === "titles" && r.jsx(TitleModal, { s: e, update: Dt, say: Se }),
               l === "frame" && r.jsx(FrameModal, { s: e, update: Dt, say: Se }),
               l === "shop" &&
@@ -32123,7 +32165,7 @@ Error generating stack: ` +
   }
   /* 산타마을은 해금된 가장 높은 마을 기준으로 코인·보스 세기를 계산 */
   function effZone(t) {
-    return isEvZ(t?.zone) ? topZone(t?.lv) : (t?.zone ?? 1);
+    return isEvZ(t?.zone) ? lvZone(t) : (t?.zone ?? 1);
   }
   /* 시간마을 시간대가 바뀌는 순간과 1분마다 다시 그림 */
   function useEra() {
@@ -32792,7 +32834,7 @@ Error generating stack: ` +
       trapSort = (l) => { let w = (it) => (it.f ? it.p * sellFn({ fishId: it.f }) : 0); return [...l].sort((a, b) => w(b) - w(a)); },
       sellSum = trapSort(caught.filter((it) => it.f)).reduce((a, it) => a + Math.round(it.p * sellFn({ fishId: it.f })), 0),
       /* 받을 경험치 합 (물고기 경험치 / 잡동사니는 연 가장 높은 마을 일반 물고기 경험치의 50%) — 수확할 때와 같은 계산 */
-      junkExp = Math.round(rs.filter((f) => f.zone === topZone(t.lv) && f.grade === "일반").reduce((a, f, _, arr) => a + f.exp / arr.length, 0) * 0.5),
+      junkExp = Math.round(rs.filter((f) => f.zone === lvZone(t) && f.grade === "일반").reduce((a, f, _, arr) => a + f.exp / arr.length, 0) * 0.5),
       expSum = caught.reduce((a, it) => a + expOf(it.f ? (rs.find((x) => x.id === it.f)?.exp ?? 0) : junkExp), 0),
       owned = (z) => baitOf(t, z),
       maxCnt = pick ? Math.min(TRAP_MAX, owned(pick)) : TRAP_MAX,
@@ -32869,7 +32911,7 @@ Error generating stack: ` +
           if (!k) return v;
           trapSync(v);
           let z = v.trap.z,
-            top = topZone(v.lv),
+            top = lvZone(v),
             baseExp = Math.round((rs.filter((f) => f.zone === top && f.grade === "일반").reduce((a, f, _, arr) => a + f.exp / arr.length, 0)) * 0.5),
             list = sell ? trapSort(v.trap.caught) : v.trap.caught,
             done = 0;
@@ -33678,9 +33720,90 @@ Error generating stack: ` +
   }
 
   /* ============================================================
+   * 마을 초대 편지 (2026-12-30): 갈 수 있게 된 마을을 개방비를 내고 여는 창. 인사말은 그 마을 주민
+   * ============================================================ */
+  /* 앞 마을 마지막 이야기 → 편지 → 새 마을 첫 이야기로 이어지는 말 (2026-12-30) */
+  const ZONE_HELLO = {
+    2: ["병 편지 받았어?", "냇가가 아파. 와 줘!"],
+    3: ["퐁당 씨 편지가 있어요.", "달빛마을로 와 주세요!"],
+    4: ["방울이가 기다리고 있네.", "어서 내 배에 타게!"],
+    5: ["구조 신호 보셨어요?", "우주선이 고장 났어요!"],
+    6: ["그 신호, 내가 보냈어.", "등불이 자꾸 꺼져…"],
+    7: ["장난감들이 울고 있어.", "태엽이 다 멈췄거든!"],
+    8: ["축제 손님들 배고프지?", "일단 나부터 도와줘!"],
+    9: ["그 왕관 조각 말이다.", "내가 찾던 거란다."],
+    10: ["왕관이 여길 가리켰지?", "들고 내려와라."],
+    11: ["지옥 문은 닫았어?", "하늘 문은 열렸는데… 음냐."],
+    12: ["하늘 문은 닫혔다며?", "이번엔 시계탑이 멈췄어!"],
+  };
+  function ZoneLetter({ s: t, z, open, close }) {
+    let zn = os.find((o) => o.id === z),
+      fee = ZONE_FEE[z],
+      ok = t.coins >= fee,
+      say = ZONE_HELLO[z];
+    return r.jsx("div", {
+      style: { position: "fixed", inset: 0, zIndex: 9000, display: "flex", alignItems: "center", justifyContent: "center", background: "rgba(8,12,35,.62)" },
+      children: r.jsx("div", {
+        className: "animate-[pop_.35s_ease-out]",
+        children: r.jsxs("div", {
+          role: "dialog",
+          "aria-label": `${zn.name} 초대 편지`,
+          style: { position: "relative", width: 314, padding: 9, borderRadius: 20, background: "repeating-linear-gradient(135deg,#e2574c 0 12px,#fff6e0 12px 22px,#3f7fc4 22px 34px,#fff6e0 34px 44px)", boxShadow: "0 14px 34px rgba(0,0,0,.5)", transform: "rotate(-1.2deg)" },
+          children: [
+            r.jsx("button", {
+              type: "button",
+              "aria-label": "나중에 열기",
+              onClick: () => (Snd("tap"), close()),
+              style: { position: "absolute", right: -9, top: -9, zIndex: 3, width: 34, height: 34, minHeight: 0, padding: 0, borderRadius: 999, background: "#fff8ea", border: "2.5px solid #6b3410", display: "flex", alignItems: "center", justifyContent: "center" },
+              children: r.jsx("svg", { width: 13, height: 13, viewBox: "0 0 13 13", children: r.jsx("path", { d: "M2 2l9 9M11 2l-9 9", stroke: "#6b3410", strokeWidth: 2.6, strokeLinecap: "round" }) }),
+            }),
+            r.jsxs("div", {
+              style: { borderRadius: 12, background: "#fff6e0", padding: "15px 9px 21px" },
+              children: [
+                r.jsxs("div", {
+                  style: { margin: "0 6px", padding: "7px 7px 0", background: "#fff", boxShadow: "0 3px 9px rgba(80,50,20,.28)", transform: "rotate(2.4deg)" },
+                  children: [
+                    r.jsx("div", { style: { height: 158, background: `url(${od[z]}) center 20%/cover` } }),
+                    r.jsx("div", { className: "font-display", style: { padding: "7px 0 8px", textAlign: "center", fontSize: 25, lineHeight: 1, color: "#3a2d7c" }, children: zn.name }),
+                  ],
+                }),
+                r.jsxs("div", {
+                  style: { display: "flex", alignItems: "center", justifyContent: "center", gap: 17, marginTop: 17 },
+                  children: [
+                    r.jsx("img", { src: `assets/story/${STORY_NPC[z - 1]}.webp`, alt: "", style: { width: 62, height: 62, flexShrink: 0, borderRadius: 999, background: "#e6e0ff", border: "2.5px solid #6b3410", objectFit: "cover" } }),
+                    r.jsxs("div", {
+                      className: "font-sans",
+                      style: { fontSize: 14.5, lineHeight: "19.75px", fontWeight: 800, color: "#5b4024", wordBreak: "keep-all" },
+                      children: [
+                        r.jsxs("span", { style: { position: "relative" }, children: [r.jsx("span", { style: { position: "absolute", right: "100%", top: 0, lineHeight: 1 }, children: "“" }), say[0]] }),
+                        r.jsx("br", {}),
+                        `${say[1]}”`,
+                      ],
+                    }),
+                  ],
+                }),
+                r.jsxs("button", {
+                  type: "button",
+                  className: "font-sans",
+                  disabled: !ok,
+                  "aria-label": ok ? `${Rt(fee)}코인 내고 ${zn.name} 열기` : `${Rt(fee - t.coins)}코인 더 모으면 열려요`,
+                  onClick: open,
+                  style: { display: "flex", alignItems: "center", justifyContent: "center", gap: 7, width: "max-content", height: 44, minHeight: 0, margin: "10px auto 0", padding: "0 24px", border: 0, borderRadius: 999, background: ok ? "#ff8f1f" : "#eadfc6", color: ok ? "#fff" : "#8a6d45", fontSize: ok ? 16.5 : 15.5, fontWeight: 900, whiteSpace: "nowrap" },
+                  children: [r.jsx("img", { src: "assets/design/icon_coin.webp?v=2", alt: "", style: { width: 22, height: 22 } }), ok ? `${Rt(fee)} 내고 열기` : `${Rt(fee - t.coins)} 더 모으면 열려요`],
+                }),
+                r.jsx("div", { className: "font-sans", style: { marginTop: 7, textAlign: "center", fontSize: 12.5, lineHeight: 1.2, fontWeight: 800, color: "#9a7b52" }, children: ok ? `내 코인 ${Rt(t.coins)}` : `개방비 ${Rt(fee)} · 내 코인 ${Rt(t.coins)}` }),
+              ],
+            }),
+          ],
+        }),
+      }),
+    });
+  }
+  /* ============================================================
    * 낚시터 이동 화면
    * ============================================================ */
-  function Q3({ s: t, hot: h, update: e, say: a, close: n }) {
+  function Q3({ s: t, hot: h, update: e, say: a, close: n, letter: lt }) {
+    let fz = feeZone(t);
     return r.jsx("div", {
       className: "flex flex-col gap-3",
       children: [
@@ -33689,7 +33812,7 @@ Error generating stack: ` +
           {
             className: "rounded-xl px-3 py-2 text-[12px] font-bold leading-snug",
             style: { background: "rgba(255,248,230,.95)", color: "#7a5310", border: "1px solid #f0d9a8", wordBreak: "keep-all" },
-            children: ["📖 앞 마을 도감을 모두 채우면 레벨이 모자라도 다음 마을로 갈 수 있어요 ", r.jsx("span", { style: { whiteSpace: "nowrap" }, children: "(마을 건너뛰기는 안 돼요)" })],
+            children: ["📖 앞 마을 도감을 모두 채우면 레벨이 모자라도 다음 마을을 열 수 있어요 ", r.jsx("span", { style: { whiteSpace: "nowrap" }, children: "(마을 건너뛰기는 안 돼요)" })],
           },
           "dex-tip",
         ),
@@ -33758,16 +33881,23 @@ Error generating stack: ` +
               r.jsx(Qt, {
                 ariaLabel: `${jo(i.name, "으로", "로")} 이동`,
                 disabled: t.zone === i.id,
-                tone: l && !visitNext(t, i.id) ? "light" : "blue",
+                tone: fz === i.id ? "blue" : l && !visitNext(t, i.id) ? "light" : "blue",
                 onClick: () => {
+                  /* 개방비를 내면 열 수 있는 마을: 초대 편지 */
+                  if (fz === i.id) return (Snd("tap"), lt(i.id));
+                  if (l && i.id <= reachZone(t)) return a(`${os.find((o) => o.id === fz)?.name ?? "앞 마을"}부터 차례로 열 수 있어요`);
                   /* 바로 다음 마을은 구경 낚시로 들어감 (도감·기록·보상 없음, 미끼 안 듦) */
                   if (l && visitNext(t, i.id)) return (e((o) => ((o.zone = i.id), o)), a(`👀 ${i.name} 구경 중 · Lv.${i.minLv} 되면 진짜 낚시!`), n());
-                  if (l) return a(`${needDex.join("·")} 도감을 채우거나 Lv.${i.minLv} 달성하면 갈 수 있어요`);
+                  if (l) return a(`${needDex.join("·")} 도감을 채우거나 Lv.${i.minLv} 달성하면 열 수 있어요`);
                   (e((o) => ((o.zone = i.id), o)), a(`${i.name} 도착!`), n());
                 },
                 children:
                   t.zone === i.id
                     ? "현재 위치"
+                    : fz === i.id
+                      ? r.jsxs("span", { className: "inline-flex items-center gap-1", children: [r.jsx("img", { src: "assets/design/icon_coin.webp?v=2", alt: "", style: { width: 16, height: 16 } }), Rt(ZONE_FEE[i.id])] })
+                    : l && i.id <= reachZone(t)
+                      ? "🔒"
                     : l && visitNext(t, i.id)
                       ? "👀 구경"
                       : l
@@ -34956,14 +35086,14 @@ Error generating stack: ` +
    * 일일 미션 데이터와 화면
    * ============================================================ */
   /* 열린 마을(레벨 기준)의 에픽 이하 어종 중 하나를 고름 (전설·신화 제외) */
-  function pickQuestFish(lv) {
-    let top = topZone(lv),
+  function pickQuestFish(s) {
+    let top = lvZone(s),
       l = rs.filter((f) => f.zone <= top && f.grade !== "신화" && f.grade !== "전설");
     return l[Math.floor(Math.random() * l.length)]?.id ?? null;
   }
   /* 목표 물고기 미션의 마을 (목표가 없으면 열린 가장 높은 마을) */
   function questZone(s) {
-    return rs.find((f) => f.id === s?.quest?.target)?.zone ?? topZone(s?.lv);
+    return rs.find((f) => f.id === s?.quest?.target)?.zone ?? lvZone(s);
   }
   function isAllMaxUpg(s) {
     return !!(s && s.rod >= UPG_MAX.rod && s.bobberLv >= UPG_MAX.bobberLv && s.bagLv >= UPG_MAX.bagLv && s.house >= 8 /* 수족관을 10단계로 늘리기 전에 이룬 사람이 다시 미달이 되지 않게 8단계 그대로 (2026-12-29) */);
@@ -35807,7 +35937,7 @@ Error generating stack: ` +
   const FEAT_AT = { dex: "2-n1", pet: "2-n4", aquarium: "2-n4", shop: "2-n2", gear: "3-1", boss: "3-n3", coordi: "4-n1", fx: "4-n1", piece: "4-n1" /* 효과·교환도 코디와 같이 */, quest: "4-n5", rank: "4-n6" };
   function featLock(v, k) {
     /* 알바는 스토리가 아니라 초보마을을 깨면 열림. 그 전에 이미 한 단계라도 깬 사람은 그대로 */
-    if (k === "alba") return !v || (v.alba?.n ?? 1) > 1 || albaVil(v) >= 1 ? null : "초보마을을 깨면 열려요 (Lv.5)";
+    if (k === "alba") return !v || (v.alba?.n ?? 1) > 1 || albaVil(v) >= 1 ? null : "냇가마을을 열면 할 수 있어요";
     if (!v?.story?.tut || v.story.free) return null;
     if (!FEAT_AT[k]) return null;
     /* 미끼가 다 떨어지면 차례 전이라도 상점을 열어 줌 */
@@ -35825,6 +35955,7 @@ Error generating stack: ` +
   const storyMainLv = (v) => {
     let T = storyTut(v), lv = Math.min(MAX_LV, v?.lv ?? 1);
     if (T || !v?.story) return T || lv;
+    while (lv > 1 && storyShut(v, lv)) lv--; /* 안 연 마을은 빼고, 연 마을 이야기까지만 */
     let ch = storyOfLv(lv)[0]?.ch;
     for (let L = 1; L < lv; L++) if (storyOfLv(L)[0]?.ch === ch && storyCur(v, L)) return L;
     return lv;
@@ -35895,7 +36026,9 @@ Error generating stack: ` +
     storyDone = (v, s) => (v.story?.done ?? []).includes(storyKey(s)),
     storyOk = (v, s) => storyVal(v, s) >= storyGoal(s),
     /* 그 레벨에서 지금 할 차례인 스토리 (다 했으면 null) */
-    storyCur = (v, L) => { let T = storyTut(v); return T && L > T ? null : storyOfLv(L).find((s) => !storyDone(v, s)) ?? null; },
+    /* 아직 개방비를 안 낸 마을의 레벨: 마을을 열면 첫 스토리부터 시작 (2026-12-30) */
+    storyShut = (v, L) => (storyOfLv(L)[0]?.ch ?? 1) > zonePaid(v),
+    storyCur = (v, L) => { let T = storyTut(v); return (T && L > T) || storyShut(v, L) ? null : storyOfLv(L).find((s) => !storyDone(v, s)) ?? null; },
     /* 보상 나누는 비중 (2026-12-23): 레벨 합계는 그대로, 이야기는 적게 · 어려울수록 많이. STORY_SHARE 에 없는 개수(5·7·10개)의 레벨에 씀 */
     storyWt = (s) => {
       let d = s.d, gs = (d.f ?? []).map((nm) => storyFish(nm)?.grade);
@@ -36393,6 +36526,8 @@ Error generating stack: ` +
         ] }),
         list.map((x, k) => r.jsx(StoryRow, { v: t, s: x, onClaim: claim, onGo, locked: firstOpen >= 0 && k > firstOpen }, storyKey(x))),
         foldList(upper, openUp, setOpenUp, "다음 레벨 스토리"),
+        /* 다음 스토리가 아직 안 연 마을이면 초대 편지로 연결 */
+        nextLv && nextLv <= (t.lv ?? 1) && storyShut(t, nextLv) ? r.jsx("button", { type: "button", onClick: () => (Snd("tap"), onGo?.({ ch: storyOfLv(nextLv)[0].ch, d: { t: "catch" } })), className: "rounded-2xl active:scale-95", style: { minHeight: 44, padding: "10px 12px", background: "#fff1d6", border: "1px solid #f0d29a", color: "#9a5b10", fontSize: 13.5, fontWeight: 900 }, children: `💌 ${os.find((o) => o.id === storyOfLv(nextLv)[0].ch).name}을 열면 새 스토리가 시작돼요` }) :
         nextLv && !upper.length && r.jsxs("div", { className: "flex items-center gap-2.5 rounded-2xl", style: { padding: "10px 12px", background: "rgba(42,60,94,.06)", border: "1px dashed #c9bda4", color: "#8a7a5c", fontSize: 13, fontWeight: 800 }, children: [
           r.jsx("span", { children: "🔒" }), `${nextLv <= (t.lv ?? 1) ? "이 스토리를 끝내면 열려요" : `Lv.${nextLv}에 열려요`} · 스토리 ${storyOfLv(nextLv).length}개`,
         ] }),
@@ -36625,7 +36760,7 @@ Error generating stack: ` +
                       r.jsx("span", { style: { display: "inline-flex", gap: 3, marginLeft: 4 }, children: [0, 1, 2].map((i) => r.jsx("span", { style: { width: 16, height: 16, flexShrink: 0, borderRadius: 999, fontSize: 10, fontWeight: 800, lineHeight: 1, display: "flex", alignItems: "center", justifyContent: "center", paddingTop: 1, background: i < lv ? "#8fb2f2" : "#f8fafc", color: i < lv ? "#fff" : "#b6c2d2", border: i < lv ? "1px solid #8fb2f2" : "1px solid #dde4ee", boxSizing: "border-box" }, children: i + 1 }, i)) }),
                     ],
                   }),
-                  r.jsx("div", { className: "text-[12px] font-bold text-slate-500", children: shut ? "초보마을을 깨면 열려요 (Lv.5)" : done ? `${Rt(v)}${m.unit} · 3단계 완료` : `${Rt(Math.min(v, goal))} / ${Rt(goal)}${m.unit} · ${lv + 1}단계` }),
+                  r.jsx("div", { className: "text-[12px] font-bold text-slate-500", children: shut ? "냇가마을을 열면 할 수 있어요" : done ? `${Rt(v)}${m.unit} · 3단계 완료` : `${Rt(Math.min(v, goal))} / ${Rt(goal)}${m.unit} · ${lv + 1}단계` }),
                   r.jsx("div", { className: "mt-1", style: { height: 5, borderRadius: 999, background: "#eef2f7", overflow: "hidden" }, children: r.jsx("div", { style: { width: `${done ? 100 : Math.min(100, (v / goal) * 100)}%`, height: "100%", background: done ? "#16a34a" : "#60a5fa" } }) }),
                 ],
               }),
@@ -37159,7 +37294,8 @@ Error generating stack: ` +
 
     async function handleSend(ev) {
       ev?.preventDefault?.();
-      let body = txt.trim();
+      /* 대어 알림(🎉 로 시작)처럼 보이게 쓰지 못하게 앞의 🎉 를 뺌 (2026-12-30) */
+      let body = txt.trim().replace(/^(?:🎉\s*)+/u, "");
       if (!body || busy) return;
       if (window.FOnline?.isGuest && location.hostname !== "localhost" && location.hostname !== "127.0.0.1") {
         return say?.("로그인 후 채팅할 수 있어요!");
@@ -38319,7 +38455,7 @@ Error generating stack: ` +
     window.FOnline.putSave = (raw) => {
       try {
         let v = JSON.parse(raw);
-        if (v.zone === TIME_ZONE.id) ((v.zone = topZone(v.lv)), (raw = JSON.stringify(v)));
+        if (v.zone === TIME_ZONE.id) ((v.zone = openTopZone(v)), (raw = JSON.stringify(v)));
       } catch {}
       return put(raw);
     };
