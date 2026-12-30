@@ -26658,7 +26658,7 @@ Error generating stack: ` +
                               r.jsx("span", {
                                 className: "absolute left-1/2 rounded-full bg-[#0d2a50] px-1.5 font-sans text-[10px] font-bold whitespace-nowrap text-white", style: { transform: "translateX(-50%)" /* 옛 삼성 브라우저는 translate 속성을 몰라서 클래스 대신 transform */, top: 33, height: 15, lineHeight: 1, display: "flex", alignItems: "center", paddingTop: 1 } /* 글씨 세로 가운데 (줌 걸린 폰에서 어긋나던 것) */,
                                 /* 가득 차면 FULL */
-                                children: trapReady(e) >= (e.trap.z ? e.trap.n : TRAP_MAX) ? "FULL" : `${trapReady(e)}/${e.trap.z ? e.trap.n : TRAP_MAX}`,
+                                children: trapReady(e) >= (e.trap.z ? e.trap.n : TRAP_MAX) ? "FULL" : e.trap.z ? `${trapReady(e)}/${e.trap.n}` : trapReady(e) > 0 ? `${trapReady(e)}개` : "빈 통발" /* 미끼가 없으면 0/24 대신 빈 통발 (2026-12-30) */,
                               }),
                             /* 수확할 게 있으면 빨간 점만 (숫자 없음) */
                             trapReady(e) > 0 &&
@@ -27922,7 +27922,7 @@ Error generating stack: ` +
                                   r.jsxs("span", { style: { flex: 1, minWidth: 0, whiteSpace: "nowrap" }, children: [
                                     r.jsx("span", { style: { fontSize: 12, fontWeight: 700, color: "#fff" }, children: it.name }),
                                     it.need.length === 1 && r.jsxs("span", { style: { marginLeft: 4, fontSize: 10.5, fontWeight: 600, color: "#93c5fd" }, children: [it.need[0][1], "개"] }),
-                                    it.key === "special" && r.jsx("span", { style: { display: "block", marginTop: 1, fontSize: 10, letterSpacing: -0.5, fontWeight: 700, color: "#fde68a" }, children: (e.spPity ?? 0) >= SP_SURE - 1 ? "다음은 전설↑ 확정!" : `전설↑ 확정까지 ${SP_SURE - (e.spPity ?? 0)}개` }),
+                                    it.key === "special" && !autoAssist() /* AI 계정은 확정이 없음 */ && r.jsx("span", { style: { display: "block", marginTop: 1, fontSize: 10, letterSpacing: -0.5, fontWeight: 700, color: "#fde68a" }, children: (e.spPity ?? 0) >= SP_SURE - 1 ? "다음은 전설↑ 확정!" : `전설↑ 확정까지 ${SP_SURE - (e.spPity ?? 0)}개` }),
                                     /* 도감 미끼로 지금 잡을 수 있는 안 잡은 물고기 수 (시간마을은 지금 시간대만) */
                                     it.key === "dex" && !done && !isEvZ(e.zone) && r.jsx("span", { style: { display: "block", marginTop: 1, fontSize: 10, letterSpacing: -0.5, fontWeight: 700, color: "#bfdbfe" }, children: `안 잡은 물고기 ${rs.filter((f) => f.zone === e.zone && eraOn(f.id) && !e.dex.includes(f.id)).length}종` }),
                                   ] }),
@@ -29426,6 +29426,7 @@ Error generating stack: ` +
                               children: [l, "/", i.length, "종"],
                             }),
                             !openZ[n.id] &&
+                              !seenZonesRef.current.has(n.id) /* 펼쳐 본 마을은 접어도 숫자 안 뜸 (2026-12-30) */ &&
                               newCnt > 0 &&
                               r.jsx("span", {
                                 style: {
@@ -33039,6 +33040,8 @@ Error generating stack: ` +
                     children: [got.fish.length > 0 && (got.sold ? `물고기 ${got.fish.length}마리 바로 판매 · 코인 +${Rt(got.coins)}` : `물고기 ${got.fish.length}마리 → 어망`), got.junk.length > 0 && `잡동사니 ${got.junk.length}개 · 코인 +${Rt(got.coins)}`, `경험치 +${Rt(got.exp)}`].filter(Boolean).join(" · "),
                   }),
                   got.kept > 0 && r.jsx("div", { className: "mt-1 text-center text-[11px] font-bold", style: { color: "#dc2626" }, children: `어망이 가득 찼어요! ${got.kept}마리는 통발에 남아 있어요` }),
+                  /* 미끼 통발을 다 비웠으면 다시 채우라고 알려 줌 */
+                  got.fish.length > 0 && !tr?.z && r.jsx("div", { className: "mt-1.5 text-center text-[12px] font-black", style: { color: "#b45309" }, children: "통발이 비었어요! 미끼를 다시 넣어 주세요" }),
                   r.jsx(Qt, { ariaLabel: "확인", className: "mt-2.5 w-full py-2 text-[14px]", onClick: () => setGot(null), children: "확인" }),
                 ],
               })
@@ -33050,8 +33053,8 @@ Error generating stack: ` +
                       className: "flex items-center justify-between text-[13px] font-black",
                       style: { color: "#5b3a12" },
                       children: [
-                        r.jsx("span", { children: tr.z ? `${zoneInfo(tr.z).name} 통발` : "기본 통발 · 잡동사니" }),
-                        r.jsx("span", { style: { color: "#c2873a" }, children: `${ready} / ${left}` }),
+                        r.jsx("span", { children: tr.z ? `${zoneInfo(tr.z).name} 통발` : "빈 통발 · 잡동사니만 잡혀요" }),
+                        r.jsx("span", { style: { color: "#c2873a" }, children: tr.z ? `${ready} / ${left}` : `${ready}개` }),
                       ],
                     }),
                     r.jsx("div", {
@@ -33093,7 +33096,7 @@ Error generating stack: ` +
                         className: "mt-1.5 flex items-center justify-between gap-2 rounded-xl px-2 py-1",
                         style: { background: "#fff7e6", border: "1.5px solid #f0d9a8" },
                         children: [
-                          r.jsx("div", { className: "min-w-0 text-left text-[11px] font-black leading-tight", style: { color: "#7a4a17" }, children: `안 쓴 미끼 ${unused}개` }),
+                          r.jsx("div", { className: "min-w-0 text-left text-[11px] font-black leading-tight", style: { color: "#7a4a17" }, children: `남은 미끼 ${unused}개` }),
                           r.jsx("button", { type: "button", "aria-label": "미끼 수거", onClick: takeBait, style: { minHeight: 0, height: 26, padding: "0 10px", borderRadius: 999, border: "2px solid #c2873a", background: "#fff", color: "#7a4a17", fontSize: 11, fontWeight: 900 }, children: ready > 0 ? "미끼 수거" : "미끼 수거" }),
                         ],
                       }),
@@ -33171,7 +33174,7 @@ Error generating stack: ` +
                               className: "mt-2.5 grid grid-cols-2 gap-2",
                               children: [
                                 r.jsx(Qt, { ariaLabel: "어망으로 옮기기", disabled: t.bag.length >= cap, className: "w-full py-2.5 text-[13px]", onClick: () => collect(!1), children: `어망으로 옮기기` }),
-                                r.jsx(Qt, { ariaLabel: "바로 팔기", className: "w-full py-2.5 text-[13px]", onClick: () => collect(!0), children: `바로 팔기 +${Rt(sellSum)}코인` }),
+                                r.jsx(Qt, { ariaLabel: "바로 팔기", className: "w-full py-2.5 text-[13px]", onClick: () => collect(!0), children: `바로 팔기 +${Rt(sellSum)}` }),
                               ],
                             }),
                             r.jsx("div", { className: "mt-1 text-center text-[11px] font-bold", style: { color: t.bag.length >= cap ? "#dc2626" : "#64748b" }, children: t.bag.length >= cap ? "어망이 가득 찼어요! 바로 팔기를 눌러 주세요" : `어망 남은 칸 ${cap - t.bag.length} · 바로 팔아도 도감·경험치는 들어와요` }),
@@ -34460,7 +34463,7 @@ Error generating stack: ` +
                     className: "flex flex-col rounded-2xl bg-white p-3 ds-card",
                     children: [
                       r.jsxs("div", { className: "flex items-center gap-1.5 font-black text-slate-800 text-[14px]", children: [r.jsx(rg, { size: 30, purple: !0 }), "특수 미끼"] }),
-                      r.jsx("div", { className: "mt-1 text-[11.5px] font-bold text-slate-500", style: { wordBreak: "keep-all" }, children: ["전설·신화 확률↑", r.jsx("br", {}), "10개째 전설↑ 확정"] }),
+                      r.jsx("div", { className: "mt-1 text-[11.5px] font-bold text-slate-500", style: { wordBreak: "keep-all" }, children: autoAssist() ? "전설·신화 확률↑" : ["전설·신화 확률↑", r.jsx("br", {}), "10개째 전설↑ 확정"] }),
                       r.jsxs("div", { className: "mt-1 text-[11px] font-bold text-slate-400", children: ["보유 ", t.specialBait ?? 0, "개"] }),
                       r.jsx(CutTag, { was: 15000, now: shopCut(15000) }),
                       r.jsx("div", { style: { flex: 1 } }),
