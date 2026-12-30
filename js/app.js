@@ -32841,17 +32841,10 @@ Error generating stack: ` +
       caught = tr?.caught ?? [],
       trapSort = (l) => { let w = (it) => (it.f ? it.p * sellFn({ fishId: it.f }) : 0); return [...l].sort((a, b) => w(b) - w(a)); },
       sellSum = trapSort(caught.filter((it) => it.f)).reduce((a, it) => a + Math.round(it.p * sellFn({ fishId: it.f })), 0),
-      /* 받을 경험치 합 (물고기 경험치 / 잡동사니는 연 가장 높은 마을 일반 물고기 경험치의 50%) — 수확할 때와 같은 계산 */
-      junkExp = Math.round(rs.filter((f) => f.zone === lvZone(t) && f.grade === "일반").reduce((a, f, _, arr) => a + f.exp / arr.length, 0) * 0.5),
-      expSum = caught.reduce((a, it) => a + expOf(it.f ? (rs.find((x) => x.id === it.f)?.exp ?? 0) : junkExp), 0),
       owned = (z) => baitOf(t, z),
       maxCnt = pick ? Math.min(TRAP_MAX, owned(pick)) : TRAP_MAX,
       useCnt = Math.min(cnt, maxCnt),
-      left = tr ? (tr.z ? tr.n : TRAP_MAX) : 0,
       full = tr && ready >= (tr.z ? tr.n : TRAP_MAX),
-      nextIn = tr && !full ? TRAP_STEP - ((trapNow(tr) - tr.at) % TRAP_STEP) : 0,
-      mmss = (ms) => `${Math.floor(ms / 60000)}분 ${String(Math.floor((ms % 60000) / 1000)).padStart(2, "0")}초`,
-      card = { marginTop: 8, background: "#fff", border: "2px solid #e8dcc4", borderRadius: 16, padding: 10 },
       install = () => {
         if ((t.lv ?? 1) < TRAP_LV) return say(`통발은 Lv.${TRAP_LV}부터 설치할 수 있어요`);
         if (useCnt <= 0 || owned(pick) < useCnt) return say("미끼가 모자라요");
@@ -32975,226 +32968,184 @@ Error generating stack: ` +
         Snd("reward");
         setGot(res);
       };
-    let pillBtn = (on) => ({ minHeight: 0, padding: "8px 6px", borderRadius: 12, border: `2px solid ${on ? "#c2873a" : "#e8dcc4"}`, background: on ? "#fff4dc" : "#fff", display: "flex", flexDirection: "column", alignItems: "center", gap: 2, fontSize: 11, fontWeight: 800, color: "#5b3a12" });
-    let picker = r.jsxs("div", {
-                  style: card,
+    /* 통발 창 (2026-12-30 새 모양): 칸 24개에 잡은 것(파랑)·남은 미끼(노랑)·빈자리(점선)를 그대로 보여 줌 */
+    let locked = (t.lv ?? 1) < TRAP_LV && !tr,
+      baited = !!tr?.z,
+      bagFull = t.bag.length >= cap,
+      pk = !got && peek >= 0 ? caught[peek] : null,
+      hm = (n) => { let m = n * 20, h = Math.floor(m / 60); return [h > 0 && `${h}시간`, m % 60 > 0 && `${m % 60}분`].filter(Boolean).join(" ") || "0분"; },
+      [title, sub] = got
+        ? ["수확했어요!", ""]
+        : locked
+          ? ["통발", ""]
+          : baited
+            ? full
+              ? ["물고기가 다 잡혔어요!", room > 0 ? "미끼를 더 넣으면 이어서 잡아요" : "꺼내면 미끼를 다시 넣을 수 있어요"]
+              : ["물고기를 잡는 중이에요", "게임을 꺼 두면 20분마다 1마리씩 잡혀요"]
+            : ready > 0
+              ? ["잡동사니가 들어왔어요", "미끼를 24개까지 넣으면 물고기가 잡혀요"]
+              : ["통발이 비어 있어요", "미끼 1개로 1마리씩, 24개까지 담을 수 있어요"],
+      cellBox = { minHeight: 0, minWidth: 0, width: "100%", aspectRatio: "1", padding: 0, borderRadius: 9, display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden" },
+      bigBtn = (label, text, onClick, look, off) =>
+        r.jsx("button", { type: "button", "aria-label": label, disabled: !!off, onClick, style: { flex: 1, minWidth: 0, minHeight: 0, height: 44, padding: "0 4px", borderRadius: 999, display: "flex", alignItems: "center", justifyContent: "center", fontSize: text.length > 12 ? 13.5 : 15, fontWeight: 900, whiteSpace: "nowrap", ...look, ...(off ? { opacity: 0.45 } : {}) }, children: text }),
+      BLUE = { background: "#1f8fd6", color: "#fff" },
+      LINE = { background: "#fff", color: "#1a76b4", border: "2px solid #1f8fd6" },
+      BROWN = { background: "#c2873a", color: "#fff" },
+      smallBtn = (label, text, onClick, wide) =>
+        r.jsx("button", { type: "button", "aria-label": label, onClick, style: { minHeight: 0, width: wide ? "auto" : 34, height: 34, padding: wide ? "0 13px" : "0 0 2px", flexShrink: 0, borderRadius: 999, border: "2px solid #c2873a", background: "#fff", color: "#7a4a17", display: "flex", alignItems: "center", justifyContent: "center", fontSize: wide ? 14 : 19, fontWeight: 900, whiteSpace: "nowrap" }, children: text }),
+      /* 미끼 개수 고르기: 처음 넣을 때와 더 넣을 때 같이 씀 */
+      stepper = (n, max, set) =>
+        r.jsxs("div", {
+          className: "flex items-center justify-center",
+          style: { gap: 12, marginTop: 13 },
+          children: [
+            smallBtn("미끼 줄이기", "−", () => set(Math.max(1, n - 1))),
+            r.jsxs("div", {
+              style: { minWidth: 92, textAlign: "center" },
+              children: [
+                r.jsx("div", { style: { fontSize: 19, fontWeight: 900, lineHeight: 1.05, color: "#5b3a12" }, children: `미끼 ${n}개` }),
+                r.jsx("div", { style: { marginTop: 0, fontSize: 12, fontWeight: 700, lineHeight: 1.2, color: "#8a7350" }, children: `${hm(n)} 동안` }),
+              ],
+            }),
+            r.jsxs("div", { className: "flex", style: { gap: 5 }, children: [smallBtn("미끼 늘리기", "+", () => set(Math.min(max, n + 1))), smallBtn("미끼 최대", "최대", () => set(max), !0)] }),
+          ],
+        }),
+      note = (text, color) => r.jsx("div", { style: { marginTop: 8, fontSize: 12, fontWeight: 700, lineHeight: 1.35, color: color ?? "#8a7350" }, children: text }),
+      key = (bg, bd, text) =>
+        r.jsxs("span", { className: "inline-flex items-center", style: { gap: 5 }, children: [r.jsx("i", { "aria-hidden": !0, style: { width: 13, height: 13, borderRadius: 4, background: bg, border: `1.5px solid ${bd}` } }), text] }),
+      grid = () =>
+        r.jsx("div", {
+          style: { display: "grid", gridTemplateColumns: "repeat(8, minmax(0, 1fr))", gap: 4, marginTop: 12 },
+          children: Array.from({ length: TRAP_MAX }, (_, i) => {
+            let it = caught[i];
+            if (it) {
+              let f = it.f && rs.find((x) => x.id === it.f),
+                hi = f && ["레어", "에픽"].includes(f.grade);
+              return r.jsx("button", {
+                type: "button",
+                "aria-label": f ? f.name : (Dn.find((j) => j.id === it.j)?.name ?? "잡동사니"),
+                onClick: () => setPeek(peek === i ? -1 : i),
+                style: { ...cellBox, background: "#d9f0fb", border: `1.5px solid ${peek === i ? "#1f8fd6" : "#8fcbe8"}` },
+                children: r.jsx("img", { src: f ? xr[f.id] : Yg[it.j], alt: "", style: { ...(f ? fishThumb(f.id) : {}), width: f ? "88%" : "74%", height: f ? "88%" : "74%", objectFit: "contain", filter: hi ? "drop-shadow(0 0 4px #f5c242)" : void 0 } }),
+              }, i);
+            }
+            return baited && i < tr.n
+              ? r.jsx("div", { style: { ...cellBox, background: "#fff3d6", border: "1.5px solid #ecd29a" }, children: r.jsx("img", { src: BAIT_IMGS[tr.z] ?? BAIT_IMGS[1], alt: "", style: { width: "62%", height: "62%", objectFit: "contain" } }) }, i)
+              : r.jsx("div", { style: { ...cellBox, border: "1.5px dashed #dccdb0" } }, i);
+          }),
+        }),
+      peekCard = () => {
+        let f = pk.f && rs.find((x) => x.id === pk.f),
+          jk = !f && Dn.find((j) => j.id === pk.j),
+          gc = { 일반: "#64748b", 고급: "#16a34a", 레어: "#2563eb", 에픽: "#9333ea" }[f?.grade] ?? "#64748b",
+          isNew = f && !t.dex.includes(f.id);
+        return r.jsxs("div", {
+          className: "flex items-center gap-2 rounded-xl bg-white p-2",
+          style: { marginTop: 9, border: `2px solid ${gc}` },
+          onClick: () => setPeek(-1),
+          children: [
+            r.jsx("img", { src: f ? xr[f.id] : Yg[pk.j], alt: "", style: { ...(f ? fishThumb(f.id) : {}), width: 52, height: 52, objectFit: "contain", flexShrink: 0 } }),
+            r.jsxs("div", {
+              className: "min-w-0 flex-1 text-left",
+              children: [
+                r.jsxs("div", {
+                  className: "flex items-center gap-1 text-[13px] font-black",
+                  style: { color: "#3b2410" },
                   children: [
-                    r.jsx("div", { className: "text-[13px] font-black", style: { color: "#5b3a12" }, children: `낚시미끼를 넣으면 ${zoneInfo(pick).name} 물고기가 잡혀요` }),
-                    r.jsx("div", { className: "mt-1 text-[11px] font-bold text-slate-500", children: `보유 ${owned(pick)}개 · 새 마을이 열리면 자동으로 바뀌어요` }),
-                    pick > 0 &&
-                      r.jsxs("div", {
-                        className: "mt-2 flex items-center justify-center gap-1.5 text-[12px] font-black",
-                        style: { color: "#5b3a12" },
-                        children: [
-                          r.jsx("button", { type: "button", "aria-label": "미끼 줄이기", onClick: () => setCnt(Math.max(1, useCnt - 1)), style: { minHeight: 0, width: 30, height: 30, borderRadius: 999, border: "2px solid #c2873a", background: "#fff" }, children: "−" }),
-                          r.jsx("span", { children: `${useCnt}개 · ${Math.round((useCnt * 20) / 6) / 10}시간` }),
-                          r.jsx("button", { type: "button", "aria-label": "미끼 늘리기", onClick: () => setCnt(Math.min(maxCnt, useCnt + 1)), style: { minHeight: 0, width: 30, height: 30, borderRadius: 999, border: "2px solid #c2873a", background: "#fff" }, children: "+" }),
-                          r.jsx("button", { type: "button", "aria-label": "미끼 최대", onClick: () => setCnt(maxCnt), style: { minHeight: 0, height: 30, padding: "0 10px", borderRadius: 999, border: "2px solid #c2873a", background: "#fff", color: "#c2873a", fontSize: 12, fontWeight: 900 }, children: "최대" }),
-                          r.jsx("button", { type: "button", "aria-label": "미끼 설치", onClick: install, disabled: useCnt <= 0, style: { minHeight: 0, height: 30, padding: "0 14px", borderRadius: 999, background: "#c2873a", color: "#fff", fontSize: 12, fontWeight: 900 }, children: "설치" }),
-                        ],
-                      }),
-                    pick > 0 && r.jsx("div", {
-                      className: "mt-1.5 text-center text-[11px] font-bold text-slate-500",
-                      children: pick ? `일반 70% · 고급 22% · 레어 7% · 에픽 1% + 경험치` : "",
-                    }),
+                    r.jsx("span", { className: "truncate", children: f ? f.name : jk?.name }),
+                    isNew && r.jsx("span", { className: "rounded-full px-1.5 text-[9px] font-black text-white", style: { background: "#ef4444" }, children: "NEW" }),
                   ],
-                });
+                }),
+                r.jsx("div", { className: "text-[11px] font-bold", style: { color: gc }, children: f ? `${f.grade} · ${pk.cm}cm` : "잡동사니" }),
+                r.jsx("div", { className: "text-[11px] font-bold text-slate-500", children: f ? `판매가 ${Rt(Math.round(pk.p * sellFn({ fishId: f.id })))}코인` : `코인 +${Rt(pk.c)}` }),
+              ],
+            }),
+          ],
+        });
+      };
     return r.jsx("div", {
       className: "fixed inset-0 flex items-center justify-center p-5 font-sans",
       style: { zIndex: 40, background: "rgba(5,15,35,.55)" },
       onClick: close,
       children: r.jsxs("div", {
-        className: "relative w-full max-w-[340px] rounded-3xl p-4",
-        style: { background: "linear-gradient(180deg,#fffdf8 0%,#f5ebd4 100%)", border: "3px solid #c2873a", boxShadow: "inset 0 2px 0 rgba(255,255,255,.9), 0 0 0 2px #7a4a17, 0 10px 26px rgba(10,20,50,.45)", maxHeight: "86vh", overflowY: "auto" },
+        role: "dialog",
+        "aria-label": "통발 창",
+        className: "relative w-full text-center",
+        style: { maxWidth: 346, padding: "20px 16px 18px", borderRadius: 26, background: "#fffaf0", border: "3px solid #c2873a", boxShadow: "0 12px 28px rgba(0,0,0,.35)", maxHeight: "min(86vh, 460px)", overflowY: "auto" },
         onClick: (ev) => ev.stopPropagation(),
         children: [
-          r.jsx("button", { type: "button", "aria-label": "닫기", onClick: close, className: "absolute flex items-center justify-center", style: { top: 8, right: 10, width: 32, height: 32, minHeight: 0, borderRadius: 999, background: "#fff", border: "2px solid #c2873a", color: "#7a4a17", fontWeight: 900 }, children: "✕" }),
-          r.jsxs("div", {
-            className: "flex items-center",
-            style: { gap: 8, paddingRight: 34 },
-            children: [
-              r.jsx("img", { src: Ot.trap, alt: "", style: { width: 46, height: 46, objectFit: "contain", flexShrink: 0 } }),
-              r.jsxs("div", {
-                className: "min-w-0 text-left",
-                children: [
-                  r.jsx("div", { className: "text-[18px] font-black", style: { lineHeight: 1.2, color: "#5b3a12", fontFamily: "Jua, system-ui, sans-serif" }, children: "통발" }),
-                  r.jsx("div", { className: "text-[11px] font-bold text-slate-500", style: { lineHeight: 1.3, wordBreak: "keep-all" }, children: "게임 밖에서 20분마다 1번 · 최대 24번(8시간)" }),
-                ],
-              }),
-            ],
+          r.jsx("button", {
+            type: "button",
+            "aria-label": "닫기",
+            onClick: close,
+            className: "absolute flex items-center justify-center",
+            style: { top: 12, right: 12, width: 32, height: 32, minHeight: 0, padding: 0, borderRadius: 999, background: "#fff", border: "2px solid #c2873a", color: "#5b3a12" },
+            children: r.jsx("svg", { width: 13, height: 13, viewBox: "0 0 13 13", children: r.jsx("path", { d: "M1.5 1.5l10 10M11.5 1.5l-10 10", stroke: "currentColor", strokeWidth: 2.2, strokeLinecap: "round" }) }),
           }),
+          r.jsx("div", { className: "font-display", style: { fontSize: 22, lineHeight: 1.1, color: "#5b3a12", padding: "0 34px" }, children: title }),
+          sub && r.jsx("div", { style: { marginTop: 1, fontSize: 13, fontWeight: 700, lineHeight: 1.3, color: "#8a7350", wordBreak: "keep-all" }, children: sub }),
           got
-            ? r.jsxs("div", {
-                style: card,
+            ? r.jsxs(r.Fragment, {
                 children: [
-                  r.jsx("div", { className: "text-center text-[14px] font-black", style: { color: "#5b3a12" }, children: "🎉 수확했어요!" }),
                   r.jsx("div", {
-                    className: "mt-2 flex flex-wrap justify-center gap-1",
+                    className: "flex flex-wrap justify-center gap-1",
+                    style: { marginTop: 12 },
                     children: [
                       ...got.fish.map((f, i) => r.jsx("img", { src: xr[f.id], alt: "", title: `${rs.find((x) => x.id === f.id)?.name} ${f.cm}cm`, style: { ...fishThumb(f.id), width: 38, height: 38, objectFit: "contain" } }, "f" + i)),
                       ...got.junk.map((j, i) => r.jsx("img", { src: Yg[j], alt: "", style: { width: 32, height: 32, objectFit: "contain" } }, "j" + i)),
                     ],
                   }),
                   r.jsx("div", {
-                    className: "mt-2 text-center text-[12px] font-bold text-slate-600",
+                    className: "text-[13px] font-bold",
+                    style: { marginTop: 9, color: "#5b3a12" },
                     children: [got.fish.length > 0 && (got.sold ? `물고기 ${got.fish.length}마리 바로 판매 · 코인 +${Rt(got.coins)}` : `물고기 ${got.fish.length}마리 → 어망`), got.junk.length > 0 && `잡동사니 ${got.junk.length}개 · 코인 +${Rt(got.coins)}`, `경험치 +${Rt(got.exp)}`].filter(Boolean).join(" · "),
                   }),
-                  got.kept > 0 && r.jsx("div", { className: "mt-1 text-center text-[11px] font-bold", style: { color: "#dc2626" }, children: `어망이 가득 찼어요! ${got.kept}마리는 통발에 남아 있어요` }),
+                  got.kept > 0 && note(`어망이 가득 찼어요! ${got.kept}마리는 통발에 남아 있어요`, "#dc2626"),
                   /* 미끼 통발을 다 비웠으면 다시 채우라고 알려 줌 */
-                  got.fish.length > 0 && !tr?.z && r.jsx("div", { className: "mt-1.5 text-center text-[12px] font-black", style: { color: "#b45309" }, children: "통발이 비었어요! 미끼를 다시 넣어 주세요" }),
-                  r.jsx(Qt, { ariaLabel: "확인", className: "mt-2.5 w-full py-2 text-[14px]", onClick: () => setGot(null), children: "확인" }),
+                  got.fish.length > 0 && !baited && note("통발이 비었어요! 미끼를 다시 넣어 주세요", "#b45309"),
+                  r.jsx("div", { className: "flex", style: { marginTop: 13 }, children: bigBtn("확인", "확인", () => setGot(null), BLUE) }),
                 ],
               })
-            : tr
+            : locked
               ? r.jsxs("div", {
-                  style: card,
+                  style: { marginTop: 10 },
                   children: [
-                    r.jsxs("div", {
-                      className: "flex items-center justify-between text-[13px] font-black",
-                      style: { color: "#5b3a12" },
-                      children: [
-                        r.jsx("span", { children: tr.z ? `${zoneInfo(tr.z).name} 통발` : "빈 통발 · 잡동사니만 잡혀요" }),
-                        r.jsx("span", { style: { color: "#c2873a" }, children: tr.z ? `${ready} / ${left}` : `${ready}개` }),
-                      ],
-                    }),
-                    r.jsx("div", {
-                      className: "mt-1.5 overflow-hidden rounded-full",
-                      style: { height: 8, background: "#f1e4c8" },
-                      children: r.jsx("div", { style: { width: `${Math.min(100, (ready / Math.max(1, left)) * 100)}%`, height: "100%", background: "linear-gradient(90deg,#f0b357,#c2873a)" } }),
-                    }),
-                    r.jsx("div", { className: "mt-1 text-[11px] font-bold text-slate-500", children: full ? "가득 찼어요! 수확해 주세요" : `다음 수확까지 ${mmss(nextIn)} · 게임 밖에 있을 때만 흘러요` }),
-                    /* 미끼 추가: 항상 보이고, 못 넣을 땐 이유 표시 */
-                    tr.z > 0 &&
-                      r.jsxs("div", {
-                        className: "mt-1.5 flex items-center justify-between gap-2 rounded-xl px-2 py-1",
-                        style: { background: "#fff7e6", border: "1.5px solid #f0d9a8" },
-                        children: [
-                          r.jsxs("div", {
-                            className: "min-w-0 text-left leading-tight",
-                            children: [
-                              r.jsx("div", { className: "text-[11px] font-black", style: { color: "#7a4a17" }, children: ["미끼 추가 ", r.jsx("span", { style: { whiteSpace: "nowrap" }, children: `(보유 ${owned(tr.z)})` })] }),
-                              addMax <= 0 && r.jsx("div", { className: "text-[10px] font-bold", style: { color: "#b45309" }, children: room <= 0 ? "미끼 24개 꽉 참 · 수확하면 넣을 수 있어요" : "보유 미끼 없음 · 상점에서 사세요" }),
-                            ],
-                          }),
-                          addMax > 0 && r.jsxs("div", {
-                            className: "flex shrink-0 items-center gap-1.5 text-[12px] font-black",
-                            style: { color: "#5b3a12", whiteSpace: "nowrap" },
-                            children: [
-                              r.jsx("button", { type: "button", "aria-label": "추가 미끼 줄이기", onClick: () => setAddN(Math.max(1, addUse - 1)), style: { minHeight: 0, width: 24, height: 24, borderRadius: 999, border: "2px solid #c2873a", background: "#fff" }, children: "−" }),
-                              r.jsx("span", { style: { minWidth: 18, textAlign: "center" }, children: addUse }),
-                              r.jsx("button", { type: "button", "aria-label": "추가 미끼 늘리기", onClick: () => setAddN(Math.min(addMax, addUse + 1)), style: { minHeight: 0, width: 24, height: 24, borderRadius: 999, border: "2px solid #c2873a", background: "#fff" }, children: "+" }),
-                              /* 최대: 넣을 수 있는 만큼 한 번에 맞춤 */
-                              r.jsx("button", { type: "button", "aria-label": "추가 미끼 최대", onClick: () => setAddN(addMax), style: { minHeight: 0, height: 26, padding: "0 8px", borderRadius: 999, border: "2px solid #c2873a", background: "#fff", color: "#c2873a", fontSize: 11, fontWeight: 900 }, children: "최대" }),
-                              r.jsx("button", { type: "button", "aria-label": "미끼 추가", onClick: addBait, style: { minHeight: 0, height: 26, padding: "0 10px", borderRadius: 999, background: "#c2873a", color: "#fff", fontSize: 11, fontWeight: 900 }, children: "넣기" }),
-                            ],
-                          }),
-                        ],
-                      }),
-                    /* 미끼 수거: 안 쓴 미끼 돌려받기 */
-                    unused > 0 &&
-                      r.jsxs("div", {
-                        className: "mt-1.5 flex items-center justify-between gap-2 rounded-xl px-2 py-1",
-                        style: { background: "#fff7e6", border: "1.5px solid #f0d9a8" },
-                        children: [
-                          r.jsx("div", { className: "min-w-0 text-left text-[11px] font-black leading-tight", style: { color: "#7a4a17" }, children: `남은 미끼 ${unused}개` }),
-                          r.jsx("button", { type: "button", "aria-label": "미끼 수거", onClick: takeBait, style: { minHeight: 0, height: 26, padding: "0 10px", borderRadius: 999, border: "2px solid #c2873a", background: "#fff", color: "#7a4a17", fontSize: 11, fontWeight: 900 }, children: ready > 0 ? "미끼 수거" : "미끼 수거" }),
-                        ],
-                      }),
-                    /* 지금까지 잡힌 것 미리보기 */
-                    caught.length > 0 &&
-                      r.jsxs("div", {
-                        className: "mt-2 rounded-xl p-1.5",
-                        style: { background: "#fbf6ea", border: "1.5px dashed #e8dcc4" },
-                        children: [
-                          r.jsxs("div", {
-                            className: "flex items-center justify-between gap-2",
-                            children: [
-                              r.jsx("div", { className: "text-[11px] font-black", style: { color: "#7a4a17" }, children: `잡힌 것 ${caught.length} · 경험치 +${Rt(expSum)}${caught.some((i) => i.f && ["레어", "에픽"].includes(rs.find((x) => x.id === i.f)?.grade)) ? " · ✨ 레어 이상 있음" : ""}` }),
-                              !tr.z && r.jsx("button", { type: "button", "aria-label": "수확하기", onClick: () => collect(!1), style: { minHeight: 0, height: 30, padding: "0 14px", flexShrink: 0, borderRadius: 999, background: "#0ea5e9", color: "#fff", fontSize: 12, fontWeight: 900 }, children: `수확하기 (${ready})` }),
-                            ],
-                          }),
-                          /* 한 줄 가로 스크롤 (순서 = 어망으로 들어가는 순서), 누르면 물고기 카드 */
-                          r.jsx("div", {
-                            className: "mt-1",
-                            style: { overflowX: "auto", WebkitOverflowScrolling: "touch", maskImage: caught.length > 7 ? "linear-gradient(90deg,#000 85%,transparent)" : void 0, WebkitMaskImage: caught.length > 7 ? "linear-gradient(90deg,#000 85%,transparent)" : void 0 },
-                            children: r.jsx("div", {
-                              className: "flex gap-1",
-                              style: { width: "max-content", paddingRight: caught.length > 7 ? 24 : 0, margin: caught.length > 7 ? 0 : "0 auto" },
-                              children: caught.map((it, i) => {
-                                let f = it.f && rs.find((x) => x.id === it.f),
-                                  hi = f && ["레어", "에픽"].includes(f.grade);
-                                return r.jsx("button", {
-                                  type: "button",
-                                  "aria-label": f ? f.name : (Dn.find((j) => j.id === it.j)?.name ?? "잡동사니"),
-                                  onClick: () => setPeek(peek === i ? -1 : i),
-                                  style: { minHeight: 0, width: 38, height: 38, flexShrink: 0, padding: 0, borderRadius: 10, background: peek === i ? "#fff4dc" : "transparent", border: `1.5px solid ${peek === i ? "#c2873a" : "transparent"}`, display: "flex", alignItems: "center", justifyContent: "center" },
-                                  children: r.jsx("img", { src: f ? xr[f.id] : Yg[it.j], alt: "", style: { ...(f ? fishThumb(f.id) : {}), width: f ? 34 : 28, height: f ? 34 : 28, objectFit: "contain", filter: hi ? "drop-shadow(0 0 4px #f5c242)" : void 0 } }),
-                                }, i);
-                              }),
-                            }),
-                          }),
-                          peek >= 0 && caught[peek] &&
-                            (() => {
-                              let it = caught[peek],
-                                f = it.f && rs.find((x) => x.id === it.f),
-                                jk = !f && Dn.find((j) => j.id === it.j),
-                                gc = { 일반: "#64748b", 고급: "#16a34a", 레어: "#2563eb", 에픽: "#9333ea" }[f?.grade] ?? "#64748b",
-                                isNew = f && !t.dex.includes(f.id);
-                              return r.jsxs("div", {
-                                className: "mt-1.5 flex items-center gap-2 rounded-xl bg-white p-2",
-                                style: { border: `2px solid ${gc}` },
-                                onClick: () => setPeek(-1),
-                                children: [
-                                  r.jsx("img", { src: f ? xr[f.id] : Yg[it.j], alt: "", style: { ...(f ? fishThumb(f.id) : {}), width: 56, height: 56, objectFit: "contain", flexShrink: 0 } }),
-                                  r.jsxs("div", {
-                                    className: "min-w-0 flex-1 text-left",
-                                    children: [
-                                      r.jsxs("div", {
-                                        className: "flex items-center gap-1 text-[13px] font-black",
-                                        style: { color: "#3b2410" },
-                                        children: [
-                                          r.jsx("span", { className: "truncate", children: f ? f.name : jk?.name }),
-                                          isNew && r.jsx("span", { className: "rounded-full px-1.5 text-[9px] font-black text-white", style: { background: "#ef4444" }, children: "NEW" }),
-                                        ],
-                                      }),
-                                      r.jsx("div", { className: "text-[11px] font-bold", style: { color: gc }, children: f ? `${f.grade} · ${it.cm}cm` : "잡동사니" }),
-                                      r.jsx("div", { className: "text-[11px] font-bold text-slate-500", children: f ? `판매가 ${Rt(Math.round(it.p * sellFn({ fishId: f.id })))}코인 · ${peek + 1}번째` : `코인 +${Rt(it.c)}` }),
-                                    ],
-                                  }),
-                                ],
-                              });
-                            })(),
-                        ],
-                      }),
-                    /* 마을 미끼 통발: 어망으로 옮기기(남은 칸만큼, 넘치면 통발에 남김) / 바로 팔기 */
-                    tr.z && ready > 0
-                      ? r.jsxs(r.Fragment, {
-                          children: [
-                            r.jsxs("div", {
-                              className: "mt-2.5 grid grid-cols-2 gap-2",
-                              children: [
-                                r.jsx(Qt, { ariaLabel: "어망으로 옮기기", disabled: t.bag.length >= cap, className: "w-full py-2.5 text-[13px]", onClick: () => collect(!1), children: `어망으로 옮기기` }),
-                                r.jsx(Qt, { ariaLabel: "바로 팔기", className: "w-full py-2.5 text-[13px]", onClick: () => collect(!0), children: `바로 팔기 +${Rt(sellSum)}` }),
-                              ],
-                            }),
-                            r.jsx("div", { className: "mt-1 text-center text-[11px] font-bold", style: { color: t.bag.length >= cap ? "#dc2626" : "#64748b" }, children: t.bag.length >= cap ? "어망이 가득 찼어요! 바로 팔기를 눌러 주세요" : `어망 남은 칸 ${cap - t.bag.length} · 바로 팔아도 도감·경험치는 들어와요` }),
-                          ],
-                        })
-                      : tr.z > 0 && r.jsx(Qt, { ariaLabel: "수확하기", disabled: ready <= 0, className: "mt-2 w-full py-1.5 text-[13px]", onClick: () => collect(!1), children: ready > 0 ? `수확하기 (${ready})` : "아직 비어 있어요" }),
+                    r.jsx("div", { className: "text-[22px]", children: "🔒" }),
+                    r.jsx("div", { className: "text-[14px] font-black", style: { color: "#5b3a12" }, children: `Lv.${TRAP_LV}부터 통발을 쓸 수 있어요` }),
+                    note(`지금 Lv.${t.lv ?? 1} · 낚시로 레벨을 올려 보세요`),
                   ],
                 })
-              : (t.lv ?? 1) < TRAP_LV
-                ? r.jsxs("div", {
-                    style: { ...card, textAlign: "center" },
-                    children: [
-                      r.jsx("div", { className: "text-[22px]", children: "🔒" }),
-                      r.jsx("div", { className: "text-[14px] font-black", style: { color: "#5b3a12" }, children: `Lv.${TRAP_LV}부터 통발을 쓸 수 있어요` }),
-                      r.jsx("div", { className: "mt-0.5 text-[11px] font-bold text-slate-500", children: `지금 Lv.${t.lv ?? 1} · 낚시로 레벨을 올려 보세요` }),
-                    ],
-                  })
-              : null,
-          /* 기본 통발 상태: 바로 아래에서 미끼를 골라 설치 */
-          !got && tr && !tr.z && picker,
+              : r.jsxs(r.Fragment, {
+                  children: [
+                    grid(),
+                    pk
+                      ? peekCard()
+                      : (baited || ready > 0) &&
+                        r.jsxs("div", {
+                          className: "flex justify-center",
+                          style: { gap: 14, marginTop: 9, fontSize: 13.5, fontWeight: 800, lineHeight: 1.4, color: "#5b3a12" },
+                          children: [key("#d9f0fb", "#8fcbe8", `${baited ? "잡은 물고기" : "잡동사니"} ${ready}`), unused > 0 && key("#fff3d6", "#ecd29a", `남은 미끼 ${unused}`)],
+                        }),
+                    baited
+                      ? r.jsxs(r.Fragment, {
+                          children: [
+                            ready > 0 && r.jsxs("div", { className: "flex", style: { gap: 8, marginTop: 13 }, children: [bigBtn("어망에 담기", "어망에 담기", () => (setPeek(-1), collect(!1)), BLUE, bagFull), bigBtn("바로 팔기", `바로 팔기 +${Rt(sellSum)}`, () => (setPeek(-1), collect(!0)), LINE)] }),
+                            ready > 0 && bagFull && note("어망이 가득 찼어요! 바로 팔기를 눌러 주세요", "#dc2626"),
+                            /* 빈자리가 있고 가진 미끼가 있을 때만 더 넣기 */
+                            !pk && addMax > 0 && r.jsxs("div", { children: [stepper(addUse, addMax, setAddN), r.jsx("div", { className: "flex", style: { marginTop: 10 }, children: bigBtn("미끼 추가", "미끼 더 넣기", addBait, BROWN) })] }),
+                            !pk && unused > 0 && r.jsx("button", { type: "button", "aria-label": "미끼 수거", onClick: takeBait, style: { minHeight: 0, marginTop: 7, padding: "4px 10px", background: "transparent", fontSize: 13, fontWeight: 800, color: "#a8691f", textDecoration: "underline", textUnderlineOffset: 3 }, children: `남은 미끼 ${unused}개 빼기` }),
+                          ],
+                        })
+                      : pick > 0 &&
+                        r.jsxs(r.Fragment, {
+                          children: [
+                            !pk && stepper(useCnt, maxCnt, setCnt),
+                            r.jsxs("div", { className: "flex", style: { gap: 8, marginTop: 13 }, children: [ready > 0 && bigBtn("수확하기", `수확하기 ${ready}`, () => (setPeek(-1), collect(!1)), BLUE), bigBtn("미끼 설치", "미끼 넣기", () => (setPeek(-1), install()), BROWN, useCnt <= 0)] }),
+                            owned(pick) > 0 ? note(`가진 미끼 ${Rt(owned(pick))}개`) : note("가진 미끼가 없어요. 상점에서 살 수 있어요", "#b45309"),
+                          ],
+                        }),
+                  ],
+                }),
         ],
       }),
     });
