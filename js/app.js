@@ -35939,7 +35939,7 @@ Error generating stack: ` +
       if (s.lv === 4) return { label: `교환조각 +2 · ${BAIT[2].name} +25`, give: (v) => ((v.pieces = (v.pieces ?? 0) + 2), (v.baits = { ...v.baits, 1: baitOf(v, 1) + 25 })) };
       if (s.lv % 5 === 4 || s.lv === MAX_LV) return { label: `교환조각 +${s.lv >= 30 ? 3 : 2}`, give: (v) => (v.pieces = (v.pieces ?? 0) + (s.lv >= 30 ? 3 : 2)) };
       if (s.lv < 10) return { label: `${BAIT[topZone(s.lv)]?.name ?? "미끼"} +25`, give: (v) => (v.baits = { ...v.baits, 1: baitOf(v, 1) + 25 }) }; /* 미끼값이 내려 10 → 25 (2026-12-23) */
-      let n = s.lv >= 30 ? 3 : 2;
+      let n = s.lv >= 30 && s.lv < 45 ? 3 : 2; /* 지옥마을부터 레벨업이 빨라진 만큼 3 → 2 (2026-12-30) */
       return { label: `특수 미끼 +${n}`, give: (v) => (v.specialBait = (v.specialBait ?? 0) + n) };
     },
     storyClaimList = (v) => { let out = []; for (let L = 1; L <= Math.min(MAX_LV, v?.lv ?? 1); L++) { let c = storyCur(v, L); if (c && storyOk(v, c)) out.push(c); } return out; },
