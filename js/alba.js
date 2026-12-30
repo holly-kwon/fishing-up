@@ -295,7 +295,7 @@ header #x{position:relative;flex:none;padding:6px 11px;border-radius:999px;backg
 #play{position:absolute;left:0;top:0;right:0;bottom:0;z-index:2}
 #tray{position:absolute;border-radius:16px;background:#8a4b22;border:4px solid #c67a3c;box-shadow:0 4px 0 #6b3512,0 8px 18px #0005}
 #tray i{position:absolute;top:4px;bottom:4px;border-radius:9px;background:#0002}
-.c{position:absolute;left:0;top:0;transform-origin:0 0;transition:transform .22s cubic-bezier(.3,.8,.4,1),filter .18s,opacity .18s;border-radius:18%/16%;background:#fffaf0;border:1.5px solid #7a5230;box-shadow:inset 0 -4px 0 #ecc98f,0 2px 3px #0004}
+.c{position:absolute;left:0;top:0;transform-origin:0 0;transition:transform .22s cubic-bezier(.3,.8,.4,1),translate .11s ease-out,opacity .18s;border-radius:18%/16%;background:#fffaf0;border:1.5px solid #7a5230;box-shadow:inset 0 -4px 0 #ecc98f,0 2px 3px #0004}
 .c i{position:absolute;left:50%;top:calc(50% - 2px);transform:translate(-50%,-50%);width:88%;height:0;padding-top:88%;background-size:1400% 100%;pointer-events:none}
 .prog{margin:0 0 9px;font-size:13px;color:#64748b}.prog div{display:flex;justify-content:space-between;margin-bottom:5px}.prog b{font-weight:400;color:#1d4a7a}.prog i{display:flex}.prog u{flex:1;height:7px;margin:0 1.5px;border-radius:4px;background:#e4d9c0}.prog u:first-child{margin-left:0}.prog u:last-child{margin-right:0}.prog u.on{background:#0ea5e9}.prog u.now{background:#ffcb45}
 .st{display:grid;grid-template-columns:repeat(6,30px);grid-gap:6px;justify-content:center}.st s{width:30px;height:30px;box-sizing:border-box;border-radius:50%;background:#e4d9c0}.st s.on{background:#fff;border:1.5px solid #e4d9c0}.st s.gold{border:3px solid #f0a81c}.st s.gold i{margin:-1.5px;width:calc(100% + 3px);height:calc(100% + 3px)}.st s i{display:block;width:100%;height:100%;background-size:1400% 100%}.st s.new{animation:stamp .5s .35s cubic-bezier(.3,1.4,.5,1) both}
@@ -311,9 +311,13 @@ header #x{position:relative;flex:none;padding:6px 11px;border-radius:999px;backg
 #box{position:relative}#box .ex{position:absolute;right:8px;top:8px;width:36px;height:36px;display:flex;align-items:center;justify-content:center;color:#8b7455}#box .ex svg{width:15px;height:15px}
 #box .een{position:absolute;left:12px;top:14px;height:24px;padding:1px 9px 0 6px;border-radius:12px;background:#dcebfa;color:#1d4a7a;font-size:13px;line-height:1;display:flex;align-items:center;gap:3px}#box .een .bolt{height:15px;width:auto}
 .pic{display:block;background-size:1400% 100%}
-.c.pop{animation:pop .24s}
-@keyframes pop{50%{filter:brightness(1.15);margin-top:-9px}}
-.c.off{filter:brightness(.5) saturate(.75);cursor:default}
+/* 맞춘 카드: 살짝 떠오른 채로 사라짐 (중간에 잘려 툭 떨어지지 않게) */
+.c.pop,.c.gone{translate:0 -9px}
+/* 덮인 카드: 카드마다 filter 를 걸면 휴대폰에서 무거워 반투명 검정으로 덮음 */
+.c.off{cursor:default}
+.c::after{content:"";position:absolute;inset:-1.5px;border-radius:inherit;background:rgba(0,0,0,.5);opacity:0;transition:opacity .18s;pointer-events:none}
+.c.off::after{opacity:1}
+.c.off:has(u.ice)::after,.c.off:has(u.rope)::after{inset:-3.5%}
 .c.back i{opacity:0}
 .c.gone{opacity:0;pointer-events:none}
 .c.no{animation:no .25s}
