@@ -35926,10 +35926,12 @@ Error generating stack: ` +
     storyLast = (s) => s.i === storyOfLv(s.lv).length,
     /* 스토리 코인 (2026-12-23): Lv.10 부터 높은 마을은 보스 없이 낚시만 하면 미끼값이 판매가보다 커서 적자(토이마을 한 번 던질 때 약 -400).
        레벨 하나의 스토리를 다 하면 그 레벨에 열린 가장 높은 마을 미끼 2묶음(40개) 값, 경험치와 같은 비율로 나눠 줌 (Lv.30 토이마을 레벨당 30,000) */
+    STORY_COIN_K = { 8: 0.98, 9: 0.9, 10: 0.78, 11: 0.74, 12: 0.68 },
     storyCoin = (s) => {
       if (s.lv < 10) return 0;
       /* 비싼 미끼값을 메워 주던 코인이라, 미끼값을 1,000으로 내리면서 예전의 4분의 1로 줄임 (2026-12-23) */
-      return storyPart(s, (OLD_BAIT_COIN[topZone(s.lv)] ?? 0) * 0.5, 100);
+      /* 요리마을부터 레벨업이 빨라진 만큼(2026-12-30, FISH_EXP_LV) 줄여서 하루에 받는 스토리 코인이 전보다 늘지 않게 */
+      return storyPart(s, Math.floor(((OLD_BAIT_COIN[topZone(s.lv)] ?? 0) * 0.5 * (STORY_COIN_K[topZone(s.lv)] ?? 1)) / 100) * 100, 100);
     },
     storyItem = (s) => {
       if (!storyLast(s)) return null;
