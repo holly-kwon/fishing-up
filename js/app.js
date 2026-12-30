@@ -16701,6 +16701,11 @@ Error generating stack: ` +
      값은 한 번 던질 때 평균 수입(판매 보너스 없이 초보 310 · 재용 500 · 하영 850 · 예리 1,230)과 거의 같게 잡아
      평소 순수익은 0에 가깝고, 핫타임·강화·펫·칭호 보너스로 돈을 벌게 함.
      0 = 새싹 미끼(스타터팩): 2026-12-23 없앰(초보 미끼로 합침). STARTER_MAX_LV 0 = 아무도 못 쓰고 상점에도 안 나옴 */
+  /* 레벨업 창 숫자 그림: 글자별 [왼쪽 위치, 폭] */
+  var LV_NUM_IMG = "assets/design/lv_num.webp",
+    LV_NUM_W = 3412,
+    LV_NUM_K = 0.142,
+    LV_NUM = {"Lv.": [0, 561], "0": [569, 289], "1": [866, 234], "2": [1108, 269], "3": [1385, 277], "4": [1670, 289], "5": [1967, 277], "6": [2252, 285], "7": [2545, 273], "8": [2826, 285], "9": [3119, 285]};
   var STARTER_MAX_LV = 0,
     BAIT = {
       0: { name: "새싹 미끼", price: 500, c: { ol: "#6b5a46", fill: "#ffffff", hi: "#ffffff", seg: "#c9bba8" } },
@@ -24793,7 +24798,7 @@ Error generating stack: ` +
     /* 낀 착수 효과 그림을 미리 받아 둠 (첫 던지기부터 바로 보이게) */
     let splashSrc = on(e?.fxEquip?.[e.char]?.trail)?.splash;
     H.useEffect(() => {
-      splashSrc && (new Image().src = splashSrc);
+      (new Image().src = LV_NUM_IMG), splashSrc && (new Image().src = splashSrc);
     }, [splashSrc]);
     /* 당기는 동안 레어부터 손에 툭툭 (진동 되는 기기만) */
     H.useEffect(() => {
@@ -28850,72 +28855,74 @@ Error generating stack: ` +
                   onClick: () => setLvPop(null),
                   className: "absolute inset-0 flex items-center justify-center",
                   style: { zIndex: 20, background: "rgba(8,12,35,.45)" },
-                  children: r.jsxs("div", {
-                    className: "relative animate-[pop_.35s_ease-out] text-center",
-                    style: {
-                      width: 250,
-                      padding: "34px 18px 18px",
-                      borderRadius: 24,
-                      background: "linear-gradient(180deg,#3b5078 0%,#2a3c5e 60%,#22324f 100%)",
-                      border: "2.5px solid #e8c88a",
-                      boxShadow:
-                        "inset 0 1px 0 rgba(255,255,255,.22), 0 0 0 1px rgba(120,80,20,.35), 0 0 40px rgba(255,210,100,.45), 0 10px 24px rgba(0,0,0,.45)",
-                    },
-                    children: [
-                      r.jsx("div", {
-                        className: "font-display leading-none whitespace-nowrap",
-                        style: {
-                          position: "absolute",
-                          top: -20,
-                          left: "50%",
-                          transform: "translateX(-50%)",
-                          height: 40,
-                          display: "flex",
-                          alignItems: "center",
-                          padding: "3px 24px 0",
-                          borderRadius: 999,
-                          background: "linear-gradient(180deg,#f7a07a 0%,#ef7d55 48%,#e2633c 100%)",
-                          border: "2px solid #f4d9a8",
-                          boxShadow: "inset 0 2px 0 rgba(255,255,255,.35), 0 3px 6px rgba(60,20,10,.35)",
-                          fontSize: 20,
-                          ...RIB_TXT,
-                        },
-                        children: "레벨 업!",
-                      }),
-                      r.jsxs("div", {
-                        className: "font-display leading-none",
-                        style: {
-                          fontSize: 52,
-                          color: "#ffd76a",
-                          textShadow: "0 3px 0 #8a5a10, 0 0 18px rgba(255,210,100,.6)",
-                        },
-                        children: ["Lv.", lvPop.lv],
-                      }),
-                      (() => {
-                        let z = os.find((v) => !v.soon && v.minLv > lvPop.from && v.minLv <= lvPop.lv),
-                          /* 방금 깬 마을의 알바. 마지막 마을은 다음 마을이 없어 레벨 +5 로 봄 (albaVil 과 같음) */
-                          ab = z ? os.find((v) => v.id === z.id - 1) : lvPop.from < 60 && lvPop.lv >= 60 ? os.find((v) => v.id === 12) : null;
-                        return r.jsx("div", {
-                          className: "mt-3 font-sans text-[13px] font-bold",
-                          style: { color: "#f3e6cc" },
+                  children: (() => {
+                    /* 레벨업 창 (2026-12-30 새 모양): 새 마을에 갈 수 있게 된 레벨이면 초대 편지로, 평소에는 스토리로 */
+                    let z = os.find((v) => !v.soon && v.minLv > lvPop.from && v.minLv <= lvPop.lv),
+                      shut = !!z && z.id > openTopZone(e),
+                      lz = shut ? os.find((v) => v.id === (feeZone(e) || z.id)) : null,
+                      /* 방금 깬 마을의 알바. 마지막 마을은 다음 마을이 없어 레벨 +5 로 봄 (albaVil 과 같음) */
+                      ab = z ? os.find((v) => v.id === (lz ?? z).id - 1) : lvPop.from < 60 && lvPop.lv >= 60 ? os.find((v) => v.id === 12) : null,
+                      abn = ab && ab.name.replace("마을", "알바"),
+                      main = lz ? `💌 ${lz.name}에서 편지가 왔어요` : z ? `🗺️ ${z.name}이 열렸어요` : "📖 새로운 스토리가 열렸어요",
+                      sub = [
+                        lz && "마을을 열면 새 스토리가 시작돼요",
+                        z && !lz && "새로운 스토리가 열렸어요",
+                        ab && (lz ? `${abn}도 할 수 있게 돼요` : `${abn}가 새로 열렸어요`),
+                      ].filter(Boolean),
+                      star = (sz, pos) =>
+                        r.jsx("svg", { width: sz, height: sz, viewBox: "0 0 20 20", "aria-hidden": !0, style: { position: "absolute", ...pos }, children: r.jsx("path", { d: "M10 0C10.900 6.600 13.400 9.100 20 10C13.400 10.900 10.900 13.400 10 20C9.100 13.400 6.600 10.900 0 10C6.600 9.100 9.100 6.600 10 0Z", fill: "#f5d27a" }) });
+                    return r.jsxs("div", {
+                      className: "relative animate-[pop_.35s_ease-out] text-center",
+                      style: {
+                        width: 262,
+                        padding: "32px 14px 38px",
+                        borderRadius: 26,
+                        background: "linear-gradient(180deg,#324972 0%,#1e2d4a 100%)",
+                        border: "2.5px solid #f4c86f",
+                        boxShadow: "0 8px 20px rgba(0,0,0,.4)",
+                      },
+                      children: [
+                        r.jsx("div", {
+                          className: "font-display leading-none whitespace-nowrap",
+                          style: { position: "absolute", top: -23, left: "50%", transform: "translateX(-50%)", height: 43, display: "flex", alignItems: "center", padding: "2px 26px 0", borderRadius: 999, background: "linear-gradient(180deg,#f98f67 0%,#f1764d 55%,#e8623c 100%)", border: "2.5px solid #f6d68f", fontSize: 21, ...RIB_TXT },
+                          children: "레벨 업!",
+                        }, "tt"),
+                        /* 레벨 숫자 그림 (쿠키런 Black, 2026-12-30): 한 장에서 글자마다 잘라 씀. 여백 20, 높이 374 기준 */
+                        r.jsxs("div", {
+                          role: "img",
+                          "aria-label": `Lv.${lvPop.lv}`,
+                          style: { position: "relative", top: 4, display: "inline-flex", filter: "drop-shadow(0 0 9px rgba(255,214,120,.38))" },
                           children: [
-                            z && r.jsx("div", { children: z.id > openTopZone(e) ? `💌 ${z.name}에서 편지가 왔어요` : `🗺️ 새로운 마을이 열렸어요 · ${z.name}` }, "zn"),
-                            ab && !(z && z.id > openTopZone(e)) && r.jsx("div", { className: "mt-1", children: `🐟 새로운 알바가 열렸어요 · ${ab.name.replace("마을", "알바")}` }, "ab"),
-                            !(z && z.id > openTopZone(e)) && r.jsx("div", { className: z ? "mt-1" : "", children: "📖 새로운 스토리가 열렸어요" }, "st"),
-                            !(z && z.id > openTopZone(e)) && r.jsx("span", {
-                              role: "button",
-                              onClick: (ev) => (ev.stopPropagation(), setLvPop(null), s("story")),
-                              style: { display: "inline-block", marginTop: 10, padding: "6px 16px", borderRadius: 999, background: "linear-gradient(180deg,#6cc4ff 0%,#2f8fd0 55%,#1f74b8 100%)", boxShadow: "0 3px 0 #155a93", color: "#fff", fontWeight: 900, fontSize: 13 },
-                              children: "스토리 보기",
-                            }, "sb2"),
-                            /* Lv.5가 되는 순간 남은 새싹 미끼 안내 */
-                            lvPop.from <= STARTER_MAX_LV && lvPop.lv > STARTER_MAX_LV && (e.starterBait ?? 0) > 0 &&
-                              r.jsx("div", { className: "mt-1.5", style: { color: "#ffb4a2", fontSize: 12 }, children: `남은 새싹 미끼 ${e.starterBait}개는 Lv.5부터 쓸 수 없어요` }, "sb"),
+                            ["Lv.", ...String(lvPop.lv)].map((c, i) => {
+                              let [x, w] = LV_NUM[c];
+                              return r.jsx("div", { style: { width: w * LV_NUM_K, height: 374 * LV_NUM_K, marginLeft: i ? (i === 1 ? -25 : -23) * LV_NUM_K : 0, background: `url("${LV_NUM_IMG}") ${-x * LV_NUM_K}px 0 / ${LV_NUM_W * LV_NUM_K}px ${374 * LV_NUM_K}px no-repeat` } }, i);
+                            }),
+                            star(15, { right: -16, top: -3 }),
+                            star(7, { right: -23, top: 15 }),
+                            star(6, { left: -17, top: 23 }),
+                            star(11, { left: -14, top: 32 }),
                           ],
-                        });
-                      })(),
-                    ],
-                  }),
+                        }, "lv"),
+                        r.jsx("div", { className: "font-sans whitespace-nowrap", style: { marginTop: 7, fontSize: 15.5, lineHeight: 1.3, fontWeight: 800, color: "#f7ead0" }, children: main }, "mn"),
+                        sub.length > 0 &&
+                          r.jsx("div", {
+                            className: "font-sans",
+                            style: { display: "inline-block", marginTop: 8, textAlign: "left", fontSize: 13, lineHeight: 1.55, fontWeight: 700, color: "#f1e4cb" },
+                            children: sub.map((v) => r.jsx("div", { children: `• ${v}` }, v)),
+                          }, "sub"),
+                        /* Lv.5가 되는 순간 남은 새싹 미끼 안내 */
+                        lvPop.from <= STARTER_MAX_LV && lvPop.lv > STARTER_MAX_LV && (e.starterBait ?? 0) > 0 &&
+                          r.jsx("div", { className: "mt-1.5 font-sans font-bold", style: { color: "#ffb4a2", fontSize: 12 }, children: `남은 새싹 미끼 ${e.starterBait}개는 Lv.5부터 쓸 수 없어요` }, "sb"),
+                        r.jsx("span", {
+                          role: "button",
+                          onClick: (ev) => (ev.stopPropagation(), setLvPop(null), lz && feeZone(e) === lz.id ? setLetter(lz.id) : s("story")),
+                          className: "font-sans whitespace-nowrap",
+                          style: { position: "absolute", left: "50%", bottom: -22, transform: "translateX(-50%)", height: 43, display: "flex", alignItems: "center", padding: "0 26px 2px", borderRadius: 999, background: "linear-gradient(180deg,#f7d470 0%,#f0b944 45%,#e2952b 100%)", border: "2.5px solid #7d4615", boxShadow: "inset 0 -3px 0 #c9771f, inset 0 2px 0 rgba(255,240,180,.75)", color: "#6a3910", fontWeight: 900, fontSize: 16 },
+                          children: [r.jsx("i", { "aria-hidden": !0, style: { position: "absolute", left: 10, top: 7, width: 10, height: 4, borderRadius: 999, background: "#fdeebb", transform: "rotate(-32deg)" } }, "g"), lz ? "편지 보기" : "스토리 보기"],
+                        }, "bt"),
+                      ],
+                    });
+                  })(),
                 },
                 lvPop.nonce,
               ),
@@ -28925,7 +28932,7 @@ Error generating stack: ` +
                 className:
                   "absolute inset-x-0 top-[45%] z-[12] flex justify-center px-6",
                 /* 알림은 미션·상점 같은 창 위에도 보이게 (창 z 20 아래에 숨던 문제, 2026-12-21). 클릭은 통과. 보물상자·칭호·프레임 창이 떠 있으면 덮지 않게 위로 */
-                style: { zIndex: 10000, pointerEvents: "none", top: chestGame ? "24%" : popNow === "title" ? "18%" : void 0, /* 게이지가 떠 있으면(멈추기·보스전) 안 가리게 아래 버튼 바로 위로 (2026-12-27) */ ...((n === "reel" || n === "boss") && !chestGame && popNow !== "title" ? { top: "auto", bottom: 84 } : {}) },
+                style: { zIndex: 10000, pointerEvents: "none", top: chestGame ? "24%" : popNow === "title" || popNow === "lv" /* 레벨 숫자를 안 가리게 */ ? "18%" : void 0, /* 게이지가 떠 있으면(멈추기·보스전) 안 가리게 아래 버튼 바로 위로 (2026-12-27) */ ...((n === "reel" || n === "boss") && !chestGame && popNow !== "title" && popNow !== "lv" ? { top: "auto", bottom: 84 } : {}) },
                 children: r.jsx("div", {
                   className:
                     "rounded-2xl px-4 py-2 text-center font-sans text-[14px] font-bold text-white",
