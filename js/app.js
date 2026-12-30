@@ -15869,7 +15869,7 @@ Error generating stack: ` +
       maxCm: l,
       price: s,
       /* 우주·유령·토이·요리·보석마을(5~9) 물고기 경험치 1.8배: Lv.20 이후 레벨업이 벽처럼 느껴져서 */
-      exp: e >= 5 && e <= 12 ? Math.round(o * 1.8) : o,
+      exp: o, /* 2026-12-31 우주부터 1.8배 제거: 레벨업 필요 경험치도 같은 배율로 줄여 던지는 횟수는 그대로 */
       w: c * (RARE_FISH[t] ?? 1),
       rareSp: t in RARE_FISH,
       hint: u,
@@ -16459,8 +16459,8 @@ Error generating stack: ` +
        Lv.15부터는 칭호 경험치 +5%(Lv.10부터 상한)를 넣어 계산. 펫·강화는 넣지 않음(산 사람만 빨라지는 보너스).
        2026-12-22 칭호 개편 뒤: 경험치 칭호(숙련 3% · 잡동사니·가족 4% · 미식가·어신 5%)를 장착했을 때 기준. 다른 종류 칭호를 끼면 최대 약 5% 느려짐
        LV_EXP[lv-1] = lv → lv+1 에 필요한 경험치. supabase/ranking.sql 의 이상 수치 걸러내기 표도 같은 값 */
-    LV_EXP = [180, 360, 730, 1090, 2660, 2930, 3190, 3460, 3720, 6290, 6710, 7550, 8390, 8810, 12000, 13200, 14400, 15600, 16800, 37910, 42280, 46650, 51030, 55400, 62940, 69930, 76920, 83920, 90910, 101080, 113710, 126350, 138980, 151620, 145610, 163190, 180760, 198330, 215910],
-    gr = (t) => (t >= 1 && t <= LV_EXP.length ? LV_EXP[t - 1] : Math.floor(283030 * Math.pow(1.05, Math.max(0, t - 40)))),
+    LV_EXP = [180, 360, 730, 1090, 2660, 2930, 3190, 3460, 3720, 6290, 6710, 7550, 8390, 8810, 12000, 13200, 14400, 15600, 16800, 21061, 23489, 25917, 28350, 30778, 34967, 38850, 42733, 46622, 50506, 56156, 63172, 70194, 77211, 84233, 80894, 90661, 100422, 110183, 119950], /* 2026-12-31 Lv.20부터 1.8로 나눔 (물고기 경험치 1.8배 제거와 같은 배율) */
+    gr = (t) => (t >= 1 && t <= LV_EXP.length ? LV_EXP[t - 1] : Math.floor(157239 * Math.pow(1.05, Math.max(0, t - 40))) /* 283030/1.8 */),
     Kf = (t) =>
       t >= 15
         ? "신화의 어신"
@@ -22835,7 +22835,7 @@ Error generating stack: ` +
         bait: 0.1,
         pieces: 0.05,
         dexBait: 0.05,
-        exp: 350,
+        exp: 194, /* 2026-12-31 350/1.8 */
         chestRate: 0.2,
         angry: "assets/boss1_angry.webp",
         hit: "assets/boss1_hit.webp",
@@ -22859,7 +22859,7 @@ Error generating stack: ` +
         bait: 0.2,
         pieces: 0.1,
         dexBait: 0.1,
-        exp: 700,
+        exp: 389, /* 700/1.8 */
         chestRate: 0.35,
         angry: "assets/boss2_angry.webp",
         hit: "assets/boss2_hit.webp",
@@ -22883,7 +22883,7 @@ Error generating stack: ` +
         bait: 0.3,
         pieces: 0.15,
         dexBait: 0.15,
-        exp: 1200,
+        exp: 667, /* 1200/1.8 */
         chestRate: 0.5,
         frameRate: 0.01,
         angry: "assets/boss3_angry.webp",
@@ -23596,6 +23596,11 @@ Error generating stack: ` +
             v.zoneMig91 = 1;
             if (v.baits && v.baits[9] != null) ((v.baits[91] = (v.baits[91] ?? 0) + (v.baits[9] ?? 0)), delete v.baits[9]);
             if (v.zone === 9) v.zone = 91;
+          }
+          /* 경험치 숫자 축소 (2026-12-31, 한 번만): Lv.20 이상 기존 저장은 진행 경험치를 1.8로 나눠 진행도 유지 */
+          if (!M.expMig1231) {
+            v.expMig1231 = 1;
+            if ((v.lv ?? 1) >= 20) v.exp = Math.round((v.exp ?? 0) / 1.8);
           }
           /* 낚시미끼 통일 (2026-12-23): 마을 미끼 2~10을 모두 1번에 더함. 비싸게 산 만큼 예전 가격 비율로 곱해 줌(냇가 2.5배 ~ 지옥 20배). 옛 버전이나 우편으로 다시 생겨도 불러올 때마다 합침 */
           if (v.baits) {
