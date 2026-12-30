@@ -35784,7 +35784,7 @@ Error generating stack: ` +
   }
   /* 튜토리얼 순서대로 기능 열기 (2026-12-23): 값 = 그 기능이 열리는 스토리. 잠겨 있으면 안내 글, 열렸으면 null.
      story.tut 이 있고 story.free 가 없는 저장(새로 시작한 사람)만 잠김. 낚시터·채팅·우편함·설정은 안 잠금. 이벤트 마을은 Lv.5부터(evOpen) */
-  const FEAT_AT = { dex: "2-n1", pet: "2-n4", aquarium: "2-n4", shop: "2-n2", gear: "3-1", boss: "3-n3", coordi: "4-n1", quest: "4-n5", rank: "4-n6" };
+  const FEAT_AT = { dex: "2-n1", pet: "2-n4", aquarium: "2-n4", shop: "2-n2", gear: "3-1", boss: "3-n3", coordi: "4-n1", fx: "4-n1", piece: "4-n1" /* 효과·교환도 코디와 같이 */, quest: "4-n5", rank: "4-n6" };
   function featLock(v, k) {
     /* 알바는 스토리가 아니라 초보마을을 깨면 열림. 그 전에 이미 한 단계라도 깬 사람은 그대로 */
     if (k === "alba") return !v || (v.alba?.n ?? 1) > 1 || albaVil(v) >= 1 ? null : "초보마을을 깨면 열려요 (Lv.5)";
