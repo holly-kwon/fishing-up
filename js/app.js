@@ -25550,6 +25550,7 @@ Error generating stack: ` +
             style: fishFit(v.id, 220, 112, yt),
           }),
           grade: v.grade,
+          rare: v.rareSp,
           title: `${isBig ? "월척! " : ""}${v.name}`,
           say: FISH_SAY[v.id],
           size: yt,
@@ -27645,6 +27646,7 @@ Error generating stack: ` +
                       },
                       children: [
                         /* 물고기 한마디: 그림을 위로 올리고 그 아래에 말풍선 */
+                        R.rare && RareStar(22, { top: 7, right: 7 }),
                         R.say ? r.jsx("div", { className: "flex items-center justify-center", style: { position: "absolute", left: 0, right: 0, top: 3, height: 112 }, children: R.icon }) : R.icon,
                         R.say &&
                           r.jsxs("div", {
@@ -29523,18 +29525,7 @@ Error generating stack: ` +
                                       }),
                                   /* 희귀종: 등급은 같아도 잘 안 나오는 물고기. 못 잡았어도 표시해서 버그로 오해하지 않게 */
                                   s.rareSp &&
-                                    r.jsx("span", {
-                                      style: {
-                                        position: "absolute",
-                                        top: 3,
-                                        right: 4,
-                                        fontSize: 9,
-                                        fontWeight: 900,
-                                        color: "#ec4899",
-                                        lineHeight: 1,
-                                      },
-                                      children: "희귀종",
-                                    }),
+                                    RareStar(8, { top: 3.5, right: 5 }) /* 글씨 대신 별 (2026-12-30) */,
                                   r.jsx("img", {
                                     src: xr[s.id],
                                     alt: o ? s.name : "미발견 물고기",
@@ -32820,6 +32811,16 @@ Error generating stack: ` +
     /* 새 마을이 열리면 다음 수확부터 그 마을 물고기 (이미 잡힌 것은 그대로) */
     if (tr.z) tr.z = openTopZone(v);
     return v;
+  }
+  /* 희귀종 별 (2026-12-30): 도감 칸·잡은 결과 카드에 같이 씀. 분홍 = 등급 색 6가지와 안 겹치는 색 */
+  function RareStar(size, pos) {
+    return r.jsx("svg", {
+      role: "img",
+      "aria-label": "희귀종",
+      viewBox: "0 0 24 24",
+      style: { position: "absolute", zIndex: 1, width: size, height: size, ...pos },
+      children: r.jsx("path", { d: "M12 2.6l2.85 5.95 6.55.85-4.8 4.5 1.2 6.5L12 17.25 6.2 20.4l1.2-6.5-4.8-4.5 6.55-.85z", fill: "#ff5fa2", stroke: "#ff5fa2", strokeWidth: 2.4, strokeLinejoin: "round" }),
+    }, "rare");
   }
   function TrapPop({ s: t, update, say, close, cap, addExp, expOf, sellFn }) {
     let [, tick] = H.useState(0),
