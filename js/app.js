@@ -16702,10 +16702,10 @@ Error generating stack: ` +
      평소 순수익은 0에 가깝고, 핫타임·강화·펫·칭호 보너스로 돈을 벌게 함.
      0 = 새싹 미끼(스타터팩): 2026-12-23 없앰(초보 미끼로 합침). STARTER_MAX_LV 0 = 아무도 못 쓰고 상점에도 안 나옴 */
   /* 레벨업 창 숫자 그림: 글자별 [왼쪽 위치, 폭] */
-  var LV_NUM_IMG = "assets/design/lv_num.webp",
-    LV_NUM_W = 3412,
+  var LV_NUM_IMG = "assets/design/lv_num2.webp",
+    LV_NUM_W = 3348,
     LV_NUM_K = 0.142,
-    LV_NUM = {"Lv.": [0, 561], "0": [569, 289], "1": [866, 234], "2": [1108, 269], "3": [1385, 277], "4": [1670, 289], "5": [1967, 277], "6": [2252, 285], "7": [2545, 273], "8": [2826, 285], "9": [3119, 285]};
+    LV_NUM = {"Lv.": [0, 546], "0": [554, 297], "1": [859, 214], "2": [1081, 257], "3": [1346, 273], "4": [1627, 283], "5": [1918, 269], "6": [2195, 285], "7": [2488, 263], "8": [2759, 289], "9": [3056, 285]};
   var STARTER_MAX_LV = 0,
     BAIT = {
       0: { name: "새싹 미끼", price: 500, c: { ol: "#6b5a46", fill: "#ffffff", hi: "#ffffff", seg: "#c9bba8" } },
@@ -28888,16 +28888,22 @@ Error generating stack: ` +
                           style: { position: "absolute", top: -23, left: "50%", transform: "translateX(-50%)", height: 43, display: "flex", alignItems: "center", padding: "2px 26px 0", borderRadius: 999, background: "linear-gradient(180deg,#f98f67 0%,#f1764d 55%,#e8623c 100%)", border: "2.5px solid #f6d68f", fontSize: 21, ...RIB_TXT },
                           children: "레벨 업!",
                         }, "tt"),
-                        /* 레벨 숫자 그림 (쿠키런 Black, 2026-12-30): 한 장에서 글자마다 잘라 씀. 여백 20, 높이 374 기준 */
+                        /* 레벨 숫자 그림 (쿠키런 Bold, 2026-12-30): 한 장에서 글자마다 잘라 씀. 여백 20, 높이 374 기준.
+                           아래 줄 = 갈색 테두리만, 위 줄 = 숫자. 테두리를 먼저 다 깔고 숫자를 올려서 붙여 놓아도 옆 테두리가 숫자를 안 가림 */
                         r.jsxs("div", {
                           role: "img",
                           "aria-label": `Lv.${lvPop.lv}`,
                           style: { position: "relative", top: 4, display: "inline-flex", filter: "drop-shadow(0 0 9px rgba(255,214,120,.38))" },
                           children: [
-                            ["Lv.", ...String(lvPop.lv)].map((c, i) => {
-                              let [x, w] = LV_NUM[c];
-                              return r.jsx("div", { style: { width: w * LV_NUM_K, height: 374 * LV_NUM_K, marginLeft: i ? (i === 1 ? -25 : -23) * LV_NUM_K : 0, background: `url("${LV_NUM_IMG}") ${-x * LV_NUM_K}px 0 / ${LV_NUM_W * LV_NUM_K}px ${374 * LV_NUM_K}px no-repeat` } }, i);
-                            }),
+                            [1, 0].map((edge) =>
+                              r.jsx("div", {
+                                style: { display: "flex", ...(edge ? {} : { position: "absolute", left: 0, top: 0 }) },
+                                children: ["Lv.", ...String(lvPop.lv)].map((c, i) => {
+                                  let [x, w] = LV_NUM[c];
+                                  return r.jsx("div", { style: { flexShrink: 0, width: w * LV_NUM_K, height: 374 * LV_NUM_K, marginLeft: i ? (i === 1 ? -36 : -32) * LV_NUM_K : 0, background: `url("${LV_NUM_IMG}") ${-x * LV_NUM_K}px ${edge ? -374 * LV_NUM_K : 0}px / ${LV_NUM_W * LV_NUM_K}px ${748 * LV_NUM_K}px no-repeat` } }, i);
+                                }),
+                              }, edge),
+                            ),
                             star(15, { right: -16, top: -3 }),
                             star(7, { right: -23, top: 15 }),
                             star(6, { left: -17, top: 23 }),
