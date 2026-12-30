@@ -19109,7 +19109,7 @@ Error generating stack: ` +
       end: () => gl.getExtension("WEBGL_lose_context")?.loseContext(),
     };
   }
-  function AuroraCv({ mini, k }) {
+  function AuroraCv({ mini, k, main: live }) {
     let main = H.useRef(null), bloom = H.useRef(null), refl = H.useRef(null);
     H.useEffect(() => {
       let W = mini ? 90 : 220, Hh = mini ? 80 : 190, raf = 0, last = 0,
@@ -19128,7 +19128,7 @@ Error generating stack: ` +
         vn = (v) => { let a = Math.floor(v), f = v - a; return ((f = f * f * (3 - 2 * f)), hs(a) * (1 - f) + hs(a + 1) * f); },
         draw = (now) => {
           raf = requestAnimationFrame(draw);
-          if (now - last < (glx ? 32 : 41)) return;
+          if (now - last < (glx ? 32 : 41) || (live && sceneCover && last)) return;
           last = now;
           let t = now / 1000;
           if (glx) {
@@ -19200,7 +19200,9 @@ Error generating stack: ` +
     (g.addColorStop(0, `rgba(${rgb},1)`), g.addColorStop(0.25, `rgba(${rgb},.5)`), g.addColorStop(0.55, `rgba(${rgb},.14)`), g.addColorStop(1, `rgba(${rgb},0)`));
     return ((x.fillStyle = g), x.fillRect(0, 0, 64, 64), (ptGlow[rgb] = c));
   }
-  function PartCv({ kind, mini, k }) {
+  /* 메뉴 창이 낚시터를 가리는 동안 뒤쪽 움직임을 멈추는 표시 (2026-12-30 발열·배터리) */
+  var sceneCover = !1;
+  function PartCv({ kind, mini, k, main }) {
     let ref = H.useRef(null);
     H.useEffect(() => {
       let c = ref.current, x = c.getContext("2d"), raf = 0, last = 0, W = 0, Hh = 0, dpr = Math.min(1.5, window.devicePixelRatio || 1), m = mini ? 0.62 + k * 0.4 : k,
@@ -19221,7 +19223,7 @@ Error generating stack: ` +
         pick = (s, w) => (w * dpr < 30 ? s.mid : s.sharp),
         draw = (now) => {
           raf = requestAnimationFrame(draw);
-          if (now - last < 32) return;
+          if (now - last < 32 || (main && sceneCover && last)) return;
           last = now;
           size();
           if (!W || !sprites.every((s) => s.ok)) return;
@@ -19851,7 +19853,7 @@ Error generating stack: ` +
     }, []);
     return Lt.jsx("canvas", { ref, "aria-hidden": !0, style: { position: "absolute", left: -92, top: -62, width: 260, height: 190, maxWidth: "none", filter: "blur(.7px)" } });
   }
-  function AmbScene({ item: t, night: e, dark = !1, k = 1, part }) {
+  function AmbScene({ item: t, night: e, dark = !1, k = 1, part, main }) {
     /* part: "light" = 배경에 섞는 빛만(멈춰 있음), "pt" = 입자만. 게임 화면은 둘을 나눠 씀. 안 주면 예전처럼 둘 다 */
     let mini = k < 0.5,
       /* 배경과 직접 합성(닷지·스크린)하므로 이 두 장면을 감싸는 칸에는 z-index 를 주지 않는다. 주면 합성이 끊겨 그냥 그림을 얹은 것처럼 보임 */
@@ -19902,7 +19904,7 @@ Error generating stack: ` +
               bubble: () => [light("l1", "soft-light", "linear-gradient(125deg, rgba(255,190,230,.5), rgba(190,235,255,.55) 45%, rgba(215,255,220,.45) 75%, rgba(255,240,190,.45))", !0)],
               lantern: () => [night(0.92, 0.4), light("l1", "soft-light", "linear-gradient(180deg, rgba(255,150,60,.35), rgba(255,170,80,.8) 45%, rgba(255,160,70,.45) 100%)", !0)],
             }[t.scene]()),
-        part !== "light" && Lt.jsx(PartCv, { kind: t.scene, mini, k }, "pt"),
+        part !== "light" && Lt.jsx(PartCv, { kind: t.scene, mini, k, main }, "pt"),
       ];
     } else if (t.scene === "rain") {
       /* 보슬비: 짧고 가는 빗방울이 천천히(장대비처럼 보여서 줄임, 2026-12-24). 멀고 가까운 세 겹, 물 위(오른쪽 아래)에는 떨어진 자리마다 잔물결 */
@@ -19925,13 +19927,13 @@ Error generating stack: ` +
           Lt.jsx("span", { style: { position: "absolute", left: `${x}%`, top: `${y}%`, width: 4 * Math.max(k, 0.5), height: 4 * Math.max(k, 0.5), borderRadius: "50%", background: "radial-gradient(circle, #ffffff 0%, rgba(225,240,255,.9) 35%, rgba(210,232,255,0) 72%)", opacity: 0, animation: `asTwinkle ${2.6 + (i % 3) * 0.7}s ease-in-out ${-d}s infinite` } }, `s${i}`)),
         /* 마을과 물에 번지는 빛 (소프트 라이트) */
         Lt.jsx("div", { style: { position: "absolute", inset: 0, mixBlendMode: "soft-light", background: "linear-gradient(180deg, rgba(190,110,255,.55) 6%, rgba(70,255,180,.8) 34%, rgba(70,255,190,.42) 62%, rgba(120,120,255,.4) 100%)", animation: "asCast 5s ease-in-out infinite alternate" } }, "cast"),
-        Lt.jsx(AuroraCv, { mini, k }, "cv"),
+        Lt.jsx(AuroraCv, { mini, k, main }, "cv"),
       ];
     }
     return Lt.jsxs("div", { "aria-hidden": !0, className: "pointer-events-none", style: { position: "absolute", inset: 0, overflow: "hidden" }, children: [Lt.jsx("style", { children: css }, "css"), ...kids] });
   }
   function _g({ item: t, night: e, zone: z }) {
-    if (t.scene) return Lt.jsx("div", { "aria-hidden": !0, className: `pointer-events-none absolute inset-0 overflow-hidden${t.scene === "rain" ? " z-[1]" : ""}`, children: Lt.jsx(AmbScene, { item: t, night: e, dark: DARK_SKY.includes(z), part: PT_SRC[t.scene] ? "pt" : void 0 }) });
+    if (t.scene) return Lt.jsx("div", { "aria-hidden": !0, className: `pointer-events-none absolute inset-0 overflow-hidden${t.scene === "rain" ? " z-[1]" : ""}`, children: Lt.jsx(AmbScene, { item: t, night: e, dark: DARK_SKY.includes(z), part: PT_SRC[t.scene] ? "pt" : void 0, main: !0 }) });
     let a = t.id === "fx_amb_bubble" || t.id === "fx_amb_firefly";
     return Lt.jsx("div", {
       "aria-hidden": !0,
@@ -24238,6 +24240,7 @@ Error generating stack: ` +
       },
       kd = H.useRef({ phase: n, castTarget: un, returning: Cr, line: A });
     kd.current = { phase: n, castTarget: un, returning: Cr, line: A };
+    sceneCover = !!l;
     let jr = H.useRef({});
     ((jr.current = {
       trail: on(e?.fxEquip?.[e.char]?.trail),
@@ -24245,6 +24248,7 @@ Error generating stack: ` +
     }),
       H.useEffect(() => {
         let v = 0,
+          drawn = { t: 0 },
           M = () => {
             v = requestAnimationFrame(M);
             let { phase: O, castTarget: X, returning: B, line: K } = kd.current,
@@ -24252,6 +24256,14 @@ Error generating stack: ` +
               Ji = pd.current;
             if (!K || !yt || !Ji) return;
             let ce = performance.now();
+            /* 발열·배터리 (2026-12-30): 천천히 살랑거리기만 할 때는 덜 그림. 쉴 때 1초 20번, 기다릴 때 30번, 메뉴 창이 열려 있으면 멈춤.
+               던지기·입질·당기기·회수와, 단계나 낚싯대 끝 자리가 바뀐 바로 뒤에는 매 프레임 */
+            if (drawn.K !== K || drawn.O !== O || drawn.X !== X || drawn.B !== B) ((drawn.K = K), (drawn.O = O), (drawn.X = X), (drawn.B = B), (drawn.ch = ce));
+            else if (!B && !leapHook.current && !leapFree.current && ce - drawn.ch > 700 && (O === "waiting" || !X)) {
+              let gap = O === "waiting" ? (waitPlan.current.nibbles.some((nt) => ce - nt > -50 && ce - nt < 470) ? 0 : 33) : O === "idle" || O === "result" ? 50 : 0;
+              if (gap && (sceneCover || ce - drawn.t < gap - 4)) return;
+            }
+            drawn.t = ce;
             if (O === "bite" && bodyRef.current && rodTipRef.current && N.current) {
               /* 몸을 돌리고 그 자리에서 낚싯대 끝을 재서, 몸과 줄이 같은 프레임에 그려지게 */
               let el = bodyRef.current, st = N.current;
@@ -26470,8 +26482,10 @@ Error generating stack: ` +
                                 "aria-label": "스토리 보기",
                                 onClick: () => s("story"),
                                 className: "relative flex min-h-0 shrink-0 items-center rounded-full",
-                                style: { gap: 3, height: 29, padding: "0 9px 0 6px", background: "linear-gradient(180deg,#fffaf0 0%,#f3e6cc 100%)", border: "1px solid #e8c88a", boxShadow: "0 2px 6px rgba(10,30,60,.22)", color: "#6b4a1e", animation: cl ? "storyBlink 1s ease-in-out infinite" : "none" /* 받을 보상 있으면 칩이 깜빡 */ } /* 밝은 색이라 커 보여서 마을 칩(32)보다 3px 작게 (시각 보정) */ /* 마을 칩과 같은 높이 */,
+                                style: { gap: 3, height: 29, padding: "0 9px 0 6px", background: "linear-gradient(180deg,#fffaf0 0%,#f3e6cc 100%)", border: "1px solid #e8c88a", boxShadow: "0 2px 6px rgba(10,30,60,.22)", color: "#6b4a1e", isolation: "isolate" } /* 밝은 색이라 커 보여서 마을 칩(32)보다 3px 작게 (시각 보정) */ /* 마을 칩과 같은 높이 */,
                                 children: [
+                                  /* 받을 보상 있으면 칩이 깜빡: 금빛 판의 투명도만 바꿈(배경·그림자를 매번 다시 칠하지 않게, 2026-12-30) */
+                                  cl && r.jsx("span", { "aria-hidden": !0, style: { position: "absolute", inset: 0, zIndex: -1, borderRadius: 999, background: "linear-gradient(180deg,#fff3c4 0%,#ffd56a 100%)", boxShadow: "0 0 0 2px rgba(255,214,102,.85), 0 0 12px rgba(255,190,60,.9)", animation: "storyBlink 1s ease-in-out infinite", willChange: "opacity" } }, "glow"),
                                   r.jsx("img", { src: "assets/story/book.webp", alt: "", style: { width: 16, height: 16, objectFit: "contain", animation: "storyHop 1.4s ease-in-out infinite" /* 평소에도 통통 (2026-12-23) */ } }),
                                   r.jsx("span", { className: "font-bold", style: { fontSize: 13, lineHeight: 1, paddingTop: 2 }, children: `${dn}/${list.length}` }),
                                   cl && r.jsx("span", { style: { position: "absolute", top: -2, right: -2, width: 10, height: 10, borderRadius: 999, background: "#ef4444", border: "1.5px solid #fff" } }),
