@@ -63,37 +63,173 @@
     document.body.appendChild(wrap);
   }
 
-  api.loadSave = async function () {
-    var res = await sb.from("saves").select("data").eq("user_id", api.user.id).maybeSingle();
-    if (res.error) throw res.error;
-    var data = res.data ? res.data.data : {};
-    // 캐릭터는 프로필이 기준
-    data.char = api.profile.char;
-    data.onboarded = true;
-    data._sid = tabSid;
-    try { window.localStorage.setItem("fup_sid_" + api.user.id, tabSid); } catch (e) {}
-    if (res.data) {
-      sb.from("saves").upsert({ user_id: api.user.id, data: data, updated_at: new Date().toISOString() }).then(function () {});
+  /* 저장 불러오기 (2026-12-30 고침)
+     - 켤 때 한 번만 서버에서 읽는다. 다시 불리면 처음 읽은 것을 그대로 준다 (화면에 돌아올 때 예전 기록을 도로 올리던 문제)
+     - 못 읽으면 새 기록으로 시작하지 않고 '다시 불러오기' 창에서 기다린다 (원래 기록을 덮어쓰지 않게)
+     - 읽은 뒤 이 창의 번호(_sid)를 저장에 적어 두면 그때부터 이 창만 저장할 수 있다 → 나중에 켠 기기가 남는다 */
+  var GUEST_KEY = "pisingeobce2-save-v1",
+    GUEST_MOVE = "fup_guest_move"; /* 체험 기록을 옮길 계정 id. 서버에 저장된 것을 확인한 뒤에만 체험 기록을 지운다 */
+  var hasRow = false,
+    claimed = false,
+    loading = null;
+  function wait(ms) {
+    return new Promise(function (res) { window.setTimeout(res, ms); });
+  }
+  function inTime(p, ms) {
+    return Promise.race([p, wait(ms).then(function () { throw new Error("응답이 늦어요"); })]);
+  }
+  function multiLogin() {
+    return MULTI_LOGIN_IDS.indexOf(api.user.id) >= 0;
+  }
+  function readGuestMove() {
+    try {
+      if (window.localStorage.getItem(GUEST_MOVE) !== api.user.id) return null;
+      return JSON.parse(window.localStorage.getItem(GUEST_KEY) || "null");
+    } catch (e) {
+      return null;
     }
-    return JSON.stringify(data);
+  }
+  function clearGuestMove() {
+    try {
+      if (window.localStorage.getItem(GUEST_MOVE) !== api.user.id) return;
+      window.localStorage.removeItem(GUEST_KEY);
+      window.localStorage.removeItem(GUEST_MOVE);
+    } catch (e) {}
+  }
+  async function loadOnce() {
+    var uid = api.user.id;
+    for (var i = 0; i < 4; i++) {
+      var res = await sb.from("saves").select("data, updated_at").eq("user_id", uid).maybeSingle();
+      if (res.error) throw res.error;
+      var guest = res.data ? null : readGuestMove();
+      var data = res.data ? res.data.data : guest || {};
+      // 캐릭터는 프로필이 기준
+      data.char = api.profile.char;
+      data.onboarded = true;
+      data._sid = tabSid;
+      var now = new Date().toISOString();
+      if (res.data) {
+        // 읽은 뒤에 다른 기기가 저장했으면(시각이 달라짐) 0줄이 바뀐다 → 새로 읽어서 다시
+        var up = await sb.from("saves").update({ data: data, updated_at: now }).eq("user_id", uid).eq("updated_at", res.data.updated_at).select("user_id");
+        if (up.error) throw up.error;
+        if (!up.data || !up.data.length) continue;
+        hasRow = true;
+      } else if (guest) {
+        var ins = await sb.from("saves").insert({ user_id: uid, data: data, updated_at: now }).select("user_id");
+        if (ins.error) throw ins.error;
+        hasRow = true;
+      }
+      if (hasRow) clearGuestMove();
+      claimed = true;
+      try { window.localStorage.setItem("fup_sid_" + uid, tabSid); } catch (e) {}
+      return JSON.stringify(data);
+    }
+    throw new Error("다른 기기에서 저장하는 중이에요");
+  }
+  function loadFailed() {
+    return new Promise(function (res) {
+      var w = document.createElement("div");
+      w.id = "fup-load-fail";
+      w.style.cssText = "position:fixed;inset:0;z-index:99998;display:flex;align-items:center;justify-content:center;padding:20px;background:#0a2a52;font-family:Jua,system-ui,sans-serif;";
+      w.innerHTML =
+        '<div style="width:100%;max-width:310px;border-radius:24px;background:#eef6fc;padding:24px 20px;text-align:center;border:2px solid #fff;box-shadow:0 12px 32px rgba(0,0,0,.45);">' +
+        '<div style="font-size:18px;font-weight:900;color:#0d2a50">기록을 못 불러왔어요</div>' +
+        '<div style="margin-top:6px;font-size:13px;font-weight:700;color:#475569;line-height:1.45;word-break:keep-all">인터넷 연결을 확인하고 다시 불러와 주세요.<br>저장된 기록은 그대로 있어요.</div>' +
+        '<button type="button" style="margin-top:14px;width:100%;padding:11px 16px;border:0;border-radius:999px;background:#2f8fd0;color:#fff;font:900 14px/1 inherit;cursor:pointer">다시 불러오기</button></div>';
+      w.querySelector("button").onclick = function () { w.remove(); res(); };
+      document.body.appendChild(w);
+    });
+  }
+  api.loadSave = function () {
+    if (!loading)
+      loading = (async function () {
+        for (;;) {
+          for (var i = 0; i < 3; i++) {
+            try {
+              return await inTime(loadOnce(), 12000);
+            } catch (e) {
+              console.warn("불러오기 실패", (e && e.message) || e);
+              if (i < 2) await wait(1000);
+            }
+          }
+          await loadFailed();
+        }
+      })();
+    return loading;
   };
 
-  var saving = Promise.resolve();
+  /* 저장 (2026-12-30 고침): 이 창 번호가 적혀 있을 때만 바뀐다. 다른 기기가 나중에 켜졌으면 0줄 → 이 창을 멈춘다.
+     실패하면 마지막 기록을 들고 있다가 다시 저장하고, 두 번 이어서 실패하면 위에 안내를 띄운다 */
+  var saving = Promise.resolve(true),
+    pending = null,
+    failN = 0,
+    retryTm = 0;
+  async function writeSave(data) {
+    var uid = api.user.id,
+      row = { user_id: uid, data: data, updated_at: new Date().toISOString() };
+    if (multiLogin()) {
+      var m = await sb.from("saves").upsert(row);
+      if (m.error) throw m.error;
+      return;
+    }
+    if (!hasRow) {
+      var ins = await sb.from("saves").insert(row).select("user_id");
+      if (ins.error && ins.error.code !== "23505") throw ins.error;
+      hasRow = true;
+      if (!ins.error) return;
+    }
+    var up = await sb.from("saves").update({ data: data, updated_at: row.updated_at }).eq("user_id", uid).eq("data->>_sid", tabSid).select("user_id");
+    if (up.error) throw up.error;
+    if (!up.data || !up.data.length) kickDuplicate();
+  }
+  function saveBar(on, text) {
+    var b = document.getElementById("fup-save-fail");
+    if (!on) return b && b.remove();
+    if (!b) {
+      b = document.createElement("div");
+      b.id = "fup-save-fail";
+      b.setAttribute("role", "alert");
+      b.style.cssText = "position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 8px);transform:translateX(-50%);z-index:99990;box-sizing:border-box;width:calc(100% - 24px);max-width:366px;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:16px;background:#fff4e5;border:2px solid #f59e0b;box-shadow:0 6px 18px rgba(0,0,0,.35);font-family:Jua,system-ui,sans-serif;";
+      b.innerHTML =
+        '<div style="flex:1;text-align:left;font-size:13px;line-height:1.35;color:#7c2d12;word-break:keep-all">저장이 안 됐어요.<br>인터넷 연결을 확인해 주세요.</div>' +
+        '<button type="button" style="flex:none;padding:10px 14px;border:0;border-radius:999px;background:#2f8fd0;color:#fff;font:900 13px/1 inherit;cursor:pointer"></button>';
+      b.querySelector("button").onclick = function () { saveBar(true, "저장 중…"); flushSave(); };
+      document.body.appendChild(b);
+    }
+    var btn = b.querySelector("button");
+    btn.textContent = text;
+    btn.disabled = text !== "다시 저장";
+  }
+  function flushSave() {
+    window.clearTimeout(retryTm);
+    saving = saving.then(async function () {
+      if (!pending || sessionKicked) return !pending;
+      var data = pending;
+      try {
+        await inTime(writeSave(data), 12000);
+        if (pending === data) pending = null;
+        failN = 0;
+        saveBar(false);
+        return true;
+      } catch (e) {
+        console.warn("저장 실패", (e && e.message) || e);
+        failN++;
+        if (failN >= 2) saveBar(true, "다시 저장");
+        window.clearTimeout(retryTm);
+        retryTm = window.setTimeout(flushSave, failN < 2 ? 2000 : 15000);
+        return false;
+      }
+    });
+    return saving;
+  }
   api.putSave = function (str) {
     if (sessionKicked) return saving;
     var data = JSON.parse(str);
     data._sid = tabSid;
-    saving = saving.then(function () {
-      if (sessionKicked) return;
-      return sb
-        .from("saves")
-        .upsert({ user_id: api.user.id, data: data, updated_at: new Date().toISOString() })
-        .then(function (res) {
-          if (res.error) console.warn("저장 실패", res.error.message);
-        });
-    });
-    return saving;
+    pending = data;
+    return flushSave();
   };
+  window.addEventListener("online", function () { if (pending) flushSave(); });
 
   // 온라인 랭킹 — DB 함수 get_ranking (supabase/ranking.sql). sort: lv | catches | combo | dex
   api.getRanking = async function (sort) {
@@ -139,7 +275,8 @@
   };
 
   api.signOut = async function () {
-    await saving;
+    if (pending) await flushSave();
+    if (pending && !sessionKicked && !window.confirm("아직 저장 안 된 기록이 있어요. 지금 로그아웃하면 사라져요. 로그아웃할까요?")) return;
     await sb.auth.signOut();
     window.location.reload();
   };
@@ -335,11 +472,8 @@
       try {
         var guestRaw = window.localStorage.getItem("pisingeobce2-save-v1");
         if (guestRaw) {
-          var guestData = JSON.parse(guestRaw);
-          guestData.char = profile.char;
-          guestData.onboarded = true;
-          await api.putSave(JSON.stringify(guestData));
-          window.localStorage.removeItem("pisingeobce2-save-v1");
+          /* 새로고침 뒤 loadSave 가 옮긴다. 서버에 저장된 것을 확인한 다음에만 체험 기록을 지움 */
+          window.localStorage.setItem(GUEST_MOVE, user.id);
         }
       } catch (e) {}
     }
@@ -523,9 +657,9 @@
       }
     });
     function checkRemoteSid() {
-      if (!api.user || sessionKicked) return;
-      sb.from("saves").select("data").eq("user_id", api.user.id).maybeSingle().then(function (res) {
-        var rsid = res && res.data && res.data.data && res.data.data._sid;
+      if (!api.user || sessionKicked || !claimed) return; /* 이 창 번호를 적기 전에는 비교하지 않음 */
+      sb.from("saves").select("sid:data->>_sid").eq("user_id", api.user.id).maybeSingle().then(function (res) {
+        var rsid = res && res.data && res.data.sid;
         if (rsid && rsid !== tabSid) kickDuplicate();
       });
     }

@@ -23461,6 +23461,7 @@ Error generating stack: ` +
         (p(v), S(!0), f(M), j((O) => O + 1));
       },
       [w, E] = H.useState(""),
+      seTm = H.useRef(0),
       [R, T] = H.useState(null),
       N = H.useRef(null),
       C = H.useRef(null),
@@ -24070,7 +24071,8 @@ Error generating stack: ` +
       e?.equip?.[e?.char]?.wing,
     ]);
     let Se = (v) => {
-      (E(v), window.setTimeout(() => E(""), 2600));
+      /* 앞 문구의 타이머를 끄고 새로 셈: 새 문구가 일찍 사라지지 않게 (2026-12-30) */
+      (window.clearTimeout(seTm.current), E(v), (seTm.current = window.setTimeout(() => E(""), 2600)));
     };
     H.useEffect(() => {
       if (!g || n === "bite") return;
@@ -25614,7 +25616,10 @@ Error generating stack: ` +
       }
       let M = Dn.find((B) => B.id === v) ?? Dn[0],
         O = Math.round(M.min + Math.random() * (M.max - M.min)),
-        X = [`코인 +${Rt(O)}`];
+        X = [`코인 +${Rt(O)}`],
+        /* 저장 함수 안에서 정하면 결과 카드가 먼저 그려져 문구가 빠져서 여기서 미리 정함 (2026-12-30) */
+        goldSp = M.id === "junk_gold" && Math.random() < 0.4;
+      if (goldSp) X.push("희귀 보상 · 특수 미끼 +1");
       if (
         (Dt((B) => {
           stInc(B, "jk");
@@ -25634,8 +25639,7 @@ Error generating stack: ` +
           )
             /* 보물상자는 상자 고르기 미니게임에서 보상 */
             B.coins -= O;
-          if (M.id === "junk_gold" && Math.random() < 0.4)
-            ((B.specialBait += 1), X.push("희귀 보상 · 특수 미끼 +1"));
+          if (goldSp) B.specialBait += 1;
           let W = wqFix(B);
           ((W.c += 1), perf && ((W.pf += 1), stInc(B, "pf")));
           return (Yr(B, 8), B);
