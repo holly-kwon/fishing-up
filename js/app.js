@@ -27930,7 +27930,7 @@ Error generating stack: ` +
                   buffLeft = Math.max(0, (e.buffTimerUntil ?? 0) - Date.now()),
                   buffCol = (side || ((e.buffShieldOn ?? 1) && (e.buffShield ?? 0) > 0) || buffLeft > 0) && ((e.buffShield ?? 0) > 0 || (e.buffTimerN ?? 0) > 0 || buffLeft > 0)
                     ? r.jsx("div", {
-                        style: { position: "absolute", left: 6, bottom: "calc(100% + 15px)", zIndex: 8, display: "flex", flexDirection: "column", gap: 6, height: 74, justifyContent: "flex-start" },
+                        style: { position: "absolute", left: 6, bottom: "calc(100% + 15px)", zIndex: 8, display: "flex", flexDirection: "column", gap: 6, height: 74, justifyContent: (e.buffShield ?? 0) > 0 && (side || (e.buffShieldOn ?? 1)) && !(((e.buffTimerN ?? 0) > 0 || buffLeft > 0) && (side || buffLeft > 0)) ? "flex-end" : "flex-start" } /* 방패만 있으면 타이머 자리(아래)에 (2026-12-31) */,
                         children: [
                           r.jsx("style", { children: "@keyframes buffRing { to { transform:rotate(360deg) } }" }, "buffRingCss"),
                           /* 위치 고정: 방패가 안 보일 때도 윗자리는 비워 둠 (2026-12-31) */
