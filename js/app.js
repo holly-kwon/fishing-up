@@ -14984,9 +14984,9 @@ Error generating stack: ` +
       g: ["linear-gradient(180deg,#ffd36e 0%,#f2a92b 55%,#d98410 100%)", "#8a4f0c"],
     },
     PILL_S = {
-      l: [43, "2.5px 26px 0", 21, 1.75, 2, 2.5],
-      m: [36, "1.5px 24px 0", 17, 1.5, 1.5, 2.5],
-      s: [28, "1px 16px 0", 13, 1.1, 1, 2],
+      l: [43, "0 26px", 21, 1.75, 2, 2.5],
+      m: [36, "0 24px", 17, 1.5, 1.5, 2.5],
+      s: [28, "0 16px", 13, 1.1, 1, 2],
     },
     PILL_MEMO = {};
   function pillStyle(kind, size) {
@@ -15010,10 +15010,10 @@ Error generating stack: ` +
       textShadow: pillTxt(z[3], z[4], c[1]),
     });
   }
-  /* 제목 알약 글씨 = Rix열정도체 그림 (2026-12-31). 게이지 제목 두 개(pill_stop·pill_atk)만 이사만루 중간 굵기, 아래 여백으로 높이를 맞춤. 글꼴 파일은 넣지 않고 그림만 씀. [이름, 너비, 높이] */
+  /* 제목 알약 글씨 = Rix열정도체 그림 (2026-12-31). 게이지 제목 두 개(pill_stop·pill_atk)만 이사만루 중간 굵기, 아래 여백으로 높이를 맞춤. 글꼴 파일은 넣지 않고 그림만 씀. [이름, 너비, 높이, 아래로 내릴 값]. 흰 글씨 가운데가 알약 가운데보다 0.5~1px 위에 오게 (외곽선·그림자가 아래로 두꺼움) */
   var TITLE_IMG = {
-    "초록 칸에서 멈추기!": ["pill_stop", 129.75, 21.0],
-    "초록 칸에서 공격!": ["pill_atk", 115.25, 20.5],
+    "초록 칸에서 멈추기!": ["pill_stop", 129.75, 21.0, 0.75],
+    "초록 칸에서 공격!": ["pill_atk", 115.25, 20.5, 0.75],
     "보물상자 하나를 골라요!": ["pill_chest", 184.2, 19.8],
     "상자를 열었어요!": ["pill_open", 130.5, 20.0],
     "새 칭호 획득!": ["pill_title", 80.5, 15.8],
@@ -15022,10 +15022,10 @@ Error generating stack: ` +
     "레벨 업!": ["pill_lvup", 76.8, 24.5],
   };
   function pillText(t, emoji) {
-    let [n, w, h] = TITLE_IMG[t];
+    let [n, w, h, dy] = TITLE_IMG[t];
     return [
       emoji && aa.jsx("span", { "aria-hidden": !0, style: { marginRight: 4, textShadow: "none" }, children: emoji }, "em"),
-      aa.jsx("img", { src: `assets/title/${n}.webp?v=2`, alt: t, draggable: !1, style: { display: "block", width: w, height: h, maxWidth: "none", flexShrink: 0 } }, n),
+      aa.jsx("img", { src: `assets/title/${n}.webp?v=2`, alt: t, draggable: !1, style: { display: "block", width: w, height: h, maxWidth: "none", flexShrink: 0, ...(dy ? { transform: `translateY(${dy}px)` } : {}) } }, n),
     ];
   }
   /* 판정 글씨 그림. 마지막 값 = 바깥 빛 여백 */
@@ -27665,7 +27665,7 @@ Error generating stack: ` +
                         height: 26,
                         display: "inline-flex",
                         alignItems: "center",
-                        padding: "2px 14px 0",
+                        padding: "0 14px",
                         borderRadius: 999,
                         background: R.bossColor
                           ? R.bossColor
@@ -28100,7 +28100,7 @@ Error generating stack: ` +
                   style: {
                     width: "100%",
                     maxWidth: 330,
-                    padding: "30px 14px 16px",
+                    padding: "38px 14px 16px",
                     borderRadius: 26,
                     position: "relative",
                     background: "linear-gradient(180deg,#fffdf8 0%,#f5ebd4 100%)",
