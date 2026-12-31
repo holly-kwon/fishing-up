@@ -29417,8 +29417,9 @@ Error generating stack: ` +
   function Y3({ s: t, update: upd, onClaimZone, say, close }) {
     /* 마스터 계정도 실제로 잡은 것만 도감에 */
     /* 배지가 있을 때 열면 가장 최근 새 물고기 카드로 바로 감 (2026-12-31) */
+    /* dexSeen 은 도감 여는 클릭에서 먼저 갱신되므로, 새 물고기 여부는 dexNew 로만 봄 (2026-12-31) */
     let focusFish =
-        t.dex.length + t.junkDex.length - (t.dexSeen ?? 0) > 0
+        (t.dexNew ?? []).length > 0
           ? rs.find((f) => f.id === [...(t.dexNew ?? [])].reverse().find((id) => rs.some((x) => x.id === id)))
           : null,
       focusRef = H.useRef(null),
