@@ -28004,7 +28004,7 @@ Error generating stack: ` +
                         baitMenu && r.jsx("div", { onClick: () => setBaitMenu(!1), style: { position: "fixed", inset: 0, zIndex: 40 } }),
                         baitMenu && r.jsxs("div", {
                           className: "font-sans",
-                          style: { position: "absolute", right: -2, bottom: "calc(100% + 10px)", zIndex: 41, width: 176, padding: 5, borderRadius: 14, background: "rgba(13,30,62,.94)", border: "1.5px solid rgba(147,197,253,.35)", boxShadow: "0 8px 22px rgba(0,10,30,.5)", display: "flex", flexDirection: "column", gap: 6, height: 74, justifyContent: "flex-start", animation: "baitPop .16s ease-out both" },
+                          style: { position: "absolute", right: -2, bottom: "calc(100% + 10px)", zIndex: 41, width: 176, padding: 5, borderRadius: 14, background: "rgba(13,30,62,.94)", border: "1.5px solid rgba(147,197,253,.35)", boxShadow: "0 8px 22px rgba(0,10,30,.5)", display: "flex", flexDirection: "column", gap: 6, animation: "baitPop .16s ease-out both" },
                           children: [
                             ...((dexDone) => [
                               { key: "special", name: "특수 미끼", sp: !0, dx: !1, need: [["특수", e.specialBait ?? 0]], img: r.jsx(rg, { size: 26, purple: !0 }), color: "#a855f7", soft: "rgba(168,85,247,.22)" },
@@ -28334,7 +28334,7 @@ Error generating stack: ` +
                       children: [r.jsx("span", { children: bossCoinN(e) < BOSS_COIN_MAX ? "오늘 남은 코인횟수" : "오늘 보스 코인은 다 받았어요" }), r.jsx("span", { children: `${Math.max(0, BOSS_COIN_MAX - bossCoinN(e))}회` })],
                     }),
                     r.jsx("div", {
-                      style: { display: "flex", flexDirection: "column", gap: 6, height: 74, justifyContent: "flex-start" },
+                      style: { display: "flex", flexDirection: "column", gap: 8 },
                       /* AI 계정(AUTO_IDS)은 초급만 (2026-12-27): 중급·상급은 거의 져서 주간 보스 점수가 안 오름 */
                       children: BOSS_TIERS.filter((b) => !autoAssist() || b.tier === 1).map(storyTier).map((bt) =>
                         r.jsxs(
@@ -30215,7 +30215,7 @@ Error generating stack: ` +
           className: "font-sans",
           "aria-label": `${name}님과 대화`,
           onClick: (ev) => ev.stopPropagation(),
-          style: { width: "100%", maxWidth: 380, height: 420, maxHeight: "100%", display: "flex", flexDirection: "column", gap: 6, height: 74, justifyContent: "flex-start", padding: 13, borderRadius: 22, background: "#f8f0df", border: "2px solid #e8c88a", boxShadow: "0 10px 28px rgba(0,0,0,.45)" },
+          style: { width: "100%", maxWidth: 380, height: 420, maxHeight: "100%", display: "flex", flexDirection: "column", gap: 6, padding: 13, borderRadius: 22, background: "#f8f0df", border: "2px solid #e8c88a", boxShadow: "0 10px 28px rgba(0,0,0,.45)" },
           children: [
             r.jsxs("div", {
               style: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 },
@@ -30227,7 +30227,7 @@ Error generating stack: ` +
             r.jsx("div", {
               ref: box,
               className: "aqua-scroll",
-              style: { flex: 1, minHeight: 0, overflowY: "auto", display: "flex", flexDirection: "column", gap: 6, height: 74, justifyContent: "flex-start", padding: "2px 2px" },
+              style: { flex: 1, minHeight: 0, overflowY: "auto", display: "flex", flexDirection: "column", gap: 6, padding: "2px 2px" },
               children:
                 err ? note(err)
                 : rows === null ? note("불러오는 중…")
@@ -30313,7 +30313,7 @@ Error generating stack: ` +
             }),
             r.jsx("div", {
               className: "aqua-scroll",
-              style: { flex: 1, minHeight: 0, overflowY: "auto", display: "flex", flexDirection: "column", gap: 6, height: 74, justifyContent: "flex-start" },
+              style: { flex: 1, minHeight: 0, overflowY: "auto", display: "flex", flexDirection: "column", gap: 6 },
               children:
                 !ids ? note("아직 서로 이웃이 없어요. 두 사람이 서로 ☆ 이웃을 누르면 여기에서 대화할 수 있어요")
                 : cards === "err" ? note("목록을 불러오지 못했어요. 잠시 후 다시 열어주세요.")
@@ -30443,7 +30443,7 @@ Error generating stack: ` +
             }),
             r.jsx("div", {
               className: "aqua-scroll",
-              style: { flex: 1, minHeight: 0, overflowY: "auto", display: "flex", flexDirection: "column", gap: 6, height: 74, justifyContent: "flex-start" },
+              style: { flex: 1, minHeight: 0, overflowY: "auto", display: "flex", flexDirection: "column", gap: 6 },
               children:
                 state === "guest" ? note("로그인하면 다른 사람 수족관에 놀러 갈 수 있어요")
                 : state === "load" ? note("이웃을 찾는 중…")
@@ -30548,7 +30548,7 @@ Error generating stack: ` +
         role: "dialog",
         "aria-label": "수족관 꾸미기",
         onClick: (ev) => ev.stopPropagation(),
-        style: { width: "100%", maxHeight: 340, display: "flex", flexDirection: "column", gap: 6, height: 74, justifyContent: "flex-start", padding: 12, borderRadius: 20, background: "#f8f0df", border: "2px solid #e8c88a", boxShadow: "0 10px 28px rgba(0,0,0,.45)" },
+        style: { width: "100%", maxHeight: 340, display: "flex", flexDirection: "column", gap: 6, padding: 12, borderRadius: 20, background: "#f8f0df", border: "2px solid #e8c88a", boxShadow: "0 10px 28px rgba(0,0,0,.45)" },
         children: [
           r.jsxs("div", {
             style: { display: "flex", alignItems: "center", justifyContent: "space-between", flexShrink: 0 },
@@ -30642,7 +30642,7 @@ Error generating stack: ` +
         "aria-label": "한 줄 인사말",
         onClick: (ev) => ev.stopPropagation(),
         onSubmit: (ev) => (ev.preventDefault(), clean && clean !== cur && save(clean)),
-        style: { width: "100%", maxWidth: 340, display: "flex", flexDirection: "column", gap: 50, padding: 14, borderRadius: 22, background: "#f8f0df", border: "2px solid #e8c88a", boxShadow: "0 10px 28px rgba(0,0,0,.45)" },
+        style: { width: "100%", maxWidth: 340, display: "flex", flexDirection: "column", gap: 60, padding: 14, borderRadius: 22, background: "#f8f0df", border: "2px solid #e8c88a", boxShadow: "0 10px 28px rgba(0,0,0,.45)" },
         children: [
           r.jsxs("div", {
             style: { display: "flex", alignItems: "center", justifyContent: "space-between" },
@@ -31530,7 +31530,7 @@ Error generating stack: ` +
                     }),
                   r.jsx("div", {
                     className: "aqua-scroll",
-                    style: { flex: 1, minHeight: 0, overflowY: "auto", overflowX: "hidden", display: "flex", flexDirection: "column", gap: 6, height: 74, justifyContent: "flex-start", paddingRight: 6 },
+                    style: { flex: 1, minHeight: 0, overflowY: "auto", overflowX: "hidden", display: "flex", flexDirection: "column", gap: 6, paddingRight: 6 },
                     children:
                       drawer === "list"
                         ? aq.map((it, idx) => {
@@ -31789,7 +31789,7 @@ Error generating stack: ` +
                 r.jsx("div", {
                   ref: cmtListRef,
                   className: "aqua-scroll",
-                  style: { maxHeight: cmtUp ? "clamp(60px, calc(calc(var(--vh) * 53) - env(safe-area-inset-top) - 110px), 270px)" : cmtExpanded ? 270 : "none", overflowY: cmtExpanded || cmtUp ? "auto" : "visible", display: "flex", flexDirection: "column", gap: 6, height: 74, justifyContent: "flex-start", paddingRight: cmtExpanded ? 8 : 0 },
+                  style: { maxHeight: cmtUp ? "clamp(60px, calc(calc(var(--vh) * 53) - env(safe-area-inset-top) - 110px), 270px)" : cmtExpanded ? 270 : "none", overflowY: cmtExpanded || cmtUp ? "auto" : "visible", display: "flex", flexDirection: "column", gap: 6, paddingRight: cmtExpanded ? 8 : 0 },
                   children: (cmtExpanded ? social.comments : social.comments.slice(0, 2)).length
                     ? [...(cmtExpanded ? social.comments : social.comments.slice(0, 2))].reverse().map((c2) => {
                         let isMine = c2.author_id && c2.author_id === myId,
@@ -32630,7 +32630,7 @@ Error generating stack: ` +
         say("우편을 삭제했어요");
       };
     return r.jsxs("div", {
-      style: { minHeight: "calc(var(--vh) * 46)", display: "flex", flexDirection: "column", gap: 6, height: 74, justifyContent: "flex-start" },
+      style: { minHeight: "calc(var(--vh) * 46)", display: "flex", flexDirection: "column", gap: 6 },
       children: [
         r.jsxs("div", {
           className: "flex items-center justify-between text-[13px] font-black text-slate-600",
@@ -34387,7 +34387,7 @@ Error generating stack: ` +
             /* 착용 슬롯 6칸 (2026-12-24): 빈 자리 없이, 안 낀 칸은 흐린 이름만 */
             r.jsxs("div", {
               className: "min-w-0 flex-1",
-              style: { display: "flex", flexDirection: "column", gap: 6, height: 74, justifyContent: "flex-start" },
+              style: { display: "flex", flexDirection: "column", gap: 6 },
               children: [
                 r.jsxs("div", { className: "font-black text-slate-700", style: { fontSize: 13, lineHeight: 1.1 }, children: r.jsxs("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", height: 18 }, children: [
                   r.jsxs("span", { children: ["미리보기", !Object.keys(pv).length && r.jsx("span", { style: { marginLeft: 5, fontSize: 10.5, fontWeight: 700, color: "#94a3b8" }, children: "사기 전에 입어 보세요" })] }),
@@ -34842,7 +34842,7 @@ Error generating stack: ` +
                         ],
                       }),
                       r.jsxs("div", {
-                        style: { width: 74, flexShrink: 0, display: "flex", flexDirection: "column", gap: 6, height: 74, justifyContent: "flex-start" },
+                        style: { width: 74, flexShrink: 0, display: "flex", flexDirection: "column", gap: 6 },
                         children: [
                           !z && r.jsx(MiniBtn, { w: "100%", label: `${y.name} 입어보기`, on: pv.wing === y.id, onClick: () => tryOn("wing", y.id), children: pv.wing === y.id ? "되돌리기" : "입어보기" }),
                           r.jsx(MiniBtn, { w: "100%", label: `${y.name} ${z ? (G ? "벗기" : "착용") : "교환"}`, disabled: !z && t.pieces < shopCut(y.pieces), tone: G ? "dark" : "blue", onClick: () => (tryOff("wing"), T(y)), children: G ? "벗기" : z ? "착용" : "교환" }),
@@ -37217,7 +37217,7 @@ Error generating stack: ` +
       children: r.jsxs("div", {
         role: "dialog",
         onClick: (ev) => ev.stopPropagation(),
-        style: { width: "100%", maxWidth: 270, borderRadius: 16, background: "#fffdf8", border: "2px solid #e8c88a", padding: "12px 12px 10px", boxShadow: "0 10px 28px rgba(0,0,0,.35)", display: "flex", flexDirection: "column", gap: 6, height: 74, justifyContent: "flex-start", textAlign: "center" },
+        style: { width: "100%", maxWidth: 270, borderRadius: 16, background: "#fffdf8", border: "2px solid #e8c88a", padding: "12px 12px 10px", boxShadow: "0 10px 28px rgba(0,0,0,.35)", display: "flex", flexDirection: "column", gap: 6, textAlign: "center" },
         children: [
           r.jsxs("div", {
             style: { fontSize: 12, color: "#64748b", padding: "0 2px 4px", wordBreak: "break-word" },
@@ -37275,7 +37275,7 @@ Error generating stack: ` +
         }),
         open &&
           r.jsx("div", {
-            style: { marginTop: 8, display: "flex", flexDirection: "column", gap: 6, height: 74, justifyContent: "flex-start", maxHeight: 300, overflowY: "auto" },
+            style: { marginTop: 8, display: "flex", flexDirection: "column", gap: 6, maxHeight: 300, overflowY: "auto" },
             children:
               list === null
                 ? r.jsx("div", { style: { fontSize: 12, color: "#94a3b8" }, children: "불러오는 중…" })
@@ -37286,7 +37286,7 @@ Error generating stack: ` +
                       return r.jsxs(
                         "div",
                         {
-                          style: { borderRadius: 12, border: "1px solid #e2e8f0", background: "#f8fafc", padding: "7px 9px", display: "flex", flexDirection: "column", gap: 6, height: 74, justifyContent: "flex-start" },
+                          style: { borderRadius: 12, border: "1px solid #e2e8f0", background: "#f8fafc", padding: "7px 9px", display: "flex", flexDirection: "column", gap: 6 },
                           children: [
                             r.jsxs("div", {
                               style: { display: "flex", justifyContent: "space-between", gap: 6, fontSize: 11, fontWeight: 700, color: "#64748b" },
@@ -37339,7 +37339,7 @@ Error generating stack: ` +
         }),
         open &&
           r.jsx("div", {
-            style: { marginTop: 8, display: "flex", flexDirection: "column", gap: 5, maxHeight: 200, overflowY: "auto" },
+            style: { marginTop: 8, display: "flex", flexDirection: "column", gap: 6, maxHeight: 200, overflowY: "auto" },
             children:
               list === null
                 ? r.jsx("div", { style: { fontSize: 12, color: "#94a3b8" }, children: "불러오는 중…" })
