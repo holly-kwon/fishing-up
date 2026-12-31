@@ -31330,9 +31330,9 @@ Error generating stack: ` +
               /* 수족관 설명: 한 줄 인사말 바로 아래, 헤더 흐름 안 (2026-12-31) */
               !readOnly && aquaHelp &&
                 r.jsxs("div", {
+                  onClick: () => { try { localStorage.setItem("aquaHelpSeen", "1"); } catch {} setAquaHelp(!1); },
                   style: {
                     order: 3,
-                    marginTop: 5,
                     padding: "10px 13px",
                     borderRadius: 14,
                     background: "rgba(10,35,68,.85)",
@@ -31352,9 +31352,9 @@ Error generating stack: ` +
                     "· 물고기를 누르면 👑 대표 물고기로 정할 수 있어요",
                   ],
                 }),
-              !readOnly &&
+              !readOnly && !aquaHelp &&
                 r.jsx("div", {
-                  style: { display: "flex", justifyContent: "flex-end", order: 1, marginTop: -2 },
+                  style: { display: "flex", justifyContent: "flex-end", order: 1 },
                   children: r.jsx("button", {
                     type: "button",
                     "aria-label": aquaHelp ? "수족관 설명 접기" : "수족관 설명 펼치기",
