@@ -30643,7 +30643,7 @@ Error generating stack: ` +
         "aria-label": "한 줄 인사말",
         onClick: (ev) => ev.stopPropagation(),
         onSubmit: (ev) => (ev.preventDefault(), clean && clean !== cur && save(clean)),
-        style: { width: "100%", maxWidth: 340, display: "flex", flexDirection: "column", gap: 60, padding: 14, borderRadius: 22, background: "#f8f0df", border: "2px solid #e8c88a", boxShadow: "0 10px 28px rgba(0,0,0,.45)" },
+        style: { width: "100%", maxWidth: 340, display: "flex", flexDirection: "column", gap: 10, padding: 14, borderRadius: 22, background: "#f8f0df", border: "2px solid #e8c88a", boxShadow: "0 10px 28px rgba(0,0,0,.45)" },
         children: [
           r.jsxs("div", {
             style: { display: "flex", alignItems: "center", justifyContent: "space-between" },
@@ -34621,7 +34621,7 @@ Error generating stack: ` +
                 key: "buffShield",
                 img: Ot.shield,
                 name: "콤보방패",
-                desc: "Miss 나도 콤보 1회 유지 · 3개 묶음",
+                desc: "5콤보부터 Miss 나도 콤보 1회 유지 · 3개 묶음",
                 price: 15000,
                 qty: 3,
                 own: t.buffShield ?? 0,
