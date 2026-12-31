@@ -35760,8 +35760,8 @@ Error generating stack: ` +
       case "sold": return [growSold(v)];
       case "junk": return [zc.jk ?? 0];
       case "pf": return [zc.pf ?? 0];
-      /* m: 중급 이상만 · w: 중급 1점, 상급 2점 (상급 1번 또는 중급 2번) */
-      case "boss": return [d.w ? (zc.bk2 ?? 0) + (zc.bk3 ?? 0) : d.m ? zc.bk2 ?? 0 : zc.bk ?? 0];
+      /* m: 중급 이상만 · w: 중급 1점, 상급 2점 (상급 1번 또는 중급 2번). 마을 상관없이 전체 처치로 셈 (2026-12-31) */
+      case "boss": return [d.w ? (st.bk2 ?? 0) + (st.bk3 ?? 0) : d.m ? st.bk2 ?? 0 : st.bk ?? 0];
       case "miss": return [zc.ms ?? 0];
       case "grade": return [zc.r ?? 0];
       case "jid": return [zc[d.j] ?? 0];
@@ -35800,6 +35800,19 @@ Error generating stack: ` +
     if (!v?.story) return !1;
     if (trapFirstDue(v)) v.trap = { ...v.trap, at: trapNow(v.trap) - trapFirstDue(v) * TRAP_STEP };
     let first = !v.story.s1, ch = !1, s1 = { ...(v.story.s1 ?? {}) };
+    /* 보스 스토리 마을 무관 전환 (2026-12-31): 진행 중이던 보스 퀘스트는 그 마을에서 한 진행도만 이어서 시작값을 전체 처치 기준으로 맞춤 */
+    if (!v.story.bossAny1231) {
+      v.story.bossAny1231 = 1;
+      ch = !0;
+      for (let L = 1; L <= Math.min(MAX_LV, v.lv ?? 1); L++) {
+        let c = storyCur(v, L), k = c && storyKey(c);
+        if (!c || c.d.t !== "boss" || !s1[k]) continue;
+        let zc = stOf(v).zc?.[c.ch] ?? {},
+          oldRaw = c.d.w ? (zc.bk2 ?? 0) + (zc.bk3 ?? 0) : c.d.m ? zc.bk2 ?? 0 : zc.bk ?? 0,
+          prog = Math.max(0, oldRaw - (s1[k][0] ?? oldRaw));
+        s1[k] = [storyRawN(v, c)[0] - prog];
+      }
+    }
     for (let L = 1; L <= Math.min(MAX_LV, v.lv ?? 1); L++) {
       let c = storyCur(v, L), k;
       if (!c) continue;
