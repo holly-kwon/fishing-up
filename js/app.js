@@ -27925,7 +27925,7 @@ Error generating stack: ` +
                   buffLeft = Math.max(0, (e.buffTimerUntil ?? 0) - Date.now()),
                   buffCol = side && ((e.buffShield ?? 0) > 0 || (e.buffTimerN ?? 0) > 0 || buffLeft > 0)
                     ? r.jsx("div", {
-                        style: { position: "absolute", left: 2, bottom: "calc(100% + 2px)", zIndex: 8, display: "flex", flexDirection: "column", gap: 6 },
+                        style: { position: "absolute", left: 6, bottom: "calc(100% + 10px)", zIndex: 8, display: "flex", flexDirection: "column", gap: 6 },
                         children: [
                           r.jsx("style", { children: "@property --buffA { syntax:'<angle>'; initial-value:0deg; inherits:false } @keyframes buffRing { to { --buffA:360deg } }" }, "buffRingCss"),
                           (e.buffShield ?? 0) > 0 &&
@@ -27938,11 +27938,11 @@ Error generating stack: ` +
                                 Dt((Z) => ((Z.buffShieldOn = on ? 1 : 0), Z));
                                 Se(on ? "콤보방패 켜짐" : "콤보방패 꺼짐");
                               },
-                              style: { position: "relative", width: 46, height: 46, borderRadius: 999, background: "rgba(13,42,80,.78)", border: 0, padding: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 0, cursor: "pointer" },
+                              style: { position: "relative", width: 38, height: 38, borderRadius: 999, background: "rgba(13,42,80,.78)", border: 0, padding: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 0, cursor: "pointer" },
                               children: [
                                 /* 활성화 테두리: 빛이 시계방향으로 돎 (2026-12-31) */
                                 !!(e.buffShieldOn ?? 1) && r.jsx("span", { style: { position: "absolute", inset: 0, borderRadius: 999, padding: 1.5, background: "conic-gradient(from var(--buffA,0deg), transparent 0deg, #409cff 90deg, transparent 180deg)", WebkitMask: "linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0)", WebkitMaskComposite: "xor", maskComposite: "exclude", animation: "buffRing 2.4s linear infinite", pointerEvents: "none" } }),
-                                r.jsx("img", { src: Ot.shield, alt: "", draggable: !1, style: { width: 24, height: 24, objectFit: "contain" } }),
+                                r.jsx("img", { src: Ot.shield, alt: "", draggable: !1, style: { width: 20, height: 20, objectFit: "contain" } }),
                                 r.jsx("span", { className: "font-sans font-bold text-white", style: { fontSize: 10, lineHeight: 1.1, fontVariantNumeric: "tabular-nums" }, children: `×${e.buffShield}` }),
                               ],
                             }, "buffShield"),
@@ -27955,10 +27955,10 @@ Error generating stack: ` +
                                 if (buffLeft > 0) Se(`입질가속 ${Math.floor(buffLeft / 60000)}분 ${Math.floor((buffLeft % 60000) / 1000)}초 남았어요`);
                                 else if ((e.buffTimerN ?? 0) > 0) setBuffAsk(!0);
                               },
-                              style: { position: "relative", width: 46, height: 46, borderRadius: 999, background: "rgba(13,42,80,.78)", border: 0, padding: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 0, cursor: "pointer" },
+                              style: { position: "relative", width: 38, height: 38, borderRadius: 999, background: "rgba(13,42,80,.78)", border: 0, padding: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 0, cursor: "pointer" },
                               children: [
                                 buffLeft > 0 && r.jsx("span", { style: { position: "absolute", inset: 0, borderRadius: 999, padding: 1.5, background: "conic-gradient(from var(--buffA,0deg), transparent 0deg, #ff8c00 90deg, transparent 180deg)", WebkitMask: "linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0)", WebkitMaskComposite: "xor", maskComposite: "exclude", animation: "buffRing 2.4s linear infinite", pointerEvents: "none" } }),
-                                r.jsx("img", { src: Ot.timer, alt: "", draggable: !1, style: { width: 24, height: 24, objectFit: "contain" } }),
+                                r.jsx("img", { src: Ot.timer, alt: "", draggable: !1, style: { width: 20, height: 20, objectFit: "contain" } }),
                                 r.jsx("span", { className: "font-sans font-bold text-white", style: { fontSize: 10, lineHeight: 1.1, fontVariantNumeric: "tabular-nums" }, children: buffLeft > 0 ? `${String(Math.floor(buffLeft / 60000)).padStart(2, "0")}:${String(Math.floor((buffLeft % 60000) / 1000)).padStart(2, "0")}` : `×${e.buffTimerN}` }),
                               ],
                             }, "buffTimer"),
