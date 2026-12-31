@@ -27761,7 +27761,7 @@ Error generating stack: ` +
                                 /* 콤보: 안내 글씨(버튼처럼 보이지 않게 배경·테두리 없이 파란 굵은 글씨) */
                                 className: "font-sans font-black",
                                 style: { fontSize: 13, color: "#1f74d8" },
-                                children: `🔥 ${v}`,
+                                children: [r.jsx("span", { style: { marginLeft: -6, marginRight: 1 }, children: "🔥" }, "f"), v],
                               }
                             : {
                                 className:
@@ -28056,6 +28056,7 @@ Error generating stack: ` +
                             transform: "translateX(-50%)",
                             whiteSpace: "nowrap",
                             fontSize: 14,
+                            fontWeight: 700,
                             color: "#fff",
                             padding: "6px 34px 5px",
                             background: "linear-gradient(90deg, rgba(13,42,80,0) 0%, rgba(13,42,80,.82) 26%, rgba(13,42,80,.82) 74%, rgba(13,42,80,0) 100%)" /* 핫타임 칩과 같은 남색 */,
@@ -28063,8 +28064,9 @@ Error generating stack: ` +
                           children: [
                             /* 불꽃만 일렁임: 바닥은 고정, 위로 살짝 길어지며 좌우로 기움. 동작 줄이기 설정이면 멈춤 */
                             r.jsx("style", { children: "@keyframes feverFlame{0%,100%{transform:scale(1,1) skewX(0)}18%{transform:scale(.95,1.16) skewX(-5deg)}36%{transform:scale(1.03,1.03) skewX(3deg)}56%{transform:scale(.93,1.24) skewX(5deg)}78%{transform:scale(1.02,1.06) skewX(-4deg)}}.fever-flame{display:inline-block;transform-origin:50% 92%;animation:feverFlame 1.3s ease-in-out infinite}@media (prefers-reduced-motion:reduce){.fever-flame{animation:none}}" }, "css"),
-                            r.jsx("span", { className: "fever-flame", children: "🔥" }, "f"),
-                            ` ${e.combo}콤보 · 희귀↑`,
+                            /* 이모지 양옆 빈칸 때문에 글씨가 오른쪽으로 쏠려 보여서 사이를 좁히고 전체를 3px 당김 */
+                            r.jsx("span", { className: "fever-flame", style: { marginLeft: -6, marginRight: 1 }, children: "🔥" }, "f"),
+                            `${e.combo}콤보 · 희귀↑`,
                           ],
                         }, "fever"),
                       n === "bite"
