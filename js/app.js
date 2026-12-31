@@ -30709,7 +30709,7 @@ Error generating stack: ` +
       cmtBoxRef = H.useRef(null),
       [cmtUp, setCmtUp] = H.useState(!1) /* 아이폰 홈 화면 앱에서 방명록을 쓰는 중 */,
       [tick, setTick] = H.useState(0),
-      [aquaHelp, setAquaHelp] = H.useState(() => { try { return !localStorage.getItem("aquaHelpSeen"); } catch { return !0; } }) /* 수족관 설명 접기: 첫 방문만 펼침 (2026-12-31) */;
+      [aquaHelp, setAquaHelp] = H.useState(() => { try { return !localStorage.getItem("aquaHelpSeen") && aq.length === 0; } catch { return aq.length === 0; } }) /* 수족관 설명 접기: 첫 방문만 펼침 (2026-12-31) */;
 
     /* 방명록을 쓰면 아이폰이 화면을 알아서 밀어 올려 입력창이 키보드 바로 위에 온다. 그런데 홈 화면 앱은 화면을 상태바 높이만큼
        늘려 둬서(html.app-tall, 2026-12-23) 딱 그만큼 덜 올라와 입력창이 잘렸음 → 쓰는 동안만 창을 상태바 높이만큼 올려 둠 (2026-12-26) */
@@ -31366,7 +31366,7 @@ Error generating stack: ` +
               /* 한 줄 인사말: 내 수족관은 눌러서 쓰고, 이웃에게는 글이 있을 때만 보임 */
               greetOn && (greet || !readOnly) &&
                 r.jsxs("div", {
-                  style: { order: 2, alignSelf: "center", maxWidth: "100%", display: "flex", alignItems: "center", gap: 2, borderRadius: 14, background: greet ? "rgba(255,255,255,.94)" : "rgba(13,42,80,.7)", border: greet ? "1.5px solid #e8c88a" : "1.5px dashed rgba(255,255,255,.6)", padding: "0 4px" },
+                  style: { order: 2, marginTop: 5, alignSelf: "center", maxWidth: "100%", display: "flex", alignItems: "center", gap: 2, borderRadius: 14, background: greet ? "rgba(255,255,255,.94)" : "rgba(13,42,80,.7)", border: greet ? "1.5px solid #e8c88a" : "1.5px dashed rgba(255,255,255,.6)", padding: "0 4px" },
                   children: [
                     readOnly
                       ? r.jsx("div", { style: { padding: "7px 9px", fontSize: 13, fontWeight: 700, color: "#1e293b", lineHeight: 1.35, wordBreak: "break-word" }, children: greet.body })
