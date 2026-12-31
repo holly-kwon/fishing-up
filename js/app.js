@@ -31337,6 +31337,7 @@ Error generating stack: ` +
                   onClick: () => { try { localStorage.setItem("aquaHelpSeen", "1"); } catch {} setAquaHelp(!1); },
                   style: {
                     order: 3,
+                    position: "relative",
                     padding: "10px 13px",
                     borderRadius: 14,
                     background: "rgba(10,35,68,.85)",
@@ -31354,6 +31355,13 @@ Error generating stack: ` +
                     "· 등급이 높고 크게 잡은 물고기일수록 많이 쌓여요",
                     r.jsx("br", {}),
                     "· 물고기를 누르면 👑 대표 물고기로 정할 수 있어요",
+                    /* 닫기 ×: 누르면 상자의 onClick 으로 닫힘 (2026-12-31) */
+                    r.jsx("button", {
+                      type: "button",
+                      "aria-label": "수족관 설명 닫기",
+                      style: { position: "absolute", top: 2, right: 2, width: 28, height: 28, minHeight: 0, padding: 0, background: "none", border: 0, color: "#e0f2fe", display: "flex", alignItems: "center", justifyContent: "center" },
+                      children: r.jsx("svg", { width: 10, height: 10, viewBox: "0 0 10 10", "aria-hidden": !0, children: r.jsx("path", { d: "M1 1l8 8M9 1L1 9", stroke: "currentColor", strokeWidth: 1.6, strokeLinecap: "round" }) }),
+                    }, "x"),
                   ],
                 }),
               !readOnly && !aquaHelp &&
