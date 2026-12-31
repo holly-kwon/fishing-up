@@ -28243,7 +28243,8 @@ Error generating stack: ` +
                       className: "mb-2.5 flex items-center justify-between px-1",
                       children: [
                         r.jsx("div", {
-                          style: { fontSize: 17, fontWeight: 700, color: "#1d3252" },
+                          className: "font-display",
+                          style: { fontSize: 19, lineHeight: 1.2, color: "#1d3252" },
                           children: "👑 보스 난이도 선택",
                         }),
                         r.jsx("button", {
@@ -28314,11 +28315,11 @@ Error generating stack: ` +
                                     children: bt.desc,
                                   }),
                                   r.jsxs("div", {
-                                    style: { marginTop: 3, fontSize: 11, fontWeight: 700, color: "#b45309" },
+                                    style: { marginTop: 3, fontSize: 11, fontWeight: 700, color: "#b45309", wordBreak: "keep-all" },
                                     children: [
                                       `${bossCoinN(e) < BOSS_COIN_MAX ? `+${Rt(bt.coins(e.lv))}코인` : "코인 없음"} · 점수 +${bt.pts}`,
                                       r.jsx("br", {}),
-                                      `특수 미끼 ${Math.round(bt.bait * 100)}% · 교환조각 ${Math.round(bt.pieces * 100)}% · 도감 미끼 ${Math.round(bt.dexBait * 100)}%`,
+                                      `특수 미끼 ${Math.round(bt.bait * 100)}% · 교환조각 ${Math.round(bt.pieces * 100)}% · 도감\u00a0미끼\u00a0${Math.round(bt.dexBait * 100)}%` /* 숫자만 다음 줄로 떨어지지 않게 */,
                                     ],
                                   }),
                                 ],
