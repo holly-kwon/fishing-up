@@ -27813,7 +27813,7 @@ Error generating stack: ` +
                           "rounded-2xl px-3.5 py-2.5 text-[13px]",
                         /* 기본 글꼴 */
                         style: {
-                          fontWeight: 500, lineHeight: 1.32,
+                          fontWeight: 600, lineHeight: 1.32,
                           boxShadow: "0 2px 8px rgba(10,30,60,.14)",
                           color: Le,
                           background: "#fff",
@@ -28359,7 +28359,7 @@ Error generating stack: ` +
                     boxShadow: "0 0 0 2px #6b4714, 0 8px 20px rgba(10,25,55,.35)",
                   },
                   children: [
-                    r.jsx("div", { className: "text-[18px] font-black", style: { color: "#1d3252" }, children: starterOk(e) ? "미끼가 다 떨어졌어요" : `${BAIT[e.zone].name}가 다 떨어졌어요` }),
+                    r.jsx("div", { className: "font-display", style: { fontSize: 20, lineHeight: 1.2, color: "#1d3252", wordBreak: "keep-all" }, children: starterOk(e) ? "미끼가 다 떨어졌어요" : `${BAIT[e.zone].name}가 다 떨어졌어요` }),
                     r.jsx("div", {
                       className: "mt-1 font-sans text-[12px] font-bold text-slate-500",
                       children: `보유 코인 ${e.coins.toLocaleString()}`,
@@ -28531,7 +28531,7 @@ Error generating stack: ` +
                     style: { maxWidth: 290, padding: "20px 16px 16px", background: `linear-gradient(180deg, ${ec.th.bg1} 0%, ${ec.th.bg2} 100%)`, border: `3px solid ${ec.th.main}`, boxShadow: `inset 0 2px 0 rgba(255,255,255,.9), 0 0 0 2px ${ec.th.deep}, 0 10px 26px rgba(10,20,50,.45)` },
                     children: [
                       r.jsx("img", { src: ec.icon, alt: "", style: { width: 64, height: 64, objectFit: "contain", margin: "0 auto" } }),
-                      r.jsx("div", { className: "mt-1 font-black", style: { fontSize: 19, color: ec.th.title, wordBreak: "keep-all" }, children: `${ec.zone}이 열렸어요!` }),
+                      r.jsx("div", { className: "mt-1 font-display", style: { fontSize: 21, lineHeight: 1.25, color: ec.th.title, wordBreak: "keep-all" }, children: `${ec.zone}이 열렸어요!` }),
                       r.jsx("div", { className: "mt-1.5 text-[13px] font-bold", style: { color: "#475569", lineHeight: 1.45, wordBreak: "keep-all" }, children: `${ec.itemLong} ${XMAS_GOAL}개를 모으면 ${ec.frameName}을 받을 수 있어요` }),
                       r.jsx("div", { className: "mt-1.5 text-[11px] font-bold text-slate-500", children: ec.period }),
                       r.jsxs("div", {
@@ -28574,7 +28574,7 @@ Error generating stack: ` +
                   },
                   children: [
                     r.jsx("div", { style: { fontSize: 46, lineHeight: 1.1 }, children: "🎂" }),
-                    r.jsx("div", { className: "mt-1 font-black", style: { fontSize: 19, color: "#831843", wordBreak: "keep-all" }, children: "생일 축하해요! 🎉" }),
+                    r.jsx("div", { className: "mt-1 font-display", style: { fontSize: 21, lineHeight: 1.25, color: "#831843", wordBreak: "keep-all" }, children: "생일 축하해요! 🎉" }),
                     r.jsx("div", { className: "mt-1 text-[12.5px] font-bold", style: { color: "#9d174d", wordBreak: "keep-all" }, children: "오늘 하루 생일 버프를 드려요" }),
                     r.jsx("div", {
                       className: "mx-auto mt-3 w-max rounded-2xl px-4 py-2 text-[14px] font-black",
@@ -28624,7 +28624,7 @@ Error generating stack: ` +
                           children: r.jsx(FrameAvatar, { frame: titlePop.id, size: 76, children: r.jsx(FaceImg, { char: e.char, face: e.fxEquip?.[e.char]?.face }) }),
                         })
                       : r.jsx("div", { style: { fontSize: 46, lineHeight: 1.1 }, children: titleIcon(titlePop.id) }),
-                    r.jsx("div", { className: "mt-1 font-black", style: { fontSize: 20, color: "#1d3252" }, children: titlePop.name ?? titlePop.id }),
+                    r.jsx("div", { className: "mt-1 font-display", style: { fontSize: 22, lineHeight: 1.25, color: "#1d3252", wordBreak: "keep-all" }, children: titlePop.name ?? titlePop.id }),
                     r.jsx("div", { className: "mt-0.5 text-[12px] font-bold text-slate-500", children: titlePop.cond }),
                     titlePop.label &&
                       r.jsx("div", {
@@ -28675,7 +28675,8 @@ Error generating stack: ` +
                       children: "🎣",
                     }),
                     r.jsxs("div", {
-                      className: "mt-2 text-[18px] font-black text-slate-800",
+                      className: "mt-2 font-display text-slate-800",
+                      style: { fontSize: 20, lineHeight: 1.25 },
                       children: ["벌써 ", e?.catches ?? 2, "마리나 잡았어요!"],
                     }),
                     r.jsx("p", {
@@ -28728,8 +28729,8 @@ Error generating stack: ` +
                     }),
                     /* 어떤 물고기였는지는 보여주지 않음 — 등급만 안내 */
                     r.jsx("div", {
-                      className: "font-black",
-                      style: { fontSize: 19, color: "#1d3252" },
+                      className: "font-display",
+                      style: { fontSize: 21, lineHeight: 1.25, color: "#1d3252" },
                       children: "전설 이상 등급 재도전",
                     }),
                     storyPityLeft(e) > 0 && r.jsx("div", {
@@ -34862,9 +34863,9 @@ Error generating stack: ` +
             onClick: () => setAsk(!1),
             children: r.jsxs("div", {
               onClick: (ev) => ev.stopPropagation(),
-              style: { width: "100%", maxWidth: 300, background: "#fffaf0", borderRadius: 22, padding: 16, textAlign: "center", boxShadow: "0 12px 30px rgba(10,30,60,.35)" },
+              style: { width: "100%", maxWidth: 300, background: "#fffaf0", borderRadius: 22, padding: "26px 16px 14px", textAlign: "center", boxShadow: "0 12px 30px rgba(10,30,60,.35)" },
               children: [
-                r.jsx("div", { style: { fontSize: 17, fontWeight: 700, color: "#3b2f1e" }, children: "귀한 물고기가 있어요!" }),
+                r.jsx("div", { className: "font-display", style: { fontSize: 19, lineHeight: 1.25, color: "#3b2f1e" }, children: "귀한 물고기가 있어요!" }),
                 r.jsx("div", {
                   style: { marginTop: 8, display: "flex", justifyContent: "center", gap: 8, fontSize: 15, fontWeight: 700 },
                   children: [3, 4, 5].map((g) => [g, rareB.filter((b) => gradeIdx(b) === g).length]).filter(([, c]) => c > 0).map(([g, c]) => r.jsx("span", { style: { color: ss[Xf[g]] }, children: `${Xf[g]} ${c}마리` }, g)),
@@ -37996,8 +37997,8 @@ Error generating stack: ` +
         children: [
           r.jsx("div", { style: { fontSize: 36, lineHeight: 1 }, children: "🏆" }),
           r.jsx("p", {
-            className: "font-black text-slate-800",
-            style: { fontSize: 16, marginTop: 4, wordBreak: "keep-all" },
+            className: "font-display text-slate-800",
+            style: { fontSize: 18, lineHeight: 1.25, marginTop: 4, wordBreak: "keep-all" },
             children: "회원가입하고 랭킹을 확인하세요",
           }),
           r.jsx("p", {
