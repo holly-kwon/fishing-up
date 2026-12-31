@@ -29315,14 +29315,25 @@ Error generating stack: ` +
    * ============================================================ */
   function Y3({ s: t, update: upd, onClaimZone, say, close }) {
     /* 마스터 계정도 실제로 잡은 것만 도감에 */
-    let [e, a] = H.useState("fish"),
-      /* 마을별 도감 접기/펼치기: 처음엔 지금 있는 마을만 펼침 */
-      [openZ, setOpenZ] = H.useState(() => ({ [t.zone ?? 1]: !0 })),
+    /* 배지가 있을 때 열면 가장 최근 새 물고기 카드로 바로 감 (2026-12-31) */
+    let focusFish =
+        t.dex.length + t.junkDex.length - (t.dexSeen ?? 0) > 0
+          ? rs.find((f) => f.id === [...(t.dexNew ?? [])].reverse().find((id) => rs.some((x) => x.id === id)))
+          : null,
+      focusRef = H.useRef(null),
+      [e, a] = H.useState("fish"),
+      /* 마을별 도감 접기/펼치기: 처음엔 지금 있는 마을과 새 물고기 마을만 펼침 */
+      [openZ, setOpenZ] = H.useState(() => ({ [t.zone ?? 1]: !0, ...(focusFish ? { [focusFish.zone]: !0 } : {}) })),
       [mythToast, setMythToast] = H.useState(null),
       mythTimerRef = H.useRef(0),
       newSet = new Set(t.dexNew ?? []),
-      seenZonesRef = H.useRef(new Set([t.zone ?? 1])),
+      seenZonesRef = H.useRef(new Set([t.zone ?? 1, ...(focusFish ? [focusFish.zone] : [])])),
       adm = !1;
+    H.useEffect(() => {
+      if (!focusFish) return;
+      let tm = window.setTimeout(() => focusRef.current?.scrollIntoView({ block: "center" }), 60);
+      return () => window.clearTimeout(tm);
+    }, []);
     H.useEffect(
       () => () => {
         if (!upd) return;
@@ -29506,6 +29517,7 @@ Error generating stack: ` +
                             return r.jsxs(
                               "div",
                               {
+                                  ref: s.id === focusFish?.id ? focusRef : void 0,
                                   className:
                                     `relative rounded-xl bg-white p-1.5 text-center ds-card${canHint ? " cursor-pointer active:scale-95" : ""}`,
                                   style: {
