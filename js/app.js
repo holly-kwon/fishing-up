@@ -25731,7 +25731,8 @@ Error generating stack: ` +
         return;
       }
       let M = Dn.find((B) => B.id === v) ?? Dn[0],
-        O = Math.round(M.min + Math.random() * (M.max - M.min)),
+        /* 황금 보물상자: 공통 10,000코인 (2026-12-31) */
+        O = M.id === "junk_gold" ? 10000 : Math.round(M.min + Math.random() * (M.max - M.min)),
         X = [`코인 +${Rt(O)}`],
         /* 저장 함수 안에서 정하면 결과 카드가 먼저 그려져 문구가 빠져서 여기서 미리 정함 (2026-12-30) */
         goldSp = M.id === "junk_gold" && Math.random() < 0.4;
