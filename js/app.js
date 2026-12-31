@@ -31704,10 +31704,10 @@ Error generating stack: ` +
               zIndex: 6,
               display: "flex",
               flexDirection: "column",
-              gap: 7,
+              gap: 9,
             },
             children: [
-              /* 이웃 마실가기·꾸미기: 방명록 바로 위, 여백 7px (2026-12-31) */
+              /* 이웃 마실가기·꾸미기: 방명록 바로 위, 여백 9px (2026-12-31) */
               !readOnly &&
                 r.jsx("div", {
                   style: { display: "flex", justifyContent: "space-between", gap: 8 },
@@ -31715,7 +31715,7 @@ Error generating stack: ` +
                     type: "button",
                     onClick: () => (setDrawer(null), setVisitOpen(!0)),
                     /* 핫타임 칩과 같은 톤: 남색 배경 · 컬러 테두리 · 컬러 글씨 */
-                    style: { position: "relative", minHeight: 0, padding: "0 10px", height: 25, borderRadius: 999, background: "rgba(13,42,80,.82)", border: "1px solid rgba(253,186,116,.75)", boxShadow: "0 0 10px rgba(251,146,60,.55)", color: "#fed7aa", fontSize: 11.5, fontWeight: 700, lineHeight: 1 },
+                    style: { position: "relative", minHeight: 0, padding: "0 12px", height: 31, display: "flex", alignItems: "center", paddingTop: 2, borderRadius: 999, background: "rgba(13,42,80,.82)", border: "1px solid rgba(253,186,116,.75)", boxShadow: "0 0 10px rgba(251,146,60,.55)", color: "#fed7aa", fontSize: 11.5, fontWeight: 700, lineHeight: 1 },
                     children: "🏘️ 이웃 마실가기",
                   }, "v"),
                   DM_ON && dmAll && r.jsx("button", {
@@ -31728,7 +31728,7 @@ Error generating stack: ` +
                   r.jsxs("button", {
                     type: "button",
                     onClick: () => (setDrawer(null), setSkinPick(skinNow), aquaSkinNew(t) && e?.((v) => ((v.aquaSkinSeen = AQUA_SKINS.filter((x) => aquaSkinOwn(v, x.z)).map((x) => x.z)), v))),
-                    style: { position: "relative", minHeight: 0, marginLeft: "auto", padding: "0 10px", height: 25, borderRadius: 999, background: "rgba(13,42,80,.82)", border: "1px solid rgba(186,230,253,.6)", color: "#e0f2fe", fontSize: 11.5, fontWeight: 700, lineHeight: 1, whiteSpace: "nowrap" },
+                    style: { position: "relative", minHeight: 0, marginLeft: "auto", padding: "0 12px", height: 31, display: "flex", alignItems: "center", paddingTop: 2, borderRadius: 999, background: "rgba(13,42,80,.82)", border: "1px solid rgba(186,230,253,.6)", color: "#e0f2fe", fontSize: 11.5, fontWeight: 700, lineHeight: 1, whiteSpace: "nowrap" },
                     children: [
                       "🎨 꾸미기",
                       aquaSkinNew(t) && r.jsx("span", { "aria-label": "새 스킨", style: { position: "absolute", top: -3, right: -2, width: 12, height: 12, borderRadius: 999, background: "#ef4444", border: "2px solid #fff" } }),

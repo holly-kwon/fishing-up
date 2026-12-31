@@ -697,7 +697,7 @@ function box(h){$("box").innerHTML=h;$("box").scrollTop=0;$("dim").classList.add
     app.classList.add("lobby");app.classList.remove("wait","mixing");short=0;app.style.backgroundImage="none";
     const top=`<button class="een" id="een" aria-label="에너지 설명"></button><button class="ex" id="ex" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button>`;
     const jobBox=`<div class="job"><img alt="" src="${A}job.webp"><div><b>${nth(N)}단계 · 물고기 분류하기</b><span>${sp?`타임어택! ${mmss(spec(N).sec*1000)} 안에 끝내기`:"같은 물고기 세 마리씩 담기"}</span></div></div>`;
-    const pr=best>1&&o.special?`<button class="big g" id="pr"${spOk()?"":' disabled style="opacity:.5"'}>특별알바${spOk()?"":" ✓"}</button>`:"";
+    const pr=best>1&&o.special?`<button class="big g" id="pr" style="position:relative${spOk()?"":";opacity:.5"}"${spOk()?"":" disabled"}>특별알바${spOk()?'<u class="dot" style="top:-1px;right:0" aria-hidden="true"></u>':" ✓"}</button>`:"";
     box(top+`<h2 style="margin:2px 0 -2px">마을알바</h2><p>${VIL[vil(N)][1]} 어판장에서 일손을 구해요</p>${jobBox}${bar(N)}<div class="two"><div class="wage b">${BOLT}${EN.use} 사용</div><div class="wage"><img alt="" src="${A}pay.webp">일당 ${num(wage(N))}</div></div>${gift(N)?`<div class="wage b"><img alt="" src="${PIECE}">성공하면 교환조각 +1</div>`:""}<div class="row">${pr}<button class="big" id="go">${nth(N)}단계 시작</button></div>`);
     enBar();on("een",enTap);on("ex",o.onClose);
     on("go",()=>enter(N));on("pr",special);on("hm",o.onClose);
