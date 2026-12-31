@@ -27925,7 +27925,7 @@ Error generating stack: ` +
                   buffLeft = Math.max(0, (e.buffTimerUntil ?? 0) - Date.now()),
                   buffCol = side && ((e.buffShield ?? 0) > 0 || (e.buffTimerN ?? 0) > 0 || buffLeft > 0)
                     ? r.jsx("div", {
-                        style: { position: "absolute", left: 6, bottom: "calc(100% + 10px)", zIndex: 8, display: "flex", flexDirection: "column", gap: 6 },
+                        style: { position: "absolute", left: 6, bottom: "calc(100% + 13px)", zIndex: 8, display: "flex", flexDirection: "column", gap: 1 },
                         children: [
                           r.jsx("style", { children: "@property --buffA { syntax:'<angle>'; initial-value:0deg; inherits:false } @keyframes buffRing { to { --buffA:360deg } }" }, "buffRingCss"),
                           (e.buffShield ?? 0) > 0 &&
