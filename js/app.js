@@ -18339,12 +18339,14 @@ Error generating stack: ` +
       P = j.map((y, i) => f(i < 9 ? 48 + i * 6 : 130 + i * 6, y));
     return `polygon(${[f(0, top), f(280, top), f(280, j[17]), ...P.slice(9).reverse(), f(184, 280), f(96, 280), ...P.slice(0, 9).reverse(), f(0, j[0])].join(",")})`;
   }
+  /* 표정 파일: 점으로 그린 둘만 svg, 나머지는 webp 를 바로 부름. svg 안에 그림을 넣어 두면 아이폰에서 처음에 한쪽 눈까지만 그려질 때가 있었음 (2026-12-31) */
+  var faceSrc = (f, c) => (f === "smile" || f === "none" ? `assets/face2/${f}_${c}.svg?v=5` : `assets/face2/${f}_${c}.webp?v=1`);
   function FaceOn({ src, face }) {
     let k = faceKey(src),
       p = FACE_POS[k];
     if (!p) return null;
     let c = /(jaeyong|hayoung|yeri)\.webp$/.exec(k)[1];
-    return Y.jsx("img", { "data-face": 1, src: `assets/face2/${faceOk(face)}_${c}.svg?v=5`, alt: "", draggable: !1, style: { position: "absolute", left: `${p[5]}%`, top: `${p[6]}%`, width: `${p[3] * 280}%`, height: "auto", maxWidth: "none", pointerEvents: "none", ...(faceOk(face) === "cry" ? { clipPath: cryClip(k, c, p[4] ? 72.8 : 0) } : p[4] ? { clipPath: "inset(26% 0 0 0)" } : {}) } });
+    return Y.jsx("img", { "data-face": 1, src: faceSrc(faceOk(face), c), alt: "", decoding: "sync", draggable: !1, style: { position: "absolute", left: `${p[5]}%`, top: `${p[6]}%`, width: `${p[3] * 280}%`, height: "auto", maxWidth: "none", pointerEvents: "none", ...(faceOk(face) === "cry" ? { clipPath: cryClip(k, c, p[4] ? 72.8 : 0) } : p[4] ? { clipPath: "inset(26% 0 0 0)" } : {}) } });
   }
   function sn({ char: t, equip: e, alt: a, shoes: n, coordi: i, face }) {
     if (i && !i.pad && SUIT_PAD[faceKey(i.img)]) i = { ...i, pad: SUIT_PAD[faceKey(i.img)] };
@@ -24887,7 +24889,8 @@ Error generating stack: ` +
     /* 버튼·판정·알약 글씨 그림도 미리 받아 둠 (처음 뜰 때 늦게 나오지 않게) */
     H.useEffect(() => {
       preImg.current = [
-        ...Object.values(TITLE_IMG).concat(Object.values(JUDGE_IMG)).map((v) => `assets/title/${v[0]}.webp?v=1`),
+        ...Object.values(TITLE_IMG).map((v) => `assets/title/${v[0]}.webp?v=2`),
+        ...Object.values(JUDGE_IMG).map((v) => `assets/title/${v[0]}.webp?v=1`),
         ...["fish", "cast_dim", "wait_dim", "pull", "stop", "atk"].map((v) => `assets/btn/full_${v}.webp?v=3`),
       ].map((v) => Object.assign(new Image(), { src: v }));
       /* 물고기 이름 글꼴은 미리 받아 둠 (첫 카드에서 글씨가 바뀌어 보이지 않게) */
@@ -25474,7 +25477,8 @@ Error generating stack: ` +
     /* 콤보방패 (2026-12-31): 콤보 5 이상에서 Miss 나면 방패 1개를 써서 콤보 유지. 5 미만이면 안 씀.
        Miss 지점에서 Dt 대신 이걸 부름 (스토리 Miss 기록은 그대로) */
     function comboMiss() {
-      let useShield = (e.combo ?? 0) >= 5 && (e.buffShield ?? 0) > 0 && (e.buffShieldOn ?? 1);
+      let c = stSaveRef.current ?? e,
+        useShield = (c.combo ?? 0) >= 5 && (c.buffShield ?? 0) > 0 && !!(c.buffShieldOn ?? 1);
       Dt((Z) => (useShield ? (Z.buffShield = (Z.buffShield ?? 0) - 1) : (Z.combo = 0), storyMissTick(Z), Z));
       if (useShield) Se("콤보방패가 콤보를 지켰어요!");
     }
@@ -27928,7 +27932,7 @@ Error generating stack: ` +
                     ? r.jsx("div", {
                         style: { position: "absolute", left: 6, bottom: "calc(100% + 15px)", zIndex: 8, display: "flex", flexDirection: "column", gap: 6, height: 74, justifyContent: "flex-start" },
                         children: [
-                          r.jsx("style", { children: "@property --buffA { syntax:'<angle>'; initial-value:0deg; inherits:false } @keyframes buffRing { to { --buffA:360deg } }" }, "buffRingCss"),
+                          r.jsx("style", { children: "@keyframes buffRing { to { transform:rotate(360deg) } }" }, "buffRingCss"),
                           /* 위치 고정: 방패가 안 보일 때도 윗자리는 비워 둠 (2026-12-31) */
                           !((e.buffShield ?? 0) > 0 && (side || (e.buffShieldOn ?? 1))) && r.jsx("span", { style: { width: 34, height: 34, flexShrink: 0 } }, "buffSpacer"),
                           (e.buffShield ?? 0) > 0 && (side || (e.buffShieldOn ?? 1)) &&
@@ -27944,7 +27948,7 @@ Error generating stack: ` +
                               style: { position: "relative", width: 34, height: 34, borderRadius: 999, background: "rgba(13,42,80,.78)", border: 0, padding: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 0, cursor: "pointer" },
                               children: [
                                 /* 활성화 테두리: 빛이 시계방향으로 돎 (2026-12-31) */
-                                !!(e.buffShieldOn ?? 1) && r.jsx("span", { style: { position: "absolute", inset: 0, borderRadius: 999, padding: 1.5, background: "conic-gradient(from var(--buffA,0deg), transparent 0deg, #409cff 90deg, transparent 180deg)", WebkitMask: "linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0)", WebkitMaskComposite: "xor", maskComposite: "exclude", animation: "buffRing 2.4s linear infinite", pointerEvents: "none" } }),
+                                !!(e.buffShieldOn ?? 1) && r.jsx("span", { style: { position: "absolute", inset: 0, borderRadius: 999, padding: 1.5, background: "conic-gradient(from 0deg, transparent 0deg, #409cff 90deg, transparent 180deg)", WebkitMask: "linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0)", WebkitMaskComposite: "xor", maskComposite: "exclude", animation: "buffRing 2.4s linear infinite", pointerEvents: "none" } }),
                                 r.jsx("img", { src: Ot.shield, alt: "", draggable: !1, style: { width: 18, height: 18, objectFit: "contain" } }),
                                 r.jsx("span", { className: "font-sans font-bold text-white", style: { fontSize: 10, lineHeight: 1.1, fontVariantNumeric: "tabular-nums" }, children: `×${e.buffShield}` }),
                               ],
@@ -27960,7 +27964,7 @@ Error generating stack: ` +
                               },
                               style: { position: "relative", width: 34, height: 34, borderRadius: 999, background: "rgba(13,42,80,.78)", border: 0, padding: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 0, cursor: "pointer" },
                               children: [
-                                buffLeft > 0 && r.jsx("span", { style: { position: "absolute", inset: 0, borderRadius: 999, padding: 1.5, background: "conic-gradient(from var(--buffA,0deg), transparent 0deg, #ff8c00 90deg, transparent 180deg)", WebkitMask: "linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0)", WebkitMaskComposite: "xor", maskComposite: "exclude", animation: "buffRing 2.4s linear infinite", pointerEvents: "none" } }),
+                                buffLeft > 0 && r.jsx("span", { style: { position: "absolute", inset: 0, borderRadius: 999, padding: 1.5, background: "conic-gradient(from 0deg, transparent 0deg, #ff8c00 90deg, transparent 180deg)", WebkitMask: "linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0)", WebkitMaskComposite: "xor", maskComposite: "exclude", animation: "buffRing 2.4s linear infinite", pointerEvents: "none" } }),
                                 r.jsx("img", { src: Ot.timer, alt: "", draggable: !1, style: { width: 18, height: 18, objectFit: "contain" } }),
                                 r.jsx("span", { className: "font-sans font-bold text-white", style: { fontSize: 10, lineHeight: 1.1, fontVariantNumeric: "tabular-nums" }, children: buffLeft > 0 ? `${String(Math.floor(buffLeft / 60000)).padStart(2, "0")}:${String(Math.floor((buffLeft % 60000) / 1000)).padStart(2, "0")}` : `×${e.buffTimerN}` }),
                               ],
@@ -28005,7 +28009,7 @@ Error generating stack: ` +
                         baitMenu && r.jsx("div", { onClick: () => setBaitMenu(!1), style: { position: "fixed", inset: 0, zIndex: 40 } }),
                         baitMenu && r.jsxs("div", {
                           className: "font-sans",
-                          style: { position: "absolute", right: -2, bottom: "calc(100% + 10px)", zIndex: 41, width: 176, padding: 5, borderRadius: 14, background: "rgba(13,30,62,.94)", border: "1.5px solid rgba(147,197,253,.35)", boxShadow: "0 8px 22px rgba(0,10,30,.5)", display: "flex", flexDirection: "column", gap: 6, animation: "baitPop .16s ease-out both" },
+                          style: { position: "absolute", right: -2, bottom: "calc(100% + 10px)", zIndex: 41, width: 176, padding: 5, borderRadius: 14, background: "rgba(13,30,62,.94)", border: "1.5px solid rgba(147,197,253,.35)", boxShadow: "0 8px 22px rgba(0,10,30,.5)", display: "flex", flexDirection: "column", gap: 4, animation: "baitPop .16s ease-out both" },
                           children: [
                             ...((dexDone) => [
                               { key: "special", name: "특수 미끼", sp: !0, dx: !1, need: [["특수", e.specialBait ?? 0]], img: r.jsx(rg, { size: 26, purple: !0 }), color: "#a855f7", soft: "rgba(168,85,247,.22)" },
@@ -30216,7 +30220,7 @@ Error generating stack: ` +
           className: "font-sans",
           "aria-label": `${name}님과 대화`,
           onClick: (ev) => ev.stopPropagation(),
-          style: { width: "100%", maxWidth: 380, height: 420, maxHeight: "100%", display: "flex", flexDirection: "column", gap: 6, padding: 13, borderRadius: 22, background: "#f8f0df", border: "2px solid #e8c88a", boxShadow: "0 10px 28px rgba(0,0,0,.45)" },
+          style: { width: "100%", maxWidth: 380, height: 420, maxHeight: "100%", display: "flex", flexDirection: "column", gap: 8, padding: 13, borderRadius: 22, background: "#f8f0df", border: "2px solid #e8c88a", boxShadow: "0 10px 28px rgba(0,0,0,.45)" },
           children: [
             r.jsxs("div", {
               style: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 },
@@ -30549,7 +30553,7 @@ Error generating stack: ` +
         role: "dialog",
         "aria-label": "수족관 꾸미기",
         onClick: (ev) => ev.stopPropagation(),
-        style: { width: "100%", maxHeight: 340, display: "flex", flexDirection: "column", gap: 6, padding: 12, borderRadius: 20, background: "#f8f0df", border: "2px solid #e8c88a", boxShadow: "0 10px 28px rgba(0,0,0,.45)" },
+        style: { width: "100%", maxHeight: 340, display: "flex", flexDirection: "column", gap: 8, padding: 12, borderRadius: 20, background: "#f8f0df", border: "2px solid #e8c88a", boxShadow: "0 10px 28px rgba(0,0,0,.45)" },
         children: [
           r.jsxs("div", {
             style: { display: "flex", alignItems: "center", justifyContent: "space-between", flexShrink: 0 },
@@ -31354,19 +31358,19 @@ Error generating stack: ` +
                 }),
               !readOnly && !aquaHelp &&
                 r.jsx("div", {
-                  style: { display: "flex", justifyContent: "flex-end", order: 1 },
+                  style: { display: "flex", justifyContent: "flex-end", order: 1, ...(greetOn ? { height: 0, marginBottom: -7, position: "relative", zIndex: 1 } : {}) } /* ? 는 한마디와 같은 줄 오른쪽 (2026-12-31) */,
                   children: r.jsx("button", {
                     type: "button",
                     "aria-label": aquaHelp ? "수족관 설명 접기" : "수족관 설명 펼치기",
                     onClick: () => { try { localStorage.setItem("aquaHelpSeen", "1"); } catch {} setAquaHelp(!aquaHelp); },
-                    style: { width: 26, height: 26, minHeight: 0, borderRadius: 999, background: "rgba(13,42,80,.82)", border: "1.5px solid rgba(186,230,253,.3)", color: "#e0f2fe", fontSize: 13, fontWeight: 800, lineHeight: 1, display: "flex", alignItems: "center", justifyContent: "center", padding: 0 },
+                    style: { width: 26, height: 26, minHeight: 0, ...(greetOn ? { marginTop: 4, flexShrink: 0 } : {}), borderRadius: 999, background: "rgba(13,42,80,.82)", border: "1.5px solid rgba(186,230,253,.3)", color: "#e0f2fe", fontSize: 13, fontWeight: 800, lineHeight: 1, display: "flex", alignItems: "center", justifyContent: "center", padding: 0 },
                     children: "?",
                   }),
                 }),
               /* 한 줄 인사말: 내 수족관은 눌러서 쓰고, 이웃에게는 글이 있을 때만 보임 */
               greetOn && (greet || !readOnly) &&
                 r.jsxs("div", {
-                  style: { order: 2, marginTop: 5, alignSelf: "center", maxWidth: "100%", display: "flex", alignItems: "center", gap: 2, borderRadius: 14, background: greet ? "rgba(255,255,255,.94)" : "rgba(13,42,80,.7)", border: greet ? "1.5px solid #e8c88a" : "1.5px dashed rgba(255,255,255,.6)", padding: "0 4px" },
+                  style: { order: 2, alignSelf: "center", maxWidth: !readOnly && !aquaHelp ? "calc(100% - 68px)" : "100%", display: "flex", alignItems: "center", gap: 2, borderRadius: 14, background: greet ? "rgba(255,255,255,.94)" : "rgba(13,42,80,.7)", border: greet ? "1.5px solid #e8c88a" : "1.5px dashed rgba(255,255,255,.6)", padding: "0 4px" },
                   children: [
                     readOnly
                       ? r.jsx("div", { style: { padding: "7px 9px", fontSize: 13, fontWeight: 700, color: "#1e293b", lineHeight: 1.35, wordBreak: "break-word" }, children: greet.body })
@@ -31703,20 +31707,20 @@ Error generating stack: ` +
                     type: "button",
                     onClick: () => (setDrawer(null), setVisitOpen(!0)),
                     /* 핫타임 칩과 같은 톤: 남색 배경 · 컬러 테두리 · 컬러 글씨 */
-                    style: { position: "relative", minHeight: 0, padding: "7px 13px", borderRadius: 999, background: "rgba(13,42,80,.82)", border: "1px solid rgba(253,186,116,.75)", boxShadow: "0 0 10px rgba(251,146,60,.55)", color: "#fed7aa", fontSize: 12.5, fontWeight: 700, lineHeight: 1 },
+                    style: { position: "relative", minHeight: 0, padding: "0 10px", height: 25, borderRadius: 999, background: "rgba(13,42,80,.82)", border: "1px solid rgba(253,186,116,.75)", boxShadow: "0 0 10px rgba(251,146,60,.55)", color: "#fed7aa", fontSize: 11.5, fontWeight: 700, lineHeight: 1 },
                     children: "🏘️ 이웃 마실가기",
                   }, "v"),
                   DM_ON && dmAll && r.jsx("button", {
                     type: "button",
                     "aria-label": "1:1 대화 목록",
                     onClick: () => (setDrawer(null), setDmListOpen(!0)),
-                    style: { position: "relative", minHeight: 0, padding: "7px 13px", borderRadius: 999, background: "rgba(13,42,80,.82)", border: "1px solid rgba(253,186,116,.75)", boxShadow: "0 0 10px rgba(251,146,60,.55)", color: "#fed7aa", fontSize: 12.5, fontWeight: 700, lineHeight: 1 },
+                    style: { position: "relative", minHeight: 0, padding: "0 10px", height: 25, borderRadius: 999, background: "rgba(13,42,80,.82)", border: "1px solid rgba(253,186,116,.75)", boxShadow: "0 0 10px rgba(251,146,60,.55)", color: "#fed7aa", fontSize: 11.5, fontWeight: 700, lineHeight: 1 },
                     children: ["💬 1:1 대화", r.jsx(ld, { count: dmN }, "n")],
                   }, "d"),
                   r.jsxs("button", {
                     type: "button",
                     onClick: () => (setDrawer(null), setSkinPick(skinNow), aquaSkinNew(t) && e?.((v) => ((v.aquaSkinSeen = AQUA_SKINS.filter((x) => aquaSkinOwn(v, x.z)).map((x) => x.z)), v))),
-                    style: { position: "relative", minHeight: 0, marginLeft: "auto", padding: "7px 13px", borderRadius: 999, background: "rgba(13,42,80,.82)", border: "1px solid rgba(186,230,253,.6)", color: "#e0f2fe", fontSize: 12, fontWeight: 700, whiteSpace: "nowrap" },
+                    style: { position: "relative", minHeight: 0, marginLeft: "auto", padding: "0 10px", height: 25, borderRadius: 999, background: "rgba(13,42,80,.82)", border: "1px solid rgba(186,230,253,.6)", color: "#e0f2fe", fontSize: 11.5, fontWeight: 700, lineHeight: 1, whiteSpace: "nowrap" },
                     children: [
                       "🎨 꾸미기",
                       aquaSkinNew(t) && r.jsx("span", { "aria-label": "새 스킨", style: { position: "absolute", top: -3, right: -2, width: 12, height: 12, borderRadius: 999, background: "#ef4444", border: "2px solid #fff" } }),
@@ -32653,7 +32657,7 @@ Error generating stack: ` +
         say("우편을 삭제했어요");
       };
     return r.jsxs("div", {
-      style: { minHeight: "calc(var(--vh) * 46)", display: "flex", flexDirection: "column", gap: 6 },
+      style: { minHeight: "calc(var(--vh) * 46)", display: "flex", flexDirection: "column", gap: 8 },
       children: [
         r.jsxs("div", {
           className: "flex items-center justify-between text-[13px] font-black text-slate-600",
@@ -33638,7 +33642,7 @@ Error generating stack: ` +
       style: { position: "absolute", inset: 0, overflow: "hidden" },
       children: [
         r.jsx("img", { src: `assets/nf/face/${c}.webp?v=1`, alt: "", draggable: !1, style: { position: "absolute", inset: 0, width: "100%", height: "100%", maxWidth: "none", objectFit: "cover" } }),
-        r.jsx("img", { src: `assets/face2/${faceOk(face)}_${c}.svg?v=5`, alt: "", draggable: !1, style: { position: "absolute", left: `${p[0]}%`, top: `${p[1]}%`, width: `${p[2]}%`, height: "auto", maxWidth: "none", ...(faceOk(face) === "cry" ? { clipPath: cryClip(c, c, 0) } : {}) } }),
+        r.jsx("img", { src: faceSrc(faceOk(face), c), alt: "", decoding: "sync", draggable: !1, style: { position: "absolute", left: `${p[0]}%`, top: `${p[1]}%`, width: `${p[2]}%`, height: "auto", maxWidth: "none", ...(faceOk(face) === "cry" ? { clipPath: cryClip(c, c, 0) } : {}) } }),
       ],
     });
   }
@@ -37300,7 +37304,7 @@ Error generating stack: ` +
         }),
         open &&
           r.jsx("div", {
-            style: { marginTop: 8, display: "flex", flexDirection: "column", gap: 6, maxHeight: 300, overflowY: "auto" },
+            style: { marginTop: 8, display: "flex", flexDirection: "column", gap: 8, maxHeight: 300, overflowY: "auto" },
             children:
               list === null
                 ? r.jsx("div", { style: { fontSize: 12, color: "#94a3b8" }, children: "불러오는 중…" })
@@ -37311,7 +37315,7 @@ Error generating stack: ` +
                       return r.jsxs(
                         "div",
                         {
-                          style: { borderRadius: 12, border: "1px solid #e2e8f0", background: "#f8fafc", padding: "7px 9px", display: "flex", flexDirection: "column", gap: 6 },
+                          style: { borderRadius: 12, border: "1px solid #e2e8f0", background: "#f8fafc", padding: "7px 9px", display: "flex", flexDirection: "column", gap: 4 },
                           children: [
                             r.jsxs("div", {
                               style: { display: "flex", justifyContent: "space-between", gap: 6, fontSize: 11, fontWeight: 700, color: "#64748b" },
@@ -37364,7 +37368,7 @@ Error generating stack: ` +
         }),
         open &&
           r.jsx("div", {
-            style: { marginTop: 8, display: "flex", flexDirection: "column", gap: 6, maxHeight: 200, overflowY: "auto" },
+            style: { marginTop: 8, display: "flex", flexDirection: "column", gap: 5, maxHeight: 200, overflowY: "auto" },
             children:
               list === null
                 ? r.jsx("div", { style: { fontSize: 12, color: "#94a3b8" }, children: "불러오는 중…" })
