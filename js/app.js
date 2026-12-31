@@ -27928,7 +27928,7 @@ Error generating stack: ` +
                         style: { position: "absolute", left: 6, bottom: "calc(100% + 15px)", zIndex: 8, display: "flex", flexDirection: "column", gap: 6 },
                         children: [
                           r.jsx("style", { children: "@property --buffA { syntax:'<angle>'; initial-value:0deg; inherits:false } @keyframes buffRing { to { --buffA:360deg } }" }, "buffRingCss"),
-                          (e.buffShield ?? 0) > 0 &&
+                          (e.buffShield ?? 0) > 0 && (side || (e.buffShieldOn ?? 1)) &&
                             r.jsxs("button", {
                               type: "button",
                               "aria-label": `콤보방패 ${e.buffShield}개, ${(e.buffShieldOn ?? 1) ? "켜짐" : "꺼짐"}, 눌러서 전환`,
@@ -27946,7 +27946,7 @@ Error generating stack: ` +
                                 r.jsx("span", { className: "font-sans font-bold text-white", style: { fontSize: 10, lineHeight: 1.1, fontVariantNumeric: "tabular-nums" }, children: `×${e.buffShield}` }),
                               ],
                             }, "buffShield"),
-                          ((e.buffTimerN ?? 0) > 0 || buffLeft > 0) &&
+                          ((e.buffTimerN ?? 0) > 0 || buffLeft > 0) && (side || buffLeft > 0) &&
                             r.jsxs("button", {
                               type: "button",
                               "aria-label": buffLeft > 0 ? `입질가속 사용 중, ${Math.floor(buffLeft / 60000)}분 ${Math.floor((buffLeft % 60000) / 1000)}초 남음` : `입질가속 ${e.buffTimerN}개, 눌러서 사용`,
