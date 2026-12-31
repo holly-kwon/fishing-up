@@ -24880,6 +24880,8 @@ Error generating stack: ` +
         ...Object.values(TITLE_IMG).concat(Object.values(JUDGE_IMG)).map((v) => `assets/title/${v[0]}.webp?v=1`),
         ...["fish", "cast_dim", "wait_dim", "pull", "stop", "atk"].map((v) => `assets/btn/full_${v}.webp?v=3`),
       ].map((v) => Object.assign(new Image(), { src: v }));
+      /* 물고기 이름 글꼴은 미리 받아 둠 (첫 카드에서 글씨가 바뀌어 보이지 않게) */
+      document.fonts?.load('18px "esamanru-b"', "가").catch(() => {});
     }, []);
     /* 당기는 동안 레어부터 손에 툭툭 (진동 되는 기기만) */
     H.useEffect(() => {
@@ -27704,8 +27706,8 @@ Error generating stack: ` +
                       ],
                     }),
                     r.jsx("div", {
-                      className: "mt-1.5 text-[18px] leading-tight font-black",
-                      style: { color: "#1d3252", ...(R.size && R.title.length > (R.rare ? 12 : 13) ? { fontSize: 16 } : {}) } /* 제일 긴 이름 + 월척도 한 줄 */,
+                      className: "text-[18px] leading-tight" /* 물고기 이름은 포인트 글씨 */,
+                      style: { marginTop: 13.5, marginBottom: 4, fontFamily: '"esa-line", "esamanru-b", "esamanru", sans-serif', color: "#1d3252", ...(R.size && R.title.length > (R.rare ? 12 : 13) ? { fontSize: 16 } : {}) } /* 제일 긴 이름 + 월척도 한 줄 */,
                       children: R.size ? [R.title, R.rare && r.jsx("span", { style: { position: "relative", display: "inline-block", width: 5, height: 0 }, children: RareStar(8, { left: 1, bottom: 10 }) }, "rare") /* 희귀종: 이름 끝 위에 아주 작게 (2026-12-30) */, r.jsx("span", { className: "font-sans font-bold text-slate-600", style: { fontSize: 13, marginLeft: 6, whiteSpace: "nowrap" }, children: `${R.size}cm` }, "size")] : R.title,
                     }),
                     r.jsx("div", {
