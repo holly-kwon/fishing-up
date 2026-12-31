@@ -292,7 +292,7 @@
     ".fo-logo{display:block;width:243px;max-width:79%;height:auto;margin:0 auto 4px}" +
     ".fo-sub{margin:4px 0 16px;font-size:14px;color:#64748b}" +
     ".fo-input{display:block;width:100%;box-sizing:border-box;margin-top:8px;padding:12px 14px;border-radius:14px;" +
-    "border:1.5px solid #c9d8e6;background:#fff;font:inherit;font-size:16px;color:#0d2a50;outline:none}" +
+    "border:1.5px solid #c9d8e6;background:#fff;font:400 16px/1.5 ui-sans-serif,system-ui,-apple-system,\"Apple SD Gothic Neo\",\"Malgun Gothic\",sans-serif;color:#0d2a50;outline:none}" +
     ".fo-input:focus{border-color:#2f8fd0}" +
     ".fo-btn{display:block;width:100%;margin-top:14px;padding:13px;border:0;border-radius:999px;background:#2f8fd0;" +
     "color:#fff;font:inherit;font-size:17px;cursor:pointer}" +

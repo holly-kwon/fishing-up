@@ -267,7 +267,7 @@ const CSS=`
 [hidden]{display:none!important}
 button{font:inherit;color:inherit;border:0;padding:0;margin:0;background:none;cursor:pointer;touch-action:manipulation}
 button:focus-visible{outline:3px solid #ffd54a;outline-offset:2px}
-#app{position:absolute;left:0;top:0;right:0;bottom:0;overflow:hidden;background:#3d8fc4 center/cover;font-family:"esamanru","Apple SD Gothic Neo",system-ui,sans-serif;font-weight:400;line-height:1.3;color:#fff;text-align:left;user-select:none;-webkit-user-select:none}
+#app{position:absolute;left:0;top:0;right:0;bottom:0;overflow:hidden;background:#3d8fc4 center/cover;font-family:Pretendard,ui-sans-serif,system-ui,"Apple SD Gothic Neo",sans-serif;font-weight:500;line-height:1.3;color:#fff;text-align:left;user-select:none;-webkit-user-select:none}
 #shade{position:absolute;left:0;top:0;right:0;bottom:0;background:rgba(10,34,64,.34)}
 #sa{position:absolute;width:0;visibility:hidden;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
 header{position:absolute;z-index:10;top:calc(var(--st) + 8px);left:10px;right:10px;height:32px;display:flex;align-items:center;gap:7px}
@@ -398,6 +398,9 @@ header #x{position:relative;flex:none;padding:6px 11px;border-radius:999px;backg
 #box>.new{width:96px;height:96px;object-fit:contain;display:block;margin:0 auto 6px}
 #msg{position:absolute;z-index:8;left:50%;top:44%;transform:translate(-50%,-50%);background:#ffeebb;color:#6b4712;box-shadow:0 4px 14px rgba(10,20,50,.35);padding:12px 18px;border-radius:18px;font-size:16px;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
 #msg.on{opacity:1}
+/* 글꼴: 제목·단계 이름·큰 버튼·카드 숫자만 이사만루, 나머지는 기본 글꼴 */
+#box h2,.job b,.big,.c u b,#msg{font-family:"esamanru","Apple SD Gothic Neo",system-ui,sans-serif;font-weight:400}
+.pill,.een,.wage,#clock span,#hint,#ord,#tools button,#tip b,#tip button,.prog b,.sth b,#box #until{font-weight:700}
 @media(prefers-reduced-motion:reduce){.c{transition:none}.c.no,.c.pickme,.c.jump,.c.crack,.c.live u.bomb.hot,.st s.new{animation:none}}`;
 const HTML=`<style>${CSS}</style><div id="app"><div id="shade"></div><div id="sa"></div>
 <header><button id="x" aria-label="마을알바 나가기">← 나가기</button><button class="pill" id="stage"></button><button class="pill" id="en" aria-label="에너지 설명"></button><div class="pill coin" id="coin"></div></header>
@@ -601,7 +604,7 @@ function box(h){$("box").innerHTML=h;$("box").scrollTop=0;$("dim").classList.add
   function lack(N){
     const pr=spOk(),fr=gratis();short=N;
     /* 오늘 무료 에너지를 안 받았으면 특별알바 대신 받기 */
-    box(`<h2>에너지가 모자라요</h2><img class="hero" alt="" src="${A}energy.webp"><p>한 단계에 ${EN.use}이 필요해요<br><b id="until" style="font-weight:400;color:#1d4a7a">${until()}</b></p><div class="row"><button class="big${fr||pr?" g":""}" id="hm">닫기</button>${fr?`<button class="big" id="fre">무료 ${EN.free} 받기</button>`:pr?'<button class="big" id="pr">특별알바</button>':""}</div>${pr&&!fr?'<p class="note">특별알바는 에너지가 안 들어요</p>':""}`);
+    box(`<h2>에너지가 모자라요</h2><img class="hero" alt="" src="${A}energy.webp"><p>한 단계에 ${EN.use}이 필요해요<br><b id="until" style="color:#1d4a7a">${until()}</b></p><div class="row"><button class="big${fr||pr?" g":""}" id="hm">닫기</button>${fr?`<button class="big" id="fre">무료 ${EN.free} 받기</button>`:pr?'<button class="big" id="pr">특별알바</button>':""}</div>${pr&&!fr?'<p class="note">특별알바는 에너지가 안 들어요</p>':""}`);
     $("tip").hidden=true;enBar();on("fre",take);on("hm",()=>rest(N));on("pr",special);
   }
   /* 창만 닫고 판은 어둡게 덮어 둠. 에너지가 되면 시작 버튼, 모자라면 남은 시간(누르면 창이 다시 뜸) */
@@ -695,7 +698,7 @@ function box(h){$("box").innerHTML=h;$("box").scrollTop=0;$("dim").classList.add
     const top=`<button class="een" id="een" aria-label="에너지 설명"></button><button class="ex" id="ex" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button>`;
     const jobBox=`<div class="job"><img alt="" src="${A}job.webp"><div><b>${nth(N)}단계 · 물고기 분류하기</b><span>${sp?`타임어택! ${mmss(spec(N).sec*1000)} 안에 끝내기`:"같은 물고기 세 마리씩 담기"}</span></div></div>`;
     const pr=best>1&&o.special?`<button class="big g" id="pr"${spOk()?"":' disabled style="opacity:.5"'}>특별알바${spOk()?"":" ✓"}</button>`:"";
-    box(top+`<h2 style="margin:-4.5px 0 6px">마을알바</h2><p>${VIL[vil(N)][1]} 어판장에서 일손을 구해요</p>${jobBox}${bar(N)}<div class="two"><div class="wage b">${BOLT}${EN.use} 사용</div><div class="wage"><img alt="" src="${A}pay.webp">일당 ${num(wage(N))}</div></div>${gift(N)?`<div class="wage b"><img alt="" src="${PIECE}">성공하면 교환조각 +1</div>`:""}<div class="row">${pr}<button class="big" id="go">${nth(N)}단계 시작</button></div>`);
+    box(top+`<h2 style="margin:2px 0 -2px">마을알바</h2><p>${VIL[vil(N)][1]} 어판장에서 일손을 구해요</p>${jobBox}${bar(N)}<div class="two"><div class="wage b">${BOLT}${EN.use} 사용</div><div class="wage"><img alt="" src="${A}pay.webp">일당 ${num(wage(N))}</div></div>${gift(N)?`<div class="wage b"><img alt="" src="${PIECE}">성공하면 교환조각 +1</div>`:""}<div class="row">${pr}<button class="big" id="go">${nth(N)}단계 시작</button></div>`);
     enBar();on("een",enTap);on("ex",o.onClose);
     on("go",()=>enter(N));on("pr",special);on("hm",o.onClose);
   }

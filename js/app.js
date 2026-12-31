@@ -14984,9 +14984,9 @@ Error generating stack: ` +
       g: ["linear-gradient(180deg,#ffd36e 0%,#f2a92b 55%,#d98410 100%)", "#8a4f0c"],
     },
     PILL_S = {
-      l: [43, "0 26px", 21, 1.75, 2, 2.5],
-      m: [36, "0 24px 1px", 17, 1.5, 1.5, 2.5],
-      s: [28, "0 16px", 13, 1.1, 1, 2],
+      l: [43, "2.5px 26px 0", 21, 1.75, 2, 2.5],
+      m: [36, "2.5px 24px 0", 17, 1.5, 1.5, 2.5],
+      s: [28, "1px 16px 0", 13, 1.1, 1, 2],
     },
     PILL_MEMO = {};
   function pillStyle(kind, size) {
@@ -17283,7 +17283,7 @@ Error generating stack: ` +
     let key = BTN_TEXT[t] ?? "fish",
       /* 흐린 모습(던지는 중·기다리는 중)은 그림에 미리 넣음. 같은 버튼에 filter·opacity 를 걸었다 풀면
          아이폰 사파리에서 당기기·멈추기로 바뀐 뒤에도 탁한 색이 남음 (2026-12-25) */
-      img = `assets/btn/full_${key}${a ? "_dim" : ""}.webp?v=2`;
+      img = `assets/btn/full_${key}${a ? "_dim" : ""}.webp?v=3`;
     return aa.jsx("button", {
       "aria-label": t,
       onClick: e,
@@ -24878,7 +24878,7 @@ Error generating stack: ` +
     H.useEffect(() => {
       preImg.current = [
         ...Object.values(TITLE_IMG).concat(Object.values(JUDGE_IMG)).map((v) => `assets/title/${v[0]}.webp?v=1`),
-        ...["fish", "cast_dim", "wait_dim", "pull", "stop", "atk"].map((v) => `assets/btn/full_${v}.webp?v=2`),
+        ...["fish", "cast_dim", "wait_dim", "pull", "stop", "atk"].map((v) => `assets/btn/full_${v}.webp?v=3`),
       ].map((v) => Object.assign(new Image(), { src: v }));
     }, []);
     /* 당기는 동안 레어부터 손에 툭툭 (진동 되는 기기만) */
@@ -26565,7 +26565,7 @@ Error generating stack: ` +
                               className:
                                 "min-w-0 flex-1 truncate text-[14px] font-bold",
                               /* 글씨가 위로 떠 보이지 않게 살짝 내림 */
-                              style: { lineHeight: 1, paddingTop: 3 },
+                              style: { lineHeight: 1, paddingTop: 2 },
                               children: qr.name,
                             }),
                             r.jsx("span", {
@@ -30090,6 +30090,7 @@ Error generating stack: ` +
       children: [
         r.jsxs("div", {
           role: "dialog",
+          className: "font-sans",
           "aria-label": `${name}님과 대화`,
           onClick: (ev) => ev.stopPropagation(),
           style: { width: "100%", maxWidth: 380, height: 420, maxHeight: "100%", display: "flex", flexDirection: "column", gap: 8, padding: 13, borderRadius: 22, background: "#f8f0df", border: "2px solid #e8c88a", boxShadow: "0 10px 28px rgba(0,0,0,.45)" },
@@ -30176,6 +30177,7 @@ Error generating stack: ` +
       children: [
         r.jsxs("div", {
           role: "dialog",
+          className: "font-sans",
           "aria-label": "1:1 대화 목록",
           onClick: (ev) => ev.stopPropagation(),
           style: { width: "100%", maxWidth: 380, maxHeight: 440, display: "flex", flexDirection: "column", gap: 9, padding: 13, borderRadius: 22, background: "#f8f0df", border: "2px solid #e8c88a", boxShadow: "0 10px 28px rgba(0,0,0,.45)" },
@@ -30299,6 +30301,7 @@ Error generating stack: ` +
       children: [
         r.jsxs("div", {
           role: "dialog",
+          className: "font-sans",
           "aria-label": "마실가기",
           onClick: (ev) => ev.stopPropagation(),
           style: { width: "100%", maxWidth: 380, maxHeight: 440, display: "flex", flexDirection: "column", gap: 9, padding: 13, borderRadius: 22, background: "#f8f0df", border: "2px solid #e8c88a", boxShadow: "0 10px 28px rgba(0,0,0,.45)" },
@@ -30513,6 +30516,7 @@ Error generating stack: ` +
       style: { position: "absolute", inset: 0, zIndex: 40, display: "flex", justifyContent: "center", alignItems: "flex-start", padding: "calc(env(safe-area-inset-top) + 84px) 14px 0", background: "rgba(4,24,44,.6)" },
       children: r.jsxs("form", {
         role: "dialog",
+        className: "font-sans",
         "aria-label": "한 줄 인사말",
         onClick: (ev) => ev.stopPropagation(),
         onSubmit: (ev) => (ev.preventDefault(), clean && clean !== cur && save(clean)),
@@ -32024,7 +32028,7 @@ Error generating stack: ` +
                       className: "font-black text-slate-800",
                       style: { wordBreak: "keep-all" },
                       /* 괄호 앞에서만 줄을 바꿈 */
-                      children: i.name.split(/ (?=\()/).map((x, k) => r.jsx("span", { style: k ? { display: "block", fontSize: 13, lineHeight: 1.2, marginBottom: 4 } : { display: "block", lineHeight: 1.2 }, children: x }, k)),
+                      children: i.name.split(/ (?=\()/).map((x, k) => r.jsx("span", { style: k ? { display: "block", fontSize: 14, lineHeight: 1.2, marginBottom: 4 } : { display: "block", lineHeight: 1.2 }, children: x }, k)),
                     }),
                     r.jsx("div", {
                       className: "text-[12px] font-bold text-slate-500",
@@ -33199,7 +33203,7 @@ Error generating stack: ` +
             style: { top: 8, right: 10, width: 32, height: 32, minHeight: 0, borderRadius: 999, background: "#fff", border: `2px solid ${evConf().th.main}`, color: `${evConf().th.deep}` },
             children: "✕",
           }),
-          r.jsx("div", { className: "text-[20px] font-black", style: { color: `${evConf().th.title}`, fontFamily: "esamanru, system-ui, sans-serif" }, children: `${ec.emoji} ${ec.zone} 이벤트` }),
+          r.jsx("div", { className: "text-[20px] font-black", style: { color: `${evConf().th.title}`, fontFamily: "esa-line, esamanru, system-ui, sans-serif" }, children: `${ec.emoji} ${ec.zone} 이벤트` }),
           r.jsx("div", { className: "mt-0.5 text-[12px] font-bold text-slate-500", children: ec.period }),
           r.jsxs("div", {
             className: "rounded-2xl px-3 py-2 text-left",

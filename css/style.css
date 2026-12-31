@@ -3,7 +3,9 @@
    파일 아래쪽 "게임 전용 커스텀 CSS" 주석 이후입니다.
    화면 요소의 세부 스타일(색·크기·위치)은 js/app.js 안의 className에도 많습니다. */
 /* 게임 글꼴 = 이사만루 500 (공게임즈). 굵기 범위를 통째로 잡아 가짜 굵은 글씨가 안 생기게 함 */
-@font-face{font-family:"esamanru";font-weight:100 900;font-style:normal;font-display:swap;src:url("https://cdn.jsdelivr.net/gh/fonts-archive/esamanru/esamanru-Medium.woff2") format("woff2");} /*! tailwindcss v4.0.9 | MIT License | https://tailwindcss.com */
+/* 빈칸 하나만 든 작은 글꼴. 이사만루 앞에 두면 줄 안에서 글씨가 앉는 높이를 이 글꼴이 정함 (이사만루만 쓰면 3% 내려앉음) */
+@font-face{font-family:"esa-line";font-weight:100 900;src:url("data:font/ttf;base64,AAEAAAAKAIAAAwAgT1MvMlbUU+QAAACsAAAAYGNtYXAADABTAAABDAAAACxnbHlmAAAAAAAAATgAAAAEaGVhZF8eQOUAAAE8AAAANmhoZWECx//5AAABdAAAACRobXR4AlgAAAAAAZgAAAAIbG9jYQAAAAAAAAGgAAAABm1heHAAAwABAAABqAAAACBuYW1lBowWhQAAAcgAAAB0cG9zdAADAAAAAAI8AAAAIAAEASwBkAAFAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAABOT05FAMAAIAAgAsb+ygAAAsYBNgAAAAEAAAAAAfQCvAAAACAAAAAAAAEAAwABAAAADAAEACAAAAAEAAQAAQAAACD//wAAACD////hAAEAAAAAAAAAAAABAAAAAQAAIjdFxV8PPPUACwPoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAACAAAAAAAAAAEAAALG/soAAAEsAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAACASwAAAEsAAAAAAAAAAAAAAABAAAAAgAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAABAA2AAMAAQQJAAEAEAAAAAMAAQQJAAIADgAQAAMAAQQJAAQAEAAeAAMAAQQJAAYAEAAuAGUAcwBhAC0AbABpAG4AZQBSAGUAZwB1AGwAYQByAGUAcwBhAC0AbABpAG4AZQBlAHMAYQAtAGwAaQBuAGUAAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==") format("truetype")}
+@font-face{font-family:"esamanru";font-weight:100 900;font-style:normal;font-display:swap;size-adjust:90%;src:url("https://cdn.jsdelivr.net/gh/fonts-archive/esamanru/esamanru-Medium.woff2") format("woff2");unicode-range:U+20-7E,U+A1-A8,U+AC-BA,U+BC-FF,U+2015,U+2018-201A,U+201C-201E,U+2026,U+203B,U+2190-2199,U+2460-246E,U+25A0-25B0,U+25B2-25B4,U+25B6-25B8,U+25BA-25BE,U+25C0-25C2,U+25C4-25C8,U+25CB,U+25CE-25E5,U+2605-2606,U+3001-3003,U+3008-3011,U+3131-3163,U+3165-318E,U+AC00-D7A3;} /*! tailwindcss v4.0.9 | MIT License | https://tailwindcss.com */
 @layer theme,base,components,utilities;
 @layer theme {
   :root,
@@ -62,7 +64,7 @@
     --blur-md: 12px;
     --default-transition-duration: 0.15s;
     --default-transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-    --font-display: "esamanru", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    --font-display: "esa-line", "esamanru", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
   }
 }
 @layer base {
