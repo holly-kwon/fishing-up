@@ -14985,7 +14985,7 @@ Error generating stack: ` +
     },
     PILL_S = {
       l: [43, "2.5px 26px 0", 21, 1.75, 2, 2.5],
-      m: [36, "2.5px 24px 0", 17, 1.5, 1.5, 2.5],
+      m: [36, "1.5px 24px 0", 17, 1.5, 1.5, 2.5],
       s: [28, "1px 16px 0", 13, 1.1, 1, 2],
     },
     PILL_MEMO = {};
@@ -15010,10 +15010,10 @@ Error generating stack: ` +
       textShadow: pillTxt(z[3], z[4], c[1]),
     });
   }
-  /* 제목 알약 글씨 = Rix열정도체 그림 (2026-12-31). 글꼴 파일은 넣지 않고 그림만 씀. [이름, 너비, 높이] */
+  /* 제목 알약 글씨 = Rix열정도체 그림 (2026-12-31). 게이지 제목 두 개(pill_stop·pill_atk)만 이사만루 중간 굵기, 아래 여백으로 높이를 맞춤. 글꼴 파일은 넣지 않고 그림만 씀. [이름, 너비, 높이] */
   var TITLE_IMG = {
-    "초록 칸에서 멈추기!": ["pill_stop", 150.8, 20.2],
-    "초록 칸에서 공격!": ["pill_atk", 134.2, 20.2],
+    "초록 칸에서 멈추기!": ["pill_stop", 129.75, 21.0],
+    "초록 칸에서 공격!": ["pill_atk", 115.25, 20.5],
     "보물상자 하나를 골라요!": ["pill_chest", 184.2, 19.8],
     "상자를 열었어요!": ["pill_open", 130.5, 20.0],
     "새 칭호 획득!": ["pill_title", 80.5, 15.8],
@@ -15025,7 +15025,7 @@ Error generating stack: ` +
     let [n, w, h] = TITLE_IMG[t];
     return [
       emoji && aa.jsx("span", { "aria-hidden": !0, style: { marginRight: 4, textShadow: "none" }, children: emoji }, "em"),
-      aa.jsx("img", { src: `assets/title/${n}.webp?v=1`, alt: t, draggable: !1, style: { display: "block", width: w, height: h, maxWidth: "none", flexShrink: 0 } }, n),
+      aa.jsx("img", { src: `assets/title/${n}.webp?v=2`, alt: t, draggable: !1, style: { display: "block", width: w, height: h, maxWidth: "none", flexShrink: 0 } }, n),
     ];
   }
   /* 판정 글씨 그림. 마지막 값 = 바깥 빛 여백 */
@@ -21260,13 +21260,13 @@ Error generating stack: ` +
         return ax();
     }
   }
-  /* 펫 말풍선은 3줄까지 (2026-12-23): 말풍선 글자 칸(최대 210 - 좌우 여백 28 = 182px, 14px 굵은 글씨, 단어 단위 줄바꿈)으로
+  /* 펫 말풍선은 3줄까지 (2026-12-23): 말풍선 글자 칸(최대 210 - 좌우 여백 28 = 182px, 13px 기본 글꼴, 단어 단위 줄바꿈)으로
      줄 수를 재서 3줄 넘는 대사는 고르지 않는다 */
   let lineCtx = null;
   function bubbleLines(txt, w = 182) {
     try {
       lineCtx = lineCtx ?? document.createElement("canvas").getContext("2d");
-      lineCtx.font = "500 14px esamanru, system-ui, sans-serif";
+      lineCtx.font = "500 13px system-ui, -apple-system, \"Apple SD Gothic Neo\", sans-serif";
       let n = 0;
       for (let para of String(txt).split("\n")) {
         let cur = "";
@@ -21844,7 +21844,7 @@ Error generating stack: ` +
       u = () => i((d) => d + 1);
     return x.jsxs("div", {
       className:
-        "fixed inset-0 z-30 mx-auto flex w-full max-w-[430px] flex-col font-display select-none",
+        "fixed inset-0 z-30 mx-auto flex w-full max-w-[430px] flex-col font-sans select-none",
       children: [
         x.jsx("div", {
           className: "absolute inset-0 overflow-hidden",
@@ -22685,7 +22685,7 @@ Error generating stack: ` +
     let [e, a] = qg.useState("white");
     return F.jsxs("div", {
       className:
-        "fixed inset-0 z-30 mx-auto flex w-full max-w-[430px] flex-col font-display select-none",
+        "fixed inset-0 z-30 mx-auto flex w-full max-w-[430px] flex-col font-sans select-none",
       children: [
         F.jsx("div", {
           className: "absolute inset-0 overflow-hidden",
@@ -26027,7 +26027,7 @@ Error generating stack: ` +
           : gaugeHalf(jd);
     return r.jsxs("div", {
       className:
-        "mx-auto flex w-full max-w-[430px] flex-col bg-[#0a2a52] font-display select-none",
+        "mx-auto flex w-full max-w-[430px] flex-col bg-[#0a2a52] font-sans select-none",
       style: { height: "100%", minHeight: "100%" },
       children: [
         /* 홈 화면 앱(standalone)일 때 위에 깔던 남색 띠는 뺐다 (2026-12-22): 배경이 상태바 밑까지 이어지고,
@@ -26590,7 +26590,7 @@ Error generating stack: ` +
                                   /* 받을 보상 있으면 칩이 깜빡: 금빛 판의 투명도만 바꿈(배경·그림자를 매번 다시 칠하지 않게, 2026-12-30) */
                                   cl && r.jsx("span", { "aria-hidden": !0, style: { position: "absolute", inset: 0, zIndex: -1, borderRadius: 999, background: "linear-gradient(180deg,#fff3c4 0%,#ffd56a 100%)", boxShadow: "0 0 0 2px rgba(255,214,102,.85), 0 0 12px rgba(255,190,60,.9)", animation: "storyBlink 1s ease-in-out infinite", willChange: "opacity" } }, "glow"),
                                   r.jsx("img", { src: "assets/story/book.webp", alt: "", style: { width: 16, height: 16, objectFit: "contain", animation: "storyHop 1.4s ease-in-out infinite" /* 평소에도 통통 (2026-12-23) */ } }),
-                                  r.jsx("span", { className: "font-bold", style: { fontSize: 13, lineHeight: 1, paddingTop: 2 }, children: `${dn}/${list.length}` }),
+                                  r.jsx("span", { className: "font-sans", style: { fontSize: 13, fontWeight: 900, lineHeight: 1 }, children: `${dn}/${list.length}` }),
                                   cl && r.jsx("span", { style: { position: "absolute", top: -2, right: -2, width: 10, height: 10, borderRadius: 999, background: "#ef4444", border: "1.5px solid #fff" } }),
                                 ],
                               });
@@ -27695,7 +27695,7 @@ Error generating stack: ` +
                         R.say ? r.jsx("div", { className: "flex items-center justify-center", style: { position: "absolute", left: 0, right: 0, top: 3, height: 112 }, children: R.icon }) : R.icon,
                         R.say &&
                           r.jsxs("div", {
-                            style: { position: "absolute", zIndex: 2, bottom: 5, left: "50%", transform: "translateX(-50%)", padding: "6px 11px 5px", borderRadius: 14, whiteSpace: "nowrap", background: "#1d3252", color: "#ffe9a8", boxShadow: "0 2px 7px rgba(20,40,80,.28)", fontSize: 14, lineHeight: 1.3, fontWeight: 800 },
+                            style: { position: "absolute", zIndex: 2, bottom: 5, left: "50%", transform: "translateX(-50%)", padding: "6px 11px 5px", borderRadius: 14, whiteSpace: "nowrap", background: "#1d3252", color: "#ffe9a8", boxShadow: "0 2px 7px rgba(20,40,80,.28)", fontSize: 13, lineHeight: 1.3, fontWeight: 800 },
                             children: [
                               r.jsx("i", { "aria-hidden": !0, style: { position: "absolute", left: "50%", top: -3, width: 8, height: 8, marginLeft: -4, transform: "rotate(45deg)", borderRadius: 2, background: "inherit" } }, "tail"),
                               r.jsx("span", { style: { position: "relative" }, children: R.say }, "say"),
@@ -27808,10 +27808,10 @@ Error generating stack: ` +
                     children: [
                       r.jsx("div", {
                         className:
-                          "rounded-2xl px-3.5 py-2.5 text-[14px] leading-snug",
-                        /* 글꼴은 이사만루 500 한 가지 굵기 */
+                          "rounded-2xl px-3.5 py-2.5 text-[13px]",
+                        /* 기본 글꼴 */
                         style: {
-                          fontWeight: 400,
+                          fontWeight: 500, lineHeight: 1.22,
                           boxShadow: "0 2px 8px rgba(10,30,60,.14)",
                           color: Le,
                           background: "#fff",
@@ -28778,16 +28778,16 @@ Error generating stack: ` +
               r.jsx("div", {
                 style: { position: "fixed", inset: 0, zIndex: 9000, background: "rgba(8,12,35,.6)", display: "flex", alignItems: "center", justifyContent: "center" },
                 children: r.jsxs("div", {
-                  className: "relative animate-[pop_.35s_ease-out] text-center",
+                  className: "relative animate-[pop_.35s_ease-out] text-center font-sans",
                   style: { width: 284, padding: "30px 16px 16px", borderRadius: 24, background: "linear-gradient(180deg,#fffaf0 0%,#f3e6cc 100%)", border: "2.5px solid #e8c88a", boxShadow: "0 0 0 1px rgba(120,80,20,.3), 0 10px 24px rgba(0,0,0,.45)" },
                   children: [
                     r.jsx("div", { style: { position: "absolute", top: -38, left: "50%", transform: "translateX(-50%)", width: 76, height: 76, borderRadius: 999, overflow: "hidden", background: "#fff7e6", border: "2.5px solid #e8c88a" }, children:
                       r.jsx("img", { src: `assets/story/${STORY_NPC[introStory.ch - 1]}.webp`, alt: "", style: { position: "absolute", left: 0, top: 0, width: "100%", height: "100%", objectFit: "cover" } }),
                     }),
-                    r.jsx("div", { style: { position: "relative", zIndex: 1, display: "inline-block", padding: "5px 14px 4px", borderRadius: 999, background: "#e8d3a6", border: "2px solid #fffaf0", fontSize: 13, fontWeight: 900, color: "#6b4a1e", lineHeight: 1.1 }, children: STORY_WHO[introStory.ch - 1] }),
-                    r.jsx("div", { style: { marginTop: 8, fontSize: 12, fontWeight: 900, color: "#9a6a2a" }, children: `${introStory.ch}장 · ${STORY_CH[introStory.ch - 1]?.title ?? ""} · Lv.${introStory.lv}` }),
-                    r.jsx("div", { className: "mt-2 rounded-2xl", style: { padding: "11px 12px", background: "#fff", border: "1px solid #eadfc8", fontSize: 14, fontWeight: 700, color: "#3b2f1e", lineHeight: 1.35, wordBreak: "keep-all" }, children: storyLine(e, introStory) }),
-                    r.jsxs("div", { className: "mt-2.5", style: { display: "inline-flex", alignItems: "center", gap: 5, padding: "5px 12px", borderRadius: 999, background: "#e6f2fb", color: "#1e5a8a", fontSize: 12.5, fontWeight: 900 }, children: [introStory === STORY[0] || introNew ? "첫 스토리: " : "진행 스토리: ", introStory.c.replace(/ \(열린 뒤\)$/, ""), storyGoal(introStory) > 1 ? ` (${Math.min(storyVal(e, introStory), storyGoal(introStory))}/${storyGoal(introStory)})` : ""] }),
+                    r.jsx("div", { style: { position: "relative", zIndex: 1, display: "inline-block", padding: "5px 14px 4px", borderRadius: 999, background: "#e8d3a6", border: "2px solid #fffaf0", fontSize: 13, fontWeight: 700, color: "#6b4a1e", lineHeight: 1.1 }, children: STORY_WHO[introStory.ch - 1] }),
+                    r.jsx("div", { style: { marginTop: 8, fontSize: 12, fontWeight: 700, color: "#9a6a2a" }, children: `${introStory.ch}장 · ${STORY_CH[introStory.ch - 1]?.title ?? ""} · Lv.${introStory.lv}` }),
+                    r.jsx("div", { className: "mt-2 rounded-2xl", style: { padding: "11px 12px", background: "#fff", border: "1px solid #eadfc8", fontSize: 14, fontWeight: 500, color: "#3b2f1e", lineHeight: 1.45, wordBreak: "keep-all" }, children: storyLine(e, introStory) }),
+                    r.jsxs("div", { className: "mt-2.5", style: { display: "inline-flex", alignItems: "center", gap: 5, padding: "5px 12px", borderRadius: 999, background: "#e6f2fb", color: "#1e5a8a", fontSize: 12.5, fontWeight: 700 }, children: [introStory === STORY[0] || introNew ? "첫 스토리: " : "진행 스토리: ", introStory.c.replace(/ \(열린 뒤\)$/, ""), storyGoal(introStory) > 1 ? ` (${Math.min(storyVal(e, introStory), storyGoal(introStory))}/${storyGoal(introStory)})` : ""] }),
                     r.jsx("div", { className: "mt-3.5 flex justify-center", children: r.jsx(Qt, { tone: "blue", onClick: () => { Snd("tap"); Dt((o) => ((o.storyIntro = 1), o)); if (introStory.ch > 1 && introNew) Se(`${os.find((x) => x.id === introStory.ch - 1).name.replace("마을", "알바")}도 새로 열렸어요`); }, style: { minWidth: 140 }, children: "좋아요, 시작!" }) }),
                   ],
                 }),
@@ -32028,7 +32028,7 @@ Error generating stack: ` +
                       className: "font-black text-slate-800",
                       style: { wordBreak: "keep-all" },
                       /* 괄호 앞에서만 줄을 바꿈 */
-                      children: i.name.split(/ (?=\()/).map((x, k) => r.jsx("span", { style: k ? { display: "block", fontSize: 14, lineHeight: 1.2, marginBottom: 4 } : { display: "block", lineHeight: 1.2 }, children: x }, k)),
+                      children: i.name.split(/ (?=\()/).map((x, k) => r.jsx("span", { style: k ? { display: "block", fontSize: 13, lineHeight: 1.2, marginBottom: 4 } : { display: "block", lineHeight: 1.2 }, children: x }, k)),
                     }),
                     r.jsx("div", {
                       className: "text-[12px] font-bold text-slate-500",
@@ -37931,7 +37931,7 @@ Error generating stack: ` +
             },
             children: [
               r.jsx("span", {
-                className: `flex h-8 w-8 shrink-0 items-center justify-center rounded-full font-display text-[15px] ${p.rank <= 3 ? "text-white shadow " + ["bg-amber-400", "bg-slate-400", "bg-amber-700"][p.rank - 1] : "text-slate-500"}`,
+                className: `flex h-8 w-8 shrink-0 items-center justify-center rounded-full font-sans font-black text-[15px] ${p.rank <= 3 ? "text-white shadow " + ["bg-amber-400", "bg-slate-400", "bg-amber-700"][p.rank - 1] : "text-slate-500"}`,
                 children: p.noRec ? "-" : p.rank,
               }),
               r.jsx(FrameAvatar, {
