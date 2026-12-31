@@ -31327,15 +31327,12 @@ Error generating stack: ` +
                     }),
                 ],
               }),
-              /* 수족관 설명: 가운데 상단 오버레이, 헤더 흐름 자리 안 차지 (2026-12-31) */
+              /* 수족관 설명: 한 줄 인사말 바로 아래, 헤더 흐름 안 (2026-12-31) */
               !readOnly && aquaHelp &&
                 r.jsxs("div", {
                   style: {
-                    position: "absolute",
-                    top: "calc(var(--vh, 1dvh) * 19)",
-                    left: 4,
-                    right: 4,
-                    zIndex: 6,
+                    order: 3,
+                    marginTop: 5,
                     padding: "10px 13px",
                     borderRadius: 14,
                     background: "rgba(10,35,68,.85)",
@@ -31695,10 +31692,10 @@ Error generating stack: ` +
               zIndex: 6,
               display: "flex",
               flexDirection: "column",
-              gap: 5,
+              gap: 7,
             },
             children: [
-              /* 이웃 마실가기·꾸미기: 방명록 바로 위, 여백 5px (2026-12-31) */
+              /* 이웃 마실가기·꾸미기: 방명록 바로 위, 여백 7px (2026-12-31) */
               !readOnly &&
                 r.jsx("div", {
                   style: { display: "flex", justifyContent: "space-between", gap: 8 },
