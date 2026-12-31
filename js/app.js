@@ -28783,7 +28783,7 @@ Error generating stack: ` +
                   children: [
                     r.jsx("img", { src: Ot.timer, alt: "", draggable: !1, style: { width: 56, height: 56, objectFit: "contain", margin: "0 auto 6px" } }),
                     r.jsx("div", { className: "font-display", style: { fontSize: 19, lineHeight: 1.25, color: "#3b2f1e" }, children: "입질가속을 사용할까요?" }),
-                    r.jsx("div", { style: { marginTop: 6, fontSize: 13, fontWeight: 700, color: "#8a7a5c" }, children: `30분간 입질이 빨라져요 · 보유 ${e.buffTimerN ?? 0}개` }),
+                    r.jsx("div", { style: { marginTop: 6, fontSize: 13, fontWeight: 700, color: "#8a7a5c" }, children: `10분간 입질이 빨라져요 · 보유 ${e.buffTimerN ?? 0}개` }),
                     r.jsxs("div", {
                       style: { marginTop: 12, display: "flex", flexDirection: "column", gap: 7 },
                       children: [
@@ -28795,8 +28795,8 @@ Error generating stack: ` +
                             setBuffAsk(!1);
                             if ((e.buffTimerN ?? 0) <= 0) return;
                             Snd("buy");
-                            Dt((Z) => ((Z.buffTimerN = (Z.buffTimerN ?? 0) - 1), (Z.buffTimerUntil = Date.now() + 30 * 60 * 1000), Z));
-                            Se("입질가속 시작! 30분간 입질이 빨라져요");
+                            Dt((Z) => ((Z.buffTimerN = (Z.buffTimerN ?? 0) - 1), (Z.buffTimerUntil = Date.now() + 10 * 60 * 1000), Z));
+                            Se("입질가속 시작! 10분간 입질이 빨라져요");
                           },
                           children: "사용하기",
                         }),
@@ -34620,16 +34620,18 @@ Error generating stack: ` +
                 key: "buffShield",
                 img: Ot.shield,
                 name: "콤보방패",
-                desc: "Miss 나도 콤보 1회 유지",
-                price: 3000,
+                desc: "Miss 나도 콤보 1회 유지 · 3개 묶음",
+                price: 15000,
+                qty: 3,
                 own: t.buffShield ?? 0,
               },
               {
                 key: "buffTimerN",
                 img: Ot.timer,
                 name: "입질가속",
-                desc: "30분간 입질이 빨라져요",
+                desc: "10분간 입질이 빨라져요",
                 price: 15000,
+                qty: 1,
                 own: t.buffTimerN ?? 0,
               },
             ].map((it) =>
@@ -34651,14 +34653,14 @@ Error generating stack: ` +
                       ],
                     }),
                     r.jsx(Qt, {
-                      ariaLabel: `${it.name} 1개 사기`,
+                      ariaLabel: `${it.name} ${it.qty}개 사기`,
                       className: "py-2 text-[13px]",
                       onClick: () => {
                         if (t.coins < it.price) return a(`코인이 ${Rt(it.price - t.coins)}개 더 필요해요`);
-                        (e((y) => ((y.coins -= it.price), (y[it.key] = (y[it.key] ?? 0) + 1), y)),
-                          a(`${it.name} 1개 구매! (보유 ${it.own + 1}개)`));
+                        (e((y) => ((y.coins -= it.price), (y[it.key] = (y[it.key] ?? 0) + it.qty), y)),
+                          a(`${it.name} ${it.qty}개 구매! (보유 ${it.own + it.qty}개)`));
                       },
-                      children: `1개 ${Rt(it.price)}`,
+                      children: `${it.qty}개 ${Rt(it.price)}`,
                     }),
                   ],
                 },
