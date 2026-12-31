@@ -2,7 +2,8 @@
    위쪽 대부분은 Tailwind CSS v4 컴파일 결과입니다. 직접 고칠 부분은 보통
    파일 아래쪽 "게임 전용 커스텀 CSS" 주석 이후입니다.
    화면 요소의 세부 스타일(색·크기·위치)은 js/app.js 안의 className에도 많습니다. */
-@import "https://fonts.googleapis.com/css2?family=Jua&display=swap"; /*! tailwindcss v4.0.9 | MIT License | https://tailwindcss.com */
+/* 게임 글꼴 = 이사만루 500 (공게임즈). 굵기 범위를 통째로 잡아 가짜 굵은 글씨가 안 생기게 함 */
+@font-face{font-family:"esamanru";font-weight:100 900;font-style:normal;font-display:swap;src:url("https://cdn.jsdelivr.net/gh/fonts-archive/esamanru/esamanru-Medium.woff2") format("woff2");} /*! tailwindcss v4.0.9 | MIT License | https://tailwindcss.com */
 @layer theme,base,components,utilities;
 @layer theme {
   :root,
@@ -61,7 +62,7 @@
     --blur-md: 12px;
     --default-transition-duration: 0.15s;
     --default-transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-    --font-display: "Jua", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    --font-display: "esamanru", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
   }
 }
 @layer base {

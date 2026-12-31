@@ -130,7 +130,7 @@
     return new Promise(function (res) {
       var w = document.createElement("div");
       w.id = "fup-load-fail";
-      w.style.cssText = "position:fixed;inset:0;z-index:99998;display:flex;align-items:center;justify-content:center;padding:20px;background:#0a2a52;font-family:Jua,system-ui,sans-serif;";
+      w.style.cssText = "position:fixed;inset:0;z-index:99998;display:flex;align-items:center;justify-content:center;padding:20px;background:#0a2a52;font-family:esamanru,system-ui,sans-serif;";
       w.innerHTML =
         '<div style="width:100%;max-width:310px;border-radius:24px;background:#eef6fc;padding:24px 20px;text-align:center;border:2px solid #fff;box-shadow:0 12px 32px rgba(0,0,0,.45);">' +
         '<div style="font-size:18px;font-weight:900;color:#0d2a50">기록을 못 불러왔어요</div>' +
@@ -189,7 +189,7 @@
       b = document.createElement("div");
       b.id = "fup-save-fail";
       b.setAttribute("role", "alert");
-      b.style.cssText = "position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 8px);transform:translateX(-50%);z-index:99990;box-sizing:border-box;width:calc(100% - 24px);max-width:366px;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:16px;background:#fff4e5;border:2px solid #f59e0b;box-shadow:0 6px 18px rgba(0,0,0,.35);font-family:Jua,system-ui,sans-serif;";
+      b.style.cssText = "position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 8px);transform:translateX(-50%);z-index:99990;box-sizing:border-box;width:calc(100% - 24px);max-width:366px;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:16px;background:#fff4e5;border:2px solid #f59e0b;box-shadow:0 6px 18px rgba(0,0,0,.35);font-family:esamanru,system-ui,sans-serif;";
       b.innerHTML =
         '<div style="flex:1;text-align:left;font-size:13px;line-height:1.35;color:#7c2d12;word-break:keep-all">저장이 안 됐어요.<br>인터넷 연결을 확인해 주세요.</div>' +
         '<button type="button" style="flex:none;padding:10px 14px;border:0;border-radius:999px;background:#2f8fd0;color:#fff;font:900 13px/1 inherit;cursor:pointer"></button>';
@@ -285,7 +285,7 @@
 
   var css =
     ".fo-gate{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:20px;" +
-    "background:#0a2a52 url(assets/bg-chobo.webp?v=5) center/cover no-repeat;font-family:Jua,system-ui,sans-serif}" +
+    "background:#0a2a52 url(assets/bg-chobo.webp?v=5) center/cover no-repeat;font-family:esamanru,system-ui,sans-serif}" +
     ".fo-card{width:100%;max-width:360px;border-radius:28px;background:#eef6fc;padding:22px 20px;text-align:center;" +
     "box-shadow:0 8px 28px rgba(10,30,60,.35)}" +
     ".fo-title{font-size:28px;color:#0d2a50;margin:0}" +
@@ -352,7 +352,7 @@
     var signup = mode === "signup";
     var allowClose = !!(opts && opts.allowClose);
     show(
-      '<img class="fo-logo" src="assets/logo.webp?v=3" alt="피싱업체">' +
+      '<img class="fo-logo" src="assets/logo.webp?v=4" alt="피싱업체">' +
         '<p class="fo-sub">' +
         (allowClose
           ? "회원가입하면 지금까지 잡은 기록이 저장돼요"

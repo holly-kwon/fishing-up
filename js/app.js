@@ -14965,7 +14965,75 @@ Error generating stack: ` +
   var RIB_TXT = {
     color: "#fff4e2",
     fontWeight: 900,
-    textShadow: `${olShadow(1.5, "#8a3a1c")}, 0 2.5px 0 #8a3a1c`,
+  };
+  /* 제목 알약 공통 모양 (2026-12-31): 레벨업 알약 기준 — 금색 테두리 한 줄, 광택·바깥 테두리·바닥 그림자 없음.
+     글씨 그림자는 테두리까지 포함한 굵기로 통째로 내려서 테두리보다 작아 보이지 않게 함.
+     kind: o 주황 · r 빨강 · g 노랑 / size: l 레벨업 · m 게이지·보물상자 · s 작은 창 */
+  function pillTxt(w, d, c) {
+    let a = [];
+    for (let y = 0; y <= d + 0.01; y += 0.5)
+      for (let k = 0; k < 16; k++) {
+        let t = (k / 16) * 2 * Math.PI;
+        a.push(`${(w * Math.cos(t)).toFixed(2)}px ${(w * Math.sin(t) + y).toFixed(2)}px 0 ${c}`);
+      }
+    return a.join(", ");
+  }
+  var PILL_C = {
+      o: ["linear-gradient(180deg,#f98f67 0%,#f1764d 55%,#e8623c 100%)", "#8a3a1c"],
+      r: ["linear-gradient(180deg,#ff8b7b 0%,#ee5244 55%,#cc2e22 100%)", "#8a1f16"],
+      g: ["linear-gradient(180deg,#ffd36e 0%,#f2a92b 55%,#d98410 100%)", "#8a4f0c"],
+    },
+    PILL_S = {
+      l: [43, "0 26px", 21, 1.75, 2, 2.5],
+      m: [36, "0 24px 1px", 17, 1.5, 1.5, 2.5],
+      s: [28, "0 16px", 13, 1.1, 1, 2],
+    },
+    PILL_MEMO = {};
+  function pillStyle(kind, size) {
+    let k = kind + size;
+    if (PILL_MEMO[k]) return PILL_MEMO[k];
+    let c = PILL_C[kind], z = PILL_S[size];
+    return (PILL_MEMO[k] = {
+      position: "absolute",
+      top: -(z[0] / 2) - (size === "l" ? 1.5 : 0),
+      left: "50%",
+      transform: "translateX(-50%)",
+      height: z[0],
+      display: "flex",
+      alignItems: "center",
+      padding: z[1],
+      borderRadius: 999,
+      background: c[0],
+      border: `${z[5]}px solid #f6d68f`,
+      fontSize: z[2],
+      ...RIB_TXT,
+      textShadow: pillTxt(z[3], z[4], c[1]),
+    });
+  }
+  /* 제목 알약 글씨 = Rix열정도체 그림 (2026-12-31). 글꼴 파일은 넣지 않고 그림만 씀. [이름, 너비, 높이] */
+  var TITLE_IMG = {
+    "초록 칸에서 멈추기!": ["pill_stop", 150.8, 20.2],
+    "초록 칸에서 공격!": ["pill_atk", 134.2, 20.2],
+    "보물상자 하나를 골라요!": ["pill_chest", 184.2, 19.8],
+    "상자를 열었어요!": ["pill_open", 130.5, 20.0],
+    "새 칭호 획득!": ["pill_title", 80.5, 15.8],
+    "새 프레임 획득!": ["pill_frame", 93.8, 15.8],
+    "놓쳤어요!": ["pill_miss", 59.5, 15.5],
+    "레벨 업!": ["pill_lvup", 76.8, 24.5],
+  };
+  function pillText(t, emoji) {
+    let [n, w, h] = TITLE_IMG[t];
+    return [
+      emoji && aa.jsx("span", { "aria-hidden": !0, style: { marginRight: 4, textShadow: "none" }, children: emoji }, "em"),
+      aa.jsx("img", { src: `assets/title/${n}.webp?v=1`, alt: t, draggable: !1, style: { display: "block", width: w, height: h, maxWidth: "none", flexShrink: 0 } }, n),
+    ];
+  }
+  /* 판정 글씨 그림. 마지막 값 = 바깥 빛 여백 */
+  var JUDGE_IMG = {
+    perfect: ["judge_perfect", 240.3, 82.7, 18],
+    good: ["judge_good", 158.0, 77.0, 18],
+    miss: ["judge_miss", 102.7, 45.0, 2],
+    late: ["judge_late", 153.3, 43, 2],
   };
   /* 보스전 시간제한(초) */
   var BOSS_TIME = 20,
@@ -16416,7 +16484,7 @@ Error generating stack: ` +
   var Li = [
       {
         id: "platy_red",
-        name: "빨강이 (빨강 미키마우스플래티)",
+        name: "빨강이 (빨강 플래티)",
         emoji: "\uD83D\uDC1F",
         color: "#ef4444",
         cost: 23000,
@@ -16427,7 +16495,7 @@ Error generating stack: ` +
       },
       {
         id: "platy_orange",
-        name: "주황이 (주황 미키마우스플래티)",
+        name: "주황이 (주황 플래티)",
         emoji: "\uD83D\uDC20",
         color: "#f97316",
         cost: 45000,
@@ -16438,7 +16506,7 @@ Error generating stack: ` +
       },
       {
         id: "platy_white",
-        name: "하양이 (하얀 미키마우스플래티)",
+        name: "하양이 (하얀 플래티)",
         emoji: "\uD83E\uDD0D",
         color: "#e2e8f0",
         cost: 90000,
@@ -16702,10 +16770,10 @@ Error generating stack: ` +
      평소 순수익은 0에 가깝고, 핫타임·강화·펫·칭호 보너스로 돈을 벌게 함.
      0 = 새싹 미끼(스타터팩): 2026-12-23 없앰(초보 미끼로 합침). STARTER_MAX_LV 0 = 아무도 못 쓰고 상점에도 안 나옴 */
   /* 레벨업 창 숫자 그림: 글자별 [왼쪽 위치, 폭] */
-  var LV_NUM_IMG = "assets/design/lv_num2.webp",
-    LV_NUM_W = 3348,
+  var LV_NUM_IMG = "assets/design/lv_num3.webp",
+    LV_NUM_W = 3577,
     LV_NUM_K = 0.142,
-    LV_NUM = {"Lv.": [0, 546], "0": [554, 297], "1": [859, 214], "2": [1081, 257], "3": [1346, 273], "4": [1627, 283], "5": [1918, 269], "6": [2195, 285], "7": [2488, 263], "8": [2759, 289], "9": [3056, 285]};
+    LV_NUM = {"Lv.": [0, 622], "0": [630, 297], "1": [935, 176], "2": [1119, 283], "3": [1410, 305], "4": [1723, 312], "5": [2043, 305], "6": [2356, 300], "7": [2664, 284], "8": [2956, 305], "9": [3269, 300]};
   var STARTER_MAX_LV = 0,
     BAIT = {
       0: { name: "새싹 미끼", price: 500, c: { ol: "#6b5a46", fill: "#ffffff", hi: "#ffffff", seg: "#c9bba8" } },
@@ -17050,7 +17118,7 @@ Error generating stack: ` +
     },
     ln = { background: "#ffffff", boxShadow: "0 2px 8px rgba(10,30,60,.12)" },
     Le = "#2f3a47";
-  /* 버튼 글씨 그림(쿠키런체 + 갈색 테두리). 모두 같은 글자 크기로 만들어 높이만 맞추면 크기가 같음 */
+  /* 버튼 글씨 그림(Rix열정도체 + 진한 테두리, 2026-12-31). 모두 같은 글자 크기로 만들어 높이만 맞추면 크기가 같음 */
   var BTN_TEXT = {
     낚시하기: "fish",
     "던지는 중…": "cast",
@@ -17215,7 +17283,7 @@ Error generating stack: ` +
     let key = BTN_TEXT[t] ?? "fish",
       /* 흐린 모습(던지는 중·기다리는 중)은 그림에 미리 넣음. 같은 버튼에 filter·opacity 를 걸었다 풀면
          아이폰 사파리에서 당기기·멈추기로 바뀐 뒤에도 탁한 색이 남음 (2026-12-25) */
-      img = `assets/btn/full_${key}${a ? "_dim" : ""}.webp`;
+      img = `assets/btn/full_${key}${a ? "_dim" : ""}.webp?v=2`;
     return aa.jsx("button", {
       "aria-label": t,
       onClick: e,
@@ -17287,7 +17355,7 @@ Error generating stack: ` +
         ? {
             background: "linear-gradient(180deg,#f7a07a 0%,#ef7d55 50%,#e2633c 100%)",
             ...RIB_TXT,
-            textShadow: `${olShadow(1.25, "#8a3a1c")}, 0 2px 0 #8a3a1c`,
+            textShadow: pillTxt(1.1, 1, "#8a3a1c"),
             border: "1.5px solid #f4d9a8",
             boxShadow: "inset 0 1px 0 rgba(255,255,255,.35), 0 2px 0 #a8492a",
           }
@@ -21198,7 +21266,7 @@ Error generating stack: ` +
   function bubbleLines(txt, w = 182) {
     try {
       lineCtx = lineCtx ?? document.createElement("canvas").getContext("2d");
-      lineCtx.font = "700 14px Jua, system-ui, sans-serif";
+      lineCtx.font = "500 14px esamanru, system-ui, sans-serif";
       let n = 0;
       for (let para of String(txt).split("\n")) {
         let cur = "";
@@ -24801,10 +24869,18 @@ Error generating stack: ` +
       return () => window.clearTimeout(v);
     }, [leap?.out]);
     /* 낀 착수 효과 그림을 미리 받아 둠 (첫 던지기부터 바로 보이게) */
+    const preImg = H.useRef(null);
     let splashSrc = on(e?.fxEquip?.[e.char]?.trail)?.splash;
     H.useEffect(() => {
       (new Image().src = LV_NUM_IMG), splashSrc && (new Image().src = splashSrc);
     }, [splashSrc]);
+    /* 버튼·판정·알약 글씨 그림도 미리 받아 둠 (처음 뜰 때 늦게 나오지 않게) */
+    H.useEffect(() => {
+      preImg.current = [
+        ...Object.values(TITLE_IMG).concat(Object.values(JUDGE_IMG)).map((v) => `assets/title/${v[0]}.webp?v=1`),
+        ...["fish", "cast_dim", "wait_dim", "pull", "stop", "atk"].map((v) => `assets/btn/full_${v}.webp?v=2`),
+      ].map((v) => Object.assign(new Image(), { src: v }));
+    }, []);
     /* 당기는 동안 레어부터 손에 툭툭 (진동 되는 기기만) */
     H.useEffect(() => {
       if (n !== "reel") return;
@@ -25037,7 +25113,7 @@ Error generating stack: ` +
           "flex h-dvh flex-col items-center justify-center gap-3 bg-[#0b2a52] text-white font-black text-lg",
         children: [
           r.jsx("img", {
-            src: "assets/logo_loading.webp?v=3",
+            src: "assets/logo_loading.webp?v=4",
             alt: "피싱업체",
             style: { width: 252, maxWidth: "68vw", height: "auto" },
           }),
@@ -25045,6 +25121,8 @@ Error generating stack: ` +
         ],
       });
     /* 판정 글씨 (Perfect!·Good!·Miss). inBoss: 보스 게이지 패널 바로 아래 */
+    const jdg = jt && (jt.text === "놓쳤어요!" ? JUDGE_IMG.late : JUDGE_IMG[jt.kind] ?? JUDGE_IMG.miss),
+      judgeImg = jdg && r.jsx("img", { src: `assets/title/${jdg[0]}.webp?v=1`, alt: "", draggable: !1, style: { display: "block", width: jdg[1], height: jdg[2], maxWidth: "none", margin: `${-jdg[3]}px auto` } }, "jt");
     const judgeTxt = (inBoss) =>
               r.jsx(
                 "div",
@@ -25053,32 +25131,17 @@ Error generating stack: ` +
                   className:
                     "pointer-events-none absolute inset-x-4 text-center leading-none font-display",
                   /* 판정 글씨: 보스전은 게이지 바로 아래, 낚시는 물고기 카드 바로 위.
-                     굵은 Jua + 등급색 채움 + 진한 외곽선(글자 뒤) + 아래 두께 그림자 */
+                     글씨는 Rix열정도체 그림 (Perfect 초록 · Good 노랑 · Miss 빨강) */
                   style: {
                     top: inBoss ? "calc(100% + 20px)" : "calc(38% - 4px)" /* 낚시는 게이지가 있던 자리 (2026-12-25, 예전 -56px 는 너무 위) */,
                     zIndex: 13,
                     /* 키 작은 화면은 보스 체력바가 게이지 바로 밑이라 왼쪽 빈자리로 */
                     ...(inBoss && window.innerHeight < 770 ? { left: 0, right: "50%", whiteSpace: "nowrap" } : {}),
                     animation: `${inBoss ? "reelPopBoss" : "reelPop"} ${jt.long ? 3.2 : jt.sub ? 1.9 : 0.95}s ease-out ${n === "boss" || calmMotion() ? 0 : HIT_TXT}s both`,
-                    /* 판정 글씨: 쿠키런 Bold (Perfect!·Good!·Miss 글자만 담은 웹폰트) */
-                    fontFamily: '"CookieRunJudge", "Jua", sans-serif',
-                    fontSize: jt.kind === "perfect" ? 42 : 36,
-                    fontWeight: 700,
-                    letterSpacing: 0.5,
-                    /* Perfect = 초록, Good = 노랑, Miss = 빨강 */
-                    color: jt.kind === "perfect" ? "#8dffb0" : jt.kind === "good" ? "#ffe066" : "#ff9a9a",
-                    /* 외곽선은 text-shadow 로 (구형 안드로이드에서 글씨가 테두리에 먹히지 않게) */
-                    textShadow:
-                      olShadow(3, jt.kind === "perfect" ? "#0f5e33" : jt.kind === "good" ? "#9a4a06" : "#7a1c1c") +
-                      (jt.kind === "perfect"
-                        ? ", 0 6px 0 #0a4223, 0 0 18px rgba(120,255,170,.7)"
-                        : jt.kind === "good"
-                          ? ", 0 6px 0 #6b3204, 0 0 14px rgba(255,214,90,.55)"
-                          : ", 0 6px 0 #551212"),
                   },
                   children: jt.sub
                     ? [
-                        jt.text,
+                        judgeImg,
                         /* 놓친 이유 한 줄: 흰 알약 */
                         r.jsx("div", {
                           className: "mx-auto mt-2 w-max font-sans",
@@ -25089,15 +25152,12 @@ Error generating stack: ` +
                             borderRadius: 999,
                             color: "#7a1c1c",
                             background: "rgba(255,255,255,.92)",
-                            WebkitTextStroke: 0,
-                            textShadow: "none",
-                            letterSpacing: 0,
                             boxShadow: "0 2px 6px rgba(20,30,50,.25)",
                           },
                           children: jt.sub,
                         }, "sub"),
                       ]
-                    : jt.text,
+                    : judgeImg,
                 },
                 jt.nonce,
               );
@@ -26504,7 +26564,7 @@ Error generating stack: ` +
                             r.jsx("span", {
                               className:
                                 "min-w-0 flex-1 truncate text-[14px] font-bold",
-                              /* Jua 글꼴은 위로 떠 보여서 살짝 내림 */
+                              /* 글씨가 위로 떠 보이지 않게 살짝 내림 */
                               style: { lineHeight: 1, paddingTop: 3 },
                               children: qr.name,
                             }),
@@ -26825,30 +26885,11 @@ Error generating stack: ` +
                           ),
                           r.jsx("div", {
                             className: "leading-none whitespace-nowrap",
-                            style: {
-                              position: "absolute",
-                              top: -18,
-                              left: "50%",
-                              transform: "translateX(-50%)",
-                              height: 36,
-                              display: "flex",
-                              alignItems: "center",
-                              padding: "3px 24px 0",
-                              borderRadius: 999,
-                              background:
-                                n === "boss"
-                                  ? "linear-gradient(180deg,#ff8b7b 0%,#ee5244 48%,#cc2e22 100%)"
-                                  : "linear-gradient(180deg,#ffab82 0%,#f2794e 48%,#db562d 100%)",
-                              border: "2.5px solid #f9e2b4",
-                              boxShadow:
-                                "inset 0 2px 0 rgba(255,255,255,.45), 0 0 0 1.5px #6f3510, 0 4px 8px rgba(40,15,5,.4)",
-                              fontSize: 17,
-                              ...RIB_TXT,
-                            },
+                            style: pillStyle(n === "boss" ? "r" : "o", "m"),
                             children:
                               n === "boss"
-                                ? "초록 칸에서 공격!"
-                                : "초록 칸에서 멈추기!",
+                                ? pillText("초록 칸에서 공격!")
+                                : pillText("초록 칸에서 멈추기!"),
                           }),
                           /* 보스전 남은 기회(하트 BOSS_HEARTS개): "초록 칸에서 공격!" 리본 위 (캐릭터 머리 위는 펫과 겹쳐서 옮김) */
                           n === "boss" &&
@@ -27768,7 +27809,7 @@ Error generating stack: ` +
                       r.jsx("div", {
                         className:
                           "rounded-2xl px-3.5 py-2.5 text-[14px] leading-snug",
-                        /* Jua 는 굵은 글꼴이 따로 없어 font-bold 면 가짜 굵게(번져 보임) → 보통 굵기 */
+                        /* 글꼴은 이사만루 500 한 가지 굵기 */
                         style: {
                           fontWeight: 400,
                           boxShadow: "0 2px 8px rgba(10,30,60,.14)",
@@ -28068,23 +28109,8 @@ Error generating stack: ` +
                   children: [
                     r.jsx("div", {
                       className: "leading-none whitespace-nowrap",
-                      style: {
-                        position: "absolute",
-                        top: -18,
-                        left: "50%",
-                        transform: "translateX(-50%)",
-                        height: 36,
-                        display: "flex",
-                        alignItems: "center",
-                        padding: "3px 22px 0",
-                        borderRadius: 999,
-                        background: "linear-gradient(180deg,#ffd36e 0%,#f2a92b 55%,#d98410 100%)",
-                        border: "2.5px solid #fff1c8",
-                        boxShadow: "inset 0 2px 0 rgba(255,255,255,.5), 0 0 0 1.5px #6f3510, 0 4px 8px rgba(40,15,5,.4)",
-                        fontSize: 17,
-                        ...RIB_TXT,
-                      },
-                      children: chestGame.pick === null ? "보물상자 하나를 골라요!" : "상자를 열었어요!",
+                      style: pillStyle("g", "m"),
+                      children: pillText(chestGame.pick === null ? "보물상자 하나를 골라요!" : "상자를 열었어요!"),
                     }),
                     r.jsx("div", {
                       style: { display: "flex", justifyContent: "space-around", gap: 6 },
@@ -28584,22 +28610,8 @@ Error generating stack: ` +
                   children: [
                     r.jsx("span", {
                       className: "leading-none whitespace-nowrap",
-                      style: {
-                        position: "absolute",
-                        top: -14,
-                        left: "50%",
-                        transform: "translateX(-50%)",
-                        padding: "6px 16px 5px",
-                        borderRadius: 999,
-                        background: "linear-gradient(180deg,#ffd76a 0%,#f0a81c 100%)",
-                        border: "2px solid #fff3d6",
-                        boxShadow: "0 2px 0 rgba(0,0,0,.25)",
-                        fontSize: 13,
-                        fontWeight: 900,
-                        color: "#fff",
-                        textShadow: olShadow(1, "rgba(110,60,5,.75)"),
-                      },
-                      children: titlePop.kind === "frame" ? (titlePop.id === "frame_xmas" ? "🎄 새 프레임 획득!" : titlePop.id === "frame_ny" ? "🐑 새 프레임 획득!" : "🖼️ 새 프레임 획득!") : "✨ 새 칭호 획득!",
+                      style: pillStyle("g", "s"),
+                      children: titlePop.kind === "frame" ? pillText("새 프레임 획득!", titlePop.id === "frame_xmas" ? "🎄" : titlePop.id === "frame_ny" ? "🐑" : "🖼️") : pillText("새 칭호 획득!", "✨"),
                     }),
                     titlePop.kind === "frame"
                       ? r.jsx("div", {
@@ -28706,22 +28718,8 @@ Error generating stack: ` +
                   children: [
                     r.jsx("span", {
                       className: "leading-none whitespace-nowrap",
-                      style: {
-                        position: "absolute",
-                        top: -14,
-                        left: "50%",
-                        transform: "translateX(-50%)",
-                        padding: "6px 16px 5px",
-                        borderRadius: 999,
-                        background: "linear-gradient(180deg,#ff8a7a 0%,#e2453c 100%)",
-                        border: "2px solid #ffe1d9",
-                        boxShadow: "0 2px 0 rgba(0,0,0,.25)",
-                        fontSize: 13,
-                        fontWeight: 900,
-                        color: "#fff",
-                        textShadow: olShadow(1, "rgba(110,15,5,.75)"),
-                      },
-                      children: "😱 놓쳤어요!",
+                      style: pillStyle("r", "s"),
+                      children: pillText("놓쳤어요!", "😱"),
                     }),
                     /* 어떤 물고기였는지는 보여주지 않음 — 등급만 안내 */
                     r.jsx("div", {
@@ -28890,10 +28888,10 @@ Error generating stack: ` +
                       children: [
                         r.jsx("div", {
                           className: "font-display leading-none whitespace-nowrap",
-                          style: { position: "absolute", top: -23, left: "50%", transform: "translateX(-50%)", height: 43, display: "flex", alignItems: "center", padding: "2px 26px 0", borderRadius: 999, background: "linear-gradient(180deg,#f98f67 0%,#f1764d 55%,#e8623c 100%)", border: "2.5px solid #f6d68f", fontSize: 21, ...RIB_TXT },
-                          children: "레벨 업!",
+                          style: pillStyle("o", "l"),
+                          children: pillText("레벨 업!"),
                         }, "tt"),
-                        /* 레벨 숫자 그림 (쿠키런 Bold, 2026-12-30): 한 장에서 글자마다 잘라 씀. 여백 20, 높이 374 기준.
+                        /* 레벨 숫자 그림 (Rix열정도체, 2026-12-31): 한 장에서 글자마다 잘라 씀. 여백 20, 높이 399 기준.
                            아래 줄 = 갈색 테두리만, 위 줄 = 숫자. 테두리를 먼저 다 깔고 숫자를 올려서 붙여 놓아도 옆 테두리가 숫자를 안 가림 */
                         r.jsxs("div", {
                           role: "img",
@@ -28905,7 +28903,7 @@ Error generating stack: ` +
                                 style: { display: "flex", ...(edge ? {} : { position: "absolute", left: 0, top: 0 }) },
                                 children: ["Lv.", ...String(lvPop.lv)].map((c, i) => {
                                   let [x, w] = LV_NUM[c];
-                                  return r.jsx("div", { style: { flexShrink: 0, width: w * LV_NUM_K, height: 374 * LV_NUM_K, marginLeft: i ? (i === 1 ? -36 : -32) * LV_NUM_K : 0, background: `url("${LV_NUM_IMG}") ${-x * LV_NUM_K}px ${edge ? -374 * LV_NUM_K : 0}px / ${LV_NUM_W * LV_NUM_K}px ${748 * LV_NUM_K}px no-repeat` } }, i);
+                                  return r.jsx("div", { style: { flexShrink: 0, width: w * LV_NUM_K, height: 399 * LV_NUM_K, marginLeft: i ? (i === 1 ? -36 : -32) * LV_NUM_K : 0, background: `url("${LV_NUM_IMG}") ${-x * LV_NUM_K}px ${edge ? -399 * LV_NUM_K : 0}px / ${LV_NUM_W * LV_NUM_K}px ${798 * LV_NUM_K}px no-repeat` } }, i);
                                 }),
                               }, edge),
                             ),
@@ -32024,10 +32022,13 @@ Error generating stack: ` +
                   children: [
                     r.jsx("div", {
                       className: "font-black text-slate-800",
-                      children: i.name,
+                      style: { wordBreak: "keep-all" },
+                      /* 괄호 앞에서만 줄을 바꿈 */
+                      children: i.name.split(/ (?=\()/).map((x, k) => r.jsx("span", { style: k ? { display: "block", fontSize: 13, lineHeight: 1.2, marginBottom: 4 } : { display: "block", lineHeight: 1.2 }, children: x }, k)),
                     }),
                     r.jsx("div", {
                       className: "text-[12px] font-bold text-slate-500",
+                      style: { wordBreak: "keep-all" },
                       children: i.bonus,
                     }),
                   ],
@@ -33198,7 +33199,7 @@ Error generating stack: ` +
             style: { top: 8, right: 10, width: 32, height: 32, minHeight: 0, borderRadius: 999, background: "#fff", border: `2px solid ${evConf().th.main}`, color: `${evConf().th.deep}` },
             children: "✕",
           }),
-          r.jsx("div", { className: "text-[20px] font-black", style: { color: `${evConf().th.title}`, fontFamily: "Jua, system-ui, sans-serif" }, children: `${ec.emoji} ${ec.zone} 이벤트` }),
+          r.jsx("div", { className: "text-[20px] font-black", style: { color: `${evConf().th.title}`, fontFamily: "esamanru, system-ui, sans-serif" }, children: `${ec.emoji} ${ec.zone} 이벤트` }),
           r.jsx("div", { className: "mt-0.5 text-[12px] font-bold text-slate-500", children: ec.period }),
           r.jsxs("div", {
             className: "rounded-2xl px-3 py-2 text-left",
