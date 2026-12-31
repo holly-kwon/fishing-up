@@ -14964,7 +14964,7 @@ Error generating stack: ` +
   }
   var RIB_TXT = {
     color: "#fff4e2",
-    fontWeight: 900,
+    fontWeight: 700,
   };
   /* 제목 알약 공통 모양 (2026-12-31): 레벨업 알약 기준 — 금색 테두리 한 줄, 광택·바깥 테두리·바닥 그림자 없음.
      글씨 그림자는 테두리까지 포함한 굵기로 통째로 내려서 테두리보다 작아 보이지 않게 함.
@@ -20055,7 +20055,7 @@ Error generating stack: ` +
       return Lt.jsx("div", {
         className:
           "relative h-[72px] w-[76px] shrink-0 overflow-hidden rounded-2xl bg-[#bfe3f5] flex items-center justify-center ",
-        style: { fontSize: 26, fontWeight: 900, color: "#8dbdd8" },
+        style: { fontSize: 26, fontWeight: 700, color: "#8dbdd8" },
         children: "?",
       });
     if (t.cat === "bobber" && t.bobberImg)
@@ -23134,7 +23134,7 @@ Error generating stack: ` +
       "aria-label": label,
       disabled,
       onClick,
-      style: { flex: w ? "none" : 1, minWidth: 0, width: w, height: 26, minHeight: 0, borderRadius: 8, background: c[0], color: c[1], border: `1px solid ${c[2]}`, fontSize: 11.5, fontWeight: 900, lineHeight: 1, whiteSpace: "nowrap", padding: 0 },
+      style: { flex: w ? "none" : 1, minWidth: 0, width: w, height: 26, minHeight: 0, borderRadius: 8, background: c[0], color: c[1], border: `1px solid ${c[2]}`, fontSize: 11.5, fontWeight: 700, lineHeight: 1, whiteSpace: "nowrap", padding: 0 },
       children,
     });
   }
@@ -23173,7 +23173,7 @@ Error generating stack: ` +
       style: { display: "inline-flex", alignItems: "center", gap: 4, whiteSpace: "nowrap", lineHeight: 1.15 },
       children: [
         part !== "badge" && r.jsx("span", { style: { fontSize: 11, fontWeight: 700, color: "#94a3b8", textDecoration: "line-through" }, children: Rt(was) + unit }),
-        part !== "was" && r.jsx("span", { style: { fontSize: 10, fontWeight: 900, color: "#fff", background: "#e5484d", borderRadius: 6, padding: "2px 4px" }, children: `-${Math.round((1 - now / was) * 100)}%` }),
+        part !== "was" && r.jsx("span", { style: { fontSize: 10, fontWeight: 700, color: "#fff", background: "#e5484d", borderRadius: 6, padding: "2px 4px" }, children: `-${Math.round((1 - now / was) * 100)}%` }),
       ],
     });
   }
@@ -23183,7 +23183,7 @@ Error generating stack: ` +
       className: "rounded-2xl bg-white p-3 ds-card",
       children: [
         r.jsxs("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 8 }, children: [
-          r.jsx("span", { style: { fontSize: 14, fontWeight: 900, color: "#1e293b" }, children: "이번 주 할인" }),
+          r.jsx("span", { style: { fontSize: 14, fontWeight: 700, color: "#1e293b" }, children: "이번 주 할인" }),
           r.jsx("span", { style: { fontSize: 11, fontWeight: 700, color: "#64748b" }, children: `월요일 오전 9시에 바뀌어요 · ${saleDday()}` }),
         ] }),
         r.jsx("div", { style: { display: "grid", gridTemplateColumns: "repeat(4, minmax(0, 1fr))", gap: 6 }, children: weekSale().items.map((x) => {
@@ -23201,9 +23201,9 @@ Error generating stack: ` +
                   : r.jsx("div", { style: { width: 76, transform: "scale(.87)", transformOrigin: "0 0" }, children: r.jsx(Sg, { item: x.it }) }) }),
                 r.jsx("div", { style: { position: "absolute", left: -3, top: -4, zIndex: 2, display: "flex" }, children: r.jsx(CutTag, { was: x.cost, now, part: "badge" }) }),
               ] }),
-              r.jsx("div", { style: { fontSize: 11, fontWeight: 900, color: "#1e293b", lineHeight: 1.2, wordBreak: "keep-all", textAlign: "center" }, children: x.name }),
-              r.jsx("span", { style: { fontSize: 11.5, fontWeight: 900, color: "#8a5a10" }, children: Rt(now) }),
-              own && r.jsx("span", { style: { fontSize: 11, fontWeight: 900, color: "#047857" }, children: "보유" }),
+              r.jsx("div", { style: { fontSize: 11, fontWeight: 700, color: "#1e293b", lineHeight: 1.2, wordBreak: "keep-all", textAlign: "center" }, children: x.name }),
+              r.jsx("span", { style: { fontSize: 11.5, fontWeight: 700, color: "#8a5a10" }, children: Rt(now) }),
+              own && r.jsx("span", { style: { fontSize: 11, fontWeight: 700, color: "#047857" }, children: "보유" }),
             ],
           }, x.key);
         }) }),
@@ -23248,7 +23248,7 @@ Error generating stack: ` +
     });
   }
   function ShopCard({ thumb, name, chip, own, on: worn, price, was, now, wasUnit, icon, soon, buy = "구매", disabled, label, onClick, onTry, trying, tryText = "입어보기", wornText = "벗기" }) {
-    let tag = (txt, bg, col) => r.jsx("span", { style: { fontSize: 10, fontWeight: 900, padding: "2px 6px", borderRadius: 8, background: bg, color: col, lineHeight: 1.15, wordBreak: "keep-all", display: "inline-block" }, children: txt });
+    let tag = (txt, bg, col) => r.jsx("span", { style: { fontSize: 10, fontWeight: 700, padding: "2px 6px", borderRadius: 8, background: bg, color: col, lineHeight: 1.15, wordBreak: "keep-all", display: "inline-block" }, children: txt });
     return r.jsxs("div", {
       className: "bg-white ds-card",
       style: { borderRadius: 16, padding: 7, display: "flex", flexDirection: "column", justifyContent: "space-between", gap: 7, minWidth: 0, outline: trying ? "2px solid #f08a4b" : worn ? "2px solid #1f7fc4" : "none", outlineOffset: -2 },
@@ -23262,13 +23262,13 @@ Error generating stack: ` +
             r.jsxs("div", {
               style: { flex: 1, minWidth: 0, display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 5 },
               children: [
-                r.jsx("div", { style: { fontSize: 13, fontWeight: 900, color: "#1e293b", lineHeight: 1.2, wordBreak: "keep-all" }, children: name }),
+                r.jsx("div", { style: { fontSize: 13, fontWeight: 700, color: "#1e293b", lineHeight: 1.2, wordBreak: "keep-all" }, children: name }),
                 chip && tag(chip, "#ede9fe", "#6d28d9"),
                 !soon && r.jsx(CutTag, { was, now, unit: wasUnit, part: "was" }),
                 /* 보유한 상품도 값과 할인은 그대로 보임 (기본 표정처럼 값이 없는 것만 빼고) (2026-12-26) */
                 !soon &&
                   (!own || was > 0) &&
-                  (r.jsxs("span", { style: { display: "inline-flex", alignItems: "center", gap: 2, fontSize: 12, fontWeight: 900, color: "#8a5a10", whiteSpace: "nowrap" }, children: [r.jsx("img", { src: icon ?? Ot.coin, alt: "", style: { width: 14, height: 14 } }), price] })),
+                  (r.jsxs("span", { style: { display: "inline-flex", alignItems: "center", gap: 2, fontSize: 12, fontWeight: 700, color: "#8a5a10", whiteSpace: "nowrap" }, children: [r.jsx("img", { src: icon ?? Ot.coin, alt: "", style: { width: 14, height: 14 } }), price] })),
                 !soon && own && tag("보유", "#d1fae5", "#047857"),
               ],
             }),
@@ -25147,7 +25147,7 @@ Error generating stack: ` +
                           className: "mx-auto mt-2 w-max font-sans",
                           style: {
                             fontSize: 14,
-                            fontWeight: 800,
+                            fontWeight: 700,
                             padding: "5px 12px",
                             borderRadius: 999,
                             color: "#7a1c1c",
@@ -26151,7 +26151,7 @@ Error generating stack: ` +
                             border: "2px solid #fff",
                             color: "#fff",
                             fontSize: 12,
-                            fontWeight: 800,
+                            fontWeight: 700,
                             lineHeight: "18px",
                             textAlign: "center",
                           },
@@ -26190,7 +26190,7 @@ Error generating stack: ` +
                                   background: "linear-gradient(180deg,#fde68a 0%,#f59e0b 100%)",
                                   color: "#451a03",
                                   fontSize: 10,
-                                  fontWeight: 900,
+                                  fontWeight: 700,
                                   border: "1px solid rgba(255,255,255,.7)",
                                   minHeight: 0,
                                 },
@@ -26207,7 +26207,7 @@ Error generating stack: ` +
                                   borderRadius: 999,
                                   background: "#d93a2b",
                                   fontSize: 10,
-                                  fontWeight: 900,
+                                  fontWeight: 700,
                                   lineHeight: "16px",
                                   textAlign: "center",
                                 },
@@ -26265,7 +26265,7 @@ Error generating stack: ` +
                                 border: "1px solid rgba(255,224,125,.55)",
                                 color: "#ffec99",
                                 fontSize: 11,
-                                fontWeight: 800,
+                                fontWeight: 700,
                                 lineHeight: 1,
                                 cursor: "pointer",
                                 /* 긴 칭호도 한 줄 (좁은 폰에서 줄바꿈 방지, 넘치면 … ) */
@@ -26348,7 +26348,7 @@ Error generating stack: ` +
                                 flex: 1,
                                 textAlign: "right",
                                 fontSize: 11.5,
-                                fontWeight: 800,
+                                fontWeight: 700,
                               },
                               children: baitHere(e) > 99 ? "99+" : baitHere(e),
                             }),
@@ -26416,7 +26416,7 @@ Error generating stack: ` +
                                 flex: 1,
                                 textAlign: "right",
                                 fontSize: 11.5,
-                                fontWeight: 800,
+                                fontWeight: 700,
                               },
                               children: Rt(e.coins),
                             }),
@@ -26480,43 +26480,43 @@ Error generating stack: ` +
                                         type: "button",
                                         "aria-label": "랭킹",
                                         onClick: () => (setTopMenu(!1), featLock(e, "rank") || setRankChanged(!1), s("rank")),
-                                        style: { ...(featLock(e, "rank") ? { opacity: 0.55 } : {}), display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, padding: "7px 10px", borderRadius: 10, background: "#fff", border: "1px solid #e8dcc4", fontSize: 12, fontWeight: 800, color: "#1d3a5f", whiteSpace: "nowrap" },
+                                        style: { ...(featLock(e, "rank") ? { opacity: 0.55 } : {}), display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, padding: "7px 10px", borderRadius: 10, background: "#fff", border: "1px solid #e8dcc4", fontSize: 12, fontWeight: 700, color: "#1d3a5f", whiteSpace: "nowrap" },
                                         children: [
                                           r.jsxs("span", { style: { display: "inline-flex", alignItems: "center", gap: 6 }, children: [r.jsx("img", { src: Ot.rank, alt: "", style: { width: 18, height: 18, objectFit: "contain" } }), "랭킹"] }),
                                           featLock(e, "rank")
                                             ? r.jsx("span", { "aria-hidden": !0, children: "🔒" })
-                                            : rankChanged && r.jsx("span", { style: { minWidth: 17, height: 17, padding: "0 5px", borderRadius: 999, background: "#ef4444", color: "#fff", fontSize: 10, fontWeight: 900, lineHeight: "17px", textAlign: "center" }, children: 1 }),
+                                            : rankChanged && r.jsx("span", { style: { minWidth: 17, height: 17, padding: "0 5px", borderRadius: 999, background: "#ef4444", color: "#fff", fontSize: 10, fontWeight: 700, lineHeight: "17px", textAlign: "center" }, children: 1 }),
                                         ],
                                       }),
                                       r.jsxs("button", {
                                         type: "button",
                                         onClick: () => (setTopMenu(!1), s("quest")),
-                                        style: { ...(featLock(e, "quest") ? { opacity: 0.55 } : {}), display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, padding: "7px 10px", borderRadius: 10, background: "#fff", border: "1px solid #e8dcc4", fontSize: 12, fontWeight: 800, color: "#1d3a5f", whiteSpace: "nowrap" },
+                                        style: { ...(featLock(e, "quest") ? { opacity: 0.55 } : {}), display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, padding: "7px 10px", borderRadius: 10, background: "#fff", border: "1px solid #e8dcc4", fontSize: 12, fontWeight: 700, color: "#1d3a5f", whiteSpace: "nowrap" },
                                         children: [
                                           r.jsxs("span", { style: { display: "inline-flex", alignItems: "center", gap: 6 }, children: [r.jsx("img", { src: Ot.quest, alt: "", style: { width: 18, height: 18, objectFit: "contain" } }), "미션"] }),
                                           featLock(e, "quest") && r.jsx("span", { "aria-hidden": !0, children: "🔒" }),
                                           Zg > 0 &&
-                                            r.jsx("span", { style: { minWidth: 17, height: 17, padding: "0 5px", borderRadius: 999, background: "#ef4444", color: "#fff", fontSize: 10, fontWeight: 900, lineHeight: "17px", textAlign: "center" }, children: Zg }),
+                                            r.jsx("span", { style: { minWidth: 17, height: 17, padding: "0 5px", borderRadius: 999, background: "#ef4444", color: "#fff", fontSize: 10, fontWeight: 700, lineHeight: "17px", textAlign: "center" }, children: Zg }),
                                         ],
                                       }),
                                       r.jsxs("button", {
                                         type: "button",
                                         onClick: () => (setTopMenu(!1), s("mail")),
-                                        style: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, padding: "7px 10px", borderRadius: 10, background: "#fff", border: "1px solid #e8dcc4", fontSize: 12, fontWeight: 800, color: "#1d3a5f", whiteSpace: "nowrap" },
+                                        style: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, padding: "7px 10px", borderRadius: 10, background: "#fff", border: "1px solid #e8dcc4", fontSize: 12, fontWeight: 700, color: "#1d3a5f", whiteSpace: "nowrap" },
                                         children: [
                                           r.jsxs("span", { style: { display: "inline-flex", alignItems: "center", gap: 6 }, children: [r.jsx("img", { src: Ot.mail, alt: "", style: { width: 18, height: 18, objectFit: "contain" } }), "우편함"] }),
                                           unclaimedMailCount(e) > 0 &&
-                                            r.jsx("span", { style: { minWidth: 17, height: 17, padding: "0 5px", borderRadius: 999, background: "#ef4444", color: "#fff", fontSize: 10, fontWeight: 900, lineHeight: "17px", textAlign: "center" }, children: unclaimedMailCount(e) }),
+                                            r.jsx("span", { style: { minWidth: 17, height: 17, padding: "0 5px", borderRadius: 999, background: "#ef4444", color: "#fff", fontSize: 10, fontWeight: 700, lineHeight: "17px", textAlign: "center" }, children: unclaimedMailCount(e) }),
                                         ],
                                       }),
                                       r.jsxs("button", {
                                         type: "button",
                                         onClick: () => (setTopMenu(!1), s("settings")),
-                                        style: { display: "flex", alignItems: "center", gap: 8, padding: "7px 10px", borderRadius: 10, background: "#fff", border: "1px solid #e8dcc4", fontSize: 12, fontWeight: 800, color: "#1d3a5f", whiteSpace: "nowrap" },
+                                        style: { display: "flex", alignItems: "center", gap: 8, padding: "7px 10px", borderRadius: 10, background: "#fff", border: "1px solid #e8dcc4", fontSize: 12, fontWeight: 700, color: "#1d3a5f", whiteSpace: "nowrap" },
                                         children: [
                                           r.jsx("img", { src: Ot.settings, alt: "", style: { width: 18, height: 18, objectFit: "contain" } }),
                                           "설정",
-                                          reportN > 0 && r.jsx("span", { style: { minWidth: 17, height: 17, padding: "0 5px", borderRadius: 999, background: "#ef4444", color: "#fff", fontSize: 10, fontWeight: 900, lineHeight: "17px", textAlign: "center" }, children: reportN > 99 ? "99+" : reportN }),
+                                          reportN > 0 && r.jsx("span", { style: { minWidth: 17, height: 17, padding: "0 5px", borderRadius: 999, background: "#ef4444", color: "#fff", fontSize: 10, fontWeight: 700, lineHeight: "17px", textAlign: "center" }, children: reportN > 99 ? "99+" : reportN }),
                                         ],
                                       }),
                                     ],
@@ -26564,8 +26564,8 @@ Error generating stack: ` +
                             r.jsx("span", {
                               className:
                                 "min-w-0 flex-1 truncate text-[14px] font-bold",
-                              /* 글씨가 위로 떠 보이지 않게 살짝 내림 */
-                              style: { lineHeight: 1, paddingTop: 2 },
+                              /* 줄 높이를 넉넉히 줘야 받침이 안 잘리고 가운데에 옴 (기본 글꼴) */
+                              style: { lineHeight: 1.3 },
                               children: qr.name,
                             }),
                             r.jsx("span", {
@@ -26653,7 +26653,7 @@ Error generating stack: ` +
                               animation: hotZone.on ? "hotPulse 1.1s ease-in-out infinite" : void 0,
                               color: !hotZone.on ? "#cbd5e1" : (hotZone.zone > openTopZone(e)) ? "#bfdbfe" : hotZone.type === "rare" ? "#fed7aa" : "#a7f3d0",
                               fontSize: 11,
-                              fontWeight: 900,
+                              fontWeight: 700,
                               lineHeight: 1,
                             },
                             children: hotZone.on
@@ -26687,7 +26687,7 @@ Error generating stack: ` +
                               boxShadow: "0 2px 6px rgba(0,0,0,.22)",
                               color: "#fff",
                               fontSize: 11,
-                              fontWeight: 900,
+                              fontWeight: 700,
                               lineHeight: 1,
                             },
                             children:
@@ -26717,7 +26717,7 @@ Error generating stack: ` +
                             (e.lv ?? 1) < TRAP_LV && !e.trap &&
                               r.jsx("span", {
                                 className: "absolute left-1/2 rounded-full font-sans",
-                                style: { transform: "translateX(-50%)", top: 33, height: 15, display: "flex", alignItems: "center", padding: "1px 6px 0", background: "#0d2a50", color: "#fff", fontSize: 10, fontWeight: 900, lineHeight: 1, whiteSpace: "nowrap", pointerEvents: "none" },
+                                style: { transform: "translateX(-50%)", top: 33, height: 15, display: "flex", alignItems: "center", padding: "1px 6px 0", background: "#0d2a50", color: "#fff", fontSize: 10, fontWeight: 700, lineHeight: 1, whiteSpace: "nowrap", pointerEvents: "none" },
                                 children: `Lv.${TRAP_LV}`,
                               }),
                             e.trap &&
@@ -26790,7 +26790,7 @@ Error generating stack: ` +
                               lock && r.jsx(LockMark, { style: { right: 0, bottom: 2 } }),
                               r.jsx("span", {
                                 className: "absolute left-1/2 rounded-full font-sans",
-                                style: { transform: "translateX(-50%)", top: 33, height: 15, display: "flex", alignItems: "center", paddingTop: 1, padding: "1px 6px 0", background: ec.th.main, color: "#fff", fontSize: 10, fontWeight: 900, lineHeight: 1, whiteSpace: "nowrap", pointerEvents: "none" },
+                                style: { transform: "translateX(-50%)", top: 33, height: 15, display: "flex", alignItems: "center", paddingTop: 1, padding: "1px 6px 0", background: ec.th.main, color: "#fff", fontSize: 10, fontWeight: 700, lineHeight: 1, whiteSpace: "nowrap", pointerEvents: "none" },
                                 children: e[ec.flag] ? `${ec.tag} 완료` : here ? `${santaBoxes(e)}/${XMAS_GOAL}` /* 개수만, 이모지 없음 */ : lock ? `Lv.${EV_LV}` : `${ec.zone.replace("마을", "")} GO` /* 알약 짧게: 산타 GO */,
                               }),
                             ],
@@ -26912,7 +26912,7 @@ Error generating stack: ` +
                                 pointerEvents: "none",
                               },
                               children: [
-                                r.jsx("span", { className: "font-sans", style: { marginRight: 4, color: "#fff", fontSize: 12, fontWeight: 900 }, children: "기회" }, "l"),
+                                r.jsx("span", { className: "font-sans", style: { marginRight: 4, color: "#fff", fontSize: 12, fontWeight: 700 }, children: "기회" }, "l"),
                                 ...Array.from({ length: bossTier?.hearts ?? BOSS_HEARTS }, (_, k) =>
                                   r.jsx(
                                     BossHeart,
@@ -26920,7 +26920,7 @@ Error generating stack: ` +
                                     k,
                                   ),
                                 ),
-                                r.jsx("span", { className: "font-sans", style: { marginLeft: 4, color: bossHearts <= 1 ? "#ffb4a8" : "#fff", fontSize: 12, fontWeight: 900 }, children: `${bossHearts}/${bossTier?.hearts ?? BOSS_HEARTS}` }, "n"),
+                                r.jsx("span", { className: "font-sans", style: { marginLeft: 4, color: bossHearts <= 1 ? "#ffb4a8" : "#fff", fontSize: 12, fontWeight: 700 }, children: `${bossHearts}/${bossTier?.hearts ?? BOSS_HEARTS}` }, "n"),
                               ],
                             }),
                           r.jsxs("div", {
@@ -27091,7 +27091,7 @@ Error generating stack: ` +
                         className: "mt-1 flex items-center justify-center gap-1.5 font-sans",
                         children: [
                           r.jsx("span", {
-                            style: { color: "#fff", fontSize: 12, fontWeight: 900, textShadow: "0 1px 2px rgba(0,0,0,.7)" },
+                            style: { color: "#fff", fontSize: 12, fontWeight: 700, textShadow: "0 1px 2px rgba(0,0,0,.7)" },
                             children: `체력 ${Math.max(0, Math.round(cd))}%`,
                           }),
                           r.jsxs("span", {
@@ -27102,7 +27102,7 @@ Error generating stack: ` +
                               background: bossLeft <= 5 ? "#c62828" : bossLeft <= 10 ? "#e07a12" : "rgba(13,47,99,.88)",
                               color: "#fff",
                               fontSize: bossLeft <= 5 ? 16 : 14,
-                              fontWeight: 900,
+                              fontWeight: 700,
                               boxShadow: bossLeft <= 5 ? "0 0 10px rgba(255,80,80,.8)" : "0 2px 4px rgba(0,0,0,.25)",
                               border: "1.5px solid rgba(255,255,255,.85)",
                             },
@@ -27292,7 +27292,7 @@ Error generating stack: ` +
                         background: "#e0483e",
                         color: "#fff",
                         fontSize: 12,
-                        fontWeight: 900,
+                        fontWeight: 700,
                         lineHeight: "18px",
                         border: "2px solid #fff",
                       },
@@ -27674,7 +27674,7 @@ Error generating stack: ` +
                         boxShadow: "0 2px 0 rgba(0,0,0,.25)",
                         fontSize: 13,
                         color: "#fff",
-                        fontWeight: 900,
+                        fontWeight: 700,
                         textShadow: olShadow(1, "rgba(25,20,15,.65)"),
                       },
                       children: R.gradeLabel ?? R.grade ?? "낚시 결과",
@@ -27695,7 +27695,7 @@ Error generating stack: ` +
                         R.say ? r.jsx("div", { className: "flex items-center justify-center", style: { position: "absolute", left: 0, right: 0, top: 3, height: 112 }, children: R.icon }) : R.icon,
                         R.say &&
                           r.jsxs("div", {
-                            style: { position: "absolute", zIndex: 2, bottom: 5, left: "50%", transform: "translateX(-50%)", padding: "6px 11px 5px", borderRadius: 14, whiteSpace: "nowrap", background: "#1d3252", color: "#ffe9a8", boxShadow: "0 2px 7px rgba(20,40,80,.28)", fontSize: 13, lineHeight: 1.3, fontWeight: 800 },
+                            style: { position: "absolute", zIndex: 2, bottom: 5, left: "50%", transform: "translateX(-50%)", padding: "6px 11px 5px", borderRadius: 14, whiteSpace: "nowrap", background: "#1d3252", color: "#ffe9a8", boxShadow: "0 2px 7px rgba(20,40,80,.28)", fontSize: 13, lineHeight: 1.3, fontWeight: 700 },
                             children: [
                               r.jsx("i", { "aria-hidden": !0, style: { position: "absolute", left: "50%", top: -3, width: 8, height: 8, marginLeft: -4, transform: "rotate(45deg)", borderRadius: 2, background: "inherit" } }, "tail"),
                               r.jsx("span", { style: { position: "relative" }, children: R.say }, "say"),
@@ -27811,7 +27811,7 @@ Error generating stack: ` +
                           "rounded-2xl px-3.5 py-2.5 text-[13px]",
                         /* 기본 글꼴 */
                         style: {
-                          fontWeight: 500, lineHeight: 1.22,
+                          fontWeight: 500, lineHeight: 1.32,
                           boxShadow: "0 2px 8px rgba(10,30,60,.14)",
                           color: Le,
                           background: "#fff",
@@ -28183,7 +28183,7 @@ Error generating stack: ` +
                                   marginTop: 4,
                                   minHeight: 30,
                                   fontSize: 11.5,
-                                  fontWeight: 900,
+                                  fontWeight: 700,
                                   lineHeight: 1.25,
                                   color: mine ? (g.good ? "#a05a00" : "#64748b") : "#94a3b8",
                                   wordBreak: "keep-all",
@@ -28239,7 +28239,7 @@ Error generating stack: ` +
                       className: "mb-2.5 flex items-center justify-between px-1",
                       children: [
                         r.jsx("div", {
-                          style: { fontSize: 17, fontWeight: 900, color: "#1d3252" },
+                          style: { fontSize: 17, fontWeight: 700, color: "#1d3252" },
                           children: "👑 보스 난이도 선택",
                         }),
                         r.jsx("button", {
@@ -28259,7 +28259,7 @@ Error generating stack: ` +
                     }),
                     /* 보스 코인은 하루 9번까지 (2026-12-23) */
                     r.jsxs("div", {
-                      style: { display: "flex", justifyContent: "space-between", marginBottom: 8, padding: "6px 10px", borderRadius: 12, background: "#fff1d6", fontSize: 12, fontWeight: 800, color: "#9a4a12" },
+                      style: { display: "flex", justifyContent: "space-between", marginBottom: 8, padding: "6px 10px", borderRadius: 12, background: "#fff1d6", fontSize: 12, fontWeight: 700, color: "#9a4a12" },
                       children: [r.jsx("span", { children: bossCoinN(e) < BOSS_COIN_MAX ? "오늘 남은 코인횟수" : "오늘 보스 코인은 다 받았어요" }), r.jsx("span", { children: `${Math.max(0, BOSS_COIN_MAX - bossCoinN(e))}회` })],
                     }),
                     r.jsx("div", {
@@ -28296,11 +28296,11 @@ Error generating stack: ` +
                                     style: { display: "flex", alignItems: "center", gap: 6 },
                                     children: [
                                       r.jsx("span", {
-                                        style: { padding: "1px 7px", borderRadius: 999, background: bt.badgeBg, color: "#fff", fontSize: 10, fontWeight: 900 },
+                                        style: { padding: "1px 7px", borderRadius: 999, background: bt.badgeBg, color: "#fff", fontSize: 10, fontWeight: 700 },
                                         children: bt.label,
                                       }),
                                       r.jsx("span", {
-                                        style: { fontSize: 14, fontWeight: 900, color: "#1e293b" },
+                                        style: { fontSize: 14, fontWeight: 700, color: "#1e293b" },
                                         children: bt.name,
                                       }),
                                     ],
@@ -28310,7 +28310,7 @@ Error generating stack: ` +
                                     children: bt.desc,
                                   }),
                                   r.jsxs("div", {
-                                    style: { marginTop: 3, fontSize: 11, fontWeight: 800, color: "#b45309" },
+                                    style: { marginTop: 3, fontSize: 11, fontWeight: 700, color: "#b45309" },
                                     children: [
                                       `${bossCoinN(e) < BOSS_COIN_MAX ? `+${Rt(bt.coins(e.lv))}코인` : "코인 없음"} · 점수 +${bt.pts}`,
                                       r.jsx("br", {}),
@@ -28419,7 +28419,7 @@ Error generating stack: ` +
                         border: "2px solid #fff",
                         boxShadow: "0 2px 0 rgba(0,0,0,.25)",
                         fontSize: 13,
-                        fontWeight: 900,
+                        fontWeight: 700,
                         color: "#fff",
                       },
                       children: `${evConf().tag} ${evConf().itemLong} 획득!`,
@@ -28503,12 +28503,12 @@ Error generating stack: ` +
                       sk
                         ? r.jsx("img", { src: `assets/aqua/thumb-${z}.webp`, alt: "", style: { display: "block", width: "100%", height: 150, objectFit: "cover", borderRadius: 14 } })
                         : r.jsx("img", { src: od[z], alt: "", style: { display: "block", width: 110, height: 110, margin: "0 auto", objectFit: "cover", borderRadius: 999 } }),
-                      r.jsx("div", { style: { margin: "9px 0 12px", fontSize: 14, fontWeight: 800, color: "#1e293b", wordBreak: "keep-all" }, children: sk ? `보상: 수족관 스킨 ${sk.name}` : `보상: ${Rt(DEX_COIN)}코인 · 교환조각 2개` }),
+                      r.jsx("div", { style: { margin: "9px 0 12px", fontSize: 14, fontWeight: 700, color: "#1e293b", wordBreak: "keep-all" }, children: sk ? `보상: 수족관 스킨 ${sk.name}` : `보상: ${Rt(DEX_COIN)}코인 · 교환조각 2개` }),
                       r.jsxs("div", {
                         style: { display: "flex", gap: 8 },
                         children: [
-                          r.jsx("button", { type: "button", onClick: () => (Snd("tap"), Dt((v) => ((v.dexFullLater = [...(v.dexFullLater ?? []).filter((x) => x !== z), z]), v))), style: { flex: 1, minHeight: 0, padding: "10px 0", borderRadius: 999, background: "#fff", border: "1.5px solid #e2cba0", color: "#475569", fontSize: 14, fontWeight: 800 }, children: "나중에" }),
-                          r.jsx("button", { type: "button", onClick: () => claimDex(z), style: { flex: 1.6, minHeight: 0, padding: "10px 0", borderRadius: 999, background: "#0ea5e9", color: "#fff", fontSize: 14, fontWeight: 900 }, children: "보상 받기" }),
+                          r.jsx("button", { type: "button", onClick: () => (Snd("tap"), Dt((v) => ((v.dexFullLater = [...(v.dexFullLater ?? []).filter((x) => x !== z), z]), v))), style: { flex: 1, minHeight: 0, padding: "10px 0", borderRadius: 999, background: "#fff", border: "1.5px solid #e2cba0", color: "#475569", fontSize: 14, fontWeight: 700 }, children: "나중에" }),
+                          r.jsx("button", { type: "button", onClick: () => claimDex(z), style: { flex: 1.6, minHeight: 0, padding: "10px 0", borderRadius: 999, background: "#0ea5e9", color: "#fff", fontSize: 14, fontWeight: 700 }, children: "보상 받기" }),
                         ],
                       }),
                     ],
@@ -28728,7 +28728,7 @@ Error generating stack: ` +
                       children: "전설 이상 등급 재도전",
                     }),
                     storyPityLeft(e) > 0 && r.jsx("div", {
-                      style: { marginTop: 8, padding: "6px 10px", borderRadius: 12, background: "#e6f2fb", color: "#1e5a8a", fontSize: 12, fontWeight: 800, lineHeight: 1.4, wordBreak: "keep-all" },
+                      style: { marginTop: 8, padding: "6px 10px", borderRadius: 12, background: "#e6f2fb", color: "#1e5a8a", fontSize: 12, fontWeight: 700, lineHeight: 1.4, wordBreak: "keep-all" },
                       children: storyPityLeft(e) === 1 ? "스토리 물고기는 다음에 던지면 꼭 걸려요" : `스토리 물고기는 ${storyPityLeft(e)}번 안에 꼭 걸려요`,
                     }),
                     r.jsx("div", {
@@ -28814,10 +28814,10 @@ Error generating stack: ` +
                   children: [
                     r.jsx("img", { src: misPop?.big ? xr[misPop.big] : misPop ? Ot.quest : "assets/story/book.webp", alt: "", style: { width: 36, height: 36, objectFit: "contain", flexShrink: 0, animation: "storyHop 1.4s ease-in-out infinite" } }),
                     misPop
-                      ? r.jsxs("span", { style: { minWidth: 0, fontSize: 15.5, fontWeight: 900, color: "#4a3414", lineHeight: "21px", wordBreak: "keep-all" }, children: [
+                      ? r.jsxs("span", { style: { minWidth: 0, fontSize: 15.5, fontWeight: 700, color: "#4a3414", lineHeight: "21px", wordBreak: "keep-all" }, children: [
                           misPop.name + " ",
                           r.jsx("span", { style: { color: "#b4462a", whiteSpace: "nowrap" }, children: misPop.big ? "기록!" : "완료!" }),
-                          r.jsx("span", { style: { display: "block", fontSize: 11.5, fontWeight: 800, color: "#1e5a8a", lineHeight: 1.4 }, children: misPop.big ? "이번 주 대어 · 눌러서 순위 보기" : misPop.sub }),
+                          r.jsx("span", { style: { display: "block", fontSize: 11.5, fontWeight: 700, color: "#1e5a8a", lineHeight: 1.4 }, children: misPop.big ? "이번 주 대어 · 눌러서 순위 보기" : misPop.sub }),
                         ] })
                       : r.jsx(StoryDoneTxt, { s: storyOkPop.s, size: 15.5, sub: "눌러서 보상 받기" }),
                   ],
@@ -28838,14 +28838,14 @@ Error generating stack: ` +
                     r.jsx("div", { style: { position: "absolute", top: -38, left: "50%", transform: "translateX(-50%)", width: 76, height: 76, borderRadius: 999, overflow: "hidden", background: "#fff7e6", border: "2.5px solid #e8c88a" }, children:
                       r.jsx("img", { src: `assets/story/${STORY_NPC[storyPop.s.ch - 1]}.webp`, alt: "", style: { position: "absolute", left: 0, top: 0, width: "100%", height: "100%", objectFit: "cover" } }),
                     }),
-                    r.jsx("div", { style: { position: "relative", zIndex: 1, display: "inline-block", padding: "5px 14px 4px", borderRadius: 999, background: "#e8d3a6", border: "2px solid #fffaf0", fontSize: 13, fontWeight: 900, color: "#6b4a1e", lineHeight: 1.1 } /* 사진 아래에 살짝 겹침 */, children: storyPop.chEnd ? `${STORY_CH[storyPop.s.ch - 1]?.zone ?? ""} 이야기 완료!` : STORY_WHO[storyPop.s.ch - 1] }),
+                    r.jsx("div", { style: { position: "relative", zIndex: 1, display: "inline-block", padding: "5px 14px 4px", borderRadius: 999, background: "#e8d3a6", border: "2px solid #fffaf0", fontSize: 13, fontWeight: 700, color: "#6b4a1e", lineHeight: 1.1 } /* 사진 아래에 살짝 겹침 */, children: storyPop.chEnd ? `${STORY_CH[storyPop.s.ch - 1]?.zone ?? ""} 이야기 완료!` : STORY_WHO[storyPop.s.ch - 1] }),
                     r.jsx("div", { style: { marginTop: 8 }, children: r.jsx(StoryDoneTxt, { s: storyPop.s, size: 16 }) }),
                     r.jsx("div", { className: "mt-2.5 rounded-2xl", style: { padding: "11px 12px", background: "#fff", border: "1px solid #eadfc8", fontSize: 14, fontWeight: 700, color: "#3b2f1e", lineHeight: 1.35, wordBreak: "keep-all" }, children: storyPop.line }),
                     r.jsxs("div", { className: "mt-2.5 flex flex-wrap justify-center gap-1.5", children: [
-                      r.jsx("span", { style: { fontSize: 12.5, fontWeight: 900, padding: "4px 11px", borderRadius: 999, background: "#e6f2fb", color: "#1e5a8a" }, children: `경험치 +${Rt(storyPop.xp)}` }),
-                      storyPop.coin > 0 && r.jsx("span", { style: { fontSize: 12.5, fontWeight: 900, padding: "4px 11px", borderRadius: 999, background: "#fff6c9", color: "#8a6200" }, children: `코인 +${Rt(storyPop.coin)}` }),
-                      storyPop.item && r.jsx("span", { style: { fontSize: 12.5, fontWeight: 900, padding: "4px 11px", borderRadius: 999, background: "#fff1d6", color: "#9a5b10" }, children: storyPop.item }),
-                      storyPop.chEnd && r.jsx("span", { style: { fontSize: 12.5, fontWeight: 900, padding: "4px 11px", borderRadius: 999, background: "#fde2d6", color: "#b4462a" }, children: `칭호 '${STORY_TITLES[storyPop.s.ch - 1]}'` }),
+                      r.jsx("span", { style: { fontSize: 12.5, fontWeight: 700, padding: "4px 11px", borderRadius: 999, background: "#e6f2fb", color: "#1e5a8a" }, children: `경험치 +${Rt(storyPop.xp)}` }),
+                      storyPop.coin > 0 && r.jsx("span", { style: { fontSize: 12.5, fontWeight: 700, padding: "4px 11px", borderRadius: 999, background: "#fff6c9", color: "#8a6200" }, children: `코인 +${Rt(storyPop.coin)}` }),
+                      storyPop.item && r.jsx("span", { style: { fontSize: 12.5, fontWeight: 700, padding: "4px 11px", borderRadius: 999, background: "#fff1d6", color: "#9a5b10" }, children: storyPop.item }),
+                      storyPop.chEnd && r.jsx("span", { style: { fontSize: 12.5, fontWeight: 700, padding: "4px 11px", borderRadius: 999, background: "#fde2d6", color: "#b4462a" }, children: `칭호 '${STORY_TITLES[storyPop.s.ch - 1]}'` }),
                     ] }),
                     r.jsx("div", { className: "mt-3.5 flex justify-center", children: r.jsx(Qt, { tone: "blue", onClick: () => setStoryPop(null), style: { minWidth: 120 }, children: "확인" }) }),
                   ],
@@ -28913,7 +28913,7 @@ Error generating stack: ` +
                             star(11, { left: -14, top: 32 }),
                           ],
                         }, "lv"),
-                        r.jsx("div", { className: "font-sans whitespace-nowrap", style: { marginTop: 7, fontSize: 15.5, lineHeight: 1.3, fontWeight: 800, color: "#f7ead0" }, children: main }, "mn"),
+                        r.jsx("div", { className: "font-sans whitespace-nowrap", style: { marginTop: 7, fontSize: 15.5, lineHeight: 1.3, fontWeight: 700, color: "#f7ead0" }, children: main }, "mn"),
                         sub.length > 0 &&
                           r.jsx("div", {
                             className: "font-sans",
@@ -28927,7 +28927,7 @@ Error generating stack: ` +
                           role: "button",
                           onClick: (ev) => (ev.stopPropagation(), setLvPop(null), lz && feeZone(e) === lz.id ? setLetter(lz.id) : s("story")),
                           className: "font-sans whitespace-nowrap",
-                          style: { position: "absolute", left: "50%", bottom: -22, transform: "translateX(-50%)", height: 43, display: "flex", alignItems: "center", padding: "0 26px 2px", borderRadius: 999, background: "linear-gradient(180deg,#f7d470 0%,#f0b944 45%,#e2952b 100%)", border: "2.5px solid #7d4615", boxShadow: "inset 0 -3px 0 #c9771f, inset 0 2px 0 rgba(255,240,180,.75)", color: "#6a3910", fontWeight: 900, fontSize: 16 },
+                          style: { position: "absolute", left: "50%", bottom: -22, transform: "translateX(-50%)", height: 43, display: "flex", alignItems: "center", padding: "0 26px 2px", borderRadius: 999, background: "linear-gradient(180deg,#f7d470 0%,#f0b944 45%,#e2952b 100%)", border: "2.5px solid #7d4615", boxShadow: "inset 0 -3px 0 #c9771f, inset 0 2px 0 rgba(255,240,180,.75)", color: "#6a3910", fontWeight: 700, fontSize: 16 },
                           children: [r.jsx("i", { "aria-hidden": !0, style: { position: "absolute", left: 10, top: 7, width: 10, height: 4, borderRadius: 999, background: "#fdeebb", transform: "rotate(-32deg)" } }, "g"), lz ? "편지 보기" : "스토리 보기"],
                         }, "bt"),
                       ],
@@ -29443,7 +29443,7 @@ Error generating stack: ` +
                                   background: "#ef4444",
                                   color: "#fff",
                                   fontSize: 10,
-                                  fontWeight: 900,
+                                  fontWeight: 700,
                                   borderRadius: 999,
                                   padding: "1px 6px",
                                   lineHeight: "15px",
@@ -29477,7 +29477,7 @@ Error generating stack: ` +
                                   say(`${n.name} 도착!`);
                                   close?.();
                                 },
-                                style: { marginLeft: "auto", minHeight: 0, flexShrink: 0, padding: "4px 11px", borderRadius: 999, background: "#1f7fc4", color: "#fff", fontSize: 11, fontWeight: 900, lineHeight: "16px" },
+                                style: { marginLeft: "auto", minHeight: 0, flexShrink: 0, padding: "4px 11px", borderRadius: 999, background: "#1f7fc4", color: "#fff", fontSize: 11, fontWeight: 700, lineHeight: "16px" },
                                 children: "이동",
                               }),
                             r.jsx("span", {
@@ -29525,7 +29525,7 @@ Error generating stack: ` +
                                           top: 3,
                                           left: 5,
                                           fontSize: 9,
-                                          fontWeight: 900,
+                                          fontWeight: 700,
                                           color: "#ef4444",
                                           lineHeight: 1,
                                         },
@@ -30099,7 +30099,7 @@ Error generating stack: ` +
               style: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 },
               children: [
                 r.jsx("div", { className: "font-display", style: { fontSize: 17, color: "#2a3c5e", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }, children: `💬 ${name}` }),
-                r.jsx("button", { type: "button", "aria-label": "닫기", onClick: onClose, style: { width: 32, height: 32, minHeight: 0, flexShrink: 0, borderRadius: 999, background: "#fff", border: "1.5px solid #e2cba0", color: "#475569", fontSize: 14, fontWeight: 900 }, children: "✕" }),
+                r.jsx("button", { type: "button", "aria-label": "닫기", onClick: onClose, style: { width: 32, height: 32, minHeight: 0, flexShrink: 0, borderRadius: 999, background: "#fff", border: "1.5px solid #e2cba0", color: "#475569", fontSize: 14, fontWeight: 700 }, children: "✕" }),
               ],
             }),
             r.jsx("div", {
@@ -30133,7 +30133,7 @@ Error generating stack: ` +
               style: { display: "flex", gap: 6 },
               children: [
                 r.jsx("input", { value: txt, maxLength: 80, "aria-label": "대화 입력", placeholder: "메시지 (80자까지)", onChange: (ev) => setTxt(ev.target.value), style: { flex: 1, minWidth: 0, padding: "8px 12px", borderRadius: 999, border: "1.5px solid #e2cba0", background: "#fff", fontSize: 16, color: "#1e293b" } }),
-                r.jsx("button", { type: "submit", disabled: busy || !txt.trim(), style: { minHeight: 0, padding: "8px 14px", borderRadius: 999, background: "#0ea5e9", color: "#fff", fontSize: 13, fontWeight: 800, flexShrink: 0, opacity: busy || !txt.trim() ? 0.5 : 1 }, children: "보내기" }),
+                r.jsx("button", { type: "submit", disabled: busy || !txt.trim(), style: { minHeight: 0, padding: "8px 14px", borderRadius: 999, background: "#0ea5e9", color: "#fff", fontSize: 13, fontWeight: 700, flexShrink: 0, opacity: busy || !txt.trim() ? 0.5 : 1 }, children: "보내기" }),
               ],
             }),
           ],
@@ -30186,7 +30186,7 @@ Error generating stack: ` +
               style: { display: "flex", alignItems: "center", justifyContent: "space-between" },
               children: [
                 r.jsx("div", { className: "font-display", style: { fontSize: 18, color: "#2a3c5e" }, children: "💬 1:1 대화" }),
-                r.jsx("button", { type: "button", "aria-label": "닫기", onClick: onClose, style: { width: 32, height: 32, minHeight: 0, borderRadius: 999, background: "#fff", border: "1.5px solid #e2cba0", color: "#475569", fontSize: 14, fontWeight: 900 }, children: "✕" }),
+                r.jsx("button", { type: "button", "aria-label": "닫기", onClick: onClose, style: { width: 32, height: 32, minHeight: 0, borderRadius: 999, background: "#fff", border: "1.5px solid #e2cba0", color: "#475569", fontSize: 14, fontWeight: 700 }, children: "✕" }),
               ],
             }),
             r.jsx("div", {
@@ -30207,7 +30207,7 @@ Error generating stack: ` +
                         r.jsxs("div", {
                           style: { flex: 1, minWidth: 0 },
                           children: [
-                            r.jsxs("div", { style: { fontSize: 13.5, fontWeight: 900, color: "#1e293b", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }, children: [p.nickname, r.jsx("span", { style: { marginLeft: 5, fontSize: 11, fontWeight: 700, color: "#94a3b8" }, children: `Lv.${p.lv ?? 1}` })] }),
+                            r.jsxs("div", { style: { fontSize: 13.5, fontWeight: 700, color: "#1e293b", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }, children: [p.nickname, r.jsx("span", { style: { marginLeft: 5, fontSize: 11, fontWeight: 700, color: "#94a3b8" }, children: `Lv.${p.lv ?? 1}` })] }),
                             r.jsx("div", { style: { marginTop: 1, fontSize: 11.5, fontWeight: 700, color: p.un.unread ? "#dc2626" : "#8a7a5c" }, children: p.un.unread ? `새 메시지 ${p.un.unread}개` : "대화하기" }),
                           ],
                         }),
@@ -30278,8 +30278,8 @@ Error generating stack: ` +
             r.jsxs("div", {
               style: { flex: 1, minWidth: 0 },
               children: [
-                r.jsxs("div", { style: { fontSize: 13.5, fontWeight: 900, color: "#1e293b", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }, children: [p.nickname, r.jsx("span", { style: { marginLeft: 5, fontSize: 11, fontWeight: 700, color: "#94a3b8" }, children: `Lv.${p.lv ?? 1}` })] }),
-                mutual && r.jsx("span", { style: { display: "inline-block", margin: "2px 0 1px", padding: "1px 7px", borderRadius: 999, background: "#dcfce7", color: "#166534", fontSize: 10.5, fontWeight: 800, whiteSpace: "nowrap" }, children: "🤝 서로 이웃" }),
+                r.jsxs("div", { style: { fontSize: 13.5, fontWeight: 700, color: "#1e293b", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }, children: [p.nickname, r.jsx("span", { style: { marginLeft: 5, fontSize: 11, fontWeight: 700, color: "#94a3b8" }, children: `Lv.${p.lv ?? 1}` })] }),
+                mutual && r.jsx("span", { style: { display: "inline-block", margin: "2px 0 1px", padding: "1px 7px", borderRadius: 999, background: "#dcfce7", color: "#166534", fontSize: 10.5, fontWeight: 700, whiteSpace: "nowrap" }, children: "🤝 서로 이웃" }),
                 r.jsx("div", { style: { marginTop: 1, fontSize: 11, fontWeight: 700, color: "#8a7a5c", whiteSpace: "nowrap" }, children: `${tab === "picks" && VISIT_WHY[p.why] ? VISIT_WHY[p.why] + " · " : ""}${p.liked_today ? "❤️" : "🤍"} 이번 주 ${Rt(p.week_likes ?? 0)}` }),
               ],
             }),
@@ -30291,7 +30291,7 @@ Error generating stack: ` +
                   x.pin && r.jsx("span", { "aria-label": "대표 물고기", style: { position: "absolute", left: 0, right: 0, top: -5, textAlign: "center", fontSize: 13, lineHeight: 1 }, children: "👑" }),
                 ],
               }, k)) : r.jsx("span", { style: { fontSize: 11, fontWeight: 700, color: "#94a3b8" }, children: "비었어요" }) }),
-            r.jsx("button", { type: "button", "aria-label": `${p.nickname}님 수족관 구경`, onClick: () => setVisit({ list, i }), style: { padding: "6px 11px", borderRadius: 999, background: "#0ea5e9", color: "#fff", fontSize: 12, fontWeight: 800, flexShrink: 0, whiteSpace: "nowrap" }, children: "구경" }),
+            r.jsx("button", { type: "button", "aria-label": `${p.nickname}님 수족관 구경`, onClick: () => setVisit({ list, i }), style: { padding: "6px 11px", borderRadius: 999, background: "#0ea5e9", color: "#fff", fontSize: 12, fontWeight: 700, flexShrink: 0, whiteSpace: "nowrap" }, children: "구경" }),
           ],
         }, p.id);
       };
@@ -30310,13 +30310,13 @@ Error generating stack: ` +
               style: { display: "flex", alignItems: "center", justifyContent: "space-between" },
               children: [
                 r.jsx("div", { className: "font-display", style: { fontSize: 18, color: "#2a3c5e" }, children: "🏘️ 이웃 마실가기" }),
-                r.jsx("button", { type: "button", "aria-label": "닫기", onClick: onClose, style: { width: 32, height: 32, minHeight: 0, borderRadius: 999, background: "#fff", border: "1.5px solid #e2cba0", color: "#475569", fontSize: 14, fontWeight: 900 }, children: "✕" }),
+                r.jsx("button", { type: "button", "aria-label": "닫기", onClick: onClose, style: { width: 32, height: 32, minHeight: 0, borderRadius: 999, background: "#fff", border: "1.5px solid #e2cba0", color: "#475569", fontSize: 14, fontWeight: 700 }, children: "✕" }),
               ],
             }),
             r.jsx("div", {
               style: { display: "flex", gap: 6 },
               children: [["favs", `이웃 ${favIds.length}/${FAV_AQ_MAX}`], ["picks", "추천이웃"]].map(([k, label]) =>
-                r.jsx("button", { type: "button", "aria-pressed": tab === k, onClick: () => setTab(k), style: { position: "relative", flex: 1, minHeight: 0, padding: "8px 0", borderRadius: 999, background: tab === k ? "#2a3c5e" : "#fff", border: `1.5px solid ${tab === k ? "#2a3c5e" : "#e2cba0"}`, color: tab === k ? "#fff" : "#475569", fontSize: 13, fontWeight: 800 }, children: label }, k),
+                r.jsx("button", { type: "button", "aria-pressed": tab === k, onClick: () => setTab(k), style: { position: "relative", flex: 1, minHeight: 0, padding: "8px 0", borderRadius: 999, background: tab === k ? "#2a3c5e" : "#fff", border: `1.5px solid ${tab === k ? "#2a3c5e" : "#e2cba0"}`, color: tab === k ? "#fff" : "#475569", fontSize: 13, fontWeight: 700 }, children: label }, k),
               ),
             }),
             r.jsx("div", {
@@ -30330,7 +30330,7 @@ Error generating stack: ` +
                 : note(tab === "picks" ? "새로 추천할 이웃이 없어요" : "아직 이웃이 없어요. 추천이웃을 구경하면서 ☆ 이웃을 누르면 여기에 모여요"),
             }),
             tab === "picks" && state === "ok" && picks0.length > 0 &&
-              r.jsx("button", { type: "button", onClick: load, style: { alignSelf: "center", minHeight: 0, padding: "6px 14px", borderRadius: 999, background: "#fff", border: "1.5px solid #e2cba0", color: "#475569", fontSize: 12, fontWeight: 800 }, children: "다른 이웃 보기" }),
+              r.jsx("button", { type: "button", onClick: load, style: { alignSelf: "center", minHeight: 0, padding: "6px 14px", borderRadius: 999, background: "#fff", border: "1.5px solid #e2cba0", color: "#475569", fontSize: 12, fontWeight: 700 }, children: "다른 이웃 보기" }),
           ],
         }),
         cur &&
@@ -30432,7 +30432,7 @@ Error generating stack: ` +
             style: { display: "flex", alignItems: "center", justifyContent: "space-between", flexShrink: 0 },
             children: [
               r.jsx("div", { className: "font-display", style: { fontSize: 18, color: "#2a3c5e" }, children: "🎨 수족관 꾸미기" }),
-              r.jsx("button", { type: "button", "aria-label": "닫기", onClick: onClose, style: { width: 32, height: 32, minHeight: 0, borderRadius: 999, background: "#fff", border: "1.5px solid #e2cba0", color: "#475569", fontSize: 14, fontWeight: 900 }, children: "✕" }),
+              r.jsx("button", { type: "button", "aria-label": "닫기", onClick: onClose, style: { width: 32, height: 32, minHeight: 0, borderRadius: 999, background: "#fff", border: "1.5px solid #e2cba0", color: "#475569", fontSize: 14, fontWeight: 700 }, children: "✕" }),
             ],
           }),
           r.jsx("div", {
@@ -30450,8 +30450,8 @@ Error generating stack: ` +
                 children: [
                   r.jsx("img", { src: `assets/aqua/thumb-${x.z}.webp`, alt: "", style: { display: "block", width: "100%", height: 78, objectFit: "cover", filter: has ? "none" : "grayscale(1)", opacity: has ? 1 : 0.55 } }),
                   !has && r.jsx("span", { "aria-hidden": !0, style: { position: "absolute", left: 0, right: 0, top: 26, fontSize: 20, lineHeight: "26px" }, children: "🔒" }),
-                  x.z === now && r.jsx("span", { style: { position: "absolute", left: 5, top: 5, padding: "1px 7px", borderRadius: 999, background: "#0ea5e9", color: "#fff", fontSize: 10.5, fontWeight: 800 }, children: "사용 중" }),
-                  r.jsx("div", { style: { padding: "4px 2px 5px", fontSize: 12, fontWeight: 800, color: has ? "#1e293b" : "#6b7280", whiteSpace: "nowrap" }, children: x.name }),
+                  x.z === now && r.jsx("span", { style: { position: "absolute", left: 5, top: 5, padding: "1px 7px", borderRadius: 999, background: "#0ea5e9", color: "#fff", fontSize: 10.5, fontWeight: 700 }, children: "사용 중" }),
+                  r.jsx("div", { style: { padding: "4px 2px 5px", fontSize: 12, fontWeight: 700, color: has ? "#1e293b" : "#6b7280", whiteSpace: "nowrap" }, children: x.name }),
                   r.jsx("div", { style: { padding: "0 2px 6px", marginTop: -3, fontSize: 10.5, fontWeight: 700, color: has ? "#0b7285" : "#b45309", whiteSpace: "nowrap" }, children: has ? "보유" : `${zn(x.z)} 도감보상` }),
                 ],
               }, x.z);
@@ -30461,7 +30461,7 @@ Error generating stack: ` +
             type: "button",
             disabled: !own || pick === now,
             onClick: () => onApply(pick),
-            style: { flexShrink: 0, minHeight: 0, padding: "10px 0", borderRadius: 999, background: own && pick !== now ? "#0ea5e9" : "#d9d2c3", color: own && pick !== now ? "#fff" : "#5b5344", fontSize: 14, fontWeight: 900 },
+            style: { flexShrink: 0, minHeight: 0, padding: "10px 0", borderRadius: 999, background: own && pick !== now ? "#0ea5e9" : "#d9d2c3", color: own && pick !== now ? "#fff" : "#5b5344", fontSize: 14, fontWeight: 700 },
             children: !own ? `🔒 ${zn(pick)} 도감 100%를 채우면 받아요` : pick === now ? "지금 쓰는 스킨이에요" : "적용",
           }),
         ],
@@ -30480,12 +30480,12 @@ Error generating stack: ` +
         children: [
           r.jsx("div", { className: "font-display", style: { fontSize: 18, color: "#2a3c5e", marginBottom: 8 }, children: "도감 100% 보상!" }),
           r.jsx("img", { src: `assets/aqua/thumb-${z}.webp`, alt: "", style: { display: "block", width: "100%", height: 200, objectFit: "cover", borderRadius: 14 } }),
-          r.jsx("div", { style: { margin: "9px 0 11px", fontSize: 14, fontWeight: 800, color: "#1e293b", wordBreak: "keep-all" }, children: `수족관 스킨 ${jo(aquaSkinAt(z)?.name ?? "", "을", "를")} 받았어요` }),
+          r.jsx("div", { style: { margin: "9px 0 11px", fontSize: 14, fontWeight: 700, color: "#1e293b", wordBreak: "keep-all" }, children: `수족관 스킨 ${jo(aquaSkinAt(z)?.name ?? "", "을", "를")} 받았어요` }),
           r.jsxs("div", {
             style: { display: "flex", gap: 8 },
             children: [
-              r.jsx("button", { type: "button", onClick: onClose, style: { flex: 1, minHeight: 0, padding: "10px 0", borderRadius: 999, background: "#fff", border: "1.5px solid #e2cba0", color: "#475569", fontSize: 14, fontWeight: 800 }, children: "나중에" }),
-              r.jsx("button", { type: "button", onClick: onApply, style: { flex: 1, minHeight: 0, padding: "10px 0", borderRadius: 999, background: "#0ea5e9", color: "#fff", fontSize: 14, fontWeight: 900 }, children: "바로 적용" }),
+              r.jsx("button", { type: "button", onClick: onClose, style: { flex: 1, minHeight: 0, padding: "10px 0", borderRadius: 999, background: "#fff", border: "1.5px solid #e2cba0", color: "#475569", fontSize: 14, fontWeight: 700 }, children: "나중에" }),
+              r.jsx("button", { type: "button", onClick: onApply, style: { flex: 1, minHeight: 0, padding: "10px 0", borderRadius: 999, background: "#0ea5e9", color: "#fff", fontSize: 14, fontWeight: 700 }, children: "바로 적용" }),
             ],
           }),
         ],
@@ -30510,7 +30510,7 @@ Error generating stack: ` +
         (await onSave(body)) || setBusy(!1);
       },
       btn = (label, on, bg, color, off) =>
-        r.jsx("button", { type: "button", disabled: busy || off, onClick: on, style: { flex: 1, minHeight: 0, padding: "10px 0", borderRadius: 999, background: off ? "#cbd5e1" : bg, border: "1.5px solid #e2cba0", color, fontSize: 13.5, fontWeight: 800, opacity: busy ? 0.6 : 1 }, children: label }, label);
+        r.jsx("button", { type: "button", disabled: busy || off, onClick: on, style: { flex: 1, minHeight: 0, padding: "10px 0", borderRadius: 999, background: off ? "#cbd5e1" : bg, border: "1.5px solid #e2cba0", color, fontSize: 13.5, fontWeight: 700, opacity: busy ? 0.6 : 1 }, children: label }, label);
     return r.jsx("div", {
       onClick: onClose,
       style: { position: "absolute", inset: 0, zIndex: 40, display: "flex", justifyContent: "center", alignItems: "flex-start", padding: "calc(env(safe-area-inset-top) + 84px) 14px 0", background: "rgba(4,24,44,.6)" },
@@ -30526,7 +30526,7 @@ Error generating stack: ` +
             style: { display: "flex", alignItems: "center", justifyContent: "space-between" },
             children: [
               r.jsx("div", { className: "font-display", style: { fontSize: 18, color: "#2a3c5e" }, children: "한 줄 인사말" }),
-              r.jsx("button", { type: "button", "aria-label": "닫기", onClick: onClose, style: { width: 32, height: 32, minHeight: 0, borderRadius: 999, background: "#fff", border: "1.5px solid #e2cba0", color: "#475569", fontSize: 14, fontWeight: 900 }, children: "✕" }),
+              r.jsx("button", { type: "button", "aria-label": "닫기", onClick: onClose, style: { width: 32, height: 32, minHeight: 0, borderRadius: 999, background: "#fff", border: "1.5px solid #e2cba0", color: "#475569", fontSize: 14, fontWeight: 700 }, children: "✕" }),
             ],
           }),
           r.jsx("input", { type: "text", "aria-label": "인사말", maxLength: GREET_MAX, value: txt, onChange: (ev) => setTxt(ev.target.value), placeholder: "놀러 온 이웃에게 보여요", style: { width: "100%", height: 42, borderRadius: 12, border: "1.5px solid #cbd5e1", background: "#fff", padding: "0 12px", fontSize: 16, fontWeight: 600, color: "#1e293b" } }),
@@ -31057,7 +31057,7 @@ Error generating stack: ` +
                 border: `2px solid ${ss[f.grade] ?? "#e8c88a"}`,
                 padding: "2px 9px",
                 fontSize: 11,
-                fontWeight: 900,
+                fontWeight: 700,
                 color: ss[f.grade],
                 whiteSpace: "nowrap",
               },
@@ -31090,7 +31090,7 @@ Error generating stack: ` +
                 whiteSpace: "nowrap",
                 boxShadow: "0 3px 10px rgba(0,0,0,.22)",
               },
-              children: [r.jsx("span", { style: { color: ss[fishTip.grade], fontWeight: 900 }, children: fishTip.name }),
+              children: [r.jsx("span", { style: { color: ss[fishTip.grade], fontWeight: 700 }, children: fishTip.name }),
                 ` · ${fishTip.cm}cm`,
                 !readOnly &&
                   (() => {
@@ -31104,7 +31104,7 @@ Error generating stack: ` +
                         a?.(on ? "대표 물고기를 뺐어요" : `👑 ${jo(fishTip.name, "을", "를")} 대표 물고기로 정했어요`);
                         setFishTip(null);
                       },
-                      style: { minHeight: 0, marginLeft: 7, marginRight: -5, padding: "5px 9px", borderRadius: 999, background: on ? "#fff" : "#facc15", border: "1.5px solid #eab308", color: "#713f12", fontSize: 11, fontWeight: 800, whiteSpace: "nowrap" },
+                      style: { minHeight: 0, marginLeft: 7, marginRight: -5, padding: "5px 9px", borderRadius: 999, background: on ? "#fff" : "#facc15", border: "1.5px solid #eab308", color: "#713f12", fontSize: 11, fontWeight: 700, whiteSpace: "nowrap" },
                       children: on ? "대표 빼기" : "👑 대표로",
                     });
                   })(),
@@ -31231,20 +31231,20 @@ Error generating stack: ` +
                     type: "button",
                     onClick: () => (setDrawer(null), setVisitOpen(!0)),
                     /* 핫타임 칩과 같은 톤: 남색 배경 · 컬러 테두리 · 컬러 글씨 */
-                    style: { position: "relative", minHeight: 0, padding: "7px 13px", borderRadius: 999, background: "rgba(13,42,80,.82)", border: "1px solid rgba(253,186,116,.75)", boxShadow: "0 0 10px rgba(251,146,60,.55)", color: "#fed7aa", fontSize: 12.5, fontWeight: 900, lineHeight: 1 },
+                    style: { position: "relative", minHeight: 0, padding: "7px 13px", borderRadius: 999, background: "rgba(13,42,80,.82)", border: "1px solid rgba(253,186,116,.75)", boxShadow: "0 0 10px rgba(251,146,60,.55)", color: "#fed7aa", fontSize: 12.5, fontWeight: 700, lineHeight: 1 },
                     children: "🏘️ 이웃 마실가기",
                   }, "v"),
                   DM_ON && dmAll && r.jsx("button", {
                     type: "button",
                     "aria-label": "1:1 대화 목록",
                     onClick: () => (setDrawer(null), setDmListOpen(!0)),
-                    style: { position: "relative", minHeight: 0, padding: "7px 13px", borderRadius: 999, background: "rgba(13,42,80,.82)", border: "1px solid rgba(253,186,116,.75)", boxShadow: "0 0 10px rgba(251,146,60,.55)", color: "#fed7aa", fontSize: 12.5, fontWeight: 900, lineHeight: 1 },
+                    style: { position: "relative", minHeight: 0, padding: "7px 13px", borderRadius: 999, background: "rgba(13,42,80,.82)", border: "1px solid rgba(253,186,116,.75)", boxShadow: "0 0 10px rgba(251,146,60,.55)", color: "#fed7aa", fontSize: 12.5, fontWeight: 700, lineHeight: 1 },
                     children: ["💬 1:1 대화", r.jsx(ld, { count: dmN }, "n")],
                   }, "d"),
                   r.jsxs("button", {
                     type: "button",
                     onClick: () => (setDrawer(null), setSkinPick(skinNow), aquaSkinNew(t) && e?.((v) => ((v.aquaSkinSeen = AQUA_SKINS.filter((x) => aquaSkinOwn(v, x.z)).map((x) => x.z)), v))),
-                    style: { position: "relative", minHeight: 0, marginLeft: "auto", padding: "7px 13px", borderRadius: 999, background: "rgba(13,42,80,.82)", border: "1px solid rgba(186,230,253,.6)", color: "#e0f2fe", fontSize: 12, fontWeight: 800, whiteSpace: "nowrap" },
+                    style: { position: "relative", minHeight: 0, marginLeft: "auto", padding: "7px 13px", borderRadius: 999, background: "rgba(13,42,80,.82)", border: "1px solid rgba(186,230,253,.6)", color: "#e0f2fe", fontSize: 12, fontWeight: 700, whiteSpace: "nowrap" },
                     children: [
                       "🎨 꾸미기",
                       aquaSkinNew(t) && r.jsx("span", { "aria-label": "새 스킨", style: { position: "absolute", top: -3, right: -2, width: 12, height: 12, borderRadius: 999, background: "#ef4444", border: "2px solid #fff" } }),
@@ -31260,7 +31260,7 @@ Error generating stack: ` +
                       ? r.jsx("div", { style: { padding: "7px 9px", fontSize: 13, fontWeight: 700, color: "#1e293b", lineHeight: 1.35, wordBreak: "break-word" }, children: greet.body })
                       : r.jsx("button", { type: "button", "aria-label": "한 줄 인사말 쓰기", onClick: () => (setDrawer(null), setGreetOpen(!0)), style: { minHeight: 0, padding: "7px 9px", fontSize: greet ? 13 : 12, fontWeight: 700, color: greet ? "#1e293b" : "#e0f2fe", lineHeight: 1.35, wordBreak: "break-word" }, children: greet ? `${greet.body} ✏️` : "✏️ 한 줄 인사말 쓰기" }),
                     readOnly && ownerId !== myId && window.FOnline?.reportChat &&
-                      r.jsx("button", { type: "button", "aria-label": "인사말 메뉴", onClick: () => setModCmt({ greet: !0, id: greet.id, author_id: ownerId, author_name: ownerName, body: greet.body }), style: { minHeight: 0, flexShrink: 0, padding: "6px 7px", color: "#94a3b8", fontSize: 14, fontWeight: 900, lineHeight: 1 }, children: "⋯" }),
+                      r.jsx("button", { type: "button", "aria-label": "인사말 메뉴", onClick: () => setModCmt({ greet: !0, id: greet.id, author_id: ownerId, author_name: ownerName, body: greet.body }), style: { minHeight: 0, flexShrink: 0, padding: "6px 7px", color: "#94a3b8", fontSize: 14, fontWeight: 700, lineHeight: 1 }, children: "⋯" }),
                   ],
                 }),
               /* 설명글 바로 아래: 일일 수족관 코인 정산하기 + 목록/어망 버튼 (본인 수족관만 노출) */
@@ -31403,7 +31403,7 @@ Error generating stack: ` +
                   /* 300마리를 넘게 팔았으면 풀어줄 때도 깎인다고 미리 알림 */
                   drawer === "list" && !readOnly && supplyN(t) >= SUPPLY_FULL &&
                     r.jsxs("div", {
-                      style: { display: "flex", justifyContent: "space-between", gap: 6, flexShrink: 0, padding: "4px 8px", borderRadius: 10, background: "#fff1d6", color: "#8a4b14", fontSize: 11, fontWeight: 800 },
+                      style: { display: "flex", justifyContent: "space-between", gap: 6, flexShrink: 0, padding: "4px 8px", borderRadius: 10, background: "#fff1d6", color: "#8a4b14", fontSize: 11, fontWeight: 700 },
                       children: [r.jsx("span", { children: "물고기가 많이 풀렸어요! 밤 12시에 다시 제값" }), r.jsx("span", { style: { whiteSpace: "nowrap" }, children: `판매가 -${supplyOff(supplyN(t))}%` })],
                     }),
                   r.jsx("div", {
@@ -31514,7 +31514,7 @@ Error generating stack: ` +
                                             "코인",
                                             betterThanAq &&
                                               r.jsx("span", {
-                                                style: { marginLeft: 4, fontWeight: 800, color: "#059669" },
+                                                style: { marginLeft: 4, fontWeight: 700, color: "#059669" },
                                                 children: isSizeTier ? `+${cmDiff}cm` : `+${Rt(priceDiff)}`,
                                               }),
                                           ],
@@ -31780,7 +31780,7 @@ Error generating stack: ` +
                                               type: "button",
                                               "aria-label": "댓글 메뉴",
                                               onClick: () => setModCmt(c2),
-                                              style: { minHeight: 0, flexShrink: 0, padding: "0 3px", background: "transparent", border: "none", color: "#94a3b8", fontSize: 14, fontWeight: 900, lineHeight: 1 },
+                                              style: { minHeight: 0, flexShrink: 0, padding: "0 3px", background: "transparent", border: "none", color: "#94a3b8", fontSize: 14, fontWeight: 700, lineHeight: 1 },
                                               children: "⋯",
                                             }),
                                         ],
@@ -32565,7 +32565,7 @@ Error generating stack: ` +
                 type: "button",
                 "aria-label": `${m.title} 삭제`,
                 onClick: () => delMail(m),
-                style: { flexShrink: 0, padding: "9px 11px", borderRadius: 14, background: "#fff", border: "1.5px solid #cbd5e1", color: "#475569", fontSize: 12, fontWeight: 800 },
+                style: { flexShrink: 0, padding: "9px 11px", borderRadius: 14, background: "#fff", border: "1.5px solid #cbd5e1", color: "#475569", fontSize: 12, fontWeight: 700 },
                 children: "삭제",
               }),
             ],
@@ -33003,12 +33003,12 @@ Error generating stack: ` +
               : ["통발이 비어 있어요", "미끼 1개로 1마리씩, 24개까지 담을 수 있어요"],
       cellBox = { minHeight: 0, minWidth: 0, width: "100%", aspectRatio: "1", padding: 0, borderRadius: 9, display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden" },
       bigBtn = (label, text, onClick, look, off) =>
-        r.jsx("button", { type: "button", "aria-label": label, disabled: !!off, onClick, style: { flex: 1, minWidth: 0, minHeight: 0, height: 44, padding: "0 4px", borderRadius: 999, display: "flex", alignItems: "center", justifyContent: "center", fontSize: text.length > 12 ? 13.5 : 15, fontWeight: 900, whiteSpace: "nowrap", ...look, ...(off ? { opacity: 0.45 } : {}) }, children: text }),
+        r.jsx("button", { type: "button", "aria-label": label, disabled: !!off, onClick, style: { flex: 1, minWidth: 0, minHeight: 0, height: 44, padding: "0 4px", borderRadius: 999, display: "flex", alignItems: "center", justifyContent: "center", fontSize: text.length > 12 ? 13.5 : 15, fontWeight: 700, whiteSpace: "nowrap", ...look, ...(off ? { opacity: 0.45 } : {}) }, children: text }),
       BLUE = { background: "#1f8fd6", color: "#fff" },
       LINE = { background: "#fff", color: "#1a76b4", border: "2px solid #1f8fd6" },
       BROWN = { background: "#c2873a", color: "#fff" },
       smallBtn = (label, text, onClick, wide) =>
-        r.jsx("button", { type: "button", "aria-label": label, onClick, style: { minHeight: 0, width: wide ? "auto" : 34, height: 34, padding: wide ? "0 13px" : "0 0 2px", flexShrink: 0, borderRadius: 999, border: "2px solid #c2873a", background: "#fff", color: "#7a4a17", display: "flex", alignItems: "center", justifyContent: "center", fontSize: wide ? 14 : 19, fontWeight: 900, whiteSpace: "nowrap" }, children: text }),
+        r.jsx("button", { type: "button", "aria-label": label, onClick, style: { minHeight: 0, width: wide ? "auto" : 34, height: 34, padding: wide ? "0 13px" : "0 0 2px", flexShrink: 0, borderRadius: 999, border: "2px solid #c2873a", background: "#fff", color: "#7a4a17", display: "flex", alignItems: "center", justifyContent: "center", fontSize: wide ? 14 : 19, fontWeight: 700, whiteSpace: "nowrap" }, children: text }),
       /* 미끼 개수 고르기: 처음 넣을 때와 더 넣을 때 같이 씀 */
       stepper = (n, max, set) =>
         r.jsxs("div", {
@@ -33019,7 +33019,7 @@ Error generating stack: ` +
             r.jsxs("div", {
               style: { minWidth: 92, textAlign: "center" },
               children: [
-                r.jsx("div", { style: { fontSize: 19, fontWeight: 900, lineHeight: 1.05, color: "#5b3a12" }, children: `미끼 ${n}개` }),
+                r.jsx("div", { style: { fontSize: 19, fontWeight: 700, lineHeight: 1.05, color: "#5b3a12" }, children: `미끼 ${n}개` }),
                 r.jsx("div", { style: { marginTop: 0, fontSize: 12, fontWeight: 700, lineHeight: 1.2, color: "#8a7350" }, children: `${hm(n)} 동안` }),
               ],
             }),
@@ -33139,7 +33139,7 @@ Error generating stack: ` +
                       : (baited || ready > 0) &&
                         r.jsxs("div", {
                           className: "flex justify-center",
-                          style: { gap: 14, marginTop: 9, fontSize: 13.5, fontWeight: 800, lineHeight: 1.4, color: "#5b3a12" },
+                          style: { gap: 14, marginTop: 9, fontSize: 13.5, fontWeight: 700, lineHeight: 1.4, color: "#5b3a12" },
                           children: [key("#d9f0fb", "#8fcbe8", `${baited ? "잡은 물고기" : "잡동사니"} ${ready}`), unused > 0 && key("#fff3d6", "#ecd29a", `남은 미끼 ${unused}`)],
                         }),
                     baited
@@ -33149,7 +33149,7 @@ Error generating stack: ` +
                             ready > 0 && bagFull && note("어망이 가득 찼어요! 바로 팔기를 눌러 주세요", "#dc2626"),
                             /* 빈자리가 있고 가진 미끼가 있을 때만 더 넣기 */
                             !pk && addMax > 0 && r.jsxs("div", { children: [stepper(addUse, addMax, setAddN), r.jsx("div", { className: "flex", style: { marginTop: 10 }, children: bigBtn("미끼 추가", "미끼 더 넣기", addBait, BROWN) })] }),
-                            !pk && unused > 0 && r.jsx("button", { type: "button", "aria-label": "미끼 수거", onClick: takeBait, style: { minHeight: 0, marginTop: 7, padding: "4px 10px", background: "transparent", fontSize: 13, fontWeight: 800, color: "#a8691f", textDecoration: "underline", textUnderlineOffset: 3 }, children: `남은 미끼 ${unused}개 빼기` }),
+                            !pk && unused > 0 && r.jsx("button", { type: "button", "aria-label": "미끼 수거", onClick: takeBait, style: { minHeight: 0, marginTop: 7, padding: "4px 10px", background: "transparent", fontSize: 13, fontWeight: 700, color: "#a8691f", textDecoration: "underline", textUnderlineOffset: 3 }, children: `남은 미끼 ${unused}개 빼기` }),
                           ],
                         })
                       : pick > 0 &&
@@ -33624,7 +33624,7 @@ Error generating stack: ` +
         r.jsx("button", {
           type: "button",
           onClick: () => setTab(k),
-          style: { minHeight: 0, padding: "7px 0", borderRadius: 12, fontWeight: 900, fontSize: 13, background: tab === k ? "#fff" : "transparent", color: tab === k ? "#1e3a8a" : "#64748b", boxShadow: tab === k ? "0 1px 3px rgba(15,40,80,.18)" : "none" },
+          style: { minHeight: 0, padding: "7px 0", borderRadius: 12, fontWeight: 700, fontSize: 13, background: tab === k ? "#fff" : "transparent", color: tab === k ? "#1e3a8a" : "#64748b", boxShadow: tab === k ? "0 1px 3px rgba(15,40,80,.18)" : "none" },
           children: nm,
         }, k),
       ),
@@ -33678,7 +33678,7 @@ Error generating stack: ` +
                             style: { width: 110, height: 6, borderRadius: 999, background: "#e2e8f0", overflow: "hidden" },
                             children: r.jsx("div", { style: { width: `${Math.min(100, (it.prog[0] / it.prog[1]) * 100)}%`, height: "100%", borderRadius: 999, background: "linear-gradient(90deg,#fbbf24,#f59e0b)" } }),
                           }),
-                          r.jsx("span", { style: { fontSize: 10, fontWeight: 800, color: "#94a3b8" }, children: `${Rt(Math.min(it.prog[0], it.prog[1]))}/${Rt(it.prog[1])}` }),
+                          r.jsx("span", { style: { fontSize: 10, fontWeight: 700, color: "#94a3b8" }, children: `${Rt(Math.min(it.prog[0], it.prog[1]))}/${Rt(it.prog[1])}` }),
                         ],
                       }),
                   ],
@@ -33750,7 +33750,7 @@ Error generating stack: ` +
                     r.jsx("img", { src: `assets/story/${STORY_NPC[z - 1]}.webp`, alt: "", style: { width: 62, height: 62, flexShrink: 0, borderRadius: 999, background: "#e6e0ff", border: "2.5px solid #6b3410", objectFit: "cover" } }),
                     r.jsxs("div", {
                       className: "font-sans",
-                      style: { fontSize: 14.5, lineHeight: "19.75px", fontWeight: 800, color: "#5b4024", wordBreak: "keep-all" },
+                      style: { fontSize: 14.5, lineHeight: "19.75px", fontWeight: 700, color: "#5b4024", wordBreak: "keep-all" },
                       children: [
                         r.jsxs("span", { style: { position: "relative" }, children: [r.jsx("span", { style: { position: "absolute", right: "100%", top: 0, lineHeight: 1 }, children: "“" }), say[0]] }),
                         r.jsx("br", {}),
@@ -33765,10 +33765,10 @@ Error generating stack: ` +
                   disabled: !ok,
                   "aria-label": ok ? `${Rt(fee)}코인 내고 ${zn.name} 열기` : `${Rt(fee - t.coins)}코인 더 모으면 열려요`,
                   onClick: open,
-                  style: { display: "flex", alignItems: "center", justifyContent: "center", gap: 7, width: "max-content", height: 44, minHeight: 0, margin: "10px auto 0", padding: "0 24px", border: 0, borderRadius: 999, background: ok ? "#ff8f1f" : "#eadfc6", color: ok ? "#fff" : "#8a6d45", fontSize: ok ? 16.5 : 15.5, fontWeight: 900, whiteSpace: "nowrap" },
+                  style: { display: "flex", alignItems: "center", justifyContent: "center", gap: 7, width: "max-content", height: 44, minHeight: 0, margin: "10px auto 0", padding: "0 24px", border: 0, borderRadius: 999, background: ok ? "#ff8f1f" : "#eadfc6", color: ok ? "#fff" : "#8a6d45", fontSize: ok ? 16.5 : 15.5, fontWeight: 700, whiteSpace: "nowrap" },
                   children: [r.jsx("img", { src: "assets/design/icon_coin.webp?v=2", alt: "", style: { width: 22, height: 22 } }), ok ? `${Rt(fee)} 내고 열기` : `${Rt(fee - t.coins)} 더 모으면 열려요`],
                 }),
-                r.jsx("div", { className: "font-sans", style: { marginTop: 7, textAlign: "center", fontSize: 12.5, lineHeight: 1.2, fontWeight: 800, color: "#9a7b52" }, children: ok ? `내 코인 ${Rt(t.coins)}` : `개방비 ${Rt(fee)} · 내 코인 ${Rt(t.coins)}` }),
+                r.jsx("div", { className: "font-sans", style: { marginTop: 7, textAlign: "center", fontSize: 12.5, lineHeight: 1.2, fontWeight: 700, color: "#9a7b52" }, children: ok ? `내 코인 ${Rt(t.coins)}` : `개방비 ${Rt(fee)} · 내 코인 ${Rt(t.coins)}` }),
               ],
             }),
           ],
@@ -34186,7 +34186,7 @@ Error generating stack: ` +
                     borderRadius: 999,
                     padding: "7px 0",
                     fontSize: 14,
-                    fontWeight: 900,
+                    fontWeight: 700,
                     background: on ? "#33456f" : "transparent",
                     color: on ? "#fff" : "#6b4a18",
                     boxShadow: "none",
@@ -34268,7 +34268,7 @@ Error generating stack: ` +
               children: [
                 r.jsxs("div", { className: "font-black text-slate-700", style: { fontSize: 13, lineHeight: 1.1 }, children: r.jsxs("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", height: 18 }, children: [
                   r.jsxs("span", { children: ["미리보기", !Object.keys(pv).length && r.jsx("span", { style: { marginLeft: 5, fontSize: 10.5, fontWeight: 700, color: "#94a3b8" }, children: "사기 전에 입어 보세요" })] }),
-                  !!Object.keys(pv).length && r.jsx("button", { type: "button", onClick: () => setPv({}), style: { fontSize: 11, fontWeight: 900, color: "#b4552a", background: "#fdeadb", borderRadius: 999, minHeight: 0, height: 20, lineHeight: 1, padding: "0 9px" }, children: "되돌리기" }),
+                  !!Object.keys(pv).length && r.jsx("button", { type: "button", onClick: () => setPv({}), style: { fontSize: 11, fontWeight: 700, color: "#b4552a", background: "#fdeadb", borderRadius: 999, minHeight: 0, height: 20, lineHeight: 1, padding: "0 9px" }, children: "되돌리기" }),
                 ] }) }),
                 r.jsx("div", {
                   /* 높이 고정: 입어보기로 칸이 채워져도 창이 안 늘어남 (전체 122 = 제목 18 + 6 + 98) */
@@ -34308,7 +34308,7 @@ Error generating stack: ` +
                               ? r.jsx("div", { style: { display: "flex", gap: 3 }, children: z.imgs.map((u, i2) => r.jsx("img", { src: u, alt: "", draggable: !1, style: { width: 27, height: 27, objectFit: "contain" } }, i2)) })
                               : z.img && r.jsx("img", { src: z.img, alt: "", draggable: !1, style: { width: 34, height: 27, objectFit: "contain", ...(z.sky ? { background: "linear-gradient(180deg, #22325c, #4468a8)", borderRadius: 6 } : {}) } })),
                           r.jsx("div", {
-                            style: { maxWidth: "100%", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", fontSize: 10, lineHeight: 1.2, fontWeight: 900, color: z ? "#1e3a5f" : "#b3a78f" },
+                            style: { maxWidth: "100%", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", fontSize: 10, lineHeight: 1.2, fontWeight: 700, color: z ? "#1e3a5f" : "#b3a78f" },
                             children: z ? z.name.replace(/ (날개|슈트|찌|궤적|줄)$/, "") : label,
                           }),
                         ],
@@ -34531,7 +34531,7 @@ Error generating stack: ` +
                   {
                     thumb: at
                       ? r.jsx(ShopThumb, { src: at, w: 66, h: 74, body: !0, label: `${y.name} 코디 착용 미리보기` })
-                      : r.jsx("div", { style: { width: 66, height: 74, borderRadius: 12, background: "#bfe3f5", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 26, fontWeight: 900, color: "#8dbdd8" }, children: "?" }),
+                      : r.jsx("div", { style: { width: 66, height: 74, borderRadius: 12, background: "#bfe3f5", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 26, fontWeight: 700, color: "#8dbdd8" }, children: "?" }),
                     name: y.name,
                     own: z,
                     on: G,
@@ -34828,7 +34828,7 @@ Error generating stack: ` +
         /* 오늘 공급: 300마리까지 제값, 넘으면 지금 깎이는 % (2026-12-23). 처음엔 어려운 말이라 Lv.5부터, 값이 깎이면 레벨과 상관없이 보임 (2026-12-28) */
         ((t.lv ?? 1) >= 5 || supplyN(t) >= SUPPLY_FULL) && r.jsxs("div", {
           role: "status",
-          style: { display: "flex", justifyContent: "space-between", gap: 8, marginBottom: 8, padding: "6px 10px", borderRadius: 12, background: supplyN(t) < SUPPLY_FULL ? "#e3f0fa" : "#fff1d6", fontSize: 12, fontWeight: 800, color: supplyN(t) < SUPPLY_FULL ? "#1e5a8a" : "#9a4a12", lineHeight: 1.4 },
+          style: { display: "flex", justifyContent: "space-between", gap: 8, marginBottom: 8, padding: "6px 10px", borderRadius: 12, background: supplyN(t) < SUPPLY_FULL ? "#e3f0fa" : "#fff1d6", fontSize: 12, fontWeight: 700, color: supplyN(t) < SUPPLY_FULL ? "#1e5a8a" : "#9a4a12", lineHeight: 1.4 },
           children: supplyN(t) < SUPPLY_FULL
             ? [r.jsx("span", { children: "오늘 제값에 판 물고기 (통발 제외)" }, "a"), r.jsx("span", { children: `${supplyN(t)}/${SUPPLY_FULL}` }, "b")]
             : [r.jsx("span", { children: "물고기가 많이 풀렸어요! 밤 12시에 다시 제값" }, "a"), r.jsx("span", { style: { whiteSpace: "nowrap" }, children: `판매가 -${supplyOff(supplyN(t))}%` }, "b")],
@@ -34842,7 +34842,7 @@ Error generating stack: ` +
               type: "button",
               "aria-pressed": mx === k,
               onClick: () => (Snd("tap"), up((v) => ((v.sellMax = k), v))),
-              style: { flex: 1, minHeight: 0, height: 30, padding: 0, borderRadius: 999, border: `2px solid ${col}`, background: mx === k ? col : "#fff", color: mx === k ? "#fff" : col, fontSize: 11.5, fontWeight: 900, whiteSpace: "nowrap" },
+              style: { flex: 1, minHeight: 0, height: 30, padding: 0, borderRadius: 999, border: `2px solid ${col}`, background: mx === k ? col : "#fff", color: mx === k ? "#fff" : col, fontSize: 11.5, fontWeight: 700, whiteSpace: "nowrap" },
               children: nm,
             }, k),
           ),
@@ -34859,9 +34859,9 @@ Error generating stack: ` +
               onClick: (ev) => ev.stopPropagation(),
               style: { width: "100%", maxWidth: 300, background: "#fffaf0", borderRadius: 22, padding: 16, textAlign: "center", boxShadow: "0 12px 30px rgba(10,30,60,.35)" },
               children: [
-                r.jsx("div", { style: { fontSize: 17, fontWeight: 900, color: "#3b2f1e" }, children: "귀한 물고기가 있어요!" }),
+                r.jsx("div", { style: { fontSize: 17, fontWeight: 700, color: "#3b2f1e" }, children: "귀한 물고기가 있어요!" }),
                 r.jsx("div", {
-                  style: { marginTop: 8, display: "flex", justifyContent: "center", gap: 8, fontSize: 15, fontWeight: 900 },
+                  style: { marginTop: 8, display: "flex", justifyContent: "center", gap: 8, fontSize: 15, fontWeight: 700 },
                   children: [3, 4, 5].map((g) => [g, rareB.filter((b) => gradeIdx(b) === g).length]).filter(([, c]) => c > 0).map(([g, c]) => r.jsx("span", { style: { color: ss[Xf[g]] }, children: `${Xf[g]} ${c}마리` }, g)),
                 }),
                 r.jsx("div", { style: { marginTop: 6, fontSize: 13, fontWeight: 700, color: "#8a7a5c" }, children: "정말 팔까요?" }),
@@ -34869,7 +34869,7 @@ Error generating stack: ` +
                   style: { marginTop: 12, display: "flex", flexDirection: "column", gap: 7 },
                   children: [
                     r.jsx(Qt, { ariaLabel: "다 팔기", tone: "amber", className: "w-full py-2 text-[14px]", onClick: () => doSell(mx), children: `다 팔기 (${sellB.length}마리)` }),
-                    r.jsx("button", { type: "button", onClick: () => setAsk(!1), style: { minHeight: 0, height: 34, background: "none", border: 0, fontSize: 13, fontWeight: 800, color: "#8a7a5c" }, children: "취소" }),
+                    r.jsx("button", { type: "button", onClick: () => setAsk(!1), style: { minHeight: 0, height: 34, background: "none", border: 0, fontSize: 13, fontWeight: 700, color: "#8a7a5c" }, children: "취소" }),
                   ],
                 }),
               ],
@@ -34877,7 +34877,7 @@ Error generating stack: ` +
           }),
         !t.bag.length &&
           r.jsxs("div", {
-            style: { flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 8, color: "#8a7350", fontWeight: 800, fontSize: 15 },
+            style: { flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 8, color: "#8a7350", fontWeight: 700, fontSize: 15 },
             children: [
               r.jsx("img", { src: Ot.bag, alt: "", style: { width: 64, height: 64, objectFit: "contain", opacity: 0.55 } }),
               "어망이 비어 있어요",
@@ -36359,13 +36359,13 @@ Error generating stack: ` +
   /* 완료 글자: 스토리 창과 같은 번호 + "물고기 30마리 완료!" (알림·보상 팝업 공용) */
   function StoryDoneTxt({ s, size, sub }) {
     let lh = Math.round(size * 1.35);
-    return r.jsxs("span", { style: { display: "flex", justifyContent: sub ? "flex-start" : "center", gap: 6, fontSize: size, fontWeight: 900, color: "#4a3414", lineHeight: lh + "px", wordBreak: "keep-all" }, children: [
+    return r.jsxs("span", { style: { display: "flex", justifyContent: sub ? "flex-start" : "center", gap: 6, fontSize: size, fontWeight: 700, color: "#4a3414", lineHeight: lh + "px", wordBreak: "keep-all" }, children: [
       r.jsx("span", { style: { flexShrink: 0, height: lh, display: "flex", alignItems: "center" }, children:
-        r.jsx("span", { style: { display: "flex", alignItems: "center", justifyContent: "center", width: 17, height: 17, borderRadius: 999, background: "#2b3a67", color: "#fff", fontSize: 10.5, fontWeight: 900, lineHeight: 1 }, children: s.i }) }),
+        r.jsx("span", { style: { display: "flex", alignItems: "center", justifyContent: "center", width: 17, height: 17, borderRadius: 999, background: "#2b3a67", color: "#fff", fontSize: 10.5, fontWeight: 700, lineHeight: 1 }, children: s.i }) }),
       r.jsxs("span", { style: { minWidth: 0, textAlign: "left" }, children: [
         s.c.replace(/ \((열린 뒤|져도 돼요)\)$/, "") + " ",
         r.jsx("span", { style: { color: "#b4462a", whiteSpace: "nowrap" }, children: "완료!" }),
-        sub && r.jsx("span", { style: { display: "block", fontSize: 11.5, fontWeight: 800, color: "#1e5a8a", lineHeight: 1.4 }, children: sub }),
+        sub && r.jsx("span", { style: { display: "block", fontSize: 11.5, fontWeight: 700, color: "#1e5a8a", lineHeight: 1.4 }, children: sub }),
       ] }),
     ] });
   }
@@ -36381,27 +36381,27 @@ Error generating stack: ` +
       style: { background: done ? "#f1ece0" : "#fff", border: ok ? "2px solid #ef7d55" : "1px solid #eadfc8", opacity: done ? 0.6 : 1, boxShadow: ok ? "0 0 0 3px rgba(239,125,85,.15)" : "0 1px 0 rgba(120,90,40,.12)" },
       children: [
         r.jsx("div", {
-          style: { width: 26, height: 26, borderRadius: 999, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 13, fontWeight: 900, color: "#fff", background: done ? "#5aa86b" : locked ? "#e3d9c6" : "#2a3c5e" },
+          style: { width: 26, height: 26, borderRadius: 999, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 13, fontWeight: 700, color: "#fff", background: done ? "#5aa86b" : locked ? "#e3d9c6" : "#2a3c5e" },
           children: done ? "✓" : locked ? "🔒" : s.i,
         }),
         r.jsxs("div", {
           className: "min-w-0 flex-1",
           children: [
-            r.jsx("div", { className: "font-black", style: { fontSize: 14, color: "#3b2f1e", lineHeight: 1.25, textDecoration: done ? "line-through" : "none" }, children: locked ? "앞 스토리를 끝내면 열려요" : s.c }),
+            r.jsx("div", { style: { fontSize: 14, fontWeight: done || locked ? 500 : 700, color: "#3b2f1e", lineHeight: 1.25, textDecoration: done ? "line-through" : "none" }, children: locked ? "앞 스토리를 끝내면 열려요" : s.c }),
             !locked && !done && r.jsxs("div", {
               className: "mt-1 flex flex-wrap items-center gap-1",
               children: [
-                showNum && r.jsx("span", { style: { fontSize: 11, fontWeight: 800, color: ok ? "#e2633c" : "#8a7a5c" }, children: `${Rt(val)} / ${Rt(storyGoal(s))}` }),
-                r.jsx("span", { style: { fontSize: 11, fontWeight: 800, padding: "1px 7px", borderRadius: 999, background: "#e6f2fb", color: "#1e5a8a" }, children: `경험치 +${Rt(ok ? storyExpNow(v, s) : storyExp(s))}` }),
-                storyCoin(s) > 0 && r.jsx("span", { style: { fontSize: 11, fontWeight: 800, padding: "1px 7px", borderRadius: 999, background: "#fff6c9", color: "#8a6200" }, children: `코인 +${Rt(storyCoin(s))}` }),
-                it && r.jsx("span", { style: { fontSize: 11, fontWeight: 800, padding: "1px 7px", borderRadius: 999, background: "#fff1d6", color: "#9a5b10" }, children: it.label }),
+                showNum && r.jsx("span", { style: { fontSize: 11, fontWeight: 700, color: ok ? "#e2633c" : "#8a7a5c" }, children: `${Rt(val)} / ${Rt(storyGoal(s))}` }),
+                r.jsx("span", { style: { fontSize: 11, fontWeight: 700, padding: "1px 7px", borderRadius: 999, background: "#e6f2fb", color: "#1e5a8a" }, children: `경험치 +${Rt(ok ? storyExpNow(v, s) : storyExp(s))}` }),
+                storyCoin(s) > 0 && r.jsx("span", { style: { fontSize: 11, fontWeight: 700, padding: "1px 7px", borderRadius: 999, background: "#fff6c9", color: "#8a6200" }, children: `코인 +${Rt(storyCoin(s))}` }),
+                it && r.jsx("span", { style: { fontSize: 11, fontWeight: 700, padding: "1px 7px", borderRadius: 999, background: "#fff1d6", color: "#9a5b10" }, children: it.label }),
               ],
             }),
           ],
         }),
         !locked && !done && (ok
           ? r.jsx(Qt, { tone: "blue", onClick: () => onClaim(s), className: "shrink-0", style: { minHeight: 34, padding: "0 12px", fontSize: 13 }, children: "보상 받기" })
-          : r.jsx("button", { type: "button", "aria-label": `${s.c} 바로가기`, onClick: () => (Snd("tap"), onGo?.(s)), className: "shrink-0 active:scale-95", style: { minHeight: 34, padding: "0 12px", borderRadius: 999, background: "#fff", border: "2px solid #2f7fc1", color: "#1e5a8a", fontSize: 13, fontWeight: 900 }, children: "바로가기" })),
+          : r.jsx("button", { type: "button", "aria-label": `${s.c} 바로가기`, onClick: () => (Snd("tap"), onGo?.(s)), className: "shrink-0 active:scale-95", style: { minHeight: 34, padding: "0 12px", borderRadius: 999, background: "#fff", border: "2px solid #2f7fc1", color: "#1e5a8a", fontSize: 13, fontWeight: 700 }, children: "바로가기" })),
       ],
     });
   }
@@ -36424,12 +36424,12 @@ Error generating stack: ` +
       upper = [] /* 보여 주는 레벨보다 위, 지금 레벨까지 (막혀도 먼저 할 수 있게) */;
     for (let L = 1; L <= Math.min(MAX_LV, t.lv ?? 1); L++) { let c = L === lv ? null : storyCur(t, L); if (c) (L < lv ? old : upper).push(c); }
     let foldList = (rows, open, setOpen, name) => rows.length > 0 && r.jsxs("div", { className: "flex flex-col gap-2", children: [
-      r.jsxs("button", { type: "button", onClick: () => setOpen((o) => !o), className: "flex items-center justify-between rounded-2xl", style: { minHeight: 0, padding: "9px 12px", background: "#fff1d6", border: "1px solid #f0d29a", color: "#9a5b10", fontWeight: 900, fontSize: 13 }, children: [
+      r.jsxs("button", { type: "button", onClick: () => setOpen((o) => !o), className: "flex items-center justify-between rounded-2xl", style: { minHeight: 0, padding: "9px 12px", background: "#fff1d6", border: "1px solid #f0d29a", color: "#9a5b10", fontWeight: 700, fontSize: 13 }, children: [
         `${open ? "▲" : "▼"} ${name} ${rows.length}개`,
         rows.some((x) => storyOk(t, x)) && r.jsx("span", { style: { fontSize: 11, padding: "1px 8px", borderRadius: 999, background: "#ef4444", color: "#fff" }, children: "보상 있음" }),
       ] }),
       open && rows.map((x) => r.jsxs("div", { children: [
-        r.jsx("div", { style: { fontSize: 11, fontWeight: 800, color: "#8a7a5c", margin: "0 0 3px 4px" }, children: `Lv.${x.lv} · ${x.i}/${storyOfLv(x.lv).length}` }),
+        r.jsx("div", { style: { fontSize: 11, fontWeight: 700, color: "#8a7a5c", margin: "0 0 3px 4px" }, children: `Lv.${x.lv} · ${x.i}/${storyOfLv(x.lv).length}` }),
         r.jsx(StoryRow, { v: t, s: x, onClaim: claim, onGo }),
       ] }, storyKey(x))),
     ] });
@@ -36478,7 +36478,7 @@ Error generating stack: ` +
             r.jsxs("div", {
               style: { position: "absolute", left: 12, bottom: 9, color: "#fff" },
               children: [
-                r.jsx("div", { style: { fontSize: 11, fontWeight: 800, color: "#ffd76a" }, children: `${ch}장 · ${chi?.zone ?? ""}` }),
+                r.jsx("div", { style: { fontSize: 11, fontWeight: 700, color: "#ffd76a" }, children: `${ch}장 · ${chi?.zone ?? ""}` }),
                 r.jsx("div", { className: "font-display", style: { fontSize: 19, lineHeight: 1.1, textShadow: "0 2px 3px rgba(0,0,0,.45)" }, children: chi?.title ?? "" }),
               ],
             }),
@@ -36498,44 +36498,44 @@ Error generating stack: ` +
                   /* 원 모양으로 자름: 그림은 얼굴이 가운데 오게 잘라 둠(assets/story) */
                   r.jsx("img", { src: `assets/story/${STORY_NPC[ch - 1]}.webp`, alt: STORY_WHO[ch - 1], style: { position: "absolute", left: 0, top: 0, width: "100%", height: "100%", objectFit: "cover" } }),
                 }),
-                r.jsx("div", { style: { position: "relative", zIndex: 1, marginTop: -8, padding: "3px 7px 2px", borderRadius: 999, background: "#e8d3a6", border: "1.5px solid #fffaf0", fontSize: 10, fontWeight: 900, color: "#6b4a1e", textAlign: "center", lineHeight: 1.15, whiteSpace: "nowrap" } /* 사진 아래에 살짝 겹침 */, children: STORY_WHO[ch - 1] }),
+                r.jsx("div", { style: { position: "relative", zIndex: 1, marginTop: -8, padding: "3px 7px 2px", borderRadius: 999, background: "#e8d3a6", border: "1.5px solid #fffaf0", fontSize: 10, fontWeight: 700, color: "#6b4a1e", textAlign: "center", lineHeight: 1.15, whiteSpace: "nowrap" } /* 사진 아래에 살짝 겹침 */, children: STORY_WHO[ch - 1] }),
               ],
             }),
             r.jsx("div", {
               className: "relative flex-1 rounded-2xl bg-white",
               /* 대사: 얼굴 높이에 맞춰 세로 가운데 */
-              style: { display: "flex", alignItems: "center", minHeight: 64, padding: "9px 12px", border: "1px solid #eadfc8", fontSize: 13.5, fontWeight: 700, color: "#3b2f1e", lineHeight: 1.4, wordBreak: "keep-all", boxShadow: "0 1px 0 rgba(120,90,40,.12)" },
+              style: { display: "flex", alignItems: "center", minHeight: 64, padding: "9px 12px", border: "1px solid #eadfc8", fontSize: 13.5, fontWeight: 500, color: "#3b2f1e", lineHeight: 1.4, wordBreak: "keep-all", boxShadow: "0 1px 0 rgba(120,90,40,.12)" },
               children: storyLine(t, lineS),
             }),
           ],
         }),
         foldList(old, openOld, setOpenOld, "앞 마을에 밀린 스토리"),
         r.jsxs("div", { className: "flex items-center justify-between", style: { padding: "0 2px" }, children: [
-          r.jsx("div", { className: "font-black", style: { fontSize: 14, color: "#2a3c5e" }, children: `Lv.${lv} 스토리` }),
-          r.jsx("div", { style: { fontSize: 12, fontWeight: 800, color: "#8a7a5c" }, children: `${list.filter((x) => storyDone(t, x)).length} / ${list.length}` }),
+          r.jsx("div", { style: { fontSize: 14, fontWeight: 700, color: "#2a3c5e" }, children: `Lv.${lv} 스토리` }),
+          r.jsx("div", { style: { fontSize: 12, fontWeight: 700, color: "#8a7a5c" }, children: `${list.filter((x) => storyDone(t, x)).length} / ${list.length}` }),
         ] }),
         list.map((x, k) => r.jsx(StoryRow, { v: t, s: x, onClaim: claim, onGo, locked: firstOpen >= 0 && k > firstOpen }, storyKey(x))),
         foldList(upper, openUp, setOpenUp, "다음 레벨 스토리"),
         /* 다음 스토리가 아직 안 연 마을이면 초대 편지로 연결 */
-        nextLv && nextLv <= (t.lv ?? 1) && storyShut(t, nextLv) ? r.jsx("button", { type: "button", onClick: () => (Snd("tap"), onGo?.({ ch: storyOfLv(nextLv)[0].ch, d: { t: "catch" } })), className: "rounded-2xl active:scale-95", style: { minHeight: 44, padding: "10px 12px", background: "#fff1d6", border: "1px solid #f0d29a", color: "#9a5b10", fontSize: 13.5, fontWeight: 900 }, children: `💌 ${os.find((o) => o.id === storyOfLv(nextLv)[0].ch).name}을 열면 새 스토리가 시작돼요` }) :
-        nextLv && !upper.length && r.jsxs("div", { className: "flex items-center gap-2.5 rounded-2xl", style: { padding: "10px 12px", background: "rgba(42,60,94,.06)", border: "1px dashed #c9bda4", color: "#8a7a5c", fontSize: 13, fontWeight: 800 }, children: [
+        nextLv && nextLv <= (t.lv ?? 1) && storyShut(t, nextLv) ? r.jsx("button", { type: "button", onClick: () => (Snd("tap"), onGo?.({ ch: storyOfLv(nextLv)[0].ch, d: { t: "catch" } })), className: "rounded-2xl active:scale-95", style: { minHeight: 44, padding: "10px 12px", background: "#fff1d6", border: "1px solid #f0d29a", color: "#9a5b10", fontSize: 13.5, fontWeight: 700 }, children: `💌 ${os.find((o) => o.id === storyOfLv(nextLv)[0].ch).name}을 열면 새 스토리가 시작돼요` }) :
+        nextLv && !upper.length && r.jsxs("div", { className: "flex items-center gap-2.5 rounded-2xl", style: { padding: "10px 12px", background: "rgba(42,60,94,.06)", border: "1px dashed #c9bda4", color: "#8a7a5c", fontSize: 13, fontWeight: 700 }, children: [
           r.jsx("span", { children: "🔒" }), `${nextLv <= (t.lv ?? 1) ? "이 스토리를 끝내면 열려요" : `Lv.${nextLv}에 열려요`} · 스토리 ${storyOfLv(nextLv).length}개`,
         ] }),
         /* 마스터 미리보기: 아직 안 연 시간마을 이야기 (읽기만, 저장·보상 없음) */
         !TIME_OPEN && isAdmin() && r.jsxs("details", { className: "rounded-2xl bg-white", style: { padding: "10px 12px", border: "1px solid #eadfc8" }, children: [
-          r.jsx("summary", { style: { fontWeight: 900, fontSize: 13, color: "#6b5a3c", cursor: "pointer" }, children: `👀 ${TM_CH.n}장 ${TM_CH.zone} 「${TM_CH.title}」 미리보기` }),
-          r.jsxs("div", { className: "flex items-center gap-2", style: { marginTop: 10, fontSize: 13, fontWeight: 900, color: "#2a3c5e" }, children: [
+          r.jsx("summary", { style: { fontWeight: 700, fontSize: 13, color: "#6b5a3c", cursor: "pointer" }, children: `👀 ${TM_CH.n}장 ${TM_CH.zone} 「${TM_CH.title}」 미리보기` }),
+          r.jsxs("div", { className: "flex items-center gap-2", style: { marginTop: 10, fontSize: 13, fontWeight: 700, color: "#2a3c5e" }, children: [
             r.jsx("img", { src: "assets/story/jjaekkak.webp", alt: "", style: { width: 44, height: 44, borderRadius: 999, objectFit: "cover", background: "#fff7e6", border: "1.5px solid #e8c88a" } }),
             `꼬마 시계공 ${TM_CH.who}`,
           ] }),
           TM_STORY.map((x) => r.jsxs("div", { style: { marginTop: 8 }, children: [
-            x.i === 1 && r.jsx("div", { style: { fontSize: 13, fontWeight: 900, color: "#2a3c5e", margin: "12px 0 4px" }, children: `Lv.${x.lv}` }),
-            r.jsx("div", { style: { fontSize: 12.5, fontWeight: 800, color: "#2a3c5e", wordBreak: "keep-all" }, children: `${x.i}. ${x.c}` }),
+            x.i === 1 && r.jsx("div", { style: { fontSize: 13, fontWeight: 700, color: "#2a3c5e", margin: "12px 0 4px" }, children: `Lv.${x.lv}` }),
+            r.jsx("div", { style: { fontSize: 12.5, fontWeight: 700, color: "#2a3c5e", wordBreak: "keep-all" }, children: `${x.i}. ${x.c}` }),
             r.jsx("div", { style: { fontSize: 12, color: "#6b5a3c", lineHeight: 1.5, wordBreak: "keep-all" }, children: x.l }),
           ] }, storyKey(x))),
         ] }),
         pastCh.length > 0 && r.jsxs("div", { className: "flex flex-col gap-2", children: [
-          r.jsx("button", { type: "button", onClick: () => setOpenPast((o) => !o), className: "rounded-2xl text-left", style: { minHeight: 0, padding: "9px 12px", background: "#f4efe4", border: "1px solid #e3d8c2", color: "#6b5a3c", fontWeight: 900, fontSize: 13 }, children: `${openPast ? "▲" : "▼"} 지나온 이야기 (${pastCh.length}장)` }),
+          r.jsx("button", { type: "button", onClick: () => setOpenPast((o) => !o), className: "rounded-2xl text-left", style: { minHeight: 0, padding: "9px 12px", background: "#f4efe4", border: "1px solid #e3d8c2", color: "#6b5a3c", fontWeight: 700, fontSize: 13 }, children: `${openPast ? "▲" : "▼"} 지나온 이야기 (${pastCh.length}장)` }),
           openPast && pastCh.map((c) => r.jsxs("div", { className: "rounded-2xl bg-white", style: { padding: "10px 12px", border: "1px solid #eadfc8" }, children: [
             r.jsxs("div", { className: "flex items-center gap-2", style: { marginBottom: 6 }, children: [
               r.jsx("img", { src: `assets/story/${STORY_NPC[c.n - 1]}.webp`, alt: "", style: { width: 30, height: 30, borderRadius: 999, border: "1.5px solid #e8c88a" } }),
@@ -36592,7 +36592,7 @@ Error generating stack: ` +
             className: "flex items-center gap-3 rounded-2xl bg-white p-3 ds-card",
             style: { opacity: done ? 0.55 : i > n ? 0.6 : 1, border: cur ? "2px solid #8fb2f2" : "2px solid transparent" },
             children: [
-              r.jsx("span", { style: { width: 24, height: 24, flexShrink: 0, borderRadius: 999, fontSize: 12, fontWeight: 900, display: "flex", alignItems: "center", justifyContent: "center", background: done ? "#16a34a" : cur ? "#2f8fd0" : "#e2e8f0", color: done || cur ? "#fff" : "#94a3b8" }, children: done ? "✓" : i + 1 }),
+              r.jsx("span", { style: { width: 24, height: 24, flexShrink: 0, borderRadius: 999, fontSize: 12, fontWeight: 700, display: "flex", alignItems: "center", justifyContent: "center", background: done ? "#16a34a" : cur ? "#2f8fd0" : "#e2e8f0", color: done || cur ? "#fff" : "#94a3b8" }, children: done ? "✓" : i + 1 }),
               r.jsxs("div", {
                 className: "min-w-0 flex-1",
                 children: [
@@ -36720,10 +36720,10 @@ Error generating stack: ` +
                       style: { position: "relative", width: b.at === max ? 30 : 24, height: b.at === max ? 30 : 24, display: "block" },
                       children: [
                         r.jsx("img", { src: b.at === max ? "assets/design/chest_red_v1.webp" : "assets/design/chest_wood_v2.webp", alt: "", style: { width: "100%", height: "100%", objectFit: "contain", filter: pts >= b.at || got ? (b.at === max && !got ? "drop-shadow(0 0 4px #f5c242)" : void 0) : "grayscale(1) brightness(1.05)" } }),
-                        got && r.jsx("span", { style: { position: "absolute", right: -4, bottom: -3, width: 14, height: 14, borderRadius: 999, background: "#16a34a", color: "#fff", fontSize: 9, fontWeight: 900, lineHeight: "14px", textAlign: "center", border: "1.5px solid #fff" }, children: "✓" }),
+                        got && r.jsx("span", { style: { position: "absolute", right: -4, bottom: -3, width: 14, height: 14, borderRadius: 999, background: "#16a34a", color: "#fff", fontSize: 9, fontWeight: 700, lineHeight: "14px", textAlign: "center", border: "1.5px solid #fff" }, children: "✓" }),
                       ],
                     }),
-                    r.jsx("span", { style: { fontSize: 10, fontWeight: 900, color: "#334155" }, children: b.at }),
+                    r.jsx("span", { style: { fontSize: 10, fontWeight: 700, color: "#334155" }, children: b.at }),
                   ],
                 }, b.at);
               }),
@@ -36747,7 +36747,7 @@ Error generating stack: ` +
                     className: "flex items-center gap-1.5",
                     children: [
                       r.jsx("span", { className: "font-black text-slate-800", children: m.name }),
-                      r.jsx("span", { style: { display: "inline-flex", gap: 3, marginLeft: 4 }, children: [0, 1, 2].map((i) => r.jsx("span", { style: { width: 16, height: 16, flexShrink: 0, borderRadius: 999, fontSize: 10, fontWeight: 800, lineHeight: 1, display: "flex", alignItems: "center", justifyContent: "center", paddingTop: 1, background: i < lv ? "#8fb2f2" : "#f8fafc", color: i < lv ? "#fff" : "#b6c2d2", border: i < lv ? "1px solid #8fb2f2" : "1px solid #dde4ee", boxSizing: "border-box" }, children: i + 1 }, i)) }),
+                      r.jsx("span", { style: { display: "inline-flex", gap: 3, marginLeft: 4 }, children: [0, 1, 2].map((i) => r.jsx("span", { style: { width: 16, height: 16, flexShrink: 0, borderRadius: 999, fontSize: 10, fontWeight: 700, lineHeight: 1, display: "flex", alignItems: "center", justifyContent: "center", paddingTop: 1, background: i < lv ? "#8fb2f2" : "#f8fafc", color: i < lv ? "#fff" : "#b6c2d2", border: i < lv ? "1px solid #8fb2f2" : "1px solid #dde4ee", boxSizing: "border-box" }, children: i + 1 }, i)) }),
                     ],
                   }),
                   r.jsx("div", { className: "text-[12px] font-bold text-slate-500", children: shut ? "냇가마을을 열면 할 수 있어요" : done ? `${Rt(v)}${m.unit} · 3단계 완료` : `${Rt(Math.min(v, goal))} / ${Rt(goal)}${m.unit} · ${lv + 1}단계` }),
@@ -36800,7 +36800,7 @@ Error generating stack: ` +
           "aria-label": `${nm} 미션`,
           onClick: () => setQTab(k),
           className: "relative",
-          style: { minHeight: 0, padding: "7px 0", borderRadius: 12, fontWeight: 900, fontSize: 13, background: qTab === k ? "#fff" : "transparent", color: qTab === k ? "#1e3a8a" : "#64748b", boxShadow: qTab === k ? "0 1px 3px rgba(15,40,80,.18)" : "none" },
+          style: { minHeight: 0, padding: "7px 0", borderRadius: 12, fontWeight: 700, fontSize: 13, background: qTab === k ? "#fff" : "transparent", color: qTab === k ? "#1e3a8a" : "#64748b", boxShadow: qTab === k ? "0 1px 3px rgba(15,40,80,.18)" : "none" },
           children: [nm, ((k === "week" && wqCanClaim(t)) || (k === "grow" && growCanClaim(t))) && r.jsx("span", { style: { position: "absolute", top: 4, right: 10, width: 8, height: 8, borderRadius: 999, background: "#ef4444" } })],
         }, k),
       ),
@@ -37001,7 +37001,7 @@ Error generating stack: ` +
               background: tone === "red" ? "#ef4444" : tone === "blue" ? "#0ea5e9" : "#fff",
               color: tone === "plain" ? "#334155" : "#fff",
               fontSize: 13,
-              fontWeight: 800,
+              fontWeight: 700,
               opacity: busy ? 0.6 : 1,
             },
             children: label,
@@ -37074,7 +37074,7 @@ Error generating stack: ` +
         }
       },
       chip = (label, onClick, bg = "#f8fafc", fg = "#475569") =>
-        r.jsx("button", { type: "button", disabled: busy, onClick, style: { minHeight: 0, padding: "3px 8px", borderRadius: 999, border: "1px solid #cbd5e1", background: bg, color: fg, fontSize: 11, fontWeight: 800, opacity: busy ? 0.6 : 1 }, children: label }, label),
+        r.jsx("button", { type: "button", disabled: busy, onClick, style: { minHeight: 0, padding: "3px 8px", borderRadius: 999, border: "1px solid #cbd5e1", background: bg, color: fg, fontSize: 11, fontWeight: 700, opacity: busy ? 0.6 : 1 }, children: label }, label),
       ago = (iso) => {
         let m = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 60000));
         return m < 60 ? `${m}분 전` : m < 1440 ? `${Math.floor(m / 60)}시간 전` : `${Math.floor(m / 1440)}일 전`;
@@ -37086,11 +37086,11 @@ Error generating stack: ` +
         r.jsxs("button", {
           type: "button",
           onClick: () => setOpen(!open),
-          style: { width: "100%", minHeight: 0, display: "flex", alignItems: "center", justifyContent: "space-between", background: "none", border: 0, padding: 0, fontSize: 13, fontWeight: 900, color: "#334155" },
+          style: { width: "100%", minHeight: 0, display: "flex", alignItems: "center", justifyContent: "space-between", background: "none", border: 0, padding: 0, fontSize: 13, fontWeight: 700, color: "#334155" },
           children: [
             r.jsxs("span", {
               style: { display: "inline-flex", alignItems: "center", gap: 6 },
-              children: ["🚨 신고 목록 (관리자)", n > 0 && r.jsx("span", { style: { minWidth: 17, height: 17, padding: "0 5px", borderRadius: 999, background: "#ef4444", color: "#fff", fontSize: 10, fontWeight: 900, lineHeight: "17px" }, children: n })],
+              children: ["🚨 신고 목록 (관리자)", n > 0 && r.jsx("span", { style: { minWidth: 17, height: 17, padding: "0 5px", borderRadius: 999, background: "#ef4444", color: "#fff", fontSize: 10, fontWeight: 700, lineHeight: "17px" }, children: n })],
             }),
             r.jsx("span", { style: { fontSize: 12, color: "#94a3b8" }, children: open ? "접기 ▴" : "보기 ▾" }),
           ],
@@ -37156,7 +37156,7 @@ Error generating stack: ` +
         r.jsxs("button", {
           type: "button",
           onClick: () => (open || load(), setOpen(!open)),
-          style: { width: "100%", minHeight: 0, display: "flex", alignItems: "center", justifyContent: "space-between", background: "none", border: 0, padding: 0, fontSize: 13, fontWeight: 900, color: "#334155" },
+          style: { width: "100%", minHeight: 0, display: "flex", alignItems: "center", justifyContent: "space-between", background: "none", border: 0, padding: 0, fontSize: 13, fontWeight: 700, color: "#334155" },
           children: ["🚫 차단 관리", r.jsx("span", { style: { fontSize: 12, color: "#94a3b8" }, children: open ? "접기 ▴" : "보기 ▾" })],
         }),
         open &&
@@ -37189,7 +37189,7 @@ Error generating stack: ` +
                                   setBusy(!1);
                                 }
                               },
-                              style: { minHeight: 0, flexShrink: 0, padding: "3px 10px", borderRadius: 999, border: "1px solid #cbd5e1", background: "#f8fafc", color: "#475569", fontSize: 11.5, fontWeight: 800 },
+                              style: { minHeight: 0, flexShrink: 0, padding: "3px 10px", borderRadius: 999, border: "1px solid #cbd5e1", background: "#f8fafc", color: "#475569", fontSize: 11.5, fontWeight: 700 },
                               children: "해제",
                             }),
                           ],
@@ -37354,7 +37354,7 @@ Error generating stack: ` +
           style: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, flexShrink: 0 },
           children: [
             r.jsxs("span", {
-              style: { display: "inline-flex", alignItems: "center", gap: 5, fontSize: 12.5, fontWeight: 800, color: "#e2e8f0" },
+              style: { display: "inline-flex", alignItems: "center", gap: 5, fontSize: 12.5, fontWeight: 700, color: "#e2e8f0" },
               children: [
                 "💬 전체채팅",
                 viewMode === 0 &&
@@ -37368,7 +37368,7 @@ Error generating stack: ` +
                       background: "#ef4444",
                       color: "#fff",
                       fontSize: 10,
-                      fontWeight: 900,
+                      fontWeight: 700,
                       lineHeight: "16px",
                       textAlign: "center",
                     },
@@ -37407,7 +37407,7 @@ Error generating stack: ` +
               border: "1px solid rgba(249, 168, 212, 0.75)",
               color: "#fff",
               fontSize: 11.5,
-              fontWeight: 800,
+              fontWeight: 700,
               textAlign: "center",
               wordBreak: "keep-all",
             },
@@ -37433,7 +37433,7 @@ Error generating stack: ` +
                         style: {
                           fontSize: 12,
                           lineHeight: 1.35,
-                          fontWeight: 800,
+                          fontWeight: 700,
                           color: isMyth ? "#fca5a5" : "#fde047",
                           background: isMyth ? "rgba(239,68,68,.2)" : "rgba(250,204,21,.16)",
                           border: isMyth ? "1px solid rgba(248,113,113,.45)" : "1px solid rgba(250,204,21,.34)",
@@ -37454,7 +37454,7 @@ Error generating stack: ` +
                         r.jsx("button", {
                           type: "button",
                           onClick: () => onPickAuthor?.(c2),
-                          style: { minHeight: 0, padding: 0, background: "transparent", border: "none", fontWeight: 800, color: isMine ? "#fde68a" : "#93c5fd", flexShrink: 0, cursor: "pointer" },
+                          style: { minHeight: 0, padding: 0, background: "transparent", border: "none", fontWeight: 700, color: isMine ? "#fde68a" : "#93c5fd", flexShrink: 0, cursor: "pointer" },
                           children: tIcon ? `${tIcon} ${c2.author_name}` : c2.author_name,
                         }),
                         r.jsx("span", { style: { flex: 1, minWidth: 0, wordBreak: "break-word", fontWeight: 500, color: "#f1f5f9" }, children: c2.body }),
@@ -37465,7 +37465,7 @@ Error generating stack: ` +
                             type: "button",
                             "aria-label": "채팅 메뉴",
                             onClick: () => setModItem(c2),
-                            style: { minHeight: 0, flexShrink: 0, padding: "0 3px", background: "transparent", border: "none", color: "#94a3b8", fontSize: 13, fontWeight: 900, lineHeight: 1, alignSelf: "center" },
+                            style: { minHeight: 0, flexShrink: 0, padding: "0 3px", background: "transparent", border: "none", color: "#94a3b8", fontSize: 13, fontWeight: 700, lineHeight: 1, alignSelf: "center" },
                             children: "⋯",
                           }),
                       ],
@@ -38049,7 +38049,7 @@ Error generating stack: ` +
                 r.jsxs("div", {
                   className: "min-w-0 flex-1",
                   children: [
-                    r.jsx("div", { style: { fontSize: 10.5, fontWeight: 900, color: "#a16207" }, children: "명예의 전당 · 역대 최고 기록" }),
+                    r.jsx("div", { style: { fontSize: 10.5, fontWeight: 700, color: "#a16207" }, children: "명예의 전당 · 역대 최고 기록" }),
                     r.jsxs("div", {
                       className: "flex items-center font-black text-slate-800",
                       children: [

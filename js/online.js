@@ -56,9 +56,9 @@
     wrap.id = "fup-dup-kick";
     wrap.style.cssText = "position:fixed;inset:0;z-index:99999;background:rgba(10,25,55,.88);display:flex;align-items:center;justify-content:center;padding:24px;font-family:sans-serif;";
     wrap.innerHTML = '<div style="width:100%;max-width:340px;background:#f8f0df;border:2px solid #e8c88a;border-radius:22px;padding:22px 18px;text-align:center;box-shadow:0 12px 32px rgba(0,0,0,.4);">'
-      + '<div style="font-size:18px;font-weight:900;color:#1e293b;margin-bottom:8px;">다른 창에서 접속되었어요</div>'
+      + '<div style="font-size:18px;font-weight:700;color:#1e293b;margin-bottom:8px;">다른 창에서 접속되었어요</div>'
       + '<div style="font-size:13px;font-weight:600;color:#475569;line-height:1.5;margin-bottom:16px;">같은 계정이 다른 기기나 새 창에서 열려<br>데이터 보호를 위해 이 창을 중단했어요.</div>'
-      + '<button type="button" onclick="location.reload()" style="width:100%;padding:11px;border-radius:14px;border:0;background:#1f7fc4;color:#fff;font-size:14px;font-weight:800;cursor:pointer;">다시 접속하기 (새로고침)</button>'
+      + '<button type="button" onclick="location.reload()" style="width:100%;padding:11px;border-radius:14px;border:0;background:#1f7fc4;color:#fff;font-size:14px;font-weight:700;cursor:pointer;">다시 접속하기 (새로고침)</button>'
       + '</div>';
     document.body.appendChild(wrap);
   }
@@ -133,9 +133,9 @@
       w.style.cssText = "position:fixed;inset:0;z-index:99998;display:flex;align-items:center;justify-content:center;padding:20px;background:#0a2a52;font-family:ui-sans-serif,system-ui,-apple-system,\"Apple SD Gothic Neo\",\"Malgun Gothic\",sans-serif;";
       w.innerHTML =
         '<div style="width:100%;max-width:310px;border-radius:24px;background:#eef6fc;padding:24px 20px;text-align:center;border:2px solid #fff;box-shadow:0 12px 32px rgba(0,0,0,.45);">' +
-        '<div style="font-size:18px;font-weight:900;color:#0d2a50">기록을 못 불러왔어요</div>' +
+        '<div style="font-size:18px;font-weight:700;color:#0d2a50">기록을 못 불러왔어요</div>' +
         '<div style="margin-top:6px;font-size:13px;font-weight:700;color:#475569;line-height:1.45;word-break:keep-all">인터넷 연결을 확인하고 다시 불러와 주세요.<br>저장된 기록은 그대로 있어요.</div>' +
-        '<button type="button" style="margin-top:14px;width:100%;padding:11px 16px;border:0;border-radius:999px;background:#2f8fd0;color:#fff;font:900 14px/1 inherit;cursor:pointer">다시 불러오기</button></div>';
+        '<button type="button" style="margin-top:14px;width:100%;padding:11px 16px;border:0;border-radius:999px;background:#2f8fd0;color:#fff;font:700 14px/1 inherit;cursor:pointer">다시 불러오기</button></div>';
       w.querySelector("button").onclick = function () { w.remove(); res(); };
       document.body.appendChild(w);
     });
@@ -192,7 +192,7 @@
       b.style.cssText = "position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 8px);transform:translateX(-50%);z-index:99990;box-sizing:border-box;width:calc(100% - 24px);max-width:366px;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:16px;background:#fff4e5;border:2px solid #f59e0b;box-shadow:0 6px 18px rgba(0,0,0,.35);font-family:ui-sans-serif,system-ui,-apple-system,\"Apple SD Gothic Neo\",\"Malgun Gothic\",sans-serif;";
       b.innerHTML =
         '<div style="flex:1;text-align:left;font-size:13px;line-height:1.35;color:#7c2d12;word-break:keep-all">저장이 안 됐어요.<br>인터넷 연결을 확인해 주세요.</div>' +
-        '<button type="button" style="flex:none;padding:10px 14px;border:0;border-radius:999px;background:#2f8fd0;color:#fff;font:900 13px/1 inherit;cursor:pointer"></button>';
+        '<button type="button" style="flex:none;padding:10px 14px;border:0;border-radius:999px;background:#2f8fd0;color:#fff;font:700 13px/1 inherit;cursor:pointer"></button>';
       b.querySelector("button").onclick = function () { saveBar(true, "저장 중…"); flushSave(); };
       document.body.appendChild(b);
     }
