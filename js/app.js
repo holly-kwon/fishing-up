@@ -30708,7 +30708,8 @@ Error generating stack: ` +
       cmtListRef = H.useRef(null),
       cmtBoxRef = H.useRef(null),
       [cmtUp, setCmtUp] = H.useState(!1) /* 아이폰 홈 화면 앱에서 방명록을 쓰는 중 */,
-      [tick, setTick] = H.useState(0);
+      [tick, setTick] = H.useState(0),
+      [aquaHelp, setAquaHelp] = H.useState(() => { try { return !localStorage.getItem("aquaHelpSeen"); } catch { return !0; } }) /* 수족관 설명 접기: 첫 방문만 펼침 (2026-12-31) */;
 
     /* 방명록을 쓰면 아이폰이 화면을 알아서 밀어 올려 입력창이 키보드 바로 위에 온다. 그런데 홈 화면 앱은 화면을 상태바 높이만큼
        늘려 둬서(html.app-tall, 2026-12-23) 딱 그만큼 덜 올라와 입력창이 잘렸음 → 쓰는 동안만 창을 상태바 높이만큼 올려 둠 (2026-12-26) */
@@ -30746,7 +30747,7 @@ Error generating stack: ` +
 
     H.useLayoutEffect(() => {
       hdrRef.current && setHdrH(hdrRef.current.offsetHeight);
-    }, [greetOn, greet?.body, readOnly]);
+    }, [greetOn, greet?.body, readOnly, aquaHelp]);
 
     H.useEffect(() => {
       if (cmtExpanded && cmtListRef.current) {
@@ -31326,12 +31327,19 @@ Error generating stack: ` +
                     }),
                 ],
               }),
-              !readOnly &&
+              /* 수족관 설명: 가운데 상단 오버레이, 헤더 흐름 자리 안 차지 (2026-12-31) */
+              !readOnly && aquaHelp &&
                 r.jsxs("div", {
                   style: {
-                    padding: "6px 11px",
-                    borderRadius: 12,
-                    background: "rgba(10,35,68,.62)",
+                    position: "absolute",
+                    top: "calc(var(--vh, 1dvh) * 19)",
+                    left: 4,
+                    right: 4,
+                    zIndex: 6,
+                    padding: "10px 13px",
+                    borderRadius: 14,
+                    background: "rgba(10,35,68,.85)",
+                    boxShadow: "0 6px 18px rgba(0,0,0,.35)",
                     border: "1px solid rgba(186,230,253,.3)",
                     color: "#e0f2fe",
                     fontSize: 11,
@@ -31349,30 +31357,14 @@ Error generating stack: ` +
                 }),
               !readOnly &&
                 r.jsx("div", {
-                  style: { display: "flex", justifyContent: "space-between", gap: 8, order: 1 },
-                  children: [r.jsx("button", {
+                  style: { display: "flex", justifyContent: "flex-end", order: 1, marginTop: -2 },
+                  children: r.jsx("button", {
                     type: "button",
-                    onClick: () => (setDrawer(null), setVisitOpen(!0)),
-                    /* 핫타임 칩과 같은 톤: 남색 배경 · 컬러 테두리 · 컬러 글씨 */
-                    style: { position: "relative", minHeight: 0, padding: "7px 13px", borderRadius: 999, background: "rgba(13,42,80,.82)", border: "1px solid rgba(253,186,116,.75)", boxShadow: "0 0 10px rgba(251,146,60,.55)", color: "#fed7aa", fontSize: 12.5, fontWeight: 700, lineHeight: 1 },
-                    children: "🏘️ 이웃 마실가기",
-                  }, "v"),
-                  DM_ON && dmAll && r.jsx("button", {
-                    type: "button",
-                    "aria-label": "1:1 대화 목록",
-                    onClick: () => (setDrawer(null), setDmListOpen(!0)),
-                    style: { position: "relative", minHeight: 0, padding: "7px 13px", borderRadius: 999, background: "rgba(13,42,80,.82)", border: "1px solid rgba(253,186,116,.75)", boxShadow: "0 0 10px rgba(251,146,60,.55)", color: "#fed7aa", fontSize: 12.5, fontWeight: 700, lineHeight: 1 },
-                    children: ["💬 1:1 대화", r.jsx(ld, { count: dmN }, "n")],
-                  }, "d"),
-                  r.jsxs("button", {
-                    type: "button",
-                    onClick: () => (setDrawer(null), setSkinPick(skinNow), aquaSkinNew(t) && e?.((v) => ((v.aquaSkinSeen = AQUA_SKINS.filter((x) => aquaSkinOwn(v, x.z)).map((x) => x.z)), v))),
-                    style: { position: "relative", minHeight: 0, marginLeft: "auto", padding: "7px 13px", borderRadius: 999, background: "rgba(13,42,80,.82)", border: "1px solid rgba(186,230,253,.6)", color: "#e0f2fe", fontSize: 12, fontWeight: 700, whiteSpace: "nowrap" },
-                    children: [
-                      "🎨 꾸미기",
-                      aquaSkinNew(t) && r.jsx("span", { "aria-label": "새 스킨", style: { position: "absolute", top: -3, right: -2, width: 12, height: 12, borderRadius: 999, background: "#ef4444", border: "2px solid #fff" } }),
-                    ],
-                  }, "s")],
+                    "aria-label": aquaHelp ? "수족관 설명 접기" : "수족관 설명 펼치기",
+                    onClick: () => { try { localStorage.setItem("aquaHelpSeen", "1"); } catch {} setAquaHelp(!aquaHelp); },
+                    style: { width: 26, height: 26, minHeight: 0, borderRadius: 999, background: "rgba(13,42,80,.82)", border: "1.5px solid #fff", color: "#fff", fontSize: 13, fontWeight: 800, lineHeight: 1, display: "flex", alignItems: "center", justifyContent: "center", padding: 0 },
+                    children: "?",
+                  }),
                 }),
               /* 한 줄 인사말: 내 수족관은 눌러서 쓰고, 이웃에게는 글이 있을 때만 보임 */
               greetOn && (greet || !readOnly) &&
@@ -31701,8 +31693,40 @@ Error generating stack: ` +
               right: 12,
               bottom: cmtUp ? "calc(env(safe-area-inset-top) + 8px)" : "max(10px, calc(env(safe-area-inset-bottom) - 16px))",
               zIndex: 6,
+              display: "flex",
+              flexDirection: "column",
+              gap: 5,
             },
-            children: r.jsxs("div", {
+            children: [
+              /* 이웃 마실가기·꾸미기: 방명록 바로 위, 여백 5px (2026-12-31) */
+              !readOnly &&
+                r.jsx("div", {
+                  style: { display: "flex", justifyContent: "space-between", gap: 8 },
+                  children: [r.jsx("button", {
+                    type: "button",
+                    onClick: () => (setDrawer(null), setVisitOpen(!0)),
+                    /* 핫타임 칩과 같은 톤: 남색 배경 · 컬러 테두리 · 컬러 글씨 */
+                    style: { position: "relative", minHeight: 0, padding: "7px 13px", borderRadius: 999, background: "rgba(13,42,80,.82)", border: "1px solid rgba(253,186,116,.75)", boxShadow: "0 0 10px rgba(251,146,60,.55)", color: "#fed7aa", fontSize: 12.5, fontWeight: 700, lineHeight: 1 },
+                    children: "🏘️ 이웃 마실가기",
+                  }, "v"),
+                  DM_ON && dmAll && r.jsx("button", {
+                    type: "button",
+                    "aria-label": "1:1 대화 목록",
+                    onClick: () => (setDrawer(null), setDmListOpen(!0)),
+                    style: { position: "relative", minHeight: 0, padding: "7px 13px", borderRadius: 999, background: "rgba(13,42,80,.82)", border: "1px solid rgba(253,186,116,.75)", boxShadow: "0 0 10px rgba(251,146,60,.55)", color: "#fed7aa", fontSize: 12.5, fontWeight: 700, lineHeight: 1 },
+                    children: ["💬 1:1 대화", r.jsx(ld, { count: dmN }, "n")],
+                  }, "d"),
+                  r.jsxs("button", {
+                    type: "button",
+                    onClick: () => (setDrawer(null), setSkinPick(skinNow), aquaSkinNew(t) && e?.((v) => ((v.aquaSkinSeen = AQUA_SKINS.filter((x) => aquaSkinOwn(v, x.z)).map((x) => x.z)), v))),
+                    style: { position: "relative", minHeight: 0, marginLeft: "auto", padding: "7px 13px", borderRadius: 999, background: "rgba(13,42,80,.82)", border: "1px solid rgba(186,230,253,.6)", color: "#e0f2fe", fontSize: 12, fontWeight: 700, whiteSpace: "nowrap" },
+                    children: [
+                      "🎨 꾸미기",
+                      aquaSkinNew(t) && r.jsx("span", { "aria-label": "새 스킨", style: { position: "absolute", top: -3, right: -2, width: 12, height: 12, borderRadius: 999, background: "#ef4444", border: "2px solid #fff" } }),
+                    ],
+                  }, "s")],
+                }),
+              r.jsxs("div", {
               style: {
                 borderRadius: 16,
                 background: "rgba(248,240,223,.93)",
@@ -31948,7 +31972,8 @@ Error generating stack: ` +
                     ],
                   }),
               ],
-            }),
+              }),
+            ],
           }),
           pickPlayer && r.jsx(PlayerCard, { p: pickPlayer, viewerTitle: myTitle, onClose: () => setPickPlayer(null), exitAll: onExitAll }),
           dmOpen && r.jsx(DmSheet, { id: ownerId, name: ownerName, say: a, onClose: () => setDmOpen(!1) }),
