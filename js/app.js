@@ -31359,7 +31359,7 @@ Error generating stack: ` +
                     type: "button",
                     "aria-label": aquaHelp ? "수족관 설명 접기" : "수족관 설명 펼치기",
                     onClick: () => { try { localStorage.setItem("aquaHelpSeen", "1"); } catch {} setAquaHelp(!aquaHelp); },
-                    style: { width: 26, height: 26, minHeight: 0, borderRadius: 999, background: "rgba(13,42,80,.82)", border: "1.5px solid #fff", color: "#fff", fontSize: 13, fontWeight: 800, lineHeight: 1, display: "flex", alignItems: "center", justifyContent: "center", padding: 0 },
+                    style: { width: 26, height: 26, minHeight: 0, borderRadius: 999, background: "rgba(13,42,80,.82)", border: "1.5px solid rgba(186,230,253,.3)", color: "#e0f2fe", fontSize: 13, fontWeight: 800, lineHeight: 1, display: "flex", alignItems: "center", justifyContent: "center", padding: 0 },
                     children: "?",
                   }),
                 }),
