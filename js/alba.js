@@ -5,7 +5,7 @@
             onWin(N) 성공 저장, onSpend(코인) 코인 쓰기, onClose() 나가기 }
    일당: 1묶음 500, 묶음마다 +100, 12묶음부터 1,600. 아이템은 일당의 절반. 에너지(EN): 최대 120, 10분에 1, 성공하면 30, 하루 한 번 무료 30
    special() 오늘 특별알바를 할 수 있나, onSpecialGo() 시작해서 오늘 기회를 씀, onSpecial(돈) 성공해서 돈 받기
-   free() 오늘 무료 에너지를 받을 수 있나, onFree() 받기 */
+   free() 오늘 무료 에너지를 받을 수 있나, onFree() 받기, onCharge(코인) 에너지 30 코인 충전 (가격은 일당 1.5배) */
 (() => {
 "use strict";
 /*LOGIC*/
@@ -602,10 +602,11 @@ function box(h){$("box").innerHTML=h;$("box").scrollTop=0;$("dim").classList.add
     start(N);lack(N);
   }
   function lack(N){
-    const pr=spOk(),fr=gratis();short=N;
-    /* 오늘 무료 에너지를 안 받았으면 특별알바 대신 받기 */
-    box(`<h2>에너지가 모자라요</h2><img class="hero" alt="" src="${A}energy.webp"><p>한 단계에 ${EN.use}이 필요해요<br><b id="until" style="color:#1d4a7a">${until()}</b></p><div class="row"><button class="big${fr||pr?" g":""}" id="hm">닫기</button>${fr?`<button class="big" id="fre">무료 ${EN.free} 받기</button>`:pr?'<button class="big" id="pr">특별알바</button>':""}</div>${pr&&!fr?'<p class="note">특별알바는 에너지가 안 들어요</p>':""}`);
+    const pr=spOk(),fr=gratis(),cp=wage(N)*3/2;short=N;
+    /* 오늘 무료 에너지를 안 받았으면 특별알바 대신 받기. 코인 충전은 일당 1.5배 (2027-01-01) */
+    box(`<h2>에너지가 모자라요</h2><img class="hero" alt="" src="${A}energy.webp"><p>한 단계에 ${EN.use}이 필요해요<br><b id="until" style="color:#1d4a7a">${until()}</b></p><div class="row"><button class="big g" id="hm">닫기</button>${fr?`<button class="big" id="fre">무료 ${EN.free} 받기</button>`:pr?'<button class="big" id="pr">특별알바</button>':""}</div><button class="big" id="chg" style="width:100%;margin-top:8px${coin<cp?";opacity:.5":""}">${num(cp)}코인으로 에너지 ${EN.use} 충전</button>${pr&&!fr?'<p class="note">특별알바는 에너지가 안 들어요</p>':""}`);
     $("tip").hidden=true;enBar();on("fre",take);on("hm",()=>rest(N));on("pr",special);
+    on("chg",()=>{if(coin<cp){say("코인이 모자라요");return}coin-=cp;o.onCharge&&o.onCharge(cp);sfx("hit");draw();enBar();if(able())mixGo(N)});
   }
   /* 창만 닫고 판은 어둡게 덮어 둠. 에너지가 되면 시작 버튼, 모자라면 남은 시간(누르면 창이 다시 뜸) */
   function rest(N){
