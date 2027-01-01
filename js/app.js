@@ -29818,13 +29818,13 @@ Error generating stack: ` +
         bg: (z) => od[z] ?? (z === 11 ? bgHeaven : M3),
         coinImg: Ot.coin,
         pieceImg: Ot.piece,
-        onWin: (N, tip = 0, road = []) => {
+        onWin: (N, tip = 0, road = [], chg = false) => {
           let x = window.FAlba.energy(en);
-          en = { ...en, n: N + 1, e: x.e - window.FAlba.EN.use, t: x.t, v: road };
+          en = { ...en, n: N + 1, e: chg ? x.e : x.e - window.FAlba.EN.use, t: x.t, v: road };
           fn.current.update((v) => {
             let b = albaOf(v);
-            if (!b.able || b.n !== N) return v;
-            v.alba = { ...v.alba, n: N + 1, e: b.e - window.FAlba.EN.use, t: b.t, v: road };
+            if ((!chg && !b.able) || b.n !== N) return v;
+            v.alba = { ...v.alba, n: N + 1, e: chg ? b.e : b.e - window.FAlba.EN.use, t: b.t, v: road };
             v.coins += window.FAlba.wage(N) + tip;
             stInc(v, "alba");
             v.pieces = (v.pieces ?? 0) + window.FAlba.gift(N);
@@ -29873,6 +29873,16 @@ Error generating stack: ` +
             let b = albaOf(v);
             v.coins -= c;
             v.alba = { ...v.alba, n: b.n, e: b.e + window.FAlba.EN.use, t: b.t };
+            return v;
+          });
+        },
+        /* 충전한 판 시작: 충전한 에너지 30을 바로 사용해 다시 하기가 안 되게 (2027-01-01) */
+        onChgUse: () => {
+          let x = window.FAlba.energy(en);
+          en = { ...en, n: en?.n ?? a.n, e: x.e - window.FAlba.EN.use, t: x.t };
+          fn.current.update((v) => {
+            let b = albaOf(v);
+            v.alba = { ...v.alba, n: b.n, e: b.e - window.FAlba.EN.use, t: b.t };
             return v;
           });
         },
@@ -30731,6 +30741,9 @@ Error generating stack: ` +
       /* 서버에 SQL(aquarium_greeting.sql)이 실행돼 있을 때만 greeting 칸이 옴 → 그 전에는 인사말 자리 자체를 안 보여 줌 */
       greetOn = socialReady && ownerId !== "local" && !window.FOnline?.isGuest && social.greeting !== void 0,
       greet = greetOn ? social.greeting : null,
+      /* 게스트는 서버 한마디를 못 쓰므로 자리 자체를 숨기지 않고 가입 유도를 보여 줌 (2027-01-01). 가입하면 promptAuth 가 새로고침해 기록을 이어받고, 다시 수족관을 열면 한마디 쓰기가 뜸 */
+      greetGuest = !readOnly && !!window.FOnline?.isGuest,
+      greetRow = greetOn || greetGuest,
       hdrRef = H.useRef(null),
       [hdrH, setHdrH] = H.useState(readOnly ? 60 : 190) /* 위쪽 버튼들 높이: 대표 이름표가 그 뒤로 안 숨게 */,
       [busy, setBusy] = H.useState(!1),
@@ -30777,7 +30790,7 @@ Error generating stack: ` +
 
     H.useLayoutEffect(() => {
       hdrRef.current && setHdrH(hdrRef.current.offsetHeight);
-    }, [greetOn, greet?.body, readOnly, aquaHelp]);
+    }, [greetRow, greet?.body, readOnly, aquaHelp]);
 
     H.useEffect(() => {
       if (cmtExpanded && cmtListRef.current) {
@@ -31394,21 +31407,26 @@ Error generating stack: ` +
                 }),
               !readOnly && !aquaHelp &&
                 r.jsx("div", {
-                  style: { display: "flex", justifyContent: "flex-end", order: 1, ...(greetOn ? { height: 0, marginBottom: -7, position: "relative", zIndex: 1 } : {}) } /* ? 는 한마디와 같은 줄 오른쪽 (2026-12-31) */,
+                  style: { display: "flex", justifyContent: "flex-end", order: 1, ...(greetRow ? { height: 0, marginBottom: -7, position: "relative", zIndex: 1 } : {}) } /* ? 는 한마디와 같은 줄 오른쪽 (2026-12-31) */,
                   children: r.jsx("button", {
                     type: "button",
                     "aria-label": aquaHelp ? "수족관 설명 접기" : "수족관 설명 펼치기",
                     onClick: () => { try { localStorage.setItem("aquaHelpSeen", "1"); } catch {} setAquaHelp(!aquaHelp); },
-                    style: { width: 26, height: 26, minHeight: 0, ...(greetOn ? { marginTop: 4, flexShrink: 0 } : {}), borderRadius: 999, background: "rgba(13,42,80,.82)", border: "1.5px solid rgba(186,230,253,.3)", color: "#e0f2fe", fontSize: 13, fontWeight: 800, lineHeight: 1, display: "flex", alignItems: "center", justifyContent: "center", padding: 0 },
+                    style: { width: 26, height: 26, minHeight: 0, ...(greetRow ? { marginTop: 4, flexShrink: 0 } : {}), borderRadius: 999, background: "rgba(13,42,80,.82)", border: "1.5px solid rgba(186,230,253,.3)", color: "#e0f2fe", fontSize: 13, fontWeight: 800, lineHeight: 1, display: "flex", alignItems: "center", justifyContent: "center", padding: 0 },
                     children: "?",
                   }),
                 }),
               /* 한 줄 인사말: 내 수족관은 눌러서 쓰고, 이웃에게는 글이 있을 때만 보임 */
-              greetOn && (greet || !readOnly) &&
+              (greetGuest || (greetOn && (greet || !readOnly))) &&
                 r.jsxs("div", {
                   style: { order: 2, alignSelf: "center", maxWidth: !readOnly && !aquaHelp ? "calc(100% - 68px)" : "100%", display: "flex", alignItems: "center", gap: 2, borderRadius: 14, background: greet ? "rgba(255,255,255,.94)" : "rgba(13,42,80,.7)", border: greet ? "1.5px solid #e8c88a" : "1.5px dashed rgba(255,255,255,.6)", padding: "0 4px" },
                   children: [
-                    readOnly
+                    greetGuest
+                      ? r.jsxs(r.Fragment, { children: [
+                          r.jsx("span", { style: { padding: "7px 2px 7px 9px", fontSize: 12, fontWeight: 700, color: "#e0f2fe", lineHeight: 1.35, wordBreak: "keep-all" }, children: "✏️ 한마디는 가입하면 남길 수 있어요" }),
+                          r.jsx("button", { type: "button", "aria-label": "회원가입하고 한 줄 인사말 쓰기", onClick: () => (Snd("tap"), window.FOnline?.promptAuth("signup")), style: { minHeight: 0, flexShrink: 0, marginRight: 3, padding: "5px 9px", borderRadius: 999, background: "#facc15", border: "1.5px solid #eab308", color: "#713f12", fontSize: 11, fontWeight: 700, lineHeight: 1.2, whiteSpace: "nowrap" }, children: "가입하기" }),
+                        ] })
+                      : readOnly
                       ? r.jsx("div", { style: { padding: "7px 9px", fontSize: 13, fontWeight: 700, color: "#1e293b", lineHeight: 1.35, wordBreak: "break-word" }, children: greet.body })
                       : r.jsx("button", { type: "button", "aria-label": "한 줄 인사말 쓰기", onClick: () => (setDrawer(null), setGreetOpen(!0)), style: { minHeight: 0, padding: "7px 9px", fontSize: greet ? 13 : 12, fontWeight: 700, color: greet ? "#1e293b" : "#e0f2fe", lineHeight: 1.35, wordBreak: "break-word" }, children: greet ? `${greet.body} ✏️` : "✏️ 한 줄 인사말 쓰기" }),
                     readOnly && ownerId !== myId && window.FOnline?.reportChat &&
@@ -31744,7 +31762,7 @@ Error generating stack: ` +
                     type: "button",
                     onClick: () => (setDrawer(null), setVisitOpen(!0)),
                     /* 핫타임 칩과 같은 톤: 남색 배경 · 컬러 테두리 · 컬러 글씨 */
-                    style: { position: "relative", minHeight: 0, padding: "0 12px", height: 31, display: "flex", alignItems: "center", paddingTop: 2, borderRadius: 999, background: "rgba(13,42,80,.82)", border: "1px solid rgba(253,186,116,.75)", boxShadow: "0 0 10px rgba(251,146,60,.55)", color: "#fed7aa", fontSize: 11.5, fontWeight: 700, lineHeight: 1 },
+                    style: { position: "relative", minHeight: 0, padding: "0 12px", height: 31, display: "flex", alignItems: "center", paddingTop: 1, borderRadius: 999, background: "rgba(13,42,80,.82)", border: "1px solid rgba(253,186,116,.75)", boxShadow: "0 0 10px rgba(251,146,60,.55)", color: "#fed7aa", fontSize: 11.5, fontWeight: 700, lineHeight: 1 },
                     children: "🏘️ 이웃 마실가기",
                   }, "v"),
                   DM_ON && dmAll && r.jsx("button", {
@@ -31757,7 +31775,7 @@ Error generating stack: ` +
                   r.jsxs("button", {
                     type: "button",
                     onClick: () => (setDrawer(null), setSkinPick(skinNow), aquaSkinNew(t) && e?.((v) => ((v.aquaSkinSeen = AQUA_SKINS.filter((x) => aquaSkinOwn(v, x.z)).map((x) => x.z)), v))),
-                    style: { position: "relative", minHeight: 0, marginLeft: "auto", padding: "0 12px", height: 31, display: "flex", alignItems: "center", paddingTop: 2, borderRadius: 999, background: "rgba(13,42,80,.82)", border: "1px solid rgba(186,230,253,.6)", color: "#e0f2fe", fontSize: 11.5, fontWeight: 700, lineHeight: 1, whiteSpace: "nowrap" },
+                    style: { position: "relative", minHeight: 0, marginLeft: "auto", padding: "0 12px", height: 31, display: "flex", alignItems: "center", paddingTop: 1, borderRadius: 999, background: "rgba(13,42,80,.82)", border: "1px solid rgba(186,230,253,.6)", color: "#e0f2fe", fontSize: 11.5, fontWeight: 700, lineHeight: 1, whiteSpace: "nowrap" },
                     children: [
                       "🎨 꾸미기",
                       aquaSkinNew(t) && r.jsx("span", { "aria-label": "새 스킨", style: { position: "absolute", top: -3, right: -2, width: 12, height: 12, borderRadius: 999, background: "#ef4444", border: "2px solid #fff" } }),
