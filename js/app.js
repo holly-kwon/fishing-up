@@ -25501,7 +25501,7 @@ Error generating stack: ` +
     function comboMiss() {
       let useShield = shieldReady();
       Dt((Z) => (useShield ? ((Z.buffShield = (Z.buffShield ?? 0) - 1), stInc(Z, "buffuse")) : (Z.combo = 0), storyMissTick(Z), Z));
-      if (useShield) Se("콤보방패가 콤보를 지켰어요!");
+      if (useShield) Se("콤보방패 발동"); /* 방어 시 켜짐과 같은 토스트 UI (2027-01-01) */
     }
     /* 재도전 창은 2만 코인이 있을 때만. 모자라면 짧은 안내만 (2026-12-26) */
     function askRetry(v) {
@@ -25573,6 +25573,7 @@ Error generating stack: ` +
         lms = 0 /* 튀어 오르기 연출 길이 */;
       /* 주간 대어 기록을 새로 세우면 미션 알림과 같은 모양으로 알림 (2026-12-28). 누르면 랭킹 대어 탭 */
       if (bigRec && !featLock(e, "rank")) (setMisQ((q) => [...q.filter((x) => !x.big), { big: v.id, name: `${v.name} ${yt}cm`, at: Date.now() }]), Snd("reward"));
+      if (goodShield) Se("콤보방패 발동"); /* 물고기 Good 방어 토스트 (2027-01-01) */
       (Dt((Z) => {
         /* 구경 낚시: 아무것도 저장 안 함 (어망·도감·기록·콤보·경험치) */
         if (atHot) stInc(Z, "hot"); /* 핫타임 스토리는 구경 낚시도 셈 */
@@ -25678,7 +25679,6 @@ Error generating stack: ` +
               e.combo + 1 >= 2 &&
               `콤보 ${e.combo + 1}연속!${(e.combo + 1) % 5 === 0 ? ` 보너스 +${comboCoin(e, e.combo + 1)}코인` : ""}`,
             Mr.current.special && "✨ 특수 미끼 효과 (전설·신화 확률↑)",
-            goodShield && "🛡️ 콤보방패가 콤보를 지켰어요!",
             Mr.current.dexBait && "🔮 도감 미끼 효과 (안 잡은 물고기↑)",
             gotBox && `${evConf().tag} ${evConf().itemLong} +1 (\u2060${boxN}\u2060/\u2060${XMAS_GOAL}\u2060)`,
             !storyLvOnly(e) && `경험치 +${expGain(e, v.exp * evPay.exp * FISH_PAY.exp)}`,
@@ -25766,7 +25766,7 @@ Error generating stack: ` +
         goldSp = M.id === "junk_gold" && Math.random() < 0.4,
         goodShield = !perf && shieldReady(); /* 잡동사니 Good도 방패가 콤보를 지킴 (2027-01-01) */
       if (goldSp) X.push("희귀 보상 · 특수 미끼 +1");
-      if (goodShield) X.push("🛡️ 콤보방패가 콤보를 지켰어요!");
+      if (goodShield) Se("콤보방패 발동"); /* 잡동사니 Good 방어 토스트 (2027-01-01) */
       if (
         (Dt((B) => {
           stInc(B, "jk");
@@ -33537,27 +33537,27 @@ Error generating stack: ` +
       totalCatch = pc.reduce((a, c) => a + (c?.catches ?? 0), 0),
       totalSold = pc.reduce((a, c) => a + (c?.coins ?? 0), 0),
       dexClear = t?.dexRewards?.length ?? 0,
-      mythCnt = (id) => Math.max(t?.fishStats?.[id]?.count ?? 0, (t?.dex ?? []).includes(id) ? 1 : 0); /* 마을 신화 프레임: 해당 신화 5회 (2027-01-01) */
+      mythCnt = (id) => Math.max(t?.fishStats?.[id]?.count ?? 0, (t?.dex ?? []).includes(id) ? 1 : 0); /* 마을 신화 프레임: 해당 신화 3회 (2027-01-01 완화) */
     return [
       { id: "frame_basic", name: "기본 나무", cond: "처음부터", ok: !0 },
-      { id: "frame_wave", name: "파도", cond: "물고기 누적 750마리", ok: adm || totalCatch >= 750, prog: [Math.min(totalCatch, 750), 750] },
-      { id: "frame_silver", name: "은빛 비늘", cond: "도감 260종 이상", ok: adm || dex >= 260, prog: [Math.min(dex, 260), 260] },
+      { id: "frame_wave", name: "파도", cond: "물고기 누적 300마리", ok: adm || totalCatch >= 300, prog: [Math.min(totalCatch, 300), 300] },
+      { id: "frame_silver", name: "은빛 비늘", cond: "도감 180종 이상", ok: adm || dex >= 180, prog: [Math.min(dex, 180), 180] },
       { id: "frame_combo", name: "불꽃 콤보", cond: "최고 콤보 40 이상", ok: adm || combo >= 40, prog: [Math.min(combo, 40), 40] },
-      { id: "frame_boss", name: "보스 헌터", cond: "보스 300번 처치", ok: adm || boss >= 300, prog: [Math.min(boss, 300), 300] },
+      { id: "frame_boss", name: "보스 헌터", cond: "보스 150번 처치", ok: adm || boss >= 150, prog: [Math.min(boss, 150), 150] },
       { id: "frame_emperor", name: "물고기 대마왕", cond: "상급 보스 지옥 물고기대마왕 1% 확률 드랍", ok: adm || !!t?.emperorFrame },
-      { id: "frame_gold", name: "황금", cond: "누적 판매 200만 코인", ok: adm || totalSold >= 2000000, prog: [Math.min(totalSold, 2000000), 2000000] },
-      { id: "frame_rainbow", name: "무지개", cond: "마을 7곳 이상 도감 100% 완성", ok: adm || dexClear >= 7, prog: [Math.min(dexClear, 7), 7] },
+      { id: "frame_gold", name: "황금", cond: "누적 판매 100만 코인", ok: adm || totalSold >= 1000000, prog: [Math.min(totalSold, 1000000), 1000000] },
+      { id: "frame_rainbow", name: "무지개", cond: "마을 5곳 이상 도감 100% 완성", ok: adm || dexClear >= 5, prog: [Math.min(dexClear, 5), 5] },
       { id: "frame_myth", name: "신화의 산호", cond: "신화 물고기 총 5마리 잡기", ok: adm || myth >= 5, prog: [Math.min(myth, 5), 5] },
-      { id: "frame_space", name: "우주의 별", cond: "우주마을 신화 5회 낚기", ok: adm || mythCnt("s30") >= 5, prog: [Math.min(mythCnt("s30"), 5), 5] },
-      { id: "frame_ghost", name: "유령의 등불", cond: "유령마을 신화 5회 낚기", ok: adm || mythCnt("g30") >= 5, prog: [Math.min(mythCnt("g30"), 5), 5] },
-      { id: "frame_toy", name: "브릭 마스터", cond: "토이마을 신화 5회 낚기", ok: adm || mythCnt("t30") >= 5, prog: [Math.min(mythCnt("t30"), 5), 5] },
-      { id: "frame_food", name: "한 그릇 뚝딱", cond: "요리마을 신화 5회 낚기", ok: adm || mythCnt("k50") >= 5, prog: [Math.min(mythCnt("k50"), 5), 5] },
-      { id: "frame_jewel", name: "다이아 링", cond: "보석마을 신화 5회 낚기", ok: adm || mythCnt("w50") >= 5, prog: [Math.min(mythCnt("w50"), 5), 5] },
-      { id: "frame_hell", name: "불꽃 링", cond: "지옥마을 신화 5회 낚기", ok: adm || mythCnt("d50") >= 5, prog: [Math.min(mythCnt("d50"), 5), 5] },
+      { id: "frame_space", name: "우주의 별", cond: "우주마을 신화 3회 낚기", ok: adm || mythCnt("s30") >= 3, prog: [Math.min(mythCnt("s30"), 3), 3] },
+      { id: "frame_ghost", name: "유령의 등불", cond: "유령마을 신화 3회 낚기", ok: adm || mythCnt("g30") >= 3, prog: [Math.min(mythCnt("g30"), 3), 3] },
+      { id: "frame_toy", name: "브릭 마스터", cond: "토이마을 신화 3회 낚기", ok: adm || mythCnt("t30") >= 3, prog: [Math.min(mythCnt("t30"), 3), 3] },
+      { id: "frame_food", name: "한 그릇 뚝딱", cond: "요리마을 신화 3회 낚기", ok: adm || mythCnt("k50") >= 3, prog: [Math.min(mythCnt("k50"), 3), 3] },
+      { id: "frame_jewel", name: "다이아 링", cond: "보석마을 신화 3회 낚기", ok: adm || mythCnt("w50") >= 3, prog: [Math.min(mythCnt("w50"), 3), 3] },
+      { id: "frame_hell", name: "불꽃 링", cond: "지옥마을 신화 3회 낚기", ok: adm || mythCnt("d50") >= 3, prog: [Math.min(mythCnt("d50"), 3), 3] },
       /* 천국마을 프레임: 마을을 열기 전에는 마스터 목록에만 잠긴 채로 보임 */
-      ...(isAdmin() || HEAVEN_OPEN ? [{ id: "frame_heaven", name: "천국의 문", cond: "천국마을 신화 5회 낚기", ok: adm || mythCnt("x50") >= 5, prog: [Math.min(mythCnt("x50"), 5), 5] }] : []),
+      ...(isAdmin() || HEAVEN_OPEN ? [{ id: "frame_heaven", name: "천국의 문", cond: "천국마을 신화 3회 낚기", ok: adm || mythCnt("x50") >= 3, prog: [Math.min(mythCnt("x50"), 3), 3] }] : []),
       /* 시간마을 프레임: 마을을 열기 전에는 마스터 목록에만 보임 */
-      ...(isAdmin() || TIME_OPEN ? [{ id: "frame_time", name: "시계판", cond: "시간마을 신화 5회 낚기", ok: adm || mythCnt("m50") >= 5, prog: [Math.min(mythCnt("m50"), 5), 5] }] : []),
+      ...(isAdmin() || TIME_OPEN ? [{ id: "frame_time", name: "시계판", cond: "시간마을 신화 3회 낚기", ok: adm || mythCnt("m50") >= 3, prog: [Math.min(mythCnt("m50"), 3), 3] }] : []),
       { id: "frame_crown", name: "랭킹 왕관", cond: "주간 보스 1위 · 매주 월 9시 우편 지급", ok: adm || (!!t?.rankCrown && t?.rankCrownWeek === currentRankWeek()) },
       (() => {
         let x = santaInfo("xmas"),
@@ -37276,8 +37276,8 @@ Error generating stack: ` +
     /* 콤보 프레임도 영구 최고 콤보(look.bestCombo)로 검사. SQL 실행 전(값 없음)엔 건너뜀 (2026-12-21) */
     let dx = p.dex ?? 0, cb = p.look?.bestCombo, ct = p.catches ?? 0;
     let rules = {
-      frame_wave: ct >= 750,
-      frame_silver: dx >= 260,
+      frame_wave: ct >= 300,
+      frame_silver: dx >= 180,
       frame_combo: typeof cb !== "number" || cb >= 40,
     };
     if (f in rules && !rules[f]) return "frame_basic";
