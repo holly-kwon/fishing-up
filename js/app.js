@@ -33529,7 +33529,7 @@ Error generating stack: ` +
       dex = t?.dex?.length ?? 0,
       combo = t?.bestCombo ?? 0,
       boss = t?.bossKills ?? 0,
-      myth = rs.filter((f) => f.grade === "신화" && (t?.dex ?? []).includes(f.id)).length,
+      myth = rs.filter((f) => f.grade === "신화").reduce((a, f) => a + Math.max(t?.fishStats?.[f.id]?.count ?? 0, (t?.dex ?? []).includes(f.id) ? 1 : 0), 0), /* 신화 프레임: 종 수가 아니라 중복 포함 총 마릿수 (2027-01-01) */
       pc = Object.values(t?.perChar ?? {}),
       totalCatch = pc.reduce((a, c) => a + (c?.catches ?? 0), 0),
       totalSold = pc.reduce((a, c) => a + (c?.coins ?? 0), 0),
@@ -33543,7 +33543,7 @@ Error generating stack: ` +
       { id: "frame_emperor", name: "물고기 대마왕", cond: "상급 보스 지옥 물고기대마왕 1% 확률 드랍", ok: adm || !!t?.emperorFrame },
       { id: "frame_gold", name: "황금", cond: "누적 판매 50만 코인", ok: adm || totalSold >= 500000, prog: [Math.min(totalSold, 500000), 500000] },
       { id: "frame_rainbow", name: "무지개", cond: "마을 5곳 이상 도감 100% 완성", ok: adm || dexClear >= 5, prog: [Math.min(dexClear, 5), 5] },
-      { id: "frame_myth", name: "신화의 산호", cond: "신화 물고기 6종 이상 획득", ok: adm || myth >= 6, prog: [Math.min(myth, 6), 6] },
+      { id: "frame_myth", name: "신화의 산호", cond: "신화 물고기 5마리 잡기", ok: adm || myth >= 5 || t?.frame === "frame_myth", prog: [t?.frame === "frame_myth" ? 5 : Math.min(myth, 5), 5] },
       { id: "frame_space", name: "우주의 별", cond: "우주마을 신화 꿀떡이 낚기", ok: adm || (t?.dex ?? []).includes("s30"), prog: [(t?.dex ?? []).includes("s30") ? 1 : 0, 1] },
       { id: "frame_ghost", name: "유령의 등불", cond: "유령마을 신화 고스트플래티 낚기", ok: adm || (t?.dex ?? []).includes("g30"), prog: [(t?.dex ?? []).includes("g30") ? 1 : 0, 1] },
       { id: "frame_toy", name: "브릭 마스터", cond: "토이마을 신화 레고등어 낚기", ok: adm || (t?.dex ?? []).includes("t30"), prog: [(t?.dex ?? []).includes("t30") ? 1 : 0, 1] },
