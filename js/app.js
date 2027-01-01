@@ -23949,7 +23949,7 @@ Error generating stack: ` +
       if (!evOpen(e, k)) return Se(`${EV_CONF[k].zone}은 Lv.${EV_LV}부터 갈 수 있어요`);
       Dt((o) => ((o.zone = EV_Z[k]), o));
       setSantaPop(!1);
-      Se(`${EV_CONF[k].zone} 도착! 해금된 마을의 모든 물고기가 나와요`);
+      Se(`${EV_CONF[k].zone} 도착! 개방한 마을의 모든 물고기가 나와요`);
     }
     /* 크리스마스 프레임을 얻는 순간 축하 카드 */
     /* (새해마을 기간엔 붉은 양 프레임) */
@@ -33433,7 +33433,7 @@ Error generating stack: ` +
             className: "rounded-2xl px-3 py-2 text-left",
             style: { marginTop: 4, background: "rgba(255,255,255,.75)", border: `1px solid ${evConf().th.soft}` },
             children: [
-              line("· 해금된 마을의 모든 물고기가 나와요"),
+              line("· 개방한 마을의 모든 물고기가 나와요"),
               line(`· 낚을 때마다 ${ec.itemLong}가 나올 수 있어요`),
               line(`· ${SANTA_PITY}마리 동안 안 나오면 다음 ${ec.item}는 확정!`),
               line(`· ${ec.item} ${XMAS_GOAL}개 = ${ec.frameName}`),
@@ -33533,7 +33533,7 @@ Error generating stack: ` +
       mythCnt = (id) => Math.max(t?.fishStats?.[id]?.count ?? 0, (t?.dex ?? []).includes(id) ? 1 : 0); /* 마을 신화 프레임: 해당 신화 3회 (2027-01-01 완화) */
     return [
       { id: "frame_basic", name: "기본 나무", cond: "처음부터", ok: !0 },
-      { id: "frame_stone", name: "돌맹이", cond: "냇가마을 해금", ok: adm || zp >= 2, prog: [zp >= 2 ? 1 : 0, 1] }, /* 초보자용 (2027-01-01) */
+      { id: "frame_stone", name: "돌맹이", cond: "냇가마을 개방", ok: adm || zp >= 2 }, /* 초보자용 (2027-01-01) */
       { id: "frame_wave", name: "파도", cond: "물고기 누적 300마리", ok: adm || totalCatch >= 300, prog: [Math.min(totalCatch, 300), 300] },
       { id: "frame_silver", name: "은빛 비늘", cond: "도감 180종 이상", ok: adm || dex >= 180, prog: [Math.min(dex, 180), 180] },
       { id: "frame_combo", name: "불꽃 콤보", cond: "최고 콤보 40 이상", ok: adm || combo >= 40, prog: [Math.min(combo, 40), 40] },
@@ -34102,7 +34102,7 @@ Error generating stack: ` +
                   t.zone === i.id
                     ? "현재 위치"
                     : fz === i.id
-                      ? r.jsxs("span", { className: "inline-flex items-center gap-1", children: [r.jsx("img", { src: "assets/design/icon_coin.webp?v=2", alt: "", style: { width: 16, height: 16 } }), Rt(ZONE_FEE[i.id])] })
+                      ? r.jsxs("span", { className: "inline-flex items-center gap-1", style: { verticalAlign: "top" } /* 숫자·아이콘이 버튼 중심보다 위로 쏠려서 (2027-01-01 실측 -1.9px) */, children: [r.jsx("img", { src: "assets/design/icon_coin.webp?v=2", alt: "", style: { width: 16, height: 16 } }), Rt(ZONE_FEE[i.id])] })
                     : l && i.id <= reachZone(t)
                       ? "🔒"
                     : l && visitNext(t, i.id)
