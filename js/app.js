@@ -25821,7 +25821,7 @@ Error generating stack: ` +
     /* 스토리 '바로가기' (2026-12-23): 스토리 창을 닫고 그 스토리를 할 곳을 엶. 낚시로 하는 스토리는 그 마을로 옮겨 줌 */
     function storyGo(q) {
       let d = q.d, t = d.t,
-        win = { sell1: "bag", sold: "bag", upg: "gear", rod: "gear", bobberLv: "gear", pets: "pet", title: "titles", titleIs: "titles", dq1: "quest", dqc: "quest", big: "rank", alba: "alba", ttl: "titles", selln: "bag" /* 2027-01-02 */ }[t] ?? (t === "open" && d.w !== "coordi" && d.w !== "chat" ? d.w : null),
+        win = { sell1: "bag", sold: "bag", upg: "gear", rod: "gear", bobberLv: "gear", pets: "pet", title: "titles", titleIs: "titles", dq1: "quest", dqc: "quest", big: "rank", alba: "alba", ttl: "titles", selln: "bag", frameIs: "frame" /* 2027-01-02 */ }[t] ?? (t === "open" && d.w !== "coordi" && d.w !== "chat" ? d.w : null),
         tab = t === "buy1" ? "bait" : t === "coordi" || t === "coordich" || d.w === "coordi" ? "coordi" : t === "fx" ? "fx" : null;
       if (win) return s(win);
       if (tab) return (c(tab), s("shop"));
@@ -35476,7 +35476,7 @@ Error generating stack: ` +
 {"lv": 6, "i": 3, "id": 2, "ch": 2, "c": "수박 은어 20cm 이상 1마리", "d": {"t": "fcm", "f": ["수박 은어"], "n": 20, "cap": 10}, "l": "\"수박 은어는 깨끗한 물에만 살아. 아직 있다는 건 희망이 있다는 거지!\""},
 {"lv": 6, "i": 4, "id": "n2", "ch": 2, "c": "냇가마을 잡동사니 2개 낚기", "d": {"t": "junk", "n": 2, "cap": 10}, "l": "\"누가 냇물에 물건을 버렸나 봐. 건져서 깨끗하게 해 주자.\""},
 {"lv": 6, "i": 5, "id": "n4", "ch": 2, "c": "쉿쉬리 2마리", "d": {"t": "fcnt", "f": ["쉿쉬리"], "n": 2, "cap": 10}, "l": "\"쉿쉬리가 돌아왔어! 깨끗해진 냇물이 마음에 드나 봐. 두 마리만 만나 보자.\""},
-{"lv": 6, "i": 6, "id": "n3", "ch": 2, "c": "수족관 한마디 바꾸기", "d": {"t": "greet", "n": 1}, "l": "\"폭포 마을 소식, 수족관 한마디에 적어 둬. 놀러 온 사람들이 보게.\""},
+{"lv": 6, "i": 6, "id": "n3", "ch": 2, "c": "돌맹이 프레임 장착하기", "d": {"t": "frameIs", "v": "frame_stone", "n": 1}, "l": "\"냇가에서 주운 돌맹이로 만든 프레임이야. 왼쪽 위 얼굴을 눌러 장착해 봐!\""},
 {"lv": 7, "i": 1, "id": 1, "ch": 2, "c": "통발 수확 1번", "d": {"t": "tr", "n": 1, "s": 1}, "l": "\"통발에 이상한 금빛 비늘이… 또 그 대마왕인가 봐.\""},
 {"lv": 7, "i": 2, "id": "n1", "ch": 2, "c": "물고기 6마리 낚기", "d": {"t": "catch", "n": 6}, "l": "\"대마왕이 다녀간 뒤로 물고기들이 숨었어. 다들 괜찮은지 보자.\""},
 {"lv": 7, "i": 3, "id": "n4", "ch": 2, "c": "보글보글 끄리 2마리", "d": {"t": "fcnt", "f": ["보글보글 끄리"], "n": 2, "cap": 10}, "l": "\"보글보글 끄리는 물살을 거슬러 다녀. 폭포 쪽 소식을 물어보자!\""},
@@ -36006,7 +36006,6 @@ Error generating stack: ` +
     ST_BY_LV = STORY.reduce((o, s) => ((o[s.lv] ??= []).push(s), o), {}),
     /* 게스트는 한마디·하트·방명록·남의 수족관 구경을 못 해서, 그 스토리만 낚시 조건으로 바꿔 줌 (2027-01-02). 보상·순서·저장 키는 같고, 가입하면 원래 조건으로 돌아옴 */
     ST_GUEST = {
-      "6-n3": {"c": "Perfect 4번", "d": {"t": "pf", "n": 4}, "l": "\"폭포까지 가려면 손놀림이 정확해야 해. 연습하고 가자!\""},
       "8-1": {"c": "콤보 5번 쌓기", "d": {"t": "combo", "n": 5}, "l": "\"폭포 오르던 그 리듬, 아직 기억하지? 멈추면 안 돼!\""},
       "16-n2": {"c": "콤보 10번 쌓기", "d": {"t": "combo", "n": 10}, "l": "\"깊이 내려갈수록 물살이 세지네. 노 젓듯이 박자를 맞추게!\""},
       "23-1": {"c": "Perfect 12회", "d": {"t": "pf", "n": 12, "s": 1}, "l": "\"꿀떡이는 제 동료예요. 부드럽게 불러야 와요.\""},
@@ -36213,6 +36212,7 @@ Error generating stack: ` +
       case "fx": return storyMine(v).filter((id) => String(id).startsWith("fx_")).length;
       case "title": return v.titleOverride && !isCostumeTitle(v.titleOverride) ? 1 : 0;
       case "titleIs": return v.titleOverride === d.v || v.titleFx === d.v ? 1 : 0;
+      case "frameIs": return v.frame === d.v ? 1 : 0; /* 돌맹이 프레임 장착 (2027-01-01): 이미 장착했으면 바로 완료 */
       case "bobberLv": return v.bobberLv ?? 1;
       case "rod": return v.rod ?? 1;
       case "house": return v.house ?? 1;
