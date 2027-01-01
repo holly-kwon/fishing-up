@@ -24892,6 +24892,11 @@ Error generating stack: ` +
         ...Object.values(TITLE_IMG).map((v) => `assets/title/${v[0]}.webp?v=2`),
         ...Object.values(JUDGE_IMG).map((v) => `assets/title/${v[0]}.webp?v=1`),
         ...["fish", "cast_dim", "wait_dim", "pull", "stop", "atk"].map((v) => `assets/btn/full_${v}.webp?v=3`),
+        "assets/design/gauge_yellow.webp",
+        "assets/design/gauge_green.webp",
+        "assets/design/bobber.webp",
+        "assets/design/bobber_outline.webp",
+        "assets/design/chest_wood_v2.webp",
       ].map((v) => Object.assign(new Image(), { src: v }));
       /* 물고기 이름 글꼴은 미리 받아 둠 (첫 카드에서 글씨가 바뀌어 보이지 않게) */
       document.fonts?.load('18px "esamanru-b"', "가").catch(() => {});
