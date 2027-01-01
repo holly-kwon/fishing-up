@@ -25311,7 +25311,7 @@ Error generating stack: ` +
       let gear = _s.rare + titleBonus.rare + bobberRare(v.bobberLv),
         hot = v.zone === hotZone.zone && hotZone.type === "rare" ? 1 : 0,
         combo5 = v.combo >= 5,
-        dexLeft = (g) => dexB && !isEvZ(v.zone) && O.some((K) => K.grade === g && !v.dex.includes(K.id)),
+        dexLeft = (g) => dexB && O.some((K) => K.grade === g && !v.dex.includes(K.id)), /* 이벤트마을도 도감 미끼 등급 보너스 적용 (2027-01-01) */
         up = Math.min(ODDS_MAX, gear + (combo5 ? 0.18 : 0) + (M ? 0.4 : 0)),
         upLeg = Math.min(ODDS_MAX, gear + (combo5 ? 0.18 : 0) + (M ? 0.4 : 0) + (dexLeft("전설") ? 0.2 : 0)),
         upMyth = Math.min(ODDS_MAX, gear + (combo5 ? 0.1 : 0) + (M ? 0.2 : 0) + (cond ? (M ? 0.28 : 0.1) : 0) + (dexLeft("신화") ? 0.3 : 0)),
@@ -25328,7 +25328,7 @@ Error generating stack: ` +
       if (M && !autoAssist())
         odds = SP_ODDS.map((x, gi) => (gi < 4 ? x : x * (1 + Math.min(ODDS_MAX, gear + (combo5 ? (gi === 4 ? 0.18 : 0.1) : 0) + (gi === 5 && cond ? 0.28 : 0)) + hot)));
       /* 도감 미끼 뽑기 (2026-12-27): DEX_HIT 확률로 안 잡은 물고기가 바로 걸림. 신화만 남았으면 DEX_MYTH */
-      if (dexB && !sure && !isEvZ(v.zone)) {
+      if (dexB && !sure) { /* 이벤트마을도 안 잡은 물고기 직접 뽑기 적용 (2027-01-01) */
         let left = O.filter((K) => !v.dex.includes(K.id)),
           low = left.filter((K) => K.grade !== "신화"),
           hit = low.length ? low : left;
@@ -25489,11 +25489,14 @@ Error generating stack: ` +
         i("reel"),
         m("초록 칸에서 터치!"));
     }
-    /* 콤보방패 (2026-12-31): 콤보 5 이상에서 Miss 나면 방패 1개를 써서 콤보 유지. 5 미만이면 안 씀.
-       Miss 지점에서 Dt 대신 이걸 부름 (스토리 Miss 기록은 그대로) */
+    /* 콤보방패 (2026-12-31, Good도 막게 2027-01-01): 콤보 5 이상에서 Miss·Good이면 방패 1개를 써서 콤보 유지(증가 없음). 5 미만이면 안 씀.
+       Miss 지점에서 Dt 대신 comboMiss를 부름 (스토리 Miss 기록은 그대로) */
+    function shieldReady() {
+      let c = stSaveRef.current ?? e;
+      return (c.combo ?? 0) >= 5 && (c.buffShield ?? 0) > 0 && !!(c.buffShieldOn ?? 1);
+    }
     function comboMiss() {
-      let c = stSaveRef.current ?? e,
-        useShield = (c.combo ?? 0) >= 5 && (c.buffShield ?? 0) > 0 && !!(c.buffShieldOn ?? 1);
+      let useShield = shieldReady();
       Dt((Z) => (useShield ? ((Z.buffShield = (Z.buffShield ?? 0) - 1), stInc(Z, "buffuse")) : (Z.combo = 0), storyMissTick(Z), Z));
       if (useShield) Se("콤보방패가 콤보를 지켰어요!");
     }
@@ -25554,6 +25557,7 @@ Error generating stack: ` +
            (예전엔 레어 이상만 0.35배라 고급이 레어보다 비쌌음 → 등급 순서대로 비싸게) */
         ce = Math.round(v.price * 0.7 * ({ 고급: 0.65, 레어: 0.45, 에픽: 0.35, 전설: 0.3, 신화: 0.3 }[v.grade] ?? 1) * Ji * (K ? perfSell(e) : 1) * zoneSell(e, v.zone) * evPay.sell * FISH_PAY.sell) /* 퍼펙트 판매가 Lv.10부터 ×1.3 → ×1.2 (2026-12-20) */,
         visit = visitOnly(e),
+        goodShield = !K && !visit && shieldReady(), /* Good이어도 방패가 콤보를 지킴 (2027-01-01) */
         ue = !visit && !e.dex.includes(v.id),
         /* 크기 기록: 이 물고기 내 최고 길이를 넘으면 신기록, 크기 범위 상위 10%면 월척 */
         prevCm = e.fishStats[v.id]?.maxCm ?? 0,
@@ -25588,6 +25592,7 @@ Error generating stack: ` +
           ((Z.weeklyRankWeek = curWk), (Z.weeklyBossScore = firstMig ? (Z.bossScore ?? 0) : 0), (Z.weeklyCombo = firstMig ? (Z.bestCombo ?? 0) : 0));
         }
         if (K) ((Z.combo += 1), storyComboTick(Z), (Z.bestCombo = Math.max(Z.bestCombo, Z.combo)), (Z.weeklyCombo = Math.max(Z.weeklyCombo ?? 0, Z.combo)));
+        else if (goodShield) ((Z.buffShield = (Z.buffShield ?? 0) - 1), stInc(Z, "buffuse")); /* 콤보는 그대로, 증가 없음 */
         else Z.combo = 0;
         /* 콤보 보너스: 5연속마다 코인 (Lv.10부터 연속 수 × 5·최대 100, 그 전엔 × 10·최대 300) */
         if (K && Z.combo % 5 === 0) Z.coins += comboCoin(Z, Z.combo);
@@ -25670,6 +25675,7 @@ Error generating stack: ` +
               e.combo + 1 >= 2 &&
               `콤보 ${e.combo + 1}연속!${(e.combo + 1) % 5 === 0 ? ` 보너스 +${comboCoin(e, e.combo + 1)}코인` : ""}`,
             Mr.current.special && "✨ 특수 미끼 효과 (전설·신화 확률↑)",
+            goodShield && "🛡️ 콤보방패가 콤보를 지켰어요!",
             Mr.current.dexBait && "🔮 도감 미끼 효과 (안 잡은 물고기↑)",
             gotBox && `${evConf().tag} ${evConf().itemLong} +1 (\u2060${boxN}\u2060/\u2060${XMAS_GOAL}\u2060)`,
             !storyLvOnly(e) && `경험치 +${expGain(e, v.exp * evPay.exp * FISH_PAY.exp)}`,
@@ -25754,8 +25760,10 @@ Error generating stack: ` +
         O = M.id === "junk_gold" ? 10000 : Math.round(M.min + Math.random() * (M.max - M.min)),
         X = [`코인 +${Rt(O)}`],
         /* 저장 함수 안에서 정하면 결과 카드가 먼저 그려져 문구가 빠져서 여기서 미리 정함 (2026-12-30) */
-        goldSp = M.id === "junk_gold" && Math.random() < 0.4;
+        goldSp = M.id === "junk_gold" && Math.random() < 0.4,
+        goodShield = !perf && shieldReady(); /* 잡동사니 Good도 방패가 콤보를 지킴 (2027-01-01) */
       if (goldSp) X.push("희귀 보상 · 특수 미끼 +1");
+      if (goodShield) X.push("🛡️ 콤보방패가 콤보를 지켰어요!");
       if (
         (Dt((B) => {
           stInc(B, "jk");
@@ -25769,7 +25777,9 @@ Error generating stack: ` +
                 storyComboTick(B),
                 (B.bestCombo = Math.max(B.bestCombo, B.combo)),
                 B.combo % 5 === 0 && (B.coins += comboCoin(B, B.combo)))
-              : (B.combo = 0)),
+              : goodShield
+                ? ((B.buffShield = (B.buffShield ?? 0) - 1), stInc(B, "buffuse")) /* 콤보는 그대로, 증가 없음 */
+                : (B.combo = 0)),
             (B.quest.catches += 1),
             M.id === "junk_chest")
           )
@@ -26299,23 +26309,23 @@ Error generating stack: ` +
                                 alignItems: "center",
                                 justifyContent: "center",
                                 gap: 3,
-                                height: 21,
+                                height: 19,
                                 minHeight: 0,
-                                padding: "0 9px",
+                                padding: "0 7px",
                                 borderRadius: 999,
                                 background: "rgba(255,215,100,.22)",
                                 border: "1px solid rgba(255,224,125,.55)",
                                 color: "#ffec99",
-                                fontSize: 11,
+                                fontSize: 10,
                                 fontWeight: 700,
                                 lineHeight: 1,
                                 cursor: "pointer",
                                 /* 긴 칭호도 한 줄 (좁은 폰에서 줄바꿈 방지, 넘치면 … ) */
                                 whiteSpace: "nowrap",
-                                maxWidth: 150,
+                                maxWidth: 140,
                               },
                               /* 알약은 inline-flex 그대로(글씨 세로 가운데), 글씨만 넘치면 … */
-                              children: r.jsx("span", { style: { overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", minWidth: 0 }, children: Pg ? `${titleIcon(Pg)} ${Pg} ▾` : "칭호 없음 ▾" }),
+                              children: r.jsx("span", { style: { overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", minWidth: 0 }, children: Pg ? `${titleIcon(Pg)}${Pg} ▾` : "칭호 없음 ▾" }),
                             }),
                           ],
                         }),
@@ -26323,7 +26333,7 @@ Error generating stack: ` +
                     }),
                       /* 미끼·코인·햄버거 한 덩어리 */
                       r.jsxs("div", {
-                        style: { display: "flex", alignItems: "center", gap: 6, flexShrink: 0, padding: 0, marginLeft: "auto", marginRight: 12 /* 우정렬 후 햄버거 기준 왼쪽 12px */, position: "relative", top: window.innerWidth <= 410 ? -9 : 0 /* 좁은 폰: 긴 칭호를 미끼·코인이 덮어서 이름 줄 높이로 올림 (2027-01-02) */ },
+                        style: { display: "flex", alignItems: "center", gap: 6, flexShrink: 0, padding: 0, marginLeft: "auto", marginRight: 12 /* 우정렬 후 햄버거 기준 왼쪽 12px */ },
                         children: [
                         r.jsxs("button", {
                           "aria-label": "미끼 사기",
@@ -28063,7 +28073,7 @@ Error generating stack: ` +
                                     it.need.length === 1 && r.jsxs("span", { style: { marginLeft: 4, fontSize: 10.5, fontWeight: 600, color: "#93c5fd" }, children: [it.need[0][1], "개"] }),
                                     it.key === "special" && !autoAssist() /* AI 계정은 확정이 없음 */ && r.jsx("span", { style: { display: "block", marginTop: 1, fontSize: 10, letterSpacing: -0.5, fontWeight: 700, color: "#fde68a" }, children: (e.spPity ?? 0) >= SP_SURE - 1 ? "다음은 전설↑ 확정!" : `전설↑ 확정까지 ${SP_SURE - (e.spPity ?? 0)}개` }),
                                     /* 도감 미끼로 지금 잡을 수 있는 안 잡은 물고기 수 (시간마을은 지금 시간대만) */
-                                    it.key === "dex" && !done && !isEvZ(e.zone) && r.jsx("span", { style: { display: "block", marginTop: 1, fontSize: 10, letterSpacing: -0.5, fontWeight: 700, color: "#bfdbfe" }, children: `안 잡은 물고기 ${rs.filter((f) => f.zone === e.zone && eraOn(f.id) && !e.dex.includes(f.id)).length}종` }),
+                                    it.key === "dex" && !done && r.jsx("span", { style: { display: "block", marginTop: 1, fontSize: 10, letterSpacing: -0.5, fontWeight: 700, color: "#bfdbfe" }, children: `안 잡은 물고기 ${rs.filter((f) => (isEvZ(e.zone) ? f.zone <= lvZone(e) : f.zone === e.zone && eraOn(f.id)) && !e.dex.includes(f.id)).length}종` }), /* 이벤트마을은 해금 마을 전체에서 남은 종 수 (2027-01-01) */
                                   ] }),
                                   r.jsxs("span", { style: { flexShrink: 0, display: "flex", alignItems: "center", gap: 3, fontSize: 10.5, fontWeight: 700, color: on ? "#fff" : "#cbd5e1" }, children: [
                                     r.jsx("span", { style: { width: 13, height: 13, borderRadius: 999, border: `1.5px solid ${on ? it.color : "#94a3b8"}`, background: on ? it.color : "transparent", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 8, color: "#fff", lineHeight: 1 }, children: on ? "✓" : "" }),
@@ -28071,7 +28081,7 @@ Error generating stack: ` +
                                   ] }),
                                 ],
                               }, it.key);
-                            }))(!isEvZ(e.zone) && zoneDexDone(e, e.zone)),
+                            }))(isEvZ(e.zone) ? !rs.some((f) => f.zone <= lvZone(e) && !e.dex.includes(f.id)) : zoneDexDone(e, e.zone)),
                           ],
                         }),
                         r.jsxs("button", {
@@ -34718,7 +34728,7 @@ Error generating stack: ` +
                 key: "buffShield",
                 img: Ot.shield,
                 name: "콤보방패",
-                desc: "5콤보부터 Miss 나도 콤보 1회 유지 · 3개 묶음",
+                desc: "활성화 시 5콤보부터 콤보 유지 · 3개 묶음",
                 price: 15000,
                 qty: 3,
                 own: t.buffShield ?? 0,
