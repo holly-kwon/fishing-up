@@ -16658,7 +16658,7 @@ Error generating stack: ` +
       /* 2026-12-23: 효과 칭호(titleFx)와 보이는 칭호(titleOverride)를 나눔. 기념(스토리) 칭호를 달아도 효과 칭호는 유지 */
       let cur = t.titleFx !== void 0 ? t.titleFx : t.titleOverride && !isCostumeTitle(t.titleOverride) ? t.titleOverride : null;
       for (let it of getTitles(t, !0)) {
-        if (!it.ok || it.id !== cur) continue;
+        if (it.id !== cur) continue; /* 착용 중인 효과 칭호는 조건 미달이어도 효과 유지 */
         b.exp += it.exp ?? 0;
         b.rare += it.rare ?? 0;
         b.sell += it.sell ?? 0;
@@ -23765,23 +23765,9 @@ Error generating stack: ` +
             (v.fishStats[M.fishId] = O));
         }
       }
-      /* 칭호·프레임 조건 상향 반영: 현재 조건을 못 채운 장착 칭호/프레임은 자동 조정 */
+      /* 착용 중인 칭호·프레임은 조건이 바뀌어 못 채워도 계속 유지 (2027-01-01). 벗으면 조건을 채워야 다시 낄 수 있음 */
       {
         let adj = !1;
-        if (v.title && !isCostumeTitle(v.title)) {
-          let okTitles = getTitles(v).filter((it) => it.ok);
-          if (!okTitles.some((it) => it.id === v.title)) {
-            v.title = okTitles.length ? okTitles[okTitles.length - 1].id : null;
-            adj = !0;
-          }
-        }
-        if (v.frame && v.frame !== "frame_basic") {
-          let okFrames = getFrames(v).filter((it) => it.ok && !it.soon);
-          if (!okFrames.some((it) => it.id === v.frame)) {
-            v.frame = "frame_basic";
-            adj = !0;
-          }
-        }
         let nick = window.FOnline?.profile?.nickname;
         if ((nick === "꼬봉" || nick === "미피") && !v.gift_261217) {
           v.coins = (v.coins ?? 0) + 10000;
@@ -26185,7 +26171,7 @@ Error generating stack: ` +
                       style: { position: "relative", flexShrink: 0, cursor: "pointer" },
                       children: [
                         r.jsx(FrameAvatar, {
-                          frame: getFrames(e).find((f) => f.id === e.frame && f.ok && !f.soon)?.id ?? "frame_basic",
+                          frame: getFrames(e).find((f) => f.id === e.frame && !f.soon)?.id ?? "frame_basic", /* 착용 중 프레임은 조건 미달이어도 표시 */
                           size: 52,
                           /* 링 바깥 66px > 상단 바 높이 62px → 바의 남색 둥근 끝이 링 밖으로 안 비침 */
                           grow: 1.06,
@@ -33732,7 +33718,7 @@ Error generating stack: ` +
   }
   function FrameModal({ s: t, update: e, say: a }) {
     let list = getFrames(t),
-      cur = list.find((f) => f.id === t.frame && f.ok && !f.soon)?.id ?? "frame_basic";
+      cur = list.find((f) => f.id === t.frame && !f.soon)?.id ?? "frame_basic"; /* 착용 중이면 조건 미달이어도 착용 중으로 표시, 다른 걸 고르면 다시 못 낌 */
     return r.jsxs("div", {
       className: "flex flex-col gap-2",
       children: [
@@ -33744,7 +33730,7 @@ Error generating stack: ` +
           className: "grid grid-cols-3 gap-2",
           children: list.map((f) => {
             let on = cur === f.id,
-              can = f.ok && !f.soon;
+              can = (f.ok || on) && !f.soon;
             return r.jsxs(
               "button",
               {
@@ -33888,7 +33874,7 @@ Error generating stack: ` +
             "div",
             {
               className: "flex items-center justify-between gap-2 rounded-2xl bg-white p-3 ds-card",
-              style: { opacity: it.ok ? 1 : 0.6 },
+              style: { opacity: it.ok || eq ? 1 : 0.6 },
               children: [
                 r.jsxs("div", {
                   children: [
@@ -33919,7 +33905,7 @@ Error generating stack: ` +
                   ],
                   style: { minWidth: 0 },
                 }),
-                it.ok
+                it.ok || eq /* 착용 중이면 조건 미달이어도 빼기는 가능, 빼면 다시 못 낌 */
                   ? r.jsx(yr, { selected: eq, onClick: () => pick(it), children: eq ? (tab === "story" ? "장착중 ✕" : "적용중 ✕") : tab === "story" ? "장착" : "효과 적용" })
                   : r.jsx("span", { className: "rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-bold text-slate-400", children: "미해금" }),
               ],
@@ -37250,37 +37236,13 @@ Error generating stack: ` +
   function rankTitleOk(p) {
     let t = TITLE_RENAME[p?.title] ?? p?.title;
     if (!t || isCostumeTitle(t)) return null;
-    /* cb = 영구 최고 콤보(look.bestCombo). best_combo 칸은 이번 주 콤보라 칭호 검사에 쓰면 안 됨.
-     * ranking.sql 을 다시 실행하기 전(look.bestCombo 없음)엔 콤보 칭호 검사를 건너뜀 (2026-12-21) */
-    let lv = p.lv ?? 1, cb = p.look?.bestCombo, dx = p.dex ?? 0, ct = p.catches ?? 0,
-      cbOk = (n) => typeof cb !== "number" || cb >= n;
-    let rules = {
-      "초보 낚시꾼": lv >= 5,
-      "타점의 달인": cbOk(25),
-      "숙련 낚시꾼": lv >= 12,
-      "베테랑 낚시꾼": lv >= 18,
-      "피버 마스터": cbOk(30),
-      "물고기 박사": dx >= 200,
-      "전설의 강태공": lv >= 25,
-      "오천 마리 낚시꾼": ct >= 5000,
-      "신화의 어신": lv >= 30,
-      "바다의 지배자": lv >= 40,
-      "용왕의 라이벌": lv >= 50,
-    };
-    if (t in rules && !rules[t]) return null;
+    /* 착용 중인 칭호는 조건이 바뀌어 못 채워도 랭킹에 계속 보임 (2027-01-01) */
     return t;
   }
   function rankFrameOk(p) {
     let f = p?.look?.frame;
     if (!f || f === "frame_basic") return "frame_basic";
-    /* 콤보 프레임도 영구 최고 콤보(look.bestCombo)로 검사. SQL 실행 전(값 없음)엔 건너뜀 (2026-12-21) */
-    let dx = p.dex ?? 0, cb = p.look?.bestCombo, ct = p.catches ?? 0;
-    let rules = {
-      frame_wave: ct >= 300,
-      frame_silver: dx >= 180,
-      frame_combo: typeof cb !== "number" || cb >= 40,
-    };
-    if (f in rules && !rules[f]) return "frame_basic";
+    /* 착용 중인 프레임은 조건이 바뀌어 못 채워도 랭킹에 계속 보임 (2027-01-01) */
     return f;
   }
   /* ============================================================
