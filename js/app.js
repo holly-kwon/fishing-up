@@ -32556,6 +32556,7 @@ Error generating stack: ` +
       title: `🏆 주간 보스 랭킹 ${rm.pos}위 달성!`,
       desc: `지난주(${md(wkStart - 7 * 86400000)}~${md(wkStart - 86400000).replace(/^\d+월 /, "")}) 주간 보스 랭킹 ${rm.score != null ? `${rm.score}점으로 ` : ""}${rm.pos}위를 달성했어요.\n축하 선물로 ${rm.week < BOSS_PRIZE_WK ? "랭킹 왕관 프레임을" : `${rm.pos === 1 ? "랭킹 왕관 프레임과 " : ""}교환조각 ${BOSS_PRIZE[rm.pos - 1] ?? 0}개를`} 보내드려요.`,
       untilLabel: `${md(wkStart + 6 * 86400000)}(일)까지`,
+      sentMs: wkStart + 9 * 3600000 /* 정산 월요일 9시 발송 */,
       untilMs: kstDayEnd(wkStart + 6 * 86400000),
       crownWeek: rm.week < BOSS_PRIZE_WK || rm.pos === 1 ? rm.week : void 0,
       pieces: rm.week < BOSS_PRIZE_WK ? 0 : BOSS_PRIZE[rm.pos - 1] ?? 0,
@@ -32572,6 +32573,7 @@ Error generating stack: ` +
       title: `🐟 주간 대어 대회 ${rm.pos}위 달성!`,
       desc: `지난주(${md(wkStart - 7 * 86400000)}~${md(wkStart - 86400000).replace(/^\d+월 /, "")}) 대어 대회(${bf.name})에서 ${rm.cm ? `${rm.cm}cm로 ` : ""}${rm.pos}위를 했어요.\n축하 선물로 특수 미끼 ${n}개를 보내드려요.`,
       untilLabel: `${md(wkStart + 6 * 86400000)}(일)까지`,
+      sentMs: wkStart + 9 * 3600000 /* 정산 월요일 9시 발송 */,
       untilMs: kstDayEnd(wkStart + 6 * 86400000),
       specialBait: n,
     };
@@ -32586,6 +32588,7 @@ Error generating stack: ` +
       title: `🎯 주간 콤보 랭킹 ${rm.pos}위 달성!`,
       desc: `지난주(${md(wkStart - 7 * 86400000)}~${md(wkStart - 86400000).replace(/^\d+월 /, "")}) 주간 콤보 랭킹에서 ${rm.n ? `${rm.n}콤보로 ` : ""}${rm.pos}위를 했어요.\n축하 선물로 도감 미끼 ${n}개를 보내드려요.`,
       untilLabel: `${md(wkStart + 6 * 86400000)}(일)까지`,
+      sentMs: wkStart + 9 * 3600000 /* 정산 월요일 9시 발송 */,
       untilMs: kstDayEnd(wkStart + 6 * 86400000),
       dexBait: n,
     };
@@ -32632,6 +32635,8 @@ Error generating stack: ` +
     if (t?.bigMail && t.bigMail.week === currentRankWeek()) l = [bigPrizeMail(t.bigMail), ...l];
     if (t?.comboMail && t.comboMail.week === currentRankWeek()) l = [comboPrizeMail(t.comboMail), ...l];
     if (t?.rankMail && t.rankMail.week === currentRankWeek()) l = [rankCrownMail(t.rankMail), ...l];
+    /* 최신 우편이 위로 (2027-01-01) */
+    l.sort((a, b) => (b.sentMs ?? mailSentAt(b)) - (a.sentMs ?? mailSentAt(a)));
     /* 유저가 지운 우편 (받은 것만 지울 수 있음) */
     return l.filter((m) => !(t?.mailDel ?? []).includes(m.id));
   }
@@ -32715,15 +32720,15 @@ Error generating stack: ` +
           );
           if (!claimed) return row;
           return r.jsxs("div", {
-            style: { display: "flex", alignItems: "center", gap: 6 },
+            style: { position: "relative" },
             children: [
-              r.jsx("div", { style: { flex: 1, minWidth: 0 }, children: row }),
+              row,
               r.jsx("button", {
                 type: "button",
                 "aria-label": `${m.title} 삭제`,
                 onClick: () => delMail(m),
-                style: { flexShrink: 0, padding: "9px 11px", borderRadius: 14, background: "#fff", border: "1.5px solid #cbd5e1", color: "#475569", fontSize: 12, fontWeight: 700 },
-                children: "삭제",
+                style: { position: "absolute", right: 10, top: "50%", transform: "translateY(-50%)", minHeight: 0, padding: 4, lineHeight: 0, opacity: 0.55 },
+                children: r.jsxs("svg", { width: 16, height: 16, viewBox: "0 0 24 24", fill: "none", stroke: "#334155", strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": !0, children: [r.jsx("path", { d: "M3 6h18" }), r.jsx("path", { d: "M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" }), r.jsx("path", { d: "M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" }), r.jsx("line", { x1: 10, y1: 11, x2: 10, y2: 17 }), r.jsx("line", { x1: 14, y1: 11, x2: 14, y2: 17 })] }),
               }),
             ],
           }, m.id);
