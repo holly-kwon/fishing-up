@@ -361,8 +361,9 @@ header #x{position:relative;flex:none;padding:6px 11px;border-radius:999px;backg
 .wage,.two .wage{font-size:14px;padding:8px 6px;border-radius:12px;margin-bottom:8px;line-height:1.2}.wage.b{background:#dcebfa;color:#1d4a7a}.two{display:grid;grid-template-columns:1fr 1fr;grid-gap:8px}.wage img{width:20px;height:20px}
 .row{display:flex;justify-content:center;margin-top:5px}
 /* 의뢰창: 에너지가 모자랄 때만 시작 버튼 바로 아래에 뜨는 충전 안내 (2027-01-02). 꼬리는 시작 버튼 가운데를 가리킴 */
-#chb{display:none;position:absolute;height:26px;padding:1px 11px 0;border-radius:13px;background:rgba(13,42,80,.8);color:#fff;font-size:12px;font-weight:700;line-height:1;align-items:center;white-space:nowrap}#app.lobby #chb.on{display:flex}#chb img{height:13px;width:10px;object-fit:contain;margin-right:4px}
-#chb:before{content:"";position:absolute;top:-6px;left:var(--ax);margin-left:-6px;border:6px solid transparent;border-top:0;border-bottom-color:rgba(13,42,80,.8)}#chb:after{content:"";position:absolute;left:0;top:-4px;right:0;bottom:-10px}
+#chb{display:none;position:absolute;isolation:isolate;height:26px;padding:1px 11px 0;border-radius:13px;color:#fff;font-size:12px;font-weight:700;line-height:1;align-items:center;white-space:nowrap}#app.lobby #chb.on{display:flex}#chb img{height:13px;width:10px;object-fit:contain;margin-right:4px}
+/* 몸통과 꼬리를 한 덩어리(u)로 겹쳐 그리고 통째로 비치게 함: 따로 비치게 하면 사이에 틈이 보임 */
+#chb u{position:absolute;inset:0;z-index:-1;border-radius:13px;background:#0d2a50;opacity:.8}#chb u:before{content:"";position:absolute;top:-6px;left:var(--ax);margin-left:-8px;width:16px;height:10px;background:#0d2a50;clip-path:polygon(50% 0,100% 100%,0 100%)}#chb:after{content:"";position:absolute;left:0;top:-4px;right:0;bottom:-10px}
 .big{display:block;flex:1.5;width:auto;min-width:128px;height:38px;margin:0 auto;padding:1px 14px 0;border-radius:19px;font-size:15px;line-height:1;white-space:nowrap;background:#0ea5e9;color:#fff;box-shadow:none;transition:transform .1s}
 .big.g{flex:1;min-width:0;background:#fff;color:#475569;border:1.5px solid #e2cba0;box-shadow:none}
 .row .big{margin:0 4px}.row .big:only-child{flex:none;min-width:150px}
@@ -416,7 +417,7 @@ const HTML=`<style>${CSS}</style><div id="app"><div id="shade"></div><div id="sa
 <div id="veil"></div>
 <div id="tip" role="status" hidden></div>
 <div id="stp" hidden></div>
-<div id="dim"><div id="box" role="dialog" aria-modal="true"></div><button id="chb"><img alt="" src="${A}energy.webp">코인으로 충전할 수 있어요</button></div></div>`;
+<div id="dim"><div id="box" role="dialog" aria-modal="true"></div><button id="chb"><u></u><img alt="" src="${A}energy.webp">코인으로 충전할 수 있어요</button></div></div>`;
 function mount(host,o){
   const root=host.shadowRoot||host.attachShadow({mode:"open"});root.innerHTML=HTML;
   const $=i=>root.getElementById(i),app=$("app"),play=$("play"),tray=$("tray"),COIN=o.coinImg,PIECE=o.pieceImg;
