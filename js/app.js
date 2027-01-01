@@ -33534,7 +33534,8 @@ Error generating stack: ` +
       pc = Object.values(t?.perChar ?? {}),
       totalCatch = pc.reduce((a, c) => a + (c?.catches ?? 0), 0),
       totalSold = pc.reduce((a, c) => a + (c?.coins ?? 0), 0),
-      dexClear = t?.dexRewards?.length ?? 0;
+      dexClear = t?.dexRewards?.length ?? 0,
+      mythCnt = (id) => Math.max(t?.fishStats?.[id]?.count ?? 0, (t?.dex ?? []).includes(id) ? 1 : 0); /* 마을 신화 프레임: 해당 신화 5회 (2027-01-01) */
     return [
       { id: "frame_basic", name: "기본 나무", cond: "처음부터", ok: !0 },
       { id: "frame_wave", name: "파도", cond: "물고기 누적 750마리", ok: adm || totalCatch >= 750, prog: [Math.min(totalCatch, 750), 750] },
@@ -33545,16 +33546,16 @@ Error generating stack: ` +
       { id: "frame_gold", name: "황금", cond: "누적 판매 200만 코인", ok: adm || totalSold >= 2000000, prog: [Math.min(totalSold, 2000000), 2000000] },
       { id: "frame_rainbow", name: "무지개", cond: "마을 7곳 이상 도감 100% 완성", ok: adm || dexClear >= 7, prog: [Math.min(dexClear, 7), 7] },
       { id: "frame_myth", name: "신화의 산호", cond: "신화 물고기 총 5마리 잡기", ok: adm || myth >= 5, prog: [Math.min(myth, 5), 5] },
-      { id: "frame_space", name: "우주의 별", cond: "우주마을 신화 꿀떡이 낚기", ok: adm || (t?.dex ?? []).includes("s30"), prog: [(t?.dex ?? []).includes("s30") ? 1 : 0, 1] },
-      { id: "frame_ghost", name: "유령의 등불", cond: "유령마을 신화 고스트플래티 낚기", ok: adm || (t?.dex ?? []).includes("g30"), prog: [(t?.dex ?? []).includes("g30") ? 1 : 0, 1] },
-      { id: "frame_toy", name: "브릭 마스터", cond: "토이마을 신화 레고등어 낚기", ok: adm || (t?.dex ?? []).includes("t30"), prog: [(t?.dex ?? []).includes("t30") ? 1 : 0, 1] },
-      { id: "frame_food", name: "한 그릇 뚝딱", cond: "요리마을 신화 고래밥 낚기", ok: adm || (t?.dex ?? []).includes("k50"), prog: [(t?.dex ?? []).includes("k50") ? 1 : 0, 1] },
-      { id: "frame_jewel", name: "다이아 링", cond: "보석마을 신화 다이아귀 낚기", ok: adm || (t?.dex ?? []).includes("w50"), prog: [(t?.dex ?? []).includes("w50") ? 1 : 0, 1] },
-      { id: "frame_hell", name: "불꽃 링", cond: "지옥마을 신화 지옥돔 낚기", ok: adm || (t?.dex ?? []).includes("d50"), prog: [(t?.dex ?? []).includes("d50") ? 1 : 0, 1] },
+      { id: "frame_space", name: "우주의 별", cond: "우주마을 신화 5회 낚기", ok: adm || mythCnt("s30") >= 5, prog: [Math.min(mythCnt("s30"), 5), 5] },
+      { id: "frame_ghost", name: "유령의 등불", cond: "유령마을 신화 5회 낚기", ok: adm || mythCnt("g30") >= 5, prog: [Math.min(mythCnt("g30"), 5), 5] },
+      { id: "frame_toy", name: "브릭 마스터", cond: "토이마을 신화 5회 낚기", ok: adm || mythCnt("t30") >= 5, prog: [Math.min(mythCnt("t30"), 5), 5] },
+      { id: "frame_food", name: "한 그릇 뚝딱", cond: "요리마을 신화 5회 낚기", ok: adm || mythCnt("k50") >= 5, prog: [Math.min(mythCnt("k50"), 5), 5] },
+      { id: "frame_jewel", name: "다이아 링", cond: "보석마을 신화 5회 낚기", ok: adm || mythCnt("w50") >= 5, prog: [Math.min(mythCnt("w50"), 5), 5] },
+      { id: "frame_hell", name: "불꽃 링", cond: "지옥마을 신화 5회 낚기", ok: adm || mythCnt("d50") >= 5, prog: [Math.min(mythCnt("d50"), 5), 5] },
       /* 천국마을 프레임: 마을을 열기 전에는 마스터 목록에만 잠긴 채로 보임 */
-      ...(isAdmin() || HEAVEN_OPEN ? [{ id: "frame_heaven", name: "천국의 문", cond: "천국마을 신화 천상어 낚기", ok: adm || (t?.dex ?? []).includes("x50"), prog: [(t?.dex ?? []).includes("x50") ? 1 : 0, 1] }] : []),
+      ...(isAdmin() || HEAVEN_OPEN ? [{ id: "frame_heaven", name: "천국의 문", cond: "천국마을 신화 5회 낚기", ok: adm || mythCnt("x50") >= 5, prog: [Math.min(mythCnt("x50"), 5), 5] }] : []),
       /* 시간마을 프레임: 마을을 열기 전에는 마스터 목록에만 보임 */
-      ...(isAdmin() || TIME_OPEN ? [{ id: "frame_time", name: "시계판", cond: "시간마을 신화 빅뱅어 낚기", ok: adm || (t?.dex ?? []).includes("m50"), prog: [(t?.dex ?? []).includes("m50") ? 1 : 0, 1] }] : []),
+      ...(isAdmin() || TIME_OPEN ? [{ id: "frame_time", name: "시계판", cond: "시간마을 신화 5회 낚기", ok: adm || mythCnt("m50") >= 5, prog: [Math.min(mythCnt("m50"), 5), 5] }] : []),
       { id: "frame_crown", name: "랭킹 왕관", cond: "주간 보스 1위 · 매주 월 9시 우편 지급", ok: adm || (!!t?.rankCrown && t?.rankCrownWeek === currentRankWeek()) },
       (() => {
         let x = santaInfo("xmas"),
