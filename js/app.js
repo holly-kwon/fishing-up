@@ -25661,7 +25661,7 @@ Error generating stack: ` +
               `콤보 ${e.combo + 1}연속!${(e.combo + 1) % 5 === 0 ? ` 보너스 +${comboCoin(e, e.combo + 1)}코인` : ""}`,
             Mr.current.special && "✨ 특수 미끼 효과 (전설·신화 확률↑)",
             Mr.current.dexBait && "🔮 도감 미끼 효과 (안 잡은 물고기↑)",
-            gotBox && `${evConf().tag} ${evConf().itemLong} +1 (${boxN}/${XMAS_GOAL})`,
+            gotBox && `${evConf().tag} ${evConf().itemLong} +1 (\u2060${boxN}\u2060/\u2060${XMAS_GOAL}\u2060)`,
             !storyLvOnly(e) && `경험치 +${expGain(e, v.exp * evPay.exp * FISH_PAY.exp)}`,
           ].filter(Boolean),
         }),
@@ -28906,7 +28906,7 @@ Error generating stack: ` +
                     r.jsx("div", { style: { position: "relative", zIndex: 1, display: "inline-block", padding: "5px 14px 4px", borderRadius: 999, background: "#e8d3a6", border: "2px solid #fffaf0", fontSize: 13, fontWeight: 700, color: "#6b4a1e", lineHeight: 1.1 }, children: STORY_WHO[introStory.ch - 1] }),
                     r.jsx("div", { style: { marginTop: 8, fontSize: 12, fontWeight: 700, color: "#9a6a2a" }, children: `${introStory.ch}장 · ${STORY_CH[introStory.ch - 1]?.title ?? ""} · Lv.${introStory.lv}` }),
                     r.jsx("div", { className: "mt-2 rounded-2xl", style: { padding: "11px 12px", background: "#fff", border: "1px solid #eadfc8", fontSize: 14, fontWeight: 500, color: "#3b2f1e", lineHeight: 1.45, wordBreak: "keep-all" }, children: storyLine(e, introStory) }),
-                    r.jsxs("div", { className: "mt-2.5", style: { display: "inline-flex", alignItems: "center", gap: 5, padding: "5px 12px", borderRadius: 999, background: "#e6f2fb", color: "#1e5a8a", fontSize: 12.5, fontWeight: 700 }, children: [introStory === STORY[0] || introNew ? "첫 스토리: " : "진행 스토리: ", introStory.c.replace(/ \(열린 뒤\)$/, ""), storyGoal(introStory) > 1 ? ` (${Math.min(storyVal(e, introStory), storyGoal(introStory))}/${storyGoal(introStory)})` : ""] }),
+                    r.jsxs("div", { className: "mt-2.5", style: { display: "inline-flex", alignItems: "center", gap: 5, padding: "5px 12px", borderRadius: 999, background: "#e6f2fb", color: "#1e5a8a", fontSize: 12.5, fontWeight: 700 }, children: [introStory === STORY[0] || introNew ? "첫 스토리: " : "진행 스토리: ", introStory.c.replace(/ \(열린 뒤\)$/, ""), storyGoal(introStory) > 1 ? ` (\u2060${Math.min(storyVal(e, introStory), storyGoal(introStory))}\u2060/\u2060${storyGoal(introStory)}\u2060)` : ""] }),
                     r.jsx("div", { className: "mt-3.5 flex justify-center", children: r.jsx(Qt, { tone: "blue", onClick: () => { Snd("tap"); Dt((o) => ((o.storyIntro = 1), o)); if (introStory.ch > 1 && introNew) Se(`${os.find((x) => x.id === introStory.ch - 1).name.replace("마을", "알바")}도 새로 열렸어요`); }, style: { minWidth: 140 }, children: "좋아요, 시작!" }) }),
                   ],
                 }),
@@ -31303,7 +31303,7 @@ Error generating stack: ` +
                       fontSize: 12,
                       fontWeight: 700,
                     },
-                    children: readOnly ? `🐠 ${ownerName} (${aq.length}/${cap}마리)` : `🐠 ${houseLv}단계 (${aq.length}/${cap}마리)`,
+                    children: readOnly ? `🐠 ${ownerName} (\u2060${aq.length}\u2060/\u2060${cap}\u2060마리\u2060)` : `🐠 ${houseLv}단계 (\u2060${aq.length}\u2060/\u2060${cap}\u2060마리\u2060)`,
                   }),
                   !readOnly &&
                     r.jsx("button", {
@@ -31523,7 +31523,7 @@ Error generating stack: ` +
                       r.jsx("span", {
                         children:
                           drawer === "list"
-                            ? `전시 중인 물고기 (${aq.length}/${cap})`
+                            ? `전시 중인 물고기 (\u2060${aq.length}\u2060/\u2060${cap}\u2060)`
                             : `🎣 어망에서 수족관으로 보내기 (${(t?.bag ?? []).length}마리)`,
                       }),
                       r.jsx("button", { type: "button", onClick: () => setDrawer(null), style: { fontSize: 12, fontWeight: 700, color: "#64748b", padding: "2px 6px" }, children: "닫기 ✕" }),
@@ -33412,7 +33412,7 @@ Error generating stack: ` +
             onClick: () => {
               update((v) => (santaBoxes(v) < XMAS_GOAL || v[ec.flag] ? v : ((v.santaBoxes -= XMAS_GOAL), (v[ec.flag] = !0), v)));
             },
-            children: owned ? `${ec.frameName} 받음 ✓` : n >= XMAS_GOAL ? `${ec.item} ${XMAS_GOAL}개로 프레임 교환` : `프레임 교환 (${n}/${XMAS_GOAL})`,
+            children: owned ? `${ec.frameName} 받음 ✓` : n >= XMAS_GOAL ? `${ec.item} ${XMAS_GOAL}개로 프레임 교환` : `프레임 교환 (\u2060${n}\u2060/\u2060${XMAS_GOAL}\u2060)`,
           }),
             ],
           }),
@@ -35270,7 +35270,7 @@ Error generating stack: ` +
                         : dup
                           ? "이미 수족관에 있는 어종이에요"
                           : aq.length >= cap
-                            ? `수족관 가득 참 (${aq.length}/${cap})`
+                            ? `수족관 가득 참 (\u2060${aq.length}\u2060/\u2060${cap}\u2060)`
                             : "🐠 수족관 보내기",
                     }),
                       ],
@@ -36400,8 +36400,8 @@ Error generating stack: ` +
     let out = [], top = Math.min(MAX_LV, v.lv ?? 1),
       txt = (s, pre) => {
         let t = `${pre} ${s.c.replace(/ \((열린 뒤|져도 돼요)\)$/, "")}`, val = storyVal(v, s), g = storyGoal(s);
-        if (s.d.t === "fcm") t += ` (${val >= g ? 1 : 0}/1)`; /* 크기(cm)를 19/20 으로 쓰면 마릿수로 보여서 0/1 (2026-12-23) */
-        else if (g > 1 && !["bobberLv", "rod", "house"].includes(s.d.t)) t += ` (${Math.min(val, g)}/${g})`;
+        if (s.d.t === "fcm") t += ` (\u2060${val >= g ? 1 : 0}\u2060/\u20601\u2060)`; /* 크기(cm)를 19/20 으로 쓰면 마릿수로 보여서 0/1 (2026-12-23) */
+        else if (g > 1 && !["bobberLv", "rod", "house"].includes(s.d.t)) t += ` (\u2060${Math.min(val, g)}\u2060/\u2060${g}\u2060)`;
         return fits3(t) ? t : `${pre} ${STORY_CH[s.ch - 1]?.zone ?? ""} 이야기`;
       };
     let n = storyClaimN(v);
@@ -37029,7 +37029,7 @@ Error generating stack: ` +
         r.jsxs("p", {
           className: "text-[12px] font-bold text-slate-500",
           children: [
-            `매일 00:00 초기화 · ${list.length}개 완료하면 교환조각 +1 (${i}/${list.length})`,
+            `매일 00:00 초기화 · ${list.length}개 완료하면 교환조각 +1 (\u2060${i}\u2060/\u2060${list.length}\u2060)`,
           ],
         }),
         list.map((s) => {
