@@ -15679,7 +15679,7 @@ Error generating stack: ` +
       ["d45", 10, "천벌 고래", "에픽", 250, 350, 13570, 1229, 2.8],
       ["d46", 10, "염라대광어", "전설", 150, 300, 26990, 2094, 2],
       ["d47", 10, "불사조기", "전설", 40, 90, 27250, 2116, 2],
-      ["d48", 10, "화룡어", "전설", 200, 420, 26720, 2072, 2],
+      ["d48", 10, "화룡어", "전설", 600, 1100, 26720, 2072, 2],
       ["d49", 10, "용암 고래", "전설", 900, 1700, 27530, 2136, 2],
       ["d50", 10, "지옥돔", "신화", 60, 120, 63360, 4939, 1, "특수 미끼 + 15콤보면 잘 나와요"],
     ],
@@ -15845,7 +15845,7 @@ Error generating stack: ` +
       ["m43", 12, "알람 아귀", "에픽", 60, 130, 19345, 1751, 2.8],
       ["m44", 12, "가상어", "에픽", 150, 330, 19735, 1786, 2.8],
       ["m45", 12, "네온시티 개복치", "에픽", 120, 280, 19540, 1770, 2.8],
-      ["m46", 12, "모래시계 용어", "전설", 220, 450, 38870, 3016, 2],
+      ["m46", 12, "모래시계 용어", "전설", 650, 1200, 38870, 3016, 2],
       ["m47", 12, "공룡갑옷 철갑상어", "전설", 180, 380, 39240, 3047, 2],
       ["m48", 12, "시계탑 고래", "전설", 1000, 1800, 38480, 2983, 2],
       ["m49", 12, "타임머신 참치", "전설", 150, 320, 39640, 3076, 2],
@@ -15920,7 +15920,7 @@ Error generating stack: ` +
       ["x46", 11, "하늘섬 고래", "전설", 900, 1700, 32390, 2513, 2],
       ["x47", 11, "황금날개 철갑상어", "전설", 150, 320, 32700, 2539, 2],
       ["x48", 11, "태양마차 참치", "전설", 150, 320, 32065, 2486, 2],
-      ["x49", 11, "승천 용어", "전설", 220, 450, 33035, 2563, 2],
+      ["x49", 11, "승천 용어", "전설", 650, 1200, 33035, 2563, 2],
       ["x50", 11, "천상어", "신화", 200, 400, 76030, 5927, 1, "특수 미끼 + 15콤보면 잘 나와요"],
     ],
     rareHv = (() => {
@@ -23745,6 +23745,14 @@ Error generating stack: ` +
       /* 오늘의 목표 물고기 미션: 열린 마을의 에픽 이하 어종 중 하나, 하루 동안 고정 (전설·신화가 뽑혀 있던 예전 목표는 다시 뽑음) */
       if (!["일반", "고급", "레어", "에픽"].includes(rs.find((f) => f.id === v.quest.target)?.grade) && !v.quest.targetCaught)
         v.quest.target = pickQuestFish(v);
+      /* 용 3종 크기를 키움 (2027-01-02), 저장마다 한 번: 이미 잡은 것도 범위 안의 같은 자리로 옮김 (값·보너스는 그대로) */
+      if (!v.drg0102) {
+        v.drg0102 = 1;
+        let DR = { d48: [200, 420, 600, 1100], m46: [220, 450, 650, 1200], x49: [220, 450, 650, 1200] },
+          up = (id, cm) => { let q = DR[id]; return q && cm > 0 && cm <= q[1] ? Math.round((q[2] + ((cm - q[0]) * (q[3] - q[2])) / (q[1] - q[0])) * 10) / 10 : cm; };
+        for (let a of [v.bag, v.aquarium]) for (let x of a ?? []) if (DR[x?.fishId]) x.cm = up(x.fishId, x.cm);
+        for (let id in DR) if (v.fishStats?.[id]) v.fishStats[id].maxCm = up(id, v.fishStats[id].maxCm);
+      }
       if (!v.fishStats || !Object.keys(v.fishStats).length) {
         v.fishStats = {};
         for (let M of v.bag) {
@@ -25808,11 +25816,11 @@ Error generating stack: ` +
     /* 스토리 '바로가기' (2026-12-23): 스토리 창을 닫고 그 스토리를 할 곳을 엶. 낚시로 하는 스토리는 그 마을로 옮겨 줌 */
     function storyGo(q) {
       let d = q.d, t = d.t,
-        win = { sell1: "bag", sold: "bag", upg: "gear", rod: "gear", bobberLv: "gear", pets: "pet", title: "titles", titleIs: "titles", dq1: "quest", big: "rank" }[t] ?? (t === "open" && d.w !== "coordi" && d.w !== "chat" ? d.w : null),
-        tab = t === "buy1" ? "bait" : t === "coordi" || d.w === "coordi" ? "coordi" : t === "fx" ? "fx" : null;
+        win = { sell1: "bag", sold: "bag", upg: "gear", rod: "gear", bobberLv: "gear", pets: "pet", title: "titles", titleIs: "titles", dq1: "quest", dqc: "quest", big: "rank", alba: "alba", ttl: "titles", selln: "bag" /* 2027-01-02 */ }[t] ?? (t === "open" && d.w !== "coordi" && d.w !== "chat" ? d.w : null),
+        tab = t === "buy1" ? "bait" : t === "coordi" || t === "coordich" || d.w === "coordi" ? "coordi" : t === "fx" ? "fx" : null;
       if (win) return s(win);
       if (tab) return (c(tab), s("shop"));
-      if (["aq", "aqfull", "house", "av", "lk", "gb"].includes(t)) return (setAquaVisit(["av", "lk", "gb"].includes(t)), s("aquarium"));
+      if (["aq", "aqfull", "house", "av", "lk", "gb", "heart", "greet", "aqput"].includes(t)) return (setAquaVisit(["av", "lk", "gb", "heart"].includes(t)), s("aquarium"));
       openWin(null);
       if (d.w === "chat") return setChatMode(2);
       if (t === "trapset") return setTrapPop(!0);
@@ -26315,7 +26323,7 @@ Error generating stack: ` +
                     }),
                       /* 미끼·코인·햄버거 한 덩어리 */
                       r.jsxs("div", {
-                        style: { display: "flex", alignItems: "center", gap: 6, flexShrink: 0, padding: 0, marginLeft: "auto", marginRight: 12 /* 우정렬 후 햄버거 기준 왼쪽 12px */ },
+                        style: { display: "flex", alignItems: "center", gap: 6, flexShrink: 0, padding: 0, marginLeft: "auto", marginRight: 12 /* 우정렬 후 햄버거 기준 왼쪽 12px */, position: "relative", top: window.innerWidth <= 410 ? -9 : 0 /* 좁은 폰: 긴 칭호를 미끼·코인이 덮어서 이름 줄 높이로 올림 (2027-01-02) */ },
                         children: [
                         r.jsxs("button", {
                           "aria-label": "미끼 사기",
@@ -35441,7 +35449,7 @@ Error generating stack: ` +
 {"lv": 3, "i": 4, "id": "n2", "ch": 1, "c": "물고기 4마리 낚기", "d": {"t": "catch", "n": 4}, "l": "\"전구 조각이 더 있을지도 몰라. 부지런히 낚아 보세.\""},
 {"lv": 3, "i": 5, "id": "n3", "ch": 1, "c": "보스 1번 도전하기 (져도 돼요)", "d": {"t": "bosstry", "n": 1, "g": {"bg": 1}}, "l": "\"왼쪽 아래 보스 게이지가 꽉 차면 보스전이 열린다네. 져도 괜찮으니 한번 붙어 보게!\""},
 {"lv": 4, "i": 1, "id": "n1", "ch": 1, "c": "상점에서 코디 구경하기", "d": {"t": "open", "w": "coordi", "n": 1}, "l": "\"큰 싸움엔 멋진 옷이지. 상점의 코디 칸을 구경해 보게. 사지 않아도 된다네.\""},
-{"lv": 4, "i": 2, "id": "n5", "ch": 1, "c": "일일 미션 전부 완료하기", "d": {"t": "dq1", "n": 1}, "l": "\"오른쪽 위 메뉴를 열면 일일 미션이 있다네. 날마다 들러서 전부 완료하고 보상을 챙기게!\""},
+{"lv": 4, "i": 2, "id": "n5", "ch": 1, "c": "일일 미션 보상 1번 받기", "d": {"t": "dqc", "n": 1}, "l": "\"오른쪽 위 메뉴를 열면 일일 미션이 있다네. 날마다 들러서 보상을 챙기게!\""},
 {"lv": 4, "i": 3, "id": "n2", "ch": 1, "c": "콤보 5번 쌓기", "d": {"t": "combo", "n": 5}, "l": "\"Perfect를 이어 가면 콤보가 쌓인다네. 콤보가 높으면 귀한 녀석도 잘 나오지.\""},
 {"lv": 4, "i": 4, "id": "n3", "ch": 1, "c": "물고기 6마리 낚기", "d": {"t": "catch", "n": 6}, "l": "\"물고기를 낚으면 왼쪽 아래 보스 게이지가 찬다네. 범인을 불러내 보세!\""},
 {"lv": 4, "i": 5, "id": 2, "ch": 1, "c": "보스 1번 처치 (초급 물고기대마왕)", "d": {"t": "boss", "n": 1, "g": {"bg": 1}}, "l": "\"물고기대마왕이 범인이야! …잡았다! 그런데 이 병 편지는 뭐지? '냇가가 아파요'?\""},
@@ -35985,7 +35993,29 @@ Error generating stack: ` +
     /* i = 그 레벨 안 순서, id = 저장용 번호(중간에 새 스토리를 끼워도 예전 진행이 안 꼬이게 안 바뀜, 새로 넣은 것은 n1·n2…) */
     storyKey = (s) => `${s.lv}-${s.id ?? s.i}`,
     ST_BY_LV = STORY.reduce((o, s) => ((o[s.lv] ??= []).push(s), o), {}),
-    storyOfLv = (L) => ST_BY_LV[L] ?? [],
+    /* 게스트는 한마디·하트·방명록·남의 수족관 구경을 못 해서, 그 스토리만 낚시 조건으로 바꿔 줌 (2027-01-02). 보상·순서·저장 키는 같고, 가입하면 원래 조건으로 돌아옴 */
+    ST_GUEST = {
+      "6-n3": {"c": "Perfect 4번", "d": {"t": "pf", "n": 4}, "l": "\"폭포까지 가려면 손놀림이 정확해야 해. 연습하고 가자!\""},
+      "8-1": {"c": "콤보 5번 쌓기", "d": {"t": "combo", "n": 5}, "l": "\"폭포 오르던 그 리듬, 아직 기억하지? 멈추면 안 돼!\""},
+      "16-n2": {"c": "콤보 10번 쌓기", "d": {"t": "combo", "n": 10}, "l": "\"깊이 내려갈수록 물살이 세지네. 노 젓듯이 박자를 맞추게!\""},
+      "23-1": {"c": "Perfect 12회", "d": {"t": "pf", "n": 12, "s": 1}, "l": "\"꿀떡이는 제 동료예요. 부드럽게 불러야 와요.\""},
+      "25-n2": {"c": "물고기 3번 놓치기", "d": {"t": "miss", "n": 3}, "l": "\"히익! 손이 떨려서 놓친 거지? 나도 그래. 같이 떨자.\""},
+      "27-n4": {"c": "물고기 20마리 낚기", "d": {"t": "catch", "n": 20}, "l": "\"대마왕이 도망가면서 물을 다 휘저었어. 놀란 물고기들을 달래 주자.\""},
+      "31-n1": {"c": "끊기지 않고 Perfect 3번", "d": {"t": "streak", "n": 3}, "l": "\"태엽은 세 번을 이어서 감아야 풀리지 않아. 드르륵, 드르륵, 드르륵!\""},
+      "39-n2": {"c": "물고기 3번 놓치기", "d": {"t": "miss", "n": 3}, "l": "\"떨려서 간을 세 번이나 틀렸어… 너도 떨리지?\""},
+      "43-n2": {"c": "물고기 3번 놓치기", "d": {"t": "miss", "n": 3}, "l": "\"기뻐서 손이 떨리는구나. 할머니도 세 번이나 바늘을 떨어뜨렸어.\""},
+      "47-4": {"c": "Perfect 25회", "d": {"t": "pf", "n": 25, "s": 1}, "l": "\"문을 고치는 손은 떨려선 안 된다.\""},
+      "48-n3": {"c": "물고기 5번 놓치기", "d": {"t": "miss", "n": 5}, "l": "\"눈물 때문이 아니다. 연기 때문에 눈이 매운 거다. 너도 그래서 놓쳤지?\""},
+      "50-s6": {"c": "물고기 4번 놓치기", "d": {"t": "miss", "n": 4}, "l": "\"괜찮아. 나는 문도 놓쳤는걸.\""},
+      "52-s10": {"c": "Perfect 25회", "d": {"t": "pf", "n": 25, "s": 1}, "l": "\"답장 다 썼어! '찻물은 뚜껑 덮고 끓여 주세요.'\""},
+      "58-t6": {"c": "물고기 5번 놓치기", "d": {"t": "miss", "n": 5}, "l": "\"미래 물고기는 네가 어디로 당길지 벌써 안대. 반칙이야.\""},
+      "11-2": {"c": "물고기 10마리 낚기", "d": {"t": "catch", "n": 10, "s": 1}, "l": "\"다른 바다에도 편지를 문 물고기가 있을지 몰라요.\""},
+      "11-3": {"c": "Perfect 5번", "d": {"t": "pf", "n": 5, "s": 1}, "l": "\"찾았다! 편지가 젖지 않게 조심조심 당겨요.\""},
+      "13-1": {"c": "물고기 10마리 낚기", "d": {"t": "catch", "n": 10, "s": 1}, "l": "\"편지 주인들이 기다려요. 조금만 더 힘내요.\""},
+      "39-3": {"c": "Perfect 10번", "d": {"t": "pf", "n": 10, "s": 1}, "l": "\"대회 초대장은 예쁘게! Perfect로 솜씨를 보여 주자.\""},
+    },
+    ST_BY_LV_G = Object.fromEntries(Object.entries(ST_BY_LV).map(([L, a]) => [L, a.map((s) => (ST_GUEST[storyKey(s)] ? { ...s, a: void 0, b: void 0, o: void 0, ...ST_GUEST[storyKey(s)] } : s))])),
+    storyOfLv = (L) => (window.FOnline?.isGuest ? ST_BY_LV_G : ST_BY_LV)[L] ?? [],
     storySnap = (v) => ({ c: growCatch(v), pf: stOf(v).pf ?? 0, tr: stOf(v).tr ?? 0, bk: v.bossKills ?? 0, jk: stOf(v).jk ?? 0, gb: stOf(v).gb ?? 0 }),
     storyFish = (nm) => rs.find((f) => f.name === nm),
     storyFs = (v, nm) => v.fishStats?.[storyFish(nm)?.id] ?? { count: 0, maxCm: 0 },
@@ -36062,6 +36092,7 @@ Error generating stack: ` +
     let n = Math.min(storyGoal(c) - storyVal(v, c), v.trap.z ? v.trap.n : TRAP_MAX);
     return trapReady(v) < n ? n : 0;
   };
+  const storyGst = (v) => (v.story.gst ?? 0) !== (window.FOnline?.isGuest ? 1 : 0);
   function storyStartFix(v) {
     if (!v?.story) return !1;
     if (trapFirstDue(v)) v.trap = { ...v.trap, at: trapNow(v.trap) - trapFirstDue(v) * TRAP_STEP };
@@ -36072,6 +36103,12 @@ Error generating stack: ` +
       v.story.act0101 = 1;
       ch = !0;
       for (let k of ["6-n1","6-n3","8-1","9-n4","10-2","12-2","12-n3","14-n4","15-2","16-n2","17-n1","19-n1","20-2","21-3","23-1","24-n2","25-n2","26-n5","27-n4","29-2","30-n2","31-n1","33-n1","34-n6","35-3","37-4","38-n6","39-n2","40-n2","41-n3","42-4","43-n2","45-n2","46-n2","47-4","48-n3","50-s6","51-s7","52-s10","53-s6","55-t6","56-t7","57-t6","58-t6"]) delete s1[k];
+    }
+    /* 게스트 ↔ 가입으로 조건이 바뀐 스토리는 시작값을 새로 셈 */
+    if (storyGst(v)) {
+      v.story.gst = window.FOnline?.isGuest ? 1 : 0;
+      ch = !0;
+      for (let k in ST_GUEST) delete s1[k];
     }
     if (!v.story.bossAny1231) {
       v.story.bossAny1231 = 1;
@@ -36117,7 +36154,7 @@ Error generating stack: ` +
   };
   const storyStartNeed = (v) => {
     if (!v?.story) return !1;
-    if (!v.story.s1 || trapFirstDue(v)) return !0;
+    if (!v.story.s1 || !v.story.act0101 || storyGst(v) || trapFirstDue(v)) return !0;
     for (let L = 1; L <= Math.min(MAX_LV, v.lv ?? 1); L++) { let c = storyCur(v, L); if (c && ((STORY_CNT.includes(c.d.t) && !v.story.s1[storyKey(c)]) || storyGiftDue(v, c))) return !0; }
     return !1;
   };
@@ -36143,6 +36180,7 @@ Error generating stack: ` +
       case "sold": return growSold(v);
       case "junk": return d.s ? since(st.jk ?? 0, "jk") : Math.max(st.jk ?? 0, v.junkDex?.length ?? 0);
       case "pf": return since(st.pf ?? 0, "pf");
+      case "dqc": return Math.max(st.dq1 ?? 0, v.quest?.claimed?.length ?? 0); /* Lv.4: 보상 1번만 받으면 됨 */
       case "dq1": return Math.max(st.dqall ?? 0, (v.wq?.dq ?? []).length, v.quest?.allClaimed ? 1 : 0); /* 일일 미션 전부 완료 누적 (2027-01-01): 지난 전부 완료도 인정 */
       case "bosstry": return Math.max(st.bt ?? 0, v.bossKills ?? 0);
       case "boss": return since(v.bossKills ?? 0, "bk");
@@ -36227,7 +36265,7 @@ Error generating stack: ` +
     let c = storyCur(v, storyMainLv(v));
     if (!c) return null;
     if (storyOk(v, c)) return '[aria-label="스토리 보기"]';
-    return { sell1: '[aria-label^="어망 "]', buy1: '[aria-label="상점"]', upg: '[aria-label="강화"]', aq: '[aria-label="펫·수족관"]', boss: '[aria-label="보스전"]', bosstry: '[aria-label="보스전"]', dq1: '[aria-label="메뉴 더보기"]', open: { dex: '[aria-label="도감"]', rank: '[aria-label="메뉴 더보기"]' /* 랭킹은 ☰ 메뉴 안 (2026-12-28) */ }[c.d.w] ?? '[aria-label="상점"]' }[c.d.t] ?? null;
+    return { sell1: '[aria-label^="어망 "]', buy1: '[aria-label="상점"]', upg: '[aria-label="강화"]', aq: '[aria-label="펫·수족관"]', boss: '[aria-label="보스전"]', bosstry: '[aria-label="보스전"]', dq1: '[aria-label="메뉴 더보기"]', dqc: '[aria-label="메뉴 더보기"]', open: { dex: '[aria-label="도감"]', rank: '[aria-label="메뉴 더보기"]' /* 랭킹은 ☰ 메뉴 안 (2026-12-28) */ }[c.d.w] ?? '[aria-label="상점"]' }[c.d.t] ?? null;
   }
   /* 튜토리얼 화면 딤드 (2026-12-27): 새 버튼 차례에 처음 한 번만. 누를 버튼 자리만 뚫려 있고,
      버튼을 누르면 그 버튼이 눌리고, 다른 데를 누르면 걷히기만 함 */
@@ -37040,6 +37078,7 @@ Error generating stack: ` +
     function l(s) {
       (e((o) => {
         /* 일일 미션 보상 (2026-12-23): 접속 낚시미끼 5 · 5마리 코인 500 · 레어 낚시미끼 10 · Perfect 코인 1,000 · 목표 물고기 도감 미끼 1 */
+        stInc(o, "dq1");
         if ((o.quest.claimed.push(s), s === "login")) o.baits[1] = baitOf(o, 1) + 5;
         if (s === "catch5") o.coins += 500;
         if (s === "rare1") o.baits[1] = baitOf(o, 1) + 10;

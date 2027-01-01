@@ -360,6 +360,9 @@ header #x{position:relative;flex:none;padding:6px 11px;border-radius:999px;backg
 .job{justify-content:center;border:1.5px solid #ecdcb8;border-radius:16px;padding:9px 11px;margin-bottom:8px}.job>img{width:52px;height:52px}.job b{font-size:16px;color:#2a3c5e}.job span{font-size:13px;color:#64748b}
 .wage,.two .wage{font-size:14px;padding:8px 6px;border-radius:12px;margin-bottom:8px;line-height:1.2}.wage.b{background:#dcebfa;color:#1d4a7a}.two{display:grid;grid-template-columns:1fr 1fr;grid-gap:8px}.wage img{width:20px;height:20px}
 .row{display:flex;justify-content:center;margin-top:5px}
+/* 의뢰창: 에너지가 모자랄 때만 시작 버튼 바로 아래에 뜨는 충전 안내 (2027-01-02). 꼬리는 시작 버튼 가운데를 가리킴 */
+#chb{display:none;position:absolute;height:26px;padding:1px 11px 0;border-radius:13px;background:rgba(13,42,80,.8);color:#fff;font-size:12px;font-weight:700;line-height:1;align-items:center;white-space:nowrap}#app.lobby #chb.on{display:flex}#chb img{height:13px;width:10px;object-fit:contain;margin-right:4px}
+#chb:before{content:"";position:absolute;top:-6px;left:var(--ax);margin-left:-6px;border:6px solid transparent;border-top:0;border-bottom-color:rgba(13,42,80,.8)}#chb:after{content:"";position:absolute;left:0;top:-4px;right:0;bottom:-10px}
 .big{display:block;flex:1.5;width:auto;min-width:128px;height:38px;margin:0 auto;padding:1px 14px 0;border-radius:19px;font-size:15px;line-height:1;white-space:nowrap;background:#0ea5e9;color:#fff;box-shadow:none;transition:transform .1s}
 .big.g{flex:1;min-width:0;background:#fff;color:#475569;border:1.5px solid #e2cba0;box-shadow:none}
 .row .big{margin:0 4px}.row .big:only-child{flex:none;min-width:150px}
@@ -413,7 +416,7 @@ const HTML=`<style>${CSS}</style><div id="app"><div id="shade"></div><div id="sa
 <div id="veil"></div>
 <div id="tip" role="status" hidden></div>
 <div id="stp" hidden></div>
-<div id="dim"><div id="box" role="dialog" aria-modal="true"></div></div></div>`;
+<div id="dim"><div id="box" role="dialog" aria-modal="true"></div><button id="chb"><img alt="" src="${A}energy.webp">코인으로 충전할 수 있어요</button></div></div>`;
 function mount(host,o){
   const root=host.shadowRoot||host.attachShadow({mode:"open"});root.innerHTML=HTML;
   const $=i=>root.getElementById(i),app=$("app"),play=$("play"),tray=$("tray"),COIN=o.coinImg,PIECE=o.pieceImg;
@@ -523,7 +526,13 @@ function enTip(){
   const c=(b.left+b.width/2-a.left)/z,w=t.offsetWidth,l=Math.max(10,Math.min(app.clientWidth-10-w,c-w/2));
   t.style.left=l+"px";t.style.top=(b.bottom-a.top)/z+9+"px";t.style.setProperty("--ax",c-l-2+"px");
 }
-function enBar(){if(!$("tip").hidden){if(performance.now()>tipT)$("tip").hidden=true;else enTip()}const L=$("een"),D=topFree()?'<u class="dot"></u>':"";if(L)L.innerHTML=`${BOLT}${o.energy().e}/${EN.max}${D}`;$("en").innerHTML=`${BOLT}${o.energy().e}${app.clientWidth<=375?"":"/"+EN.max}${D}`}
+/* 충전 안내 말풍선: 에너지가 모자랄 때만, 시작 버튼 바로 아래에 붙음. 창 테두리에 걸쳐 나가도 됨 */
+function chBub(){
+  const c=$("chb"),g=$("go"),on=!!g&&app.classList.contains("lobby")&&!able();c.classList.toggle("on",on);if(!on)return;
+  const a=app.getBoundingClientRect(),z=a.width/app.clientWidth||1,b=g.getBoundingClientRect(),x=(b.left+b.width/2-a.left)/z,w=c.offsetWidth,l=Math.max(10,Math.min(app.clientWidth-10-w,x-w/2));
+  c.style.left=l+"px";c.style.top=(b.bottom-a.top)/z+9+"px";c.style.setProperty("--ax",x-l+"px");
+}
+function enBar(){chBub();if(!$("tip").hidden){if(performance.now()>tipT)$("tip").hidden=true;else enTip()}const L=$("een"),D=topFree()?'<u class="dot"></u>':"";if(L)L.innerHTML=`${BOLT}${o.energy().e}/${EN.max}${D}`;$("en").innerHTML=`${BOLT}${o.energy().e}${app.clientWidth<=375?"":"/"+EN.max}${D}`}
 function orderBar(){
   const O=S.ord,b=$("ord"),h=$("hint"),rp=!O&&!S.o.sec&&S.C.some(c=>tied(S.C,c));
     h.hidden=S.N>3&&!rp;h.textContent=rp?`이번 판은 ${dirOf(S.C)} 카드를 누르면 밧줄이 풀려요`:"같은 물고기 세 마리를 모으세요";b.hidden=!O;if(!O)return;
@@ -700,7 +709,7 @@ function box(h){$("box").innerHTML=h;$("box").scrollTop=0;$("dim").classList.add
     const jobBox=`<div class="job"><img alt="" src="${A}job.webp"><div><b>${nth(N)}단계 · 물고기 분류하기</b><span>${sp?`타임어택! ${mmss(spec(N).sec*1000)} 안에 끝내기`:"같은 물고기 세 마리씩 담기"}</span></div></div>`;
     const pr=best>1&&o.special?`<button class="big g" id="pr" style="position:relative${spOk()?"":";opacity:.5"}"${spOk()?"":" disabled"}>특별알바${spOk()?'<u class="dot" style="top:-1px;right:0" aria-hidden="true"></u>':" ✓"}</button>`:"";
     box(top+`<h2 style="margin:2px 0 -2px">마을알바</h2><p>${VIL[vil(N)][1]} 어판장에서 일손을 구해요</p>${jobBox}${bar(N)}<div class="two"><div class="wage b">${BOLT}${EN.use} 사용</div><div class="wage"><img alt="" src="${A}pay.webp">일당 ${num(wage(N))}</div></div>${gift(N)?`<div class="wage b"><img alt="" src="${PIECE}">성공하면 교환조각 +1</div>`:""}<div class="row">${pr}<button class="big" id="go">${nth(N)}단계 시작</button></div>`);
-    enBar();on("een",enTap);on("ex",o.onClose);
+    enBar();$("chb").onclick=()=>{sfx();enter(N)};on("een",enTap);on("ex",o.onClose);
     on("go",()=>enter(N));on("pr",special);on("hm",o.onClose);
   }
   $("box").addEventListener("click",e=>{if(e.target.closest("button"))sfx()});
@@ -715,7 +724,7 @@ function box(h){$("box").innerHTML=h;$("box").scrollTop=0;$("dim").classList.add
     box(`<h2>그만할까요?</h2><p>${S.sp?"나가면 오늘 특별알바는 끝나요":S.chg?"나가면 충전한 판은 끝나요":"지금 판은 처음부터 다시 해요<br>에너지는 안 줄어요"}</p><div class="row"><button class="big g" id="hm">나가기</button><button class="big" id="go">계속하기</button></div>`);
     on("go",close);on("hm",S.sp||S.chg?home:o.onClose);
   };
-  const rs=()=>S&&draw(true);addEventListener("resize",rs);
+  const rs=()=>S?draw(true):enBar();addEventListener("resize",rs);
   /* 특수 카드 그림을 미리 받아 둠 */
   for(const k of["rope","ice","bomb","q","splash","note","energy"])new Image().src=A+k+".webp";
   home();
