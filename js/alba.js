@@ -587,7 +587,7 @@ function box(h){$("box").innerHTML=h;$("box").scrollTop=0;$("dim").classList.add
   function begin(N){
     const rp=S.C.some(c=>c.rope)?`이번 판은 ${dirOf(S.C)} 카드를 누르면 밧줄이 풀려요`:"";
     if(!S.o.sec){if(rp&&S.ord)say(rp);return teach()}
-    box(`<h2>타임어택!</h2><p>${mmss(S.ms)} 안에 모두 치워 주세요${rp?`<br>${dirOf(S.C)} 카드를 누르면 밧줄이 풀려요`:""}</p>${gift(N)?`<div class="wage b"><img alt="" src="${PIECE}">성공하면 교환조각 +1</div>`:""}<button class="big" id="go">시작</button>`);
+    box(`<h2>타임어택!</h2><p>${mmss(S.ms)} 안에 모두 치워 주세요${rp?`<br>${dirOf(S.C)} 카드를 누르면 밧줄이 풀려요`:""}</p>${!S.chg&&gift(N)?`<div class="wage b"><img alt="" src="${PIECE}">성공하면 교환조각 +1</div>`:""}<button class="big" id="go">시작</button>`);
     on("go",()=>{close()});
   }
   /* 처음 보는 특수 카드면 한 번 설명 (기기마다 한 번. 규칙이 바뀌면 TK 숫자를 올려 다시 보여 줌) */
@@ -604,7 +604,7 @@ function box(h){$("box").innerHTML=h;$("box").scrollTop=0;$("dim").classList.add
   function lack(N){
     const pr=spOk(),fr=gratis(),cp=wage(N)*3/2;short=N;
     /* 오늘 무료 에너지를 안 받았으면 특별알바 대신 받기. 코인 충전은 일당 1.5배 (2027-01-01) */
-    box(`<h2>에너지가 모자라요</h2><img class="hero" alt="" src="${A}energy.webp"><p>한 단계에 ${EN.use}이 필요해요<br><b id="until" style="color:#1d4a7a">${until()}</b></p><div class="row"><button class="big g" id="hm">닫기</button>${fr?`<button class="big" id="fre">무료 ${EN.free} 받기</button>`:pr?'<button class="big" id="pr">특별알바</button>':""}</div><button class="big" id="chg" style="width:100%;margin-top:8px${coin<cp?";opacity:.5":""}">${num(cp)}코인으로 에너지 ${EN.use} 충전</button><p class="note">충전한 판은 다시 하기 없어요</p>${pr&&!fr?'<p class="note">특별알바는 에너지가 안 들어요</p>':""}`);
+    box(`<h2>에너지가 모자라요</h2><img class="hero" alt="" src="${A}energy.webp"><p>한 단계에 ${EN.use}이 필요해요<br><b id="until" style="color:#1d4a7a">${until()}</b></p><div class="row"><button class="big g" id="hm">닫기</button>${fr?`<button class="big" id="fre">무료 ${EN.free} 받기</button>`:pr?'<button class="big" id="pr">특별알바</button>':""}</div><button class="big" id="chg" style="width:100%;margin-top:8px${coin<cp?";opacity:.5":""}">${num(cp)}코인으로 에너지 ${EN.use} 충전</button><p class="note">충전한 판은 다시 하기·교환조각 없어요</p>${pr&&!fr?'<p class="note">특별알바는 에너지가 안 들어요</p>':""}`);
     $("tip").hidden=true;enBar();on("fre",take);on("hm",()=>rest(N));on("pr",special);
     on("chg",()=>{if(coin<cp){say("코인이 모자라요");return}coin-=cp;o.onCharge&&o.onCharge(cp);S.chg=true;o.onChgUse&&o.onChgUse();sfx("hit");draw();enBar();mixGo(N)});
   }
@@ -647,7 +647,7 @@ function box(h){$("box").innerHTML=h;$("box").scrollTop=0;$("dim").classList.add
     if(!S.paid){S.paid=true;best=N+1;coin+=wage(N)+tip;vil(N);o.onWin(N,tip,R.slice(0,bun(N)+1),!!S.chg);draw()}
     /* 이 마을 알바를 처음(새 도장)이나 두 번째(금테두리)로 다 했으면 물고기 그림 대신 도장판에 찍힘 */
     const nst=pos(N)===9&&R.slice(0,bun(N)).filter(x=>x===vil(N)).length<2,head=nst?`<div class="stw">${stamps(vil(N))}</div>`:pic(vil(N),S.last);
-    const g=gift(N),nv=pos(N)===9?`<p>다음은 ${job(N+1)}예요</p>`:"";
+    const g=S.chg?0:gift(N),nv=pos(N)===9?`<p>다음은 ${job(N+1)}예요</p>`:"";
     box(`${head}<h2>${name(N)} 성공!</h2><div class="${g?"two":""}"><div class="wage"><img alt="" src="${A}pay.webp">일당 +${num(wage(N))}</div>${g?`<div class="wage b"><img alt="" src="${PIECE}">조각 +1</div>`:""}</div>${tip?`<div class="wage b">손님 주문 ${S.ord.done}번 · 팁 +${num(tip)}</div>`:""}${nv}<div class="row"><button class="big g" id="hm">닫기</button><button class="big" id="nx">다음 단계 ${BOLT}${EN.use}</button></div>`);on("hm",()=>rest(N+1));
     on("nx",()=>enter(N+1));
   }

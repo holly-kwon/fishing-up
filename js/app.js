@@ -29827,7 +29827,7 @@ Error generating stack: ` +
             v.alba = { ...v.alba, n: N + 1, e: chg ? b.e : b.e - window.FAlba.EN.use, t: b.t, v: road };
             v.coins += window.FAlba.wage(N) + tip;
             stInc(v, "alba");
-            v.pieces = (v.pieces ?? 0) + window.FAlba.gift(N);
+            v.pieces = (v.pieces ?? 0) + (chg ? 0 : window.FAlba.gift(N)); /* 충전 판은 교환조각 없음 (2027-01-01) */
             /* 일일·주간 미션 */
             if (v.quest?.date === ms()) v.quest.alba = (v.quest.alba ?? 0) + 1;
             { let W = wqFix(v); W.al = (W.al ?? 0) + 1; }
