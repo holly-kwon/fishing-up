@@ -31431,8 +31431,8 @@ Error generating stack: ` +
                   children: [
                     greetGuest
                       ? r.jsxs(r.Fragment, { children: [
-                          r.jsx("span", { style: { padding: "4px 0 4px 9px", fontSize: 12, fontWeight: 700, color: "#e0f2fe", lineHeight: 1.35, wordBreak: "keep-all" }, children: "✏️ 한마디는 가입하면 남길 수 있어요" }),
-                          r.jsx("button", { type: "button", "aria-label": "회원가입하고 한 줄 인사말 쓰기", onClick: () => (Snd("tap"), window.FOnline?.promptAuth("signup")), style: { minHeight: 0, flexShrink: 0, alignSelf: "stretch", display: "flex", alignItems: "center", padding: "0 10px", borderRadius: 999, background: "#facc15", border: "1.5px solid #eab308", color: "#713f12", fontSize: 11, fontWeight: 700, lineHeight: 1.2, whiteSpace: "nowrap" }, children: "가입하기" }),
+                          r.jsx("span", { style: { padding: "4px 0 4px 9px", fontSize: 12, fontWeight: 700, color: "#e0f2fe", lineHeight: "16px", wordBreak: "keep-all" }, children: "✏️ 한마디는 가입하면 남길 수 있어요" }),
+                          r.jsx("button", { type: "button", "aria-label": "회원가입하고 한 줄 인사말 쓰기", onClick: () => (Snd("tap"), window.FOnline?.promptAuth("signup")), style: { minHeight: 0, flexShrink: 0, height: 24, padding: "0 10px", borderRadius: 999, background: "#facc15", border: "1px solid #eab308", color: "#713f12", fontSize: 11, fontWeight: 700, lineHeight: "22px" /* 소수점 높이면 폰에서 글자가 위로 밀려서 정수로 */, whiteSpace: "nowrap" }, children: "가입하기" }),
                         ] })
                       : readOnly
                       ? r.jsx("div", { style: { padding: "7px 9px", fontSize: 13, fontWeight: 700, color: "#1e293b", lineHeight: 1.35, wordBreak: "break-word" }, children: greet.body })
