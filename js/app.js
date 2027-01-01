@@ -32716,7 +32716,8 @@ Error generating stack: ` +
                 }),
                 !claimed &&
                   r.jsx("span", {
-                    className: "shrink-0 rounded-full bg-rose-500 px-2 py-0.5 text-[10px] font-black text-white",
+                    className: "shrink-0 rounded-full px-2 py-0.5 text-[10px] font-black text-white",
+                    style: { background: "#f43f5e" } /* 배경색이 빠져 흰 바탕에 흰 글씨라 안 보이던 것 (2027-01-01) */,
                     children: "열기",
                   }),
               ],
