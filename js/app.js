@@ -31427,12 +31427,12 @@ Error generating stack: ` +
               /* 한 줄 인사말: 내 수족관은 눌러서 쓰고, 이웃에게는 글이 있을 때만 보임 */
               (greetGuest || (greetOn && (greet || !readOnly))) &&
                 r.jsxs("div", {
-                  style: { order: 2, alignSelf: "center", maxWidth: !readOnly && !aquaHelp ? "calc(100% - 68px)" : "100%", display: "flex", alignItems: "center", gap: 2, borderRadius: 14, background: greet ? "rgba(255,255,255,.94)" : "rgba(13,42,80,.7)", border: greet ? "1.5px solid #e8c88a" : "1.5px dashed rgba(255,255,255,.6)", padding: "0 4px" },
+                  style: { order: 2, alignSelf: "center", maxWidth: !readOnly && !aquaHelp ? "calc(100% - 68px)" : "100%", display: "flex", alignItems: "center", gap: greetGuest ? 10 : 2, borderRadius: greetGuest ? 999 : 14 /* 가입하기 버튼과 같은 둥글기, 위·아래·오른쪽 여백 3px */, background: greet ? "rgba(255,255,255,.94)" : "rgba(13,42,80,.7)", border: greet ? "1.5px solid #e8c88a" : "1.5px dashed rgba(255,255,255,.6)", padding: greetGuest ? "3px 3px 3px 4px" : "0 4px" },
                   children: [
                     greetGuest
                       ? r.jsxs(r.Fragment, { children: [
-                          r.jsx("span", { style: { padding: "7px 2px 7px 9px", fontSize: 12, fontWeight: 700, color: "#e0f2fe", lineHeight: 1.35, wordBreak: "keep-all" }, children: "✏️ 한마디는 가입하면 남길 수 있어요" }),
-                          r.jsx("button", { type: "button", "aria-label": "회원가입하고 한 줄 인사말 쓰기", onClick: () => (Snd("tap"), window.FOnline?.promptAuth("signup")), style: { minHeight: 0, flexShrink: 0, marginRight: 3, padding: "5px 9px", borderRadius: 999, background: "#facc15", border: "1.5px solid #eab308", color: "#713f12", fontSize: 11, fontWeight: 700, lineHeight: 1.2, whiteSpace: "nowrap" }, children: "가입하기" }),
+                          r.jsx("span", { style: { padding: "4px 0 4px 9px", fontSize: 12, fontWeight: 700, color: "#e0f2fe", lineHeight: 1.35, wordBreak: "keep-all" }, children: "✏️ 한마디는 가입하면 남길 수 있어요" }),
+                          r.jsx("button", { type: "button", "aria-label": "회원가입하고 한 줄 인사말 쓰기", onClick: () => (Snd("tap"), window.FOnline?.promptAuth("signup")), style: { minHeight: 0, flexShrink: 0, alignSelf: "stretch", display: "flex", alignItems: "center", padding: "0 10px", borderRadius: 999, background: "#facc15", border: "1.5px solid #eab308", color: "#713f12", fontSize: 11, fontWeight: 700, lineHeight: 1.2, whiteSpace: "nowrap" }, children: "가입하기" }),
                         ] })
                       : readOnly
                       ? r.jsx("div", { style: { padding: "7px 9px", fontSize: 13, fontWeight: 700, color: "#1e293b", lineHeight: 1.35, wordBreak: "break-word" }, children: greet.body })
