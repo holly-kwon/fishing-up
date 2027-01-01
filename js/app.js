@@ -25680,9 +25680,9 @@ Error generating stack: ` +
     }
     /* 펫 선물: 데려온 펫이 있으면 낚을 때마다 확률로 선물(좋은 펫일수록 자주). 받기 전엔 새로 안 생김 */
     function rollPetGift() {
-      /* 펫 선물 확률: 하양이 10% · 주황이 8% · 빨강이 6%. 받은 뒤 3분은 선물 없음 */
+      /* 펫 선물 확률: 하양이 5% · 주황이 4% · 빨강이 3% (2027-01-01 절반). 받은 뒤 3분은 선물 없음 */
       if (!Hr || petGift || Date.now() - petGiftAt.current < 180000) return;
-      let chance = Hr.id === "platy_white" ? 0.1 : Hr.id === "platy_orange" ? 0.08 : 0.06;
+      let chance = Hr.id === "platy_white" ? 0.05 : Hr.id === "platy_orange" ? 0.04 : 0.03;
       if (Math.random() >= chance) return;
       let x = Math.random(),
         g =
@@ -25691,8 +25691,8 @@ Error generating stack: ` +
             : x < 0.09
               ? { kind: "specialBait", n: 1, label: "특수 미끼 +1" }
               : x < 0.39
-                ? { kind: "bait", n: isEvZ(e.zone) ? 5 : 10 } /* 미끼값이 내려 3~5 → 10 (2026-12-23) */
-                : { kind: "coins", n: Math.round((40 + effZone(e) * 40) * (1 + Math.random() * 1.5)) };
+                ? { kind: "bait", n: isEvZ(e.zone) ? 3 : 5 } /* 미끼 금액 절반: 10 → 5, 이벤트 5 → 3 (2027-01-01) */
+                : { kind: "coins", n: Math.round((20 + effZone(e) * 20) * (1 + Math.random() * 1.5)) } /* 코인 금액 절반 (2027-01-01) */;
       if (g.kind === "bait") g.label = `${BAIT[e.zone].name} +${g.n}`;
       if (g.kind === "coins") g.label = `코인 +${Rt(g.n)}`;
       window.setTimeout(() => setPetGift({ ...g, nonce: Date.now() }), Math.max(900, leapEnd.current - performance.now() + 500));
