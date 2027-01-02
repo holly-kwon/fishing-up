@@ -22908,7 +22908,8 @@ Error generating stack: ` +
         pts: 1,
         coins: (lv) => 300 + lv * 25,
         /* 보스 보상 확률 (2026-12-20 확정 → 확률, 각 1개): 특수 미끼 · 교환조각 · 도감 미끼 */
-        bait: 0.1,
+        bait: 0.08,
+        shield: 0.03 /* 특수 미끼 일부를 콤보방패·입질가속으로, 값어치 같게 (2027-01-02) */,
         pieces: 0.05,
         dexBait: 0.05,
         exp: 194, /* 2026-12-31 350/1.8 */
@@ -22932,7 +22933,9 @@ Error generating stack: ` +
         pts: 2,
         coins: (lv) => 600 + lv * 40,
         /* 보스 보상 확률 (2026-12-20 확정 → 확률, 각 1개): 특수 미끼 · 교환조각 · 도감 미끼 */
-        bait: 0.2,
+        bait: 0.14,
+        shield: 0.03,
+        timer: 0.02,
         pieces: 0.1,
         dexBait: 0.1,
         exp: 389, /* 700/1.8 */
@@ -22956,7 +22959,9 @@ Error generating stack: ` +
         pts: 3,
         coins: (lv) => 600 + lv * 40 /* 중급과 같게 (2026-12-23) */,
         /* 보스 보상 확률 (2026-12-20 확정 → 확률, 각 1개): 특수 미끼 · 교환조각 · 도감 미끼 */
-        bait: 0.3,
+        bait: 0.2,
+        shield: 0.06,
+        timer: 0.03,
         pieces: 0.15,
         dexBait: 0.15,
         exp: 667, /* 1200/1.8 */
@@ -25700,9 +25705,12 @@ Error generating stack: ` +
         g =
           x < 0.03 /* 교환조각 4% → 3%, 줄인 만큼 코인 (2026-12-24) */
             ? { kind: "pieces", n: 1, label: "교환조각 +1" }
-            : x < 0.09
-              ? { kind: "specialBait", n: 1, label: "특수 미끼 +1" }
-              : x < 0.39
+            : x < 0.07
+              ? /* 특수 미끼 6% → 특수 미끼 4% · 콤보방패 3% (값어치 같게, 늘어난 1%는 코인에서, 2027-01-02) */
+                { kind: "specialBait", n: 1, label: "특수 미끼 +1" }
+              : x < 0.1
+              ? { kind: "buffShield", n: 1, label: "콤보방패 +1" }
+              : x < 0.4
                 ? { kind: "bait", n: isEvZ(e.zone) ? 3 : 5 } /* 미끼 금액 절반: 10 → 5, 이벤트 5 → 3 (2027-01-01) */
                 : { kind: "coins", n: Math.round((20 + effZone(e) * 20) * (1 + Math.random() * 1.5)) } /* 코인 금액 절반 (2027-01-01) */;
       if (g.kind === "bait") g.label = `${BAIT[e.zone].name} +${g.n}`;
@@ -25723,7 +25731,10 @@ Error generating stack: ` +
     function chestPrize() {
       let x = Math.random();
       if (x < 0.06) return { kind: "pieces", n: 1, icon: "🧩", label: "교환조각 +1", good: 3 };
-      if (x < 0.16) return { kind: "specialBait", n: 1, icon: "✨", label: "특수 미끼 +1", good: 2 };
+      /* 특수 미끼 10% → 특수 미끼 6% · 콤보방패 3% · 입질가속 1% (값어치 같게, 2027-01-02) */
+      if (x < 0.12) return { kind: "specialBait", n: 1, icon: "✨", label: "특수 미끼 +1", good: 2 };
+      if (x < 0.15) return { kind: "buffShield", n: 1, icon: "🛡️", label: "콤보방패 +1", good: 2 };
+      if (x < 0.16) return { kind: "buffTimerN", n: 1, icon: "⏱️", label: "입질가속 +1", good: 3 };
       if (x < 0.4) { let n = isEvZ(e.zone) ? 10 : 20; /* 미끼값이 내려 5 → 20 (2026-12-23) */ return { kind: "bait", n, icon: "🪱", label: `${BAIT[e.zone].name} +${n}`, good: 1 }; }
       if (x < 0.78) {
         let n = Math.round((120 + effZone(e) * 80) * (1 + Math.random()));
@@ -25961,7 +25972,9 @@ Error generating stack: ` +
         gotEmperor = bt.tier === 3 && !e.emperorFrame && Math.random() < (bt.frameRate ?? 0.01),
         gotBait = Math.random() < bt.bait,
         gotPiece = Math.random() < bt.pieces,
-        gotDex = Math.random() < (bt.dexBait ?? 0);
+        gotDex = Math.random() < (bt.dexBait ?? 0),
+        gotShield = Math.random() < (bt.shield ?? 0),
+        gotTimer = Math.random() < (bt.timer ?? 0);
       (Dt(
         (yt) => {
           let curWk = currentRankWeek();
@@ -25985,6 +25998,8 @@ Error generating stack: ` +
             gotBait && (yt.specialBait += 1),
             gotPiece && (yt.pieces += 1),
             gotDex && (yt.dexBait = (yt.dexBait ?? 0) + 1),
+            gotShield && (yt.buffShield = (yt.buffShield ?? 0) + 1),
+            gotTimer && (yt.buffTimerN = (yt.buffTimerN ?? 0) + 1),
             gotEmperor && (yt.emperorFrame = !0),
             Yr(yt, bt.exp),
             yt
@@ -26010,7 +26025,8 @@ Error generating stack: ` +
             `${K ? `코인 +${Rt(K)}` : "오늘 코인 획득 완료"} · 보스 점수 +${bt.pts}점`,
             /* 남은 횟수: 1회면 빨간 글씨 (0회는 안 보임, 10번째부터는 위 줄에 "오늘 코인 획득 완료") */
             coinN + 1 < BOSS_COIN_MAX && `오늘 남은 코인횟수 ${BOSS_COIN_MAX - coinN - 1}회`,
-            [gotBait && "특수 미끼 +1", gotPiece && "교환조각 +1", gotDex && "도감 미끼 +1"].filter(Boolean).join(" · "),
+            /* 한 줄에 3개까지 (이름이 줄 끝에서 잘리지 않게) */
+            ...((g) => [g.slice(0, 3).join(" · "), g.slice(3).join(" · ")])([gotBait && "특수 미끼 +1", gotPiece && "교환조각 +1", gotDex && "도감 미끼 +1", gotShield && "콤보방패 +1", gotTimer && "입질가속 +1"].filter(Boolean)),
             [!storyLvOnly(e) && `경험치 +${expGain(e, bt.exp)}`, gotEmperor && "👑 대마왕 프레임 획득!"].filter(Boolean).join(" · "),
           ].filter(Boolean),
         }),
@@ -28273,8 +28289,8 @@ Error generating stack: ` +
                                             ? r.jsx(rg, { zone: e.zone, size: mine ? 32 : 24 })
                                             : g.kind === "specialBait"
                                               ? r.jsx(rg, { purple: !0, size: mine ? 32 : 24 })
-                                              : g.kind === "pieces"
-                                                ? r.jsx("img", { src: Ot.piece, alt: "", style: { width: mine ? 32 : 24, height: mine ? 32 : 24, objectFit: "contain" } })
+                                              : g.kind === "pieces" || g.kind === "buffShield" || g.kind === "buffTimerN"
+                                                ? r.jsx("img", { src: g.kind === "buffShield" ? Ot.shield : g.kind === "buffTimerN" ? Ot.timer : Ot.piece, alt: "", style: { width: mine ? 32 : 24, height: mine ? 32 : 24, objectFit: "contain" } })
                                                 : g.icon,
                                     }),
                                 ],
@@ -28417,7 +28433,7 @@ Error generating stack: ` +
                                     children: [
                                       `${bossCoinN(e) < BOSS_COIN_MAX ? `+${Rt(bt.coins(e.lv))}코인` : "코인 없음"} · 점수 +${bt.pts}`,
                                       r.jsx("br", {}),
-                                      `특수 미끼 ${Math.round(bt.bait * 100)}% · 교환조각 ${Math.round(bt.pieces * 100)}% · 도감\u00a0미끼\u00a0${Math.round(bt.dexBait * 100)}%` /* 숫자만 다음 줄로 떨어지지 않게 */,
+                                      [["특수 미끼", bt.bait], ["도감 미끼", bt.dexBait], ["교환조각", bt.pieces], ["콤보방패", bt.shield], ["입질가속", bt.timer]].filter((x) => x[1]).map((x) => `${x[0]} ${Math.round(x[1] * 100)}%`.replace(/ /g, "\u00a0")).join(" · ") /* 숫자만 다음 줄로 떨어지지 않게 */,
                                     ],
                                   }),
                                 ],
@@ -36405,6 +36421,9 @@ Error generating stack: ` +
       if (s.lv % 5 === 4 || s.lv === MAX_LV) return { label: `교환조각 +${s.lv >= 30 ? 3 : 2}`, give: (v) => (v.pieces = (v.pieces ?? 0) + (s.lv >= 30 ? 3 : 2)) };
       if (s.lv < 10) return { label: `${BAIT[topZone(s.lv)]?.name ?? "미끼"} +25`, give: (v) => (v.baits = { ...v.baits, 1: baitOf(v, 1) + 25 }) }; /* 미끼값이 내려 10 → 25 (2026-12-23) */
       let n = s.lv >= 30 && s.lv < 45 ? 3 : 2; /* 지옥마을부터 레벨업이 빨라진 만큼 3 → 2 (2026-12-30) */
+      /* 레벨마다 돌아가며 특수 미끼 / 입질가속 / 콤보방패. 상점 값어치는 같게 (특수 미끼 2 = 입질가속 1 = 콤보방패 3, 2027-01-02) */
+      let k = [null, ["buffTimerN", 1, "입질가속"], ["buffShield", 3, "콤보방패"]][s.lv % 3], sp = n - 2;
+      if (k) return { label: `${sp ? `특수 미끼 +${sp} · ` : ""}${k[2]} +${k[1]}`, give: (v) => ((v.specialBait = (v.specialBait ?? 0) + sp), (v[k[0]] = (v[k[0]] ?? 0) + k[1])) };
       return { label: `특수 미끼 +${n}`, give: (v) => (v.specialBait = (v.specialBait ?? 0) + n) };
     },
     storyClaimList = (v) => { let out = []; for (let L = 1; L <= Math.min(MAX_LV, v?.lv ?? 1); L++) { let c = storyCur(v, L); if (c && storyOk(v, c)) out.push(c); } return out; },
@@ -36966,11 +36985,13 @@ Error generating stack: ` +
     WQ2 = WQ.flatMap((m) => (m.id === "days" || m.id === "pf" ? [] : m.id === "tr" ? [WQ_JOB, m] : [m])),
     wqList = () => (wqWeek() >= 2975 ? WQ2 : WQ),
     /* 2026-12-28: 일주일 합계를 미끼 40 · 특수 미끼 2 · 도감 미끼 10 · 교환조각 4 로 (사용자가 정한 값) */
+    wqAlt = () => (wqWeek() < 2975 ? 0 : wqWeek() % 2 ? 1 : 2),
     WQ_BOX = [
       { at: 40, label: (v) => `${BAIT[topZone(v.lv)]?.name ?? "미끼"} 20개`, give: (v) => (v.baits = { ...v.baits, 1: baitOf(v, 1) + 20 }) },
-      { at: 80, label: () => "특수 미끼 2개", give: (v) => (v.specialBait = (v.specialBait ?? 0) + 2) },
+      /* 2027-01-04 주부터 한 주씩 번갈아 (값어치 같게): 80점 콤보방패 3 / 특수 미끼 2, 170점 도감 미끼 10 / 입질가속 1 */
+      { at: 80, label: () => (wqAlt() === 1 ? "콤보방패 3개" : "특수 미끼 2개"), give: (v) => (wqAlt() === 1 ? (v.buffShield = (v.buffShield ?? 0) + 3) : (v.specialBait = (v.specialBait ?? 0) + 2)) },
       { at: 120, label: () => "교환조각 1개", give: (v) => (v.pieces = (v.pieces ?? 0) + 1) },
-      { at: 170, label: () => "도감 미끼 10개", give: (v) => (v.dexBait = (v.dexBait ?? 0) + 10) },
+      { at: 170, label: () => (wqAlt() === 2 ? "입질가속 1개" : "도감 미끼 10개"), give: (v) => (wqAlt() === 2 ? (v.buffTimerN = (v.buffTimerN ?? 0) + 1) : (v.dexBait = (v.dexBait ?? 0) + 10)) },
       { at: 220, label: (v) => `${BAIT[topZone(v.lv)]?.name ?? "미끼"} 20개`, give: (v) => (v.baits = { ...v.baits, 1: baitOf(v, 1) + 20 }) },
       { at: 285, label: () => "교환조각 3개 (만점)", give: (v) => (v.pieces = (v.pieces ?? 0) + 3) },
     ];
