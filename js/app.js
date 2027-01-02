@@ -16885,7 +16885,7 @@ Error generating stack: ` +
     10: "assets/bait/bait_1.webp",
     11: "assets/bait/bait_1.webp",
     12: "assets/bait/bait_1.webp",
-    /* 이벤트 미끼: 1/1~1/14 새해 미끼(새해 양), 그 밖엔 산타 미끼 */
+    /* 이벤트 미끼: 1/1~1/14 새해 미끼(붉은 양), 그 밖엔 산타 미끼 */
     91: "assets/bait/bait_santa.webp",
     92: "assets/bait/bait_ny.webp",
   };
@@ -24011,7 +24011,7 @@ Error generating stack: ` +
       Se(`${EV_CONF[k].zone} 도착! 개방한 마을의 모든 물고기가 나와요`);
     }
     /* 크리스마스 프레임을 얻는 순간 축하 카드 */
-    /* (새해마을 기간엔 새해 양 프레임) */
+    /* (새해마을 기간엔 붉은 양 프레임) */
     /* 이벤트마다 따로 기억 (예전엔 지금 마을 기준 하나만 봐서, 새해마을 → 낚시마을로 오면 이미 가진 크리스마스 프레임 창이 떴음) */
     let xmasPrev = H.useRef({});
     H.useEffect(() => {
@@ -32394,7 +32394,7 @@ Error generating stack: ` +
   /* 산타마을 이벤트(크리스마스 프레임): 한국 시간 12/17~12/31.
      산타마을(zone 9)에서 낚으면 5%(Perfect 8%) 확률로 산타 선물상자, 25마리 동안 안 나오면 다음 한 마리는 확정.
      선물상자 30개 = 크리스마스 프레임 교환 (약 350~400마리) */
-  /* 새해마을 이벤트(새해 양 프레임): 한국 시간 1/1~1/14. 산타마을과 같은 자리(zone 9)·같은 규칙에 이름·배경·음악·아이템·프레임만 바꿔 씀.
+  /* 새해마을 이벤트(붉은 양 프레임): 한국 시간 1/1~1/14. 산타마을과 같은 자리(zone 9)·같은 규칙에 이름·배경·음악·아이템·프레임만 바꿔 씀.
      모은 개수(santaBoxes)는 이벤트마다 따로: santaYear 가 산타는 "2026", 새해는 "ny2027" 처럼 달라서 새 이벤트가 열리면 0부터 */
   /* 이벤트 마을 번호 (2026-12-21): 낚시 마을은 1~89를 이어서 쓰고, 이벤트는 91 산타 · 92 새해 · 93… 로 따로.
      예전엔 산타·새해가 같은 9번을 나눠 써서 마스터 미리보기 중엔 산타마을이 안 보였음 */
@@ -32407,7 +32407,7 @@ Error generating stack: ` +
     SANTA_PITY = 25,
     EV_CONF = {
       xmas: { zone: "산타마을", desc: "눈 내리는 산타 부두", emoji: "\uD83C\uDF85", tag: "\uD83C\uDF81", item: "선물상자", itemLong: "산타 선물상자", icon: "assets/santa_gift.webp?v=2", th: { main: "#e0283a", deep: "#7a1020", soft: "#fecaca", bg1: "#fffaf3", bg2: "#ffe4e4", title: "#b91c1c", track: "#fde2e2", bar1: "#f87171", rib1: "#ff6b7a", shadow: "#9b1626" }, flag: "xmasFrame", frameId: "frame_xmas", frameName: "크리스마스 프레임", period: "12월 17일 ~ 12월 31일" },
-      ny: { zone: "새해마을", desc: "눈 덮인 설날 부두", emoji: "\uD83D\uDC11", tag: "\uD83D\uDC11", item: "복주머니", itemLong: "복주머니", icon: "assets/ny_pouch.webp", th: { main: "#d99a0b", deep: "#5c3d00", soft: "#f3d98f", bg1: "#fffdf4", bg2: "#fdefc4", title: "#9a6500", track: "#fbe9b7", bar1: "#fcd34d", rib1: "#f8c33c", shadow: "#8a5a00" }, flag: "nyFrame", frameId: "frame_ny", frameName: "새해 양 프레임", period: "1월 1일 ~ 1월 14일" },
+      ny: { zone: "새해마을", desc: "눈 덮인 설날 부두", emoji: "\uD83D\uDC11", tag: "\uD83D\uDC11", item: "복주머니", itemLong: "복주머니", icon: "assets/ny_pouch.webp", th: { main: "#d99a0b", deep: "#5c3d00", soft: "#f3d98f", bg1: "#fffdf4", bg2: "#fdefc4", title: "#9a6500", track: "#fbe9b7", bar1: "#fcd34d", rib1: "#f8c33c", shadow: "#8a5a00" }, flag: "nyFrame", frameId: "frame_ny", frameName: "붉은 양 프레임", period: "1월 1일 ~ 1월 14일" },
     },
     /* 이벤트 마을 정보 (낚시터 이름·설명·이모지) */
     evZoneOf = (k) => ({ id: EV_Z[k], minLv: 1, name: EV_CONF[k].zone, desc: EV_CONF[k].desc, emoji: EV_CONF[k].emoji });
@@ -33661,7 +33661,7 @@ Error generating stack: ` +
         if (!x.on && !t?.nyFrame && !(md >= "01-15" && md < "07")) return null;
         return {
           id: "frame_ny",
-          name: "새해 양",
+          name: "붉은 양",
           cond: live ? `🐑 새해마을 이벤트 · 복주머니 ${XMAS_GOAL}개 교환` : x.kind === "ny" && !x.on && !t?.nyFrame ? "이벤트 종료" : "🐑 1/1~1/14 새해마을 이벤트",
           ok: adm || !!t?.nyFrame,
           prog: live ? [t?.nyFrame ? XMAS_GOAL : Math.min(n, XMAS_GOAL), XMAS_GOAL] : void 0,
