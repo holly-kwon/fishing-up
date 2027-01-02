@@ -15861,7 +15861,7 @@ Error generating stack: ` +
     eraSeen = { v: null },
     eraShown = () => eraSeen.v ?? eraNow(),
     /* 지금 시간대 물고기만 낚임 (빅뱅어는 늘). 세 시간대 모두 일반~전설이 다 있어 등급 확률·코인·경험치는 그대로.
-       스토리·일일 미션에서 찾는 물고기와 통발은 시간대와 상관없음 */
+       스토리 물고기도 자기 시간대에만 걸림 (2027-01-02). 일일 미션에서 찾는 물고기와 통발은 시간대와 상관없음 */
     eraOn = (id) => !(FISH_ERA[id] < 3) || FISH_ERA[id] === eraShown(),
     SOON_ZONE = {
       id: 11,
@@ -26685,7 +26685,7 @@ Error generating stack: ` +
                                 "min-w-0 flex-1 truncate text-[14px] font-bold",
                               /* 줄 높이를 넉넉히 줘야 받침이 안 잘리고 가운데에 옴 (기본 글꼴) */
                               style: { lineHeight: 1.3 },
-                              children: qr.name,
+                              children: e.zone === 12 ? r.jsx(EraClock, {}) : qr.name,
                             }),
                             r.jsx("span", {
                               className: "shrink-0 font-sans text-[10px] font-bold",
@@ -28938,7 +28938,7 @@ Error generating stack: ` +
                       style: { fontSize: 21, lineHeight: 1.25, color: "#1d3252" },
                       children: "전설 이상 등급 재도전",
                     }),
-                    storyPityLeft(e) > 0 && r.jsx("div", {
+                    storyPityLeft(e) > 0 && storyPityEraOk(e) && r.jsx("div", {
                       style: { marginTop: 8, padding: "6px 10px", borderRadius: 12, background: "#e6f2fb", color: "#1e5a8a", fontSize: 12, fontWeight: 700, lineHeight: 1.4, wordBreak: "keep-all" },
                       children: storyPityLeft(e) === 1 ? "스토리 물고기는 다음에 던지면 꼭 걸려요" : `스토리 물고기는 ${storyPityLeft(e)}번 안에 꼭 걸려요`,
                     }),
@@ -32497,6 +32497,22 @@ Error generating stack: ` +
       return () => window.removeEventListener("eraseen", go);
     }, []);
     return r.jsx("span", { role: "img", "aria-label": `지금은 ${ERA_NAME[era]}`, style: { width: 18, fontSize: era ? 14 : 11.5 /* 노을은 네모를 꽉 채운 그림이라 더 작게 */, lineHeight: 1, textAlign: "center", flexShrink: 0 }, children: ERA_ICON[era] });
+  }
+  /* 마을 칩의 이름 자리: 시간마을은 이 시간대가 끝날 때까지 남은 시간 9:30 (2027-01-02).
+     창이 떠 있어 배경이 아직 안 바뀐 동안은 0:00 */
+  function EraClock() {
+    let [, tick] = H.useState(0);
+    H.useEffect(() => {
+      let id = 0,
+        go = () => { id = window.setTimeout(() => (document.hidden || tick((n) => n + 1), go()), 1000 - (Date.now() % 1000) + 15); },
+        back = () => !document.hidden && tick((n) => n + 1);
+      go();
+      document.addEventListener("visibilitychange", back);
+      window.addEventListener("eraseen", back);
+      return () => (window.clearTimeout(id), document.removeEventListener("visibilitychange", back), window.removeEventListener("eraseen", back));
+    }, []);
+    let sec = eraShown() === eraNow() ? Math.floor((ERA_MS - 1 - (Date.now() % ERA_MS)) / 1000) : 0;
+    return r.jsx("span", { style: { fontVariantNumeric: "tabular-nums" }, children: `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}` });
   }
   /* 낚시터 목록의 시간마을 설명: 지금 시간대와 남은 시간 */
   function EraDesc() {
@@ -36523,7 +36539,7 @@ Error generating stack: ` +
   }
   /* 지금 마을에서 하는 전설 스토리의 물고기 (둘 중 하나면 아무거나). 없으면 null */
   function storyLegNow(v) {
-    let fs = storyPityList(v).filter((s) => s.d.f && storyLeg(s)).flatMap((s) => s.d.f.map(storyFish)).filter((f) => f?.grade === "전설" && f.zone === v.zone);
+    let fs = storyPityList(v).filter((s) => s.d.f && storyLeg(s)).flatMap((s) => s.d.f.map(storyFish)).filter((f) => f?.grade === "전설" && f.zone === v.zone && eraOn(f.id));
     return fs.length ? fs[Math.floor(Math.random() * fs.length)] : null;
   }
   function storyTickCast(v) {
@@ -36531,19 +36547,25 @@ Error generating stack: ` +
   }
   /* v = 이번에 던지기 전 저장 값이라 +1 */
   const storyPityHit = (v, s) => (v.story.tc?.[storyKey(s)] ?? 0) + 1 >= storyPityCap(s);
+  /* 시간마을: 횟수는 어느 시간대에서 던져도 세고, 그 물고기 시간대가 되면 걸림 (2027-01-02) */
+  const storyEraOn = (nm) => eraOn(storyFish(nm)?.id);
   function storyPityPick(v) {
-    let s = storyPityList(v).find((x) => x.d.f && storyPityHit(v, x));
+    let s = storyPityList(v).find((x) => x.d.f?.some(storyEraOn) && storyPityHit(v, x));
     if (!s) return null;
     let fs = s.d.f;
     /* 여러 종류를 다 잡는 미션은 아직 덜 잡은 것만 */
     if (s.d.t === "fall") { let s0 = v.story.s1?.[storyKey(s)], raw = storyRawN(v, s), lf = fs.filter((_, k) => raw[k] - (s0?.[k] ?? raw[k]) < s.d.n); if (lf.length) fs = lf; }
+    fs = fs.filter(storyEraOn);
+    if (!fs.length) return null;
     let f = storyFish(fs[Math.floor(Math.random() * fs.length)]);
     return f && s.d.t === "fcm" ? { ...f, _stMin: s.d.n } : f ?? null;
   }
   /* 이 물고기가 다음 던지기에도 반드시 걸리는지 (한 종류만 찾는 보장일 때) */
-  const storyPitySure = (v, f) => { if (visitOnly(v)) return !1; let s = storyPityList(v).find((x) => x.d.f && storyPityHit(v, x)); return !!s && s.d.f.length === 1 && s.d.f[0] === f.name; };
+  const storyPitySure = (v, f) => { if (visitOnly(v)) return !1; let s = storyPityList(v).find((x) => x.d.f?.some(storyEraOn) && storyPityHit(v, x)); return !!s && s.d.f.length === 1 && s.d.f[0] === f.name; };
   /* 재도전 창 안내: 지금 마을에서 하는 전설·신화 스토리의 보장까지 남은 던지기 수 (없으면 0) */
   const storyPityLeft = (v) => { let s = visitOnly(v) ? null : storyPityList(v).find((x) => x.d.f && storyLeg(x)); return s ? Math.max(1, storyPityCap(s) - (v.story.tc?.[storyKey(s)] ?? 0)) : 0; };
+  /* 시간마을: 지금이 그 물고기 시간대일 때만 위 안내를 보임 (아닐 때는 펫 말풍선이 알려 줌) */
+  const storyPityEraOk = (v) => !!storyPityList(v).find((x) => x.d.f && storyLeg(x))?.d.f.some(storyEraOn);
   /* 물건 건지기 미션: 그 물건이 따로 더 걸림. 특수 미끼를 쓰면 보장 횟수를 채웠을 때만 */
   function storyJunkPick(v, special) {
     for (let s of storyPityList(v)) if ((s.d.t === "jid" || s.d.t === "junk") && (storyPityHit(v, s) || (!special && Math.random() < 1 / (s.d.cap ? s.d.cap * 0.75 : storyAimCasts(s.lv))))) return s.d.j ?? "any"; /* "any" = 아무 잡동사니나 (초보마을) */
@@ -36583,7 +36605,7 @@ Error generating stack: ` +
     questFishPick = (v) => { let f = questFishNow(v); return f && Math.random() < QUEST_FISH_P ? f : null; };
   function storyBoostPick(v) {
     for (let b of storyBoostList(v)) {
-      if (b.f.zone !== v.zone || b.q <= 0) continue;
+      if (b.f.zone !== v.zone || b.q <= 0 || !eraOn(b.f.id)) continue;
       if (Math.random() < Math.min(v.lv <= 4 || b.f.zone === 1 ? 0.8 : 0.5, b.q)) return b.min ? { ...b.f, _stMin: b.min } : b.f;
     }
     return null;
@@ -36598,6 +36620,8 @@ Error generating stack: ` +
         let t = `${pre} ${s.c.replace(/ \((열린 뒤|져도 돼요)\)$/, "")}`, val = storyVal(v, s), g = storyGoal(s);
         if (s.d.t === "fcm") t += ` (\u2060${val >= g ? 1 : 0}\u2060/\u20601\u2060)`; /* 크기(cm)를 19/20 으로 쓰면 마릿수로 보여서 0/1 (2026-12-23) */
         else if (g > 1 && !["bobberLv", "rod", "house"].includes(s.d.t)) t += ` (\u2060${Math.min(val, g)}\u2060/\u2060${g}\u2060)`;
+        let era = storyEras(s).map((k) => ERA_NAME[k]).join("·"), te = era && t.replace(pre, `${pre} ${era}`);
+        if (te && fits3(te)) return te;
         return fits3(t) ? t : `${pre} ${STORY_CH[s.ch - 1]?.zone ?? ""} 이야기`;
       };
     let n = storyClaimN(v);
@@ -36617,6 +36641,10 @@ Error generating stack: ` +
         /* 이벤트마을은 이벤트 하러 간 거라 찌 던질 땐 안 띄우고, 가만히 있을 때만 가볍게. 일반 마을은 스토리가 되는 줄 알고 딴 데서 낚지 않게 그대로 */
         if (!Object.values(EV_Z).includes(v.zone)) out.push(`${zn} 스토리 하는 중이야! ${zn}에 가야 진행돼`);
         else if (!fishOnly) out.push("스토리 진행도 잊지 마!");
+      } else if (storyEras(pick).length && !pick.d.f.some(storyEraOn)) {
+        /* 시간마을: 지금 안 나오는 시간대의 스토리 물고기 (2027-01-02) */
+        let era = storyEras(pick).map((k) => ERA_NAME[k]).join("·"), t = `진행 스토리: ${pick.d.f.join("·")}, ${era}에\u00a0나와!`;
+        out.push(fits3(t) ? t : `진행 스토리: 물고기가 ${era}에\u00a0나와!`);
       } else out.push(txt(pick, "진행 스토리:"));
     }
     return out;
@@ -36780,6 +36808,8 @@ Error generating stack: ` +
       ] }),
     ] });
   }
+  /* 시간마을 스토리 물고기가 사는 시간대 (도감과 같은 표시, 빅뱅어는 늘 나와서 없음, 2027-01-02) */
+  const storyEras = (s) => (s.ch === 12 && s.d.f ? [...new Set(s.d.f.map((nm) => FISH_ERA[storyFish(nm)?.id]))].filter((k) => k < 3).sort() : []);
   function StoryRow({ v, s, onClaim, onGo, locked }) {
     let done = storyDone(v, s),
       val = Math.min(storyVal(v, s), storyGoal(s)),
@@ -36798,7 +36828,10 @@ Error generating stack: ` +
         r.jsxs("div", {
           className: "min-w-0 flex-1",
           children: [
-            r.jsx("div", { style: { fontSize: 14, fontWeight: done || locked ? 500 : 700, color: "#3b2f1e", lineHeight: 1.25, textDecoration: done ? "line-through" : "none" }, children: locked ? "앞 스토리를 끝내면 열려요" : s.c }),
+            r.jsx("div", { style: { fontSize: 14, fontWeight: done || locked ? 500 : 700, color: "#3b2f1e", lineHeight: 1.25, textDecoration: done ? "line-through" : "none" }, children: locked ? "앞 스토리를 끝내면 열려요" : [
+              s.c,
+              ...storyEras(s).map((k) => r.jsx("span", { style: { display: "inline-block", marginLeft: 6, fontSize: 12, fontWeight: 700, whiteSpace: "nowrap", color: ERA_TAG[k] }, children: `${ERA_ICON[k]} ${ERA_NAME[k]}` }, k)),
+            ] }),
             !locked && !done && r.jsxs("div", {
               className: "mt-1 flex flex-wrap items-center gap-1",
               children: [
