@@ -19232,7 +19232,7 @@ Error generating stack: ` +
         vn = (v) => { let a = Math.floor(v), f = v - a; return ((f = f * f * (3 - 2 * f)), hs(a) * (1 - f) + hs(a + 1) * f); },
         draw = (now) => {
           raf = requestAnimationFrame(draw);
-          if (now - last < (glx ? 32 : 41) || (live && sceneCover && last)) return;
+          if (now - last < (live ? 48 /* 발열: 게임 화면은 1초 20번 (2027-01-02, 30번에서) */ : glx ? 32 : 41) || (live && sceneCover && last)) return;
           last = now;
           let t = now / 1000;
           if (glx) {
@@ -19327,7 +19327,7 @@ Error generating stack: ` +
         pick = (s, w) => (w * dpr < 30 ? s.mid : s.sharp),
         draw = (now) => {
           raf = requestAnimationFrame(draw);
-          if (now - last < 32 || (main && sceneCover && last)) return;
+          if (now - last < (main && kind === "lantern" ? 48 /* 발열: 풍등은 천천히 떠서 1초 20번 (2027-01-02) */ : 32) || (main && sceneCover && last)) return;
           last = now;
           size();
           if (!W || !sprites.every((s) => s.ok)) return;
@@ -26169,7 +26169,9 @@ Error generating stack: ` +
                         : "radial-gradient(ellipse 110% 85% at 50% 48%, rgba(0,0,0,0) 60%, rgba(45,10,55,0.26) 100%)",
                 },
               }),
-            zd && r.jsx(_g, { item: zd, zone: e.zone, night: e.zone >= 3 && !isEvZ(e.zone) }),
+            /* 발열 (2027-01-02): 메뉴 창이 열려 있으면 날개·배경효과의 반복 움직임을 그 자리에 멈춤. 닫으면 이어서 움직임 */
+            l && r.jsx("style", { children: "[data-still] *,[data-still] *::before,[data-still] *::after{animation-play-state:paused!important}" }),
+            zd && r.jsx("div", { "data-still": 1, style: { display: "contents" }, children: r.jsx(_g, { item: zd, zone: e.zone, night: e.zone >= 3 && !isEvZ(e.zone) }) }),
             isEvZ(e.zone) && r.jsx(SantaSnow, {}),
             r.jsxs("div", {
               className: "hud-top absolute inset-x-0 top-0 z-[8]",
@@ -27310,6 +27312,7 @@ Error generating stack: ` +
                   },
                 }),
                 r.jsx("div", {
+                  "data-still": 1,
                   className: "relative z-[2] h-full",
                   children: r.jsx(sn, {
                     char: e.char,
