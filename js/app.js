@@ -24867,14 +24867,13 @@ Error generating stack: ` +
             : null,
         );
       },
-      /* 보스 보물상자: 결과 카드를 닫은 뒤에 (2027-01-02, 카드를 바로 덮어 보상을 못 읽던 것). 값 = 아직 안 연 상자 수.
-         다른 창이 떠 있으면 닫을 때까지 기다림. 카드를 안 닫고 던지면 nb() 가 카드를 닫아 상자가 먼저 뜸 */
-      chestWait = H.useRef(0);
+      /* 보스 보물상자: 빛 효과가 끝나고 카드가 뜬 뒤에 */
+      chestWait = H.useRef(!1);
     H.useEffect(() => {
-      if (!chestWait.current || n !== "idle" || popNow || l || trapPop || bossPick || baitAsk || chestGame || retryFish) return;
-      chestWait.current -= 1;
-      startChestGame();
-    }, [n, popNow, l, trapPop, bossPick, baitAsk, chestGame, retryFish]);
+      if (!chestWait.current || n === "boss" || (leap && !leap.out)) return;
+      chestWait.current = !1;
+      window.setTimeout(startChestGame, 450);
+    }, [n, leap]);
     H.useEffect(() => {
       if (!dimKey) return void setDimOn(null);
       let v = window.setTimeout(() => document.querySelector(tutBtn) && setDimOn(dimKey), 700);
@@ -25405,11 +25404,6 @@ Error generating stack: ` +
     }
     function nb() {
       if (n !== "idle" && n !== "result") return;
-      /* 보스 보물상자가 남아 있으면 던지지 않고 카드를 닫아 상자부터 (빛 효과 중에는 기다림) */
-      if (n === "result" && chestWait.current) {
-        if (!(leap && !leap.out)) (T(null), i("idle"));
-        return;
-      }
       if (e.bag.length >= ws) {
         (Se(e.bag.every((B) => B.lk) ? "어망이 잠근 물고기로 가득 찼어요! 자물쇠를 풀거나 수족관으로 보내 주세요." : "어망이 가득 찼어요! 전체 팔기를 눌러주세요."), s("bag"));
         return;
@@ -26071,7 +26065,7 @@ Error generating stack: ` +
           ].filter(Boolean),
         }),
         gotEmperor && setTitlePop({ kind: "frame", id: "frame_emperor", name: "대마왕 프레임", cond: "상급 보스 1% 확률 드랍" }),
-        gotChest && (chestWait.current += 1),
+        gotChest && (chestWait.current = !0),
         startBossLeap(bt),
         Snd("bossDefeat"),
         S(!1),
