@@ -16812,7 +16812,7 @@ Error generating stack: ` +
     /* 이 마을에 갈 수 있나: 요구 레벨을 채웠거나, 앞 마을 도감을 모두 채웠거나 */
     /* 마을 개방비 (2026-12-30): 레벨이나 도감으로 갈 수 있게 된 마을을 코인을 내고 염. 앞 마을에 머무는 동안 버는 총수입의 50% (시뮬 기준).
        저장 zp = 지금까지 연 가장 높은 마을, zl = 초대 편지를 이미 보여 준 마을. zp 가 없는 저장(다른 사람 프로필 등)은 다 연 것으로 봄 */
-    ZONE_FEE = { 2: 5000, 3: 8000 /* 2026-12-31 달빛 개방비 8,000 복귀: 냇가 배율 인상으로 잔액 확보 */, 4: 17000, 5: 25000, 6: 65000, 7: 100000, 8: 130000, 9: 160000, 10: 185000, 11: 210000, 12: 230000 },
+    ZONE_FEE = { 2: 0 /* 2027-01-02 무료: 초보마을에서 버는 돈으로는 5,000을 못 모음 */, 3: 8000 /* 2026-12-31 달빛 개방비 8,000 복귀: 냇가 배율 인상으로 잔액 확보 */, 4: 17000, 5: 25000, 6: 65000, 7: 100000, 8: 130000, 9: 160000, 10: 185000, 11: 210000, 12: 230000 },
     zonePaid = (s) => (ZONE_UNLOCK_IDS.includes(window.FOnline?.user?.id) ? 99 : (s?.zp ?? 99)),
     /* 레벨이나 도감으로 갈 자격이 된 가장 높은 마을 (개방비는 안 봄) */
     reachZone = (s) => Math.max(topZone(s?.lv), dexTopZone(s)),
@@ -16870,7 +16870,9 @@ Error generating stack: ` +
           : { key: 1, ...BAIT[1], price: storyFree(s, "buy1") ? 0 : shopCut(BAIT[1].price) },
     /* 한 묶음 개수: 이벤트 미끼 10개, 낚시미끼 20개 */
     packN = (k) => (isEvZ(k) ? 10 : 20),
-    buyPack = (y, k) => ((y.baits[baitKey(k)] = baitOf(y, k) + packN(k)), baitKey(k) === 1 && stInc(y, "buy1"));
+    /* 첫 스토리로 무료로 받을 때는 10개 (2027-01-02, 초반에 미끼가 너무 쌓여서) */
+    packOf = (s, k) => (baitKey(k) === 1 && storyFree(s, "buy1") ? 10 : packN(k)),
+    buyPack = (y, k) => ((y.baits[baitKey(k)] = baitOf(y, k) + packOf(y, k)), baitKey(k) === 1 && stInc(y, "buy1"));
   var BAIT_IMGS = {
     0: "assets/bait/bait_0.webp",
     1: "assets/bait/bait_1.webp",
@@ -28489,7 +28491,7 @@ Error generating stack: ` +
                       children: `보유 코인 ${e.coins.toLocaleString()}`,
                     }),
                     r.jsx(Qt, {
-                      ariaLabel: `${baitPack(e).name} ${packN(baitPack(e).key)}개 사기`,
+                      ariaLabel: `${baitPack(e).name} ${packOf(e, baitPack(e).key)}개 사기`,
                       className: "mt-3 w-full py-2.5 text-[15px]",
                       disabled: e.coins < baitPack(e).price,
                       onClick: () => {
@@ -28497,9 +28499,9 @@ Error generating stack: ` +
                         Dt((y) => { let pr = baitPack(y).price; return y.coins < pr ? y : ((y.coins -= pr), buyPack(y, pk.key), y); });
                         Snd("coins");
                         setBaitAsk(!1);
-                        Se(`${pk.name} ${packN(pk.key)}개 구매! 바로 던져 보세요`);
+                        Se(`${pk.name} ${packOf(e, pk.key)}개 구매! 바로 던져 보세요`);
                       },
-                      children: `${baitPack(e).key === 0 ? "스타터팩 " : ""}${packN(baitPack(e).key)}개 ${baitPack(e).price === 0 ? "무료로 받기" : `사기 (${baitPack(e).price.toLocaleString()}코인)`}`,
+                      children: `${baitPack(e).key === 0 ? "스타터팩 " : ""}${packOf(e, baitPack(e).key)}개 ${baitPack(e).price === 0 ? "무료로 받기" : `사기 (${baitPack(e).price.toLocaleString()}코인)`}`,
                     }),
                     r.jsx("button", {
                       type: "button",
@@ -30010,7 +30012,7 @@ Error generating stack: ` +
     bagLv: { 20: 35000, 21: 45000, 22: 55000, 23: 65000, 24: 75000, 25: 85000, 26: 95000, 27: 105000, 28: 115000, 29: 125000 },
   };
   /* 스토리가 시킨 첫 구매는 무료 (2026-12-23): 코인을 다 써서 스토리가 막히지 않게. 그 스토리 차례이고 아직 안 했을 때만 1번.
-     t: "buy1" 초보 미끼 20개 · "upg" 장비 강화(낚싯대·찌·어망) */
+     t: "buy1" 초보 미끼 10개 · "upg" 장비 강화(낚싯대·찌·어망) */
   function storyFree(v, t) {
     if (!v?.story) return !1;
     for (let L = 1; L <= Math.min(4, v.lv ?? 1); L++) { let c = storyCur(v, L); if (c && c.d.t === t) return !storyOk(v, c); }
@@ -34037,12 +34039,12 @@ Error generating stack: ` +
                   type: "button",
                   className: "font-sans",
                   disabled: !ok,
-                  "aria-label": ok ? `${Rt(fee)}코인 내고 ${zn.name} 열기` : `${Rt(fee - t.coins)}코인 더 모으면 열려요`,
+                  "aria-label": !fee ? `${zn.name} 열기` : ok ? `${Rt(fee)}코인 내고 ${zn.name} 열기` : `${Rt(fee - t.coins)}코인 더 모으면 열려요`,
                   onClick: open,
                   style: { display: "flex", alignItems: "center", justifyContent: "center", gap: 7, width: "max-content", height: 44, minHeight: 0, margin: "10px auto 0", padding: "0 24px", border: 0, borderRadius: 999, background: ok ? "#ff8f1f" : "#eadfc6", color: ok ? "#fff" : "#8a6d45", fontSize: ok ? 16.5 : 15.5, fontWeight: 700, whiteSpace: "nowrap" },
-                  children: [r.jsx("img", { src: "assets/design/icon_coin.webp?v=2", alt: "", style: { width: 22, height: 22 } }), ok ? `${Rt(fee)} 내고 열기` : `${Rt(fee - t.coins)} 더 모으면 열려요`],
+                  children: !fee ? `${zn.name} 열기` : [r.jsx("img", { src: "assets/design/icon_coin.webp?v=2", alt: "", style: { width: 22, height: 22 } }), ok ? `${Rt(fee)} 내고 열기` : `${Rt(fee - t.coins)} 더 모으면 열려요`],
                 }),
-                r.jsx("div", { className: "font-sans", style: { marginTop: 7, textAlign: "center", fontSize: 12.5, lineHeight: 1.2, fontWeight: 700, color: "#9a7b52" }, children: ok ? `내 코인 ${Rt(t.coins)}` : `개방비 ${Rt(fee)} · 내 코인 ${Rt(t.coins)}` }),
+                r.jsx("div", { className: "font-sans", style: { marginTop: 7, textAlign: "center", fontSize: 12.5, lineHeight: 1.2, fontWeight: 700, color: "#9a7b52" }, children: !fee ? "첫 초대는 무료예요" : ok ? `내 코인 ${Rt(t.coins)}` : `개방비 ${Rt(fee)} · 내 코인 ${Rt(t.coins)}` }),
               ],
             }),
           ],
@@ -34153,7 +34155,7 @@ Error generating stack: ` +
                   t.zone === i.id
                     ? "현재 위치"
                     : fz === i.id
-                      ? r.jsxs("span", { className: "inline-flex items-center gap-1", style: { verticalAlign: "top" } /* 숫자·아이콘이 버튼 중심보다 위로 쏠려서 (2027-01-01 실측 -1.9px) */, children: [r.jsx("img", { src: "assets/design/icon_coin.webp?v=2", alt: "", style: { width: 16, height: 16 } }), Rt(ZONE_FEE[i.id])] })
+                      ? !ZONE_FEE[i.id] ? "열기" : r.jsxs("span", { className: "inline-flex items-center gap-1", style: { verticalAlign: "top" } /* 숫자·아이콘이 버튼 중심보다 위로 쏠려서 (2027-01-01 실측 -1.9px) */, children: [r.jsx("img", { src: "assets/design/icon_coin.webp?v=2", alt: "", style: { width: 16, height: 16 } }), Rt(ZONE_FEE[i.id])] })
                     : l && i.id <= reachZone(t)
                       ? "🔒"
                     : l && visitNext(t, i.id)
@@ -34685,15 +34687,15 @@ Error generating stack: ` +
                             ],
                           }),
                           r.jsx(Qt, {
-                            ariaLabel: `${b.name} ${packN(z)}개 사기`,
+                            ariaLabel: `${b.name} ${packOf(t, z)}개 사기`,
                             disabled: locked || t.coins < b.price,
                             className: "py-2 text-[13px]",
                             onClick: () => {
                               if (locked || t.coins < b.price) return;
                               (e((y) => ((y.coins -= z === 1 && b.price === 0 && !storyFree(y, "buy1") ? shopCut(BAIT[z].price) : b.price), buyPack(y, z), y)),
-                                a(`${b.name} ${packN(z)}개 구매! (보유 ${baitOf(t, z) + packN(z)}개)`));
+                                a(`${b.name} ${packOf(t, z)}개 구매! (보유 ${baitOf(t, z) + packOf(t, z)}개)`));
                             },
-                            children: locked ? "잠김" : b.price === 0 ? "20개 무료" : `${packN(z)}개 ${b.price.toLocaleString()}`,
+                            children: locked ? "잠김" : b.price === 0 ? `${packOf(t, z)}개 무료` : `${packN(z)}개 ${b.price.toLocaleString()}`,
                           }),
                         ],
                       },
@@ -37027,10 +37029,10 @@ Error generating stack: ` +
     WQ_JOB = { id: "al", name: "알바 성공", unit: "번", steps: [4, 8, 14], pts: 20, get: (w) => w.al ?? 0 },
     WQ2 = WQ.flatMap((m) => (m.id === "days" || m.id === "pf" ? [] : m.id === "tr" ? [WQ_JOB, m] : [m])),
     wqList = () => (wqWeek() >= 2975 ? WQ2 : WQ),
-    /* 2026-12-28: 일주일 합계를 미끼 40 · 특수 미끼 2 · 도감 미끼 10 · 교환조각 4 로 (사용자가 정한 값) */
+    /* 2026-12-28: 일주일 합계를 미끼 40(2027-01-02부터 30) · 특수 미끼 2 · 도감 미끼 10 · 교환조각 4 로 (사용자가 정한 값) */
     wqAlt = () => (wqWeek() < 2975 ? 0 : wqWeek() % 2 ? 1 : 2),
     WQ_BOX = [
-      { at: 40, label: (v) => `${BAIT[topZone(v.lv)]?.name ?? "미끼"} 20개`, give: (v) => (v.baits = { ...v.baits, 1: baitOf(v, 1) + 20 }) },
+      { at: 40, label: (v) => `${BAIT[topZone(v.lv)]?.name ?? "미끼"} 10개`, give: (v) => (v.baits = { ...v.baits, 1: baitOf(v, 1) + 10 }) },
       /* 2027-01-04 주부터 한 주씩 번갈아 (값어치 같게): 80점 콤보방패 3 / 특수 미끼 2, 170점 도감 미끼 10 / 입질가속 1 */
       { at: 80, label: () => (wqAlt() === 1 ? "콤보방패 3개" : "특수 미끼 2개"), give: (v) => (wqAlt() === 1 ? (v.buffShield = (v.buffShield ?? 0) + 3) : (v.specialBait = (v.specialBait ?? 0) + 2)) },
       { at: 120, label: () => "교환조각 1개", give: (v) => (v.pieces = (v.pieces ?? 0) + 1) },
