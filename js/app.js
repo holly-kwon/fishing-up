@@ -21735,9 +21735,9 @@ Error generating stack: ` +
     V5 = "assets/jaeyong.webp?v=2",
     $5 = "assets/hayoung.webp?v=2",
     J5 = "assets/yeri.webp?v=2",
-    W5 = "assets/jaeyong-face.webp?v=2",
-    Eg = "assets/hayoung-face.webp?v=2",
-    F5 = "assets/yeri-face.webp?v=2",
+    W5 = "assets/jaeyong-face.webp?v=3",
+    Eg = "assets/hayoung-face.webp?v=3",
+    F5 = "assets/yeri-face.webp?v=3",
     I5 = "assets/design/concept.webp",
     P5 = "assets/design/btn_main.webp",
     _r = "assets/design/bobber.webp",
@@ -23019,9 +23019,9 @@ Error generating stack: ` +
     bgTime = ["assets/bg-time-past.webp?v=2", "assets/bg-time-now.webp?v=2", "assets/bg-time-future.webp?v=2"],
     bgSanta = "assets/bg-santa.webp?v=2",
     bgNewYear = "assets/bg-newyear.webp?v=3",
-    O3 = "assets/jaeyong-face.webp?v=2",
-    j3 = "assets/hayoung-face.webp?v=2",
-    q3 = "assets/yeri-face.webp?v=2",
+    O3 = "assets/jaeyong-face.webp?v=3",
+    j3 = "assets/hayoung-face.webp?v=3",
+    q3 = "assets/yeri-face.webp?v=3",
     od = { 1: M3, 2: T3, 3: C3, 4: z3, 5: bgSpace, 6: bgGhost, 7: bgToy, 8: bgFood, 9: bgJewel, 10: bgHell, get 12() { return bgTime[eraNow()]; }, 91: bgSanta, 92: bgNewYear },
     /* 캐릭터 발 위치 — 4개 배경 모두 선착장 위치가 같아서 하나로 통일. x: 화면 가로 %, bottomPct: 화면 아래에서 % */
     Dg = {
@@ -34498,24 +34498,15 @@ Error generating stack: ` +
               style: { width: 92, height: 122 },
               children: [
                 r.jsx("div", { style: { position: "absolute", inset: 0, borderRadius: 12, overflow: "hidden", background: "#bfe3f5", pointerEvents: "none" }, children: on(f.ambiance) && r.jsx(PvAmb, { item: on(f.ambiance) }) }),
-                /* 코디·슈트만 입었으면(날개·오라 없음) 상점 썸네일과 같은 방식으로 얼굴 가운데 맞춤 */
-                (p || (d && C)) && !s?.wing && !s?.aura
-                  ? r.jsx(ShopThumb, {
-                      src: p ?? C,
-                      w: 92,
-                      h: 122,
-                      bg: "transparent",
-                      label: `${o} 착용 미리보기`,
-                      face: faceNow,
-                    })
-                  : r.jsx("div", {
+                /* 기본·코디·슈트·날개 모두 같은 배율로 그림 (2027-01-02, 옷만 입으면 칸에 꽉 차게 커져서). 103 = 가장 높은 요리사 모자까지 칸 안에 들어오는 크기 */
+                r.jsx("div", {
                       className:
                         "relative h-full w-full overflow-hidden rounded-xl",
                       /* 그림 가운데가 아니라 캐릭터 몸 가운데(bodyCx)를 칸 가운데에 맞춤 */
                       children: r.jsx("div", {
                         className: "absolute",
                         style: {
-                          height: 106,
+                          height: 103,
                           aspectRatio: `${we[t.char].aspect}`,
                           left: "50%",
                           bottom: 4,
