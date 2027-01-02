@@ -16481,6 +16481,15 @@ Error generating stack: ` +
       ),
     ],
     mr = (t) => Lv.find((e) => e.id === t);
+  /* 펫 효과 (2027-01-02 사용자가 정함): 가진 펫 합산이 아니라 동행 중인 한 마리만. 비쌀수록 좋고 세 가지를 섞음.
+     새 펫을 넣을 때 천장은 경험치 20% · 판매 8% · 레어 15% (예전 세 마리 합). 더 센 펫이 아니라 같은 등급의 다른 성격으로 낼 것 */
+  /* 효과가 3개 이상이면 두 개씩 줄을 나눔 (2027-01-02, "게이지 슬로우 / +2%"처럼 중간에서 꺾이던 것) */
+  function fxLines(s) {
+    let a = String(s ?? "").split(" · "), out = [];
+    if (a.length < 3) return s;
+    for (let i = 0; i < a.length; i += 2) out.push(a.slice(i, i + 2).join(" · "));
+    return out.join("\n");
+  }
   var Li = [
       {
         id: "platy_red",
@@ -16488,10 +16497,10 @@ Error generating stack: ` +
         emoji: "\uD83D\uDC1F",
         color: "#ef4444",
         cost: 23000,
-        bonus: "어획 경험치 +5%",
+        bonus: "경험치 +5% · 판매 금액 +1%\n레어 이상 확률 +3%",
         expBonus: 0.05,
-        sellBonus: 0,
-        rareBonus: 0,
+        sellBonus: 0.01,
+        rareBonus: 0.03,
       },
       {
         id: "platy_orange",
@@ -16499,10 +16508,10 @@ Error generating stack: ` +
         emoji: "\uD83D\uDC20",
         color: "#f97316",
         cost: 45000,
-        bonus: "판매 금액 +3% · 경험치 +5%",
-        expBonus: 0.05,
+        bonus: "경험치 +8% · 판매 금액 +3%\n레어 이상 확률 +8%",
+        expBonus: 0.08,
         sellBonus: 0.03,
-        rareBonus: 0,
+        rareBonus: 0.08,
       },
       {
         id: "platy_white",
@@ -16510,8 +16519,8 @@ Error generating stack: ` +
         emoji: "\uD83E\uDD0D",
         color: "#e2e8f0",
         cost: 90000,
-        bonus: "레어 가중치 +15% · 판매 금액 +5% · 경험치 +10%",
-        expBonus: 0.1,
+        bonus: "경험치 +12% · 판매 금액 +5%\n레어 이상 확률 +15%",
+        expBonus: 0.12,
         sellBonus: 0.05,
         rareBonus: 0.15,
       },
@@ -24994,14 +25003,14 @@ Error generating stack: ` +
       Ig = { dex: Kg, shop: Wg, pet: aquaBadge },
       _s = H.useMemo(() => {
         let v = Li.filter(
-          (M) => e?.pets.includes(M.id),
+          (M) => M.id === e?.activePet && e?.pets.includes(M.id) /* 동행 중인 한 마리만 */,
         );
         return {
           exp: v.reduce((M, O) => M + O.expBonus, 0),
           sell: v.reduce((M, O) => M + O.sellBonus, 0),
           rare: v.reduce((M, O) => M + O.rareBonus, 0),
         };
-      }, [e?.pets, e?.char]);
+      }, [e?.pets, e?.activePet, e?.char]);
     /* 타이밍 게이지 난이도
        - 레어 이상 물고기: 초록 칸이 좌우로 움직인다(등급이 높을수록 크게)
        - 보스: 체력이 줄수록 칸이 움직이고, 좁아지고, 바늘이 빨라진다 */
@@ -25587,7 +25596,7 @@ Error generating stack: ` +
         /* 구경 낚시: 아무것도 저장 안 함 (어망·도감·기록·콤보·경험치) */
         if (atHot) stInc(Z, "hot"); /* 핫타임 스토리는 구경 낚시도 셈 */
         if (visit) return ((Z.combo = 0), Z);
-        Z.bag.push({ fishId: v.id, cm: yt, price: ce, by: Z.char });
+        Z.bag.push({ fishId: v.id, cm: yt, price: ce, by: Z.char, ps: _s.sell /* 낚을 때 동행한 펫의 판매 보너스: 팔 때만 펫을 바꾸지 않게 */ });
         let Ne = Z.fishStats[v.id] ?? { count: 0, maxCm: 0 };
         if (
           ((Ne.count += 1),
@@ -26052,9 +26061,9 @@ Error generating stack: ` +
     /* 판매 배율: 펫·칭호·집 + 핫타임 판매 +20%(핫타임 마을에서 팔 때, 그 마을 어종에만 붙음 — 다른 마을에서 잡아 온 물고기는 제외) */
     function sellMult() {
       /* Lv.10 미만은 칭호가 없어서 초보 지원으로 판매가 +40% (2026-12-20) */
-      let base = 1 + _s.sell + titleBonus.sell + (bdayBuff ? 0.2 : 0),
+      let base = 1 + titleBonus.sell + (bdayBuff ? 0.2 : 0),
         hotSell = e.zone === hotZone.zone && hotZone.type === "sell";
-      return (B) => base + (earlyCoin(e) && rs.find((f) => f.id === B.fishId)?.zone === 1 ? 0.4 : 0) /* 2026-12-31 초보 지원 +40%는 초보마을 물고기만 */ + (hotSell && rs.find((f) => f.id === B.fishId)?.zone === hotZone.zone ? 0.2 : 0);
+      return (B) => base + (B.ps ?? _s.sell) /* 통발·예전에 낚은 물고기는 지금 동행 펫 */ + (earlyCoin(e) && rs.find((f) => f.id === B.fishId)?.zone === 1 ? 0.4 : 0) /* 2026-12-31 초보 지원 +40%는 초보마을 물고기만 */ + (hotSell && rs.find((f) => f.id === B.fishId)?.zone === hotZone.zone ? 0.2 : 0);
     }
     /* 어망 한 마리 판매 (전체 팔기와 같은 버프 적용) */
     function sellOne(idx) {
@@ -28758,8 +28767,8 @@ Error generating stack: ` +
                     titlePop.label &&
                       r.jsx("div", {
                         className: "mx-auto mt-2 w-max rounded-full px-3 py-1 text-[13px] font-black",
-                        style: { background: "#e0f2fe", color: "#0369a1" },
-                        children: `장착 효과 · ${titlePop.label}`,
+                        style: { background: "#e0f2fe", color: "#0369a1", whiteSpace: "pre", ...(fxLines(titlePop.label) !== titlePop.label ? { borderRadius: 14, padding: "6px 14px" } : {}) },
+                        children: fxLines(titlePop.label) !== titlePop.label ? `장착 효과\n${fxLines(titlePop.label)}` : `장착 효과 · ${titlePop.label}`,
                       }),
                     r.jsxs("div", {
                       className: "mt-4 flex gap-2",
@@ -30167,7 +30176,8 @@ Error generating stack: ` +
                     }),
                     r.jsx("div", {
                       className: "text-[12px] font-bold text-slate-500",
-                      children: i.desc,
+                      style: { wordBreak: "keep-all" },
+                      children: String(i.desc).replace(/ → /g, "\u00a0→\u00a0") /* 전후 수치는 한 덩어리로 */,
                     }),
                   ],
                 }),
@@ -32252,7 +32262,7 @@ Error generating stack: ` +
             "동반자 펫 ",
             r.jsx("span", {
               className: "text-[12px] text-slate-400",
-              children: "보유한 모든 펫 효과가 누적돼요",
+              children: "동행 중인 펫 효과만 적용돼요",
             }),
           ],
         }),
@@ -32283,7 +32293,7 @@ Error generating stack: ` +
                     }),
                     r.jsx("div", {
                       className: "text-[12px] font-bold text-slate-500",
-                      style: { wordBreak: "keep-all" },
+                      style: { wordBreak: "keep-all", whiteSpace: "pre-line" /* 효과는 늘 두 줄 */ },
                       children: i.bonus,
                     }),
                   ],
@@ -33919,7 +33929,7 @@ Error generating stack: ` +
               children: [
                 r.jsx("div", { className: "text-[11px] font-bold text-slate-400", children: "보이는 칭호" }),
                 r.jsx("div", { className: "text-[15px] font-black text-slate-800", children: shown ? `${titleIcon(shown)} ${shown}` : "칭호 없음" }),
-                r.jsx("div", { className: "mt-1 text-[11px] font-bold", style: { color: "#1f74b8" }, children: fx ? `효과: ${fx} · ${parts.join(" · ") || "효과 없음"}` : "효과 칭호 없음 · 효과 칭호 탭에서 골라요" }),
+                r.jsx("div", { className: "mt-1 text-[11px] font-bold", style: { color: "#1f74b8", whiteSpace: "pre-line", wordBreak: "keep-all" }, children: fx ? `효과: ${fx} · ${fxLines(parts.join(" · ")) || "효과 없음"}` : "효과 칭호 없음 · 효과 칭호 탭에서 골라요" }),
               ],
             }),
           ],
@@ -33942,8 +33952,8 @@ Error generating stack: ` +
                         `${titleIcon(it.id)} ${it.id}`,
                         !it.story && r.jsx("span", {
                           className: "rounded-md px-1.5 py-0.5 text-[10px] font-black",
-                          style: { background: it.ok ? "#e0f2fe" : "#f1f5f9", color: it.ok ? "#0369a1" : "#64748b" },
-                          children: it.label,
+                          style: { background: it.ok ? "#e0f2fe" : "#f1f5f9", color: it.ok ? "#0369a1" : "#64748b", whiteSpace: "pre" },
+                          children: fxLines(it.label),
                         }),
                       ],
                     }),
