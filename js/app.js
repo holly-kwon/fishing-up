@@ -18314,16 +18314,20 @@ Error generating stack: ` +
             transformOrigin: `${t.rootX * 100}% ${t.rootY * 100}%`,
           },
           children: [
-            /* 아이폰은 움직이는 그림의 빛번짐을 그림 네모 끝에서 잘라서 경계가 보임 → 사방 24px 여백을 둔 칸에 빛번짐을 줌 (2027-01-02) */
-            Y.jsx("div", {
-              style: { position: "absolute", inset: -24, filter: `drop-shadow(0 0 8px ${t.color})` },
-              children: Y.jsx("img", {
-                src: t.body,
-                alt: "",
-                draggable: !1,
-                className: "select-none",
-                style: { ...i, inset: 24, width: "calc(100% - 48px)", height: "calc(100% - 48px)" },
-              }),
+            /* 아이폰은 움직이는 그림에 준 빛번짐(filter)을 그림 네모 끝에서 잘라서 경계가 보임 → 빛을 미리 번지게 그린 *_halo 그림을 뒤에 깖 (사방 20% 여백, 2027-01-02) */
+            Y.jsx("img", {
+              src: t.body.replace(/\.webp.*$/, "_halo.webp"),
+              alt: "",
+              draggable: !1,
+              className: "select-none",
+              style: { ...i, inset: "-20%", width: "140%", height: "140%" },
+            }),
+            Y.jsx("img", {
+              src: t.body,
+              alt: "",
+              draggable: !1,
+              className: "select-none",
+              style: i,
             }),
           ],
         }),
@@ -23281,13 +23285,14 @@ Error generating stack: ` +
   /* 날개만 양쪽 한 쌍, 안 움직임 (상점 미리보기의 작은 날개 칸) */
   function WingPair({ wing: g, w, h, pad = 6 }) {
     let b = WING_BOX[g.body] ?? [0.015, 0.015, 0.985, 0.985],
-      z = Math.min((w - pad * 2) / (2 * (b[2] - b[0]) * g.aspect), (h - pad * 2) / (b[3] - b[1])),
+      c = Math.max(g.rootX, b[0]) /* 양쪽이 맞닿는 자리 */,
+      z = Math.min((w - pad * 2) / (2 * (b[2] - c) * g.aspect), (h - pad * 2) / (b[3] - b[1])),
       img = (flip) =>
         r.jsx("img", {
           src: g.body,
           alt: "",
           draggable: !1,
-          style: { position: "absolute", top: (h - (b[3] - b[1]) * z) / 2 - b[1] * z, left: w / 2 - b[0] * z * g.aspect, width: z * g.aspect, height: z, maxWidth: "none", ...(flip ? { transform: "scaleX(-1)", transformOrigin: `${b[0] * 100}% 50%` } : {}) },
+          style: { position: "absolute", top: (h - (b[3] - b[1]) * z) / 2 - b[1] * z, left: w / 2 - c * z * g.aspect, width: z * g.aspect, height: z, maxWidth: "none", ...(flip ? { transform: "scaleX(-1)", transformOrigin: `${c * 100}% 50%` } : {}) },
         });
     return r.jsxs("div", { "aria-hidden": !0, style: { position: "relative", width: w, height: h, flexShrink: 0 }, children: [img(!0), img(!1)] });
   }
