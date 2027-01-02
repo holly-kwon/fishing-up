@@ -33717,7 +33717,7 @@ Error generating stack: ` +
     frame_heaven: { src: "assets/frame/frame_heaven.webp", cx: 50, cy: 50.7, scale: 1.422, glow: "drop-shadow(0 1px 2px rgba(0,0,0,.28))" },
     frame_time: { src: "assets/frame/frame_time.webp", cx: 50, cy: 50.9, scale: 1.422, glow: "drop-shadow(0 1px 2px rgba(0,0,0,.28))" },
     frame_crown: { src: "assets/frame/frame_crown_v2.webp", cx: 49.9, cy: 50.48, scale: 1.415, glow: "drop-shadow(0 1px 2px rgba(0,0,0,.28))" },
-    frame_ny: { src: "assets/frame/frame_ny.webp?v=2", cx: 49.95, cy: 50, scale: 1.422, glow: "drop-shadow(0 1px 2px rgba(0,0,0,.28))" },
+    frame_ny: { src: "assets/frame/frame_ny.webp?v=3", cx: 50, cy: 50, scale: 1.431, glow: "drop-shadow(0 1px 2px rgba(0,0,0,.28))" },
     frame_xmas: { src: "assets/frame/frame_xmas.webp?v=117", cx: 49.9, cy: 50.87, scale: 1.422, glow: "drop-shadow(0 1px 2px rgba(0,0,0,.28))" },
   };
   /* 프레임 씌운 동그란 얼굴. size = 바깥 지름(px) */
