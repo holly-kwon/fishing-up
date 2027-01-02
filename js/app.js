@@ -16849,7 +16849,7 @@ Error generating stack: ` +
     evPayOf = (s, grade) => {
       let top = lvZone(s),
         avg = (l, val) => l.reduce((a, f) => a + f.w * val(f), 0) / (l.reduce((a, f) => a + f.w, 0) || 1),
-        mix = rs.filter((f) => f.zone <= top && f.grade === grade),
+        mix = rs.filter((f) => f.zone <= top && f.grade === grade && eraOn(f.id)) /* 낚이는 물고기와 같게: 시간마을은 지금 시간대만 */,
         own = mix.filter((f) => f.zone === top),
         k = (val) => (own.length ? avg(own, val) / (avg(mix, val) || 1) : 1);
       return { exp: k((f) => f.exp), sell: k((f) => f.price * zoneSell(s, f.zone)) };
@@ -25312,7 +25312,7 @@ Error generating stack: ` +
         if (qf) return qf;
       }
       /* 산타마을: 해금된 모든 마을의 물고기가 섞여 나옴 (신화 조건 보너스는 없음) */
-      let O = isEvZ(v.zone) ? rs.filter((K) => K.zone <= lvZone(v)) : rs.filter((K) => K.zone === v.zone && eraOn(K.id)),
+      let O = isEvZ(v.zone) ? rs.filter((K) => K.zone <= lvZone(v) && eraOn(K.id)) /* 시간마을 물고기는 이벤트 마을에서도 지금 시간대 것만 (2027-01-02) */ : rs.filter((K) => K.zone === v.zone && eraOn(K.id)),
         myth = isEvZ(v.zone) ? null : O.find((K) => K.grade === "신화"),
         cond = myth ? mythCond(myth.id, v, M) : !1,
         odds = ODDS_BASE.slice();
@@ -28098,7 +28098,7 @@ Error generating stack: ` +
                                     it.need.length === 1 && r.jsxs("span", { style: { marginLeft: 4, fontSize: 10.5, fontWeight: 600, color: "#93c5fd" }, children: [it.need[0][1], "개"] }),
                                     it.key === "special" && !autoAssist() /* AI 계정은 확정이 없음 */ && r.jsx("span", { style: { display: "block", marginTop: 1, fontSize: 10, letterSpacing: -0.5, fontWeight: 700, color: "#fde68a" }, children: (e.spPity ?? 0) >= SP_SURE - 1 ? "다음은 전설↑ 확정!" : `전설↑ 확정까지 ${SP_SURE - (e.spPity ?? 0)}개` }),
                                     /* 도감 미끼로 지금 잡을 수 있는 안 잡은 물고기 수 (시간마을은 지금 시간대만) */
-                                    it.key === "dex" && !done && r.jsx("span", { style: { display: "block", marginTop: 1, fontSize: 10, letterSpacing: -0.5, fontWeight: 700, color: "#bfdbfe" }, children: `안 잡은 물고기 ${rs.filter((f) => (isEvZ(e.zone) ? f.zone <= lvZone(e) : f.zone === e.zone && eraOn(f.id)) && !e.dex.includes(f.id)).length}종` }), /* 이벤트마을은 해금 마을 전체에서 남은 종 수 (2027-01-01) */
+                                    it.key === "dex" && !done && r.jsx("span", { style: { display: "block", marginTop: 1, fontSize: 10, letterSpacing: -0.5, fontWeight: 700, color: "#bfdbfe" }, children: `안 잡은 물고기 ${rs.filter((f) => ((isEvZ(e.zone) ? f.zone <= lvZone(e) : f.zone === e.zone) && eraOn(f.id)) && !e.dex.includes(f.id)).length}종` }), /* 이벤트마을은 해금 마을 전체에서 남은 종 수 (2027-01-01) */
                                   ] }),
                                   r.jsxs("span", { style: { flexShrink: 0, display: "flex", alignItems: "center", gap: 3, fontSize: 10.5, fontWeight: 700, color: on ? "#fff" : "#cbd5e1" }, children: [
                                     r.jsx("span", { style: { width: 13, height: 13, borderRadius: 999, border: `1.5px solid ${on ? it.color : "#94a3b8"}`, background: on ? it.color : "transparent", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 8, color: "#fff", lineHeight: 1 }, children: on ? "✓" : "" }),
