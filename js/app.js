@@ -34010,7 +34010,13 @@ Error generating stack: ` +
    * 낚시터 이동 화면
    * ============================================================ */
   function Q3({ s: t, hot: h, update: e, say: a, close: n, letter: lt }) {
-    let fz = feeZone(t);
+    let fz = feeZone(t),
+      curRef = H.useRef(null);
+    /* 열면 지금 있는 마을 카드로 스크롤 (도감처럼, 2027-01-02) */
+    H.useEffect(() => {
+      let tm = window.setTimeout(() => curRef.current?.scrollIntoView({ block: "center" }), 60);
+      return () => window.clearTimeout(tm);
+    }, []);
     return r.jsx("div", {
       className: "flex flex-col gap-3",
       children: [
@@ -34035,6 +34041,7 @@ Error generating stack: ` +
         return r.jsxs(
           "div",
           {
+            ref: t.zone === i.id ? curRef : void 0,
             className:
               "flex items-center gap-2.5 rounded-2xl bg-white px-3 py-2.5 ds-card",
             style: {
