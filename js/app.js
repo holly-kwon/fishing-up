@@ -23419,6 +23419,7 @@ Error generating stack: ` +
       starterBait: 0,
       starterGift: 1,
       specialBait: 0,
+      dexPity: 0 /* 안 잡은 물고기 없이 쓴 도감 미끼 수. DEX_SURE 개째는 안 잡은 물고기 확정 */,
       spPity: 0 /* 전설·신화 없이 쓴 특수 미끼 수. SP_SURE 개째 특수 미끼는 전설 확정 */,
       pieces: 0,
       zp: 1 /* 연 가장 높은 마을 (개방비) */,
@@ -25312,6 +25313,16 @@ Error generating stack: ` +
     function spSure(v, M) {
       return !!M && !visitOnly(v) && !autoAssist() && (v.spPity ?? 0) >= SP_SURE - 1;
     }
+    /* 도감 미끼로 지금 마을(지금 시간대)에서 잡을 수 있는, 신화가 아닌 안 잡은 물고기 */
+    function dexLow(v) {
+      return rs.filter((K) => (isEvZ(v.zone) ? K.zone <= lvZone(v) : K.zone === v.zone) && eraOn(K.id) && K.grade !== "신화" && !v.dex.includes(K.id));
+    }
+    /* 도감 미끼 확정 (2027-01-02): DEX_SURE 개째는 안 잡은 물고기. 놓치면 잡을 때까지 계속 걸림. AI 계정은 제외 */
+    function dexSurePick(v, dexB) {
+      if (!dexB || visitOnly(v) || autoAssist() || (v.dexPity ?? 0) < DEX_SURE - 1) return null;
+      let l = dexLow(v);
+      return l.length ? l[Math.floor(Math.random() * l.length)] : null;
+    }
     function ab(v, M, dexB, sure) {
       /* 스토리 물고기 미션: 그 물고기가 따로 더 걸림 (AI 계정도 똑같이, 2026-12-24) */
       if (!sure && !isEvZ(v.zone)) {
@@ -25412,7 +25423,7 @@ Error generating stack: ` +
         storyTickCast(M);
         questFishTick(M);
         /* 도감 미끼도 특수 미끼처럼 일반 미끼 대신 1개 씀 (둘 다 켜면 둘 다 1개씩) */
-        if (rbOn) M.dexBait = (M.dexBait ?? 0) - 1;
+        if (rbOn) ((M.dexBait = (M.dexBait ?? 0) - 1), dexLow(M).length && (M.dexPity = (M.dexPity ?? 0) + 1) /* 신화만 남았으면 안 셈 */);
         /* 미끼 사용 스토리: 켜고 던지면 1번 (놓쳐도 셈). 둘 다 켜면 셋 다 1번씩 */
         if (v) stInc(M, "sb");
         if (rbOn) stInc(M, "db");
@@ -25463,15 +25474,16 @@ Error generating stack: ` +
               return W;
             })() &&
             Or(waitPlan.current.biteAt - performance.now(), () => {
-              /* 특수 미끼를 쓰면 잡동사니가 안 걸림 */
+              /* 특수 미끼·도감 미끼를 쓰면 잡동사니가 안 걸림 (도감 미끼는 2027-01-02) */
               /* 스토리 전설·신화 미션: 정한 횟수를 채우면 반드시 그 물고기 (잡동사니도 안 걸림) */
               let sp = visitOnly(e) ? null : storyPityPick(e),
                 sure = !sp && spSure(e, v),
-                sj = visitOnly(e) || sp || sure ? null : storyJunkPick(e, v),
-                qs = visitOnly(e) || sp || sj || sure ? null : questFishSure(e),
-                M = !sp && !qs && (!!sj || (!v && Math.random() < 0.1));
+                ds = sp || sure ? null : dexSurePick(e, rbOn),
+                sj = visitOnly(e) || sp || sure || ds ? null : storyJunkPick(e, v),
+                qs = visitOnly(e) || sp || sj || sure || ds ? null : questFishSure(e),
+                M = !sp && !qs && !ds && (!!sj || (!v && !rbOn && Math.random() < 0.1));
               ((Mr.current = {
-                fish: M ? null : (sp ?? qs ?? ab(e, v, rbOn, sure)),
+                fish: M ? null : (sp ?? ds ?? qs ?? ab(e, v, rbOn, sure)),
                 junkId: M ? (sj && sj !== "any" ? sj : ib()) : null,
                 special: v,
                 sure,
@@ -25605,6 +25617,7 @@ Error generating stack: ` +
           ue)
         ) {
           Z.dex.push(v.id);
+          if (Mr.current.dexBait) Z.dexPity = 0; /* 도감 미끼로 새 물고기를 잡으면 다시 셈 */
           if (!(Z.dexNew ?? []).includes(v.id)) Z.dexNew = [...(Z.dexNew ?? []), v.id];
         }
         /* 콤보는 Perfect 연속일 때만 쌓이고, Good 이면 끊김. AI 계정(autoAssist)도 똑같이 셈 (2026-12-28) */
@@ -28110,7 +28123,8 @@ Error generating stack: ` +
                                     it.need.length === 1 && r.jsxs("span", { style: { marginLeft: 4, fontSize: 10.5, fontWeight: 600, color: "#93c5fd" }, children: [it.need[0][1], "개"] }),
                                     it.key === "special" && !autoAssist() /* AI 계정은 확정이 없음 */ && r.jsx("span", { style: { display: "block", marginTop: 1, fontSize: 10, letterSpacing: -0.5, fontWeight: 700, color: "#fde68a" }, children: (e.spPity ?? 0) >= SP_SURE - 1 ? "다음은 전설↑ 확정!" : `전설↑ 확정까지 ${SP_SURE - (e.spPity ?? 0)}개` }),
                                     /* 도감 미끼로 지금 잡을 수 있는 안 잡은 물고기 수 (시간마을은 지금 시간대만) */
-                                    it.key === "dex" && !done && r.jsx("span", { style: { display: "block", marginTop: 1, fontSize: 10, letterSpacing: -0.5, fontWeight: 700, color: "#bfdbfe" }, children: `안 잡은 물고기 ${rs.filter((f) => ((isEvZ(e.zone) ? f.zone <= lvZone(e) : f.zone === e.zone) && eraOn(f.id)) && !e.dex.includes(f.id)).length}종` }), /* 이벤트마을은 해금 마을 전체에서 남은 종 수 (2027-01-01) */
+                                    it.key === "dex" && !done && r.jsx("span", { style: { display: "block", marginTop: 1, fontSize: 10, letterSpacing: -0.5, fontWeight: 700, color: "#bfdbfe" }, children: `안 잡은 물고기 ${rs.filter((f) => ((isEvZ(e.zone) ? f.zone <= lvZone(e) : f.zone === e.zone) && eraOn(f.id)) && !e.dex.includes(f.id)).length}종` }),
+                                    it.key === "dex" && !done && !autoAssist() && dexLow(e).length > 0 && r.jsx("span", { style: { display: "block", marginTop: 1, fontSize: 10, letterSpacing: -0.5, fontWeight: 700, color: "#fde68a" }, children: (e.dexPity ?? 0) >= DEX_SURE - 1 ? "다음은 확정!" : `확정까지 ${DEX_SURE - (e.dexPity ?? 0)}개` }), /* 이벤트마을은 해금 마을 전체에서 남은 종 수 (2027-01-01) */
                                   ] }),
                                   r.jsxs("span", { style: { flexShrink: 0, display: "flex", alignItems: "center", gap: 3, fontSize: 10.5, fontWeight: 700, color: on ? "#fff" : "#cbd5e1" }, children: [
                                     r.jsx("span", { style: { width: 13, height: 13, borderRadius: 999, border: `1.5px solid ${on ? it.color : "#94a3b8"}`, background: on ? it.color : "transparent", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 8, color: "#fff", lineHeight: 1 }, children: on ? "✓" : "" }),
@@ -30069,6 +30083,7 @@ Error generating stack: ` +
   const FISH_PAY = { exp: 1.62, sell: 1.45 }; /* 2026-12-28 신화를 절반으로 낮추면서 1.55·1.4 에서 올림 (레벨업·코인 속도 그대로) */
   const EARLY_DEX = { 1: 3, 2: 1.35 };
   const ODDS_BASE = [62.055, 30.236, 5, 1.667, 0.833, 0.209],
+    DEX_SURE = 20 /* 도감 미끼: 안 잡은 물고기 확정 개수, 신화 제외 (10개는 너무 쉬워서 20개로 사용자가 정함, 2027-01-02) */,
     SP_SURE = 10 /* 특수 미끼 전설 확정 개수 */,
     SP_ODDS = [13.3, 20, 38.9, 22.55, 4.2, 1.05] /* 특수 미끼 뽑기 표 (%): 일반·고급·레어·에픽·전설·신화 (2026-12-28: 대어 핫타임을 다시 붙이면서 전설 6·신화 1.5 에서 30% 낮춤 = 다 갖춘 사람의 핫타임이 예전 평소 15%와 같게) */,
     DEX_HIT = 0.1 /* 도감 미끼: 안 잡은 물고기가 바로 걸릴 확률 (30%는 너무 잘 나와서 10개에 한 마리쯤으로, 2026-12-27) */,
@@ -34743,7 +34758,7 @@ Error generating stack: ` +
                     className: "flex flex-col rounded-2xl bg-white p-3 ds-card",
                     children: [
                       r.jsxs("div", { className: "flex items-center gap-1.5 font-black text-slate-800 text-[14px]", children: [r.jsx(rg, { size: 30, purple: "dex" }), "도감 미끼"] }),
-                      r.jsx("div", { className: "mt-1 text-[11.5px] font-bold text-slate-500", style: { wordBreak: "keep-all" }, children: "아직 안 잡은 물고기 등장↑" }),
+                      r.jsx("div", { className: "mt-1 text-[11.5px] font-bold text-slate-500", style: { wordBreak: "keep-all" }, children: autoAssist() ? "아직 안 잡은 물고기 등장↑" : ["아직 안 잡은 물고기 등장↑", r.jsx("br", {}), `${DEX_SURE}개째 확정 (신화 제외)`] }),
                       r.jsxs("div", { className: "mt-1 text-[11px] font-bold text-slate-400", children: ["보유 ", t.dexBait ?? 0, "개"] }),
                       r.jsx(CutTag, { was: 15000, now: shopCut(15000) }),
                       r.jsx("div", { style: { flex: 1 } }),
